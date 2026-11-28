@@ -27,6 +27,7 @@ import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.CollectionConfigurable;
 import dev.morphia.internal.WriteConfigurable;
 import dev.morphia.query.filters.Filter;
+import dev.morphia.sofia.Sofia;
 
 import org.bson.BsonValue;
 import org.bson.Document;
@@ -54,15 +55,46 @@ public class UpdateOptions extends com.mongodb.client.model.UpdateOptions
      * @since 2.1
      */
     public UpdateOptions arrayFilter(Filter filter) {
+        return arrayFilter(filter, new Filter[0]);
+    }
+
+    /**
+     * Adds one array filter that holds every condition given. The server takes one array filter per identifier, so the
+     * conditions on one identifier go in one filter: {@code arrayFilter(gte("elem.grade", 80), gte("elem.std", 5))}
+     * adds {@code { "elem.grade": { $gte: 80 }, "elem.std": { $gte: 5 } }}. Conditions on the same field share its
+     * document.
+     *
+     * @param first the first condition
+     * @param more  the other conditions
+     * @return this
+     * @since 3.0
+     */
+    public UpdateOptions arrayFilter(Filter first, Filter... more) {
         List<Bson> arrayFilters = new ArrayList<>();
         if (getArrayFilters() != null) {
             arrayFilters.addAll(getArrayFilters());
         }
-        Document filterDoc = new Document(filter.getName(), filter.getValue());
-        if (filter.isNot()) {
-            filterDoc = new Document("$not", filterDoc);
+        Document combined = new Document();
+        List<Filter> conditions = new ArrayList<>(List.of(first));
+        conditions.addAll(List.of(more));
+        for (Filter filter : conditions) {
+            Document operator = new Document(filter.getName(), filter.getValue());
+            if (filter.isNot()) {
+                operator = new Document("$not", operator);
+            }
+            Object existing = combined.get(filter.getField());
+            if (existing instanceof Document document) {
+                for (String name : operator.keySet()) {
+                    if (document.containsKey(name)) {
+                        throw new IllegalArgumentException(Sofia.duplicateArrayFilterOperator(filter.getField(), name));
+                    }
+                }
+                document.putAll(operator);
+            } else {
+                combined.put(filter.getField(), operator);
+            }
         }
-        arrayFilters.add(new Document(filter.getField(), filterDoc));
+        arrayFilters.add(combined);
         arrayFilters(arrayFilters);
 
         return this;

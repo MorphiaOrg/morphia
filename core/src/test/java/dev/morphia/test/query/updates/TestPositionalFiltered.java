@@ -1,11 +1,8 @@
 package dev.morphia.test.query.updates;
 
-import java.util.List;
-
 import dev.morphia.UpdateOptions;
 import dev.morphia.test.TemplatedTestBase;
 
-import org.bson.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -42,10 +39,8 @@ public class TestPositionalFiltered extends TemplatedTestBase {
     @Test
     @DisplayName("Update All Array Elements that Match Multiple Conditions")
     public void testUpdateAllArrayElementsThatMatchMultipleConditions() {
-        // arrayFilter(Filter) adds one filter per condition; the server takes one filter per identifier.
-        testUpdate((query) -> query,
-                new UpdateOptions().arrayFilters(List.of(new Document("elem.grade", new Document("$gte", 80))
-                        .append("elem.std", new Document("$gte", 5)))),
+        // Both conditions on elem go in one array filter: the server takes one filter per identifier.
+        testUpdate((query) -> query, new UpdateOptions().arrayFilter(gte("elem.grade", 80), gte("elem.std", 5)),
                 inc("grades.$[elem].std", -1));
     }
 
