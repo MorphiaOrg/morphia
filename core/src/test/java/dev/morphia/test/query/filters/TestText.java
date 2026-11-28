@@ -165,4 +165,26 @@ public class TestText extends TemplatedTestBase {
         testQuery((query) -> query.filter(text("cake")), new FindOptions().projection().project(textScore("score"))
                 .sort(new Document("ignoredName", new Document("$meta", "textScore"))));
     }
+
+    /**
+     * test data: dev/morphia/test/query/filters/text/returnTheRelevanceScore
+     */
+    @Test
+    @DisplayName("Return the Relevance Score")
+    public void testReturnTheRelevanceScore() {
+        testQuery((query) -> query.filter(text("baseball"), gt("runtime", 1000)),
+                new FindOptions().projection().include("title", "year").projection().exclude("_id")
+                        .projection().project(textScore("score")));
+    }
+
+    /**
+     * test data: dev/morphia/test/query/filters/text/returnTop2MatchingDocuments
+     */
+    @Test
+    @DisplayName("Return Top 2 Matching Documents")
+    public void testReturnTop2MatchingDocuments() {
+        testQuery((query) -> query.filter(text("baseball colorado"), gt("runtime", 1000)),
+                new FindOptions().projection().include("title", "year").projection().exclude("_id")
+                        .sort(textScore("score")).limit(2));
+    }
 }
