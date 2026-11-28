@@ -695,6 +695,15 @@
     },
     {
       "page": "query/filters/text",
+      "title": "Combine $text with Other Query and Sort Operations",
+      "blocksSha256": "a4cd571edd31313342762b992d7e7427896472974d9fe0b889b6a45b2c7380c8",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/text",
       "title": "Return Top 2 Matching Documents",
       "blocksSha256": "f549fd506b20f26c46ac21dbdea31e1939ccfa1f9956d1d5054996e713fe4e24",
       "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
