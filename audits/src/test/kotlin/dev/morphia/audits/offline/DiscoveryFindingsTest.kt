@@ -69,13 +69,34 @@ class DiscoveryFindingsTest {
         missingApi: List<MissingApi> = emptyList(),
         auditLog: String? = null,
         extraction: String? = null,
-    ) = DiscoveryFindings.findings(committed, current, missingApi, auditLog, extraction)
+        unsupported: Set<String> = emptySet(),
+    ) =
+        DiscoveryFindings.findings(
+            committed,
+            current,
+            missingApi,
+            auditLog,
+            extraction,
+            unsupported,
+        )
 
     @Test
     fun anExampleNewUpstreamIsFiledOnce() {
         val found = findings(inventory(owned), inventory(owned, added))
         assertEquals(listOf("NEW_EXAMPLE:query/filters/gt/Match Prices"), found.map { it.key })
         assertEquals(emptyList<Any>(), findings(inventory(owned, added), inventory(owned, added)))
+    }
+
+    @Test
+    fun anUnsupportedOperatorsNewExampleIsNotFiled() {
+        assertEquals(
+            emptyList<Any>(),
+            findings(
+                inventory(owned),
+                inventory(owned, added),
+                unsupported = setOf("query/filters/gt"),
+            ),
+        )
     }
 
     @Test

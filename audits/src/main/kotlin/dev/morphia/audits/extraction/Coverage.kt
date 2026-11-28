@@ -81,11 +81,13 @@ object Coverage {
     const val UNTESTED = "audits/catalog/untested-examples.json"
     private const val RESOURCES = "core/src/test/resources/dev/morphia/test"
     private const val SOURCES = "core/src/test/java/dev/morphia/test"
+    /** The category of a scenario kept for an unsupported operator's example. */
+    const val UNSUPPORTED_OPERATOR_SCENARIO = "UNSUPPORTED_OPERATOR_SCENARIO"
 
     /**
-     * The in-scope examples with neither a scenario nor an exclusion, one line each. There is no
-     * baseline: an example the reader can't extract is a failure until it learns it, or a reviewer
-     * excludes the example.
+     * The in-scope examples with neither a scenario nor an exclusion, one line each; an unsupported
+     * operator's examples are out of scope. There is no baseline: an example the reader can't
+     * extract is a failure until it learns it, or a reviewer excludes the example.
      */
     fun missingScenarios(
         repository: Path,
@@ -104,50 +106,85 @@ object Coverage {
                 .filter { it.exclude }
                 .map { Triple(it.page, it.title, it.blocksSha256) }
                 .toSet()
-        return inventory.pages
-            .filter { it.context in Extraction.FAMILIES }
-            .flatMap { page ->
-                val problems =
-                    page.problems.mapIndexed { index, problem ->
-                        val code = problem.substringBefore(':')
-                        // A code the page reports twice keeps the two apart by order.
-                        val ordinal =
-                            page.problems.take(index).count { it.substringBefore(':') == code }
-                        MissingScenario(
-                            "${page.id}#$code" + if (ordinal > 0) "#${ordinal + 1}" else "",
-                            "${page.id}: the reader couldn't read the page: $problem",
-                            page.id,
-                            category = code,
-                            detail = problem.substringAfter(':', "").trim().ifEmpty { null },
-                        )
-                    }
-                problems +
+        // An unsupported operator's examples are out of scope, but a scenario left behind for one
+        // still fails: nothing would ever test it.
+        val retained =
+            inventory.pages
+                .filter { it.id in overrides.unsupportedPages }
+                .flatMap { page ->
                     page.examples
                         .zip(exampleKeys(page))
-                        // An owned example must still have its scenario.
                         .filter { (example, _) ->
-                            example.status != ExampleStatus.OWNED ||
-                                !Files.isRegularFile(
+                            example.status == ExampleStatus.OWNED &&
+                                Files.isRegularFile(
                                     repository.resolve("$RESOURCES/${example.owner}/scenario.json")
                                 )
-                        }
-                        .filter { (example, _) ->
-                            Triple(page.id, example.title, Overrides.identity(example.blocks)) !in
-                                excluded
                         }
                         .map { (example, key) ->
                             MissingScenario(
                                 key,
-                                "${page.id} \"${example.title}\": ${example.status}" +
-                                    (example.detail?.let { " ($it)" } ?: ""),
+                                "${page.id} \"${example.title}\": the operator is unsupported, " +
+                                    "but ${example.owner} is still its scenario",
                                 page.id,
                                 example.title,
-                                category(example),
-                                example.detail,
+                                UNSUPPORTED_OPERATOR_SCENARIO,
+                                example.owner,
                                 example.blocks,
                             )
                         }
-            }
+                }
+        return retained +
+            inventory.pages
+                .filter {
+                    it.context in Extraction.FAMILIES && it.id !in overrides.unsupportedPages
+                }
+                .flatMap { page ->
+                    val problems =
+                        page.problems.mapIndexed { index, problem ->
+                            val code = problem.substringBefore(':')
+                            // A code the page reports twice keeps the two apart by order.
+                            val ordinal =
+                                page.problems.take(index).count { it.substringBefore(':') == code }
+                            MissingScenario(
+                                "${page.id}#$code" + if (ordinal > 0) "#${ordinal + 1}" else "",
+                                "${page.id}: the reader couldn't read the page: $problem",
+                                page.id,
+                                category = code,
+                                detail = problem.substringAfter(':', "").trim().ifEmpty { null },
+                            )
+                        }
+                    problems +
+                        page.examples
+                            .zip(exampleKeys(page))
+                            // An owned example must still have its scenario.
+                            .filter { (example, _) ->
+                                example.status != ExampleStatus.OWNED ||
+                                    !Files.isRegularFile(
+                                        repository.resolve(
+                                            "$RESOURCES/${example.owner}/scenario.json"
+                                        )
+                                    )
+                            }
+                            .filter { (example, _) ->
+                                Triple(
+                                    page.id,
+                                    example.title,
+                                    Overrides.identity(example.blocks),
+                                ) !in excluded
+                            }
+                            .map { (example, key) ->
+                                MissingScenario(
+                                    key,
+                                    "${page.id} \"${example.title}\": ${example.status}" +
+                                        (example.detail?.let { " ($it)" } ?: ""),
+                                    page.id,
+                                    example.title,
+                                    category(example),
+                                    example.detail,
+                                    example.blocks,
+                                )
+                            }
+                }
     }
 
     /**

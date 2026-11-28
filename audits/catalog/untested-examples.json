@@ -23,21 +23,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/deserializeEJSON/deserializeExtendedJsonDocument",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$deserializeEJSON"
-    },
-    {
-      "scenario": "aggregation/expressions/deserializeEJSON/deserializeSpecificFields",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$deserializeEJSON"
-    },
-    {
-      "scenario": "aggregation/expressions/deserializeEJSON/useOnErrorForErrorHandling",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$deserializeEJSON"
-    },
-    {
       "scenario": "aggregation/expressions/filter/accessTheIndexOfEachItemInAnArray",
       "reason": "NOT_WRITTEN"
     },
@@ -89,26 +74,6 @@
     {
       "scenario": "aggregation/expressions/round/roundToTheNearestTen",
       "reason": "NOT_WRITTEN"
-    },
-    {
-      "scenario": "aggregation/expressions/serializeEJSON/canonicalExtendedJsonExample",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$serializeEJSON"
-    },
-    {
-      "scenario": "aggregation/expressions/serializeEJSON/relaxedExtendedJsonExample",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$serializeEJSON"
-    },
-    {
-      "scenario": "aggregation/expressions/serializeEJSON/serializeSpecificFields",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$serializeEJSON"
-    },
-    {
-      "scenario": "aggregation/expressions/serializeEJSON/useOnErrorForErrorHandling",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$serializeEJSON"
     },
     {
       "scenario": "aggregation/expressions/sigmoid/scaleScoresWithASigmoid",

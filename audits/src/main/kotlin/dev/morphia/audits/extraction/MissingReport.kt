@@ -180,6 +180,15 @@ object MissingReport {
                     listOf(DocumentedExamples.REVIEWED),
                     "Record its owner or a distinct name in ${DocumentedExamples.REVIEWED}.",
                 ),
+            Coverage.UNSUPPORTED_OPERATOR_SCENARIO to
+                MissingCategory(
+                    MissingFix.REVIEW,
+                    "The operator is listed in `unsupportedOperators`, but a scenario still owns " +
+                        "the example. The detail is the scenario.",
+                    listOf(Overrides.PATH, "core/src/test/resources/dev/morphia/test"),
+                    "Delete the scenario, its test and its baseline entry, then rerun " +
+                        "extraction; or take the operator out of `unsupportedOperators`.",
+                ),
             "SCENARIO_FILE_MISSING" to
                 MissingCategory(
                     MissingFix.REVIEW,

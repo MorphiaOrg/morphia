@@ -209,7 +209,7 @@ class ShellLiteralsTest {
                 "'1'+2",
                 "x+1",
                 "true?1:2",
-                "function(){return 1}",
+                // A function is code the shell sends (ShellFunctionsTest); calling one never reads.
                 "(()=>1)()",
                 "NumberInt(NumberLong('1'))",
             )

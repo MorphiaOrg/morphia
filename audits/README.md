@@ -145,7 +145,7 @@ Each runs through the exec plugin from the repository root:
 |---|---|
 | `catalog/scenario-plan.json` | The pages and example destinations extraction reads. |
 | `catalog/documented-examples.json` | Every example on the current operator pages, and the scenario that holds it; the source text of every example without one. |
-| `catalog/example-overrides.json` | Reviewed overrides, each keyed by its example's page, title and block digest: exclusions, digest-guarded patches, skips, order and rules. Also the sample datasets an example may query. |
+| `catalog/example-overrides.json` | Reviewed overrides, each keyed by its example's page, title and block digest: exclusions, digest-guarded patches, skips, order and rules. Also the sample datasets an example may query, and `unsupportedOperators`: operator pages Morphia doesn't mean to support, each with a reason, whose examples get no scenario and which aren't reported as missing API or new examples. |
 | `catalog/publication-policy.json` | The labels each finding type's issues get. |
 | `catalog/untested-examples.json` | The reviewed baseline of scenarios with no test, each with a reason: `NOT_WRITTEN`, `NO_MORPHIA_API` (with the `operator`, and `option` for an option gap) or `OUT_OF_SCOPE`. |
 | `catalog/example-names.json` | The 93 reviewed names for examples whose page title is generic (`main`) or shared. |

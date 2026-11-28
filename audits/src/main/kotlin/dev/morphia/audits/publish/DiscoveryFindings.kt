@@ -44,9 +44,10 @@ object DiscoveryFindings {
         missingApi: List<MissingApi>,
         auditLog: String?,
         extraction: String? = null,
+        unsupported: Set<String> = emptySet(),
     ): List<Finding> =
         (missingApi.map { api(current, it) } +
-                newExamples(committed, current) +
+                newExamples(committed, current, unsupported) +
                 failing(current, auditLog) +
                 overrides(current, extraction))
             .sortedBy { it.key }
@@ -67,12 +68,16 @@ object DiscoveryFindings {
 
     /**
      * Every example the committed inventory doesn't have, including one extraction just wrote a
-     * scenario for: it still needs its test.
+     * scenario for: it still needs its test. An unsupported operator's examples are never filed.
      */
-    private fun newExamples(committed: ExampleInventory, current: ExampleInventory): List<Finding> {
+    private fun newExamples(
+        committed: ExampleInventory,
+        current: ExampleInventory,
+        unsupported: Set<String>,
+    ): List<Finding> {
         val known = committed.pages.flatMap(Coverage::exampleKeys).toSet()
         return current.pages
-            .filter { it.context in Extraction.FAMILIES }
+            .filter { it.context in Extraction.FAMILIES && it.id !in unsupported }
             .flatMap { page ->
                 page.examples
                     .zip(Coverage.exampleKeys(page))

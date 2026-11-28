@@ -1230,10 +1230,10 @@
         "sha256" : "ba13ad8265865828f9b0ec820cd31ca2c3c7e088e859f608285d68be933039d6",
         "text" : "[\n  {\n    _id: 'G',\n    avgRating: 6.628092243186578\n  },\n  {\n    _id: 'PG',\n    avgRating: 6.43525917926564\n  },\n  {\n    _id: 'PG-13',\n    avgRating: 6.404911676001717\n  },\n  {\n    _id: 'R',\n    avgRating: 6.456657633242984\n  }\n]\n"
       } ],
-      "detail" : "UNSUPPORTED_AST",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "useAccumulatorToImplementTheAvgOperator",
+      "detail" : null,
+      "owner" : "aggregation/expressions/accumulator/useAccumulatorToImplementTheAvgOperator",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Use $accumulator to Implement the $avg Operator"
     }, {
       "blocks" : [ {
@@ -1260,10 +1260,10 @@
         "sha256" : "f057b1301c6a11cbbc9e9559d7e8b5e7b80249f6a3f271735367c800bab660af",
         "text" : "[\n  {\n    _id: {\n      rated: 'G'\n    },\n    movies: [\n      'Modern Times'\n    ]\n  },\n  {\n    _id: {\n      rated: 'PG'\n    },\n    movies: [\n      'Life'\n    ]\n  },\n  {\n    _id: {\n      rated: 'PG-13'\n    },\n    movies: [\n      'A Brave Heart: The Lizzie Velasquez Story',\n      'The Dark Knight',\n      'The Lord of the Rings: The Return of the King'\n    ]\n  },\n  {\n    _id: {\n      rated: 'R'\n    },\n    movies: [\n      'The Shawshank Redemption'\n    ]\n  }\n]\n"
       } ],
-      "detail" : "UNSUPPORTED_AST",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "useInitArgsToVaryTheInitialStateByGroup",
+      "detail" : null,
+      "owner" : "aggregation/expressions/accumulator/useInitArgsToVaryTheInitialStateByGroup",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Use initArgs to Vary the Initial State by Group"
     } ],
     "includes" : [ {
@@ -3394,9 +3394,9 @@
         "text" : "{\n  _id: ObjectId(\"573a1398f29313caabcea974\"),\n  title: \"Inception\",\n  deserialized: {\n    _id: ObjectId(\"573a1398f29313caabcea974\"),\n    title: \"Inception\",\n    year: 2010,\n    runtime: 148,\n    released: ISODate(\"2010-07-16T00:00:00.000Z\"),\n    cast: [\n      \"Leonardo DiCaprio\",\n      \"Joseph Gordon-Levitt\",\n      \"Ellen Page\",\n      \"Tom Hardy\"\n    ],\n    genres: [ \"Action\", \"Sci-Fi\", \"Thriller\" ],\n    directors: [ \"Christopher Nolan\" ]\n  }\n}"
       } ],
       "detail" : null,
-      "owner" : "aggregation/expressions/deserializeEJSON/deserializeExtendedJsonDocument",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "deserializeExtendedJsonDocument",
       "title" : "Deserialize Extended JSON Document"
     }, {
       "blocks" : [ {
@@ -3424,9 +3424,9 @@
         "text" : "{\n  _id: ObjectId(\"573a1398f29313caabcea974\"),\n  title: \"Inception\",\n  metadata: {\n    releaseDate: ISODate(\"2010-07-16T00:00:00.000Z\"),\n    runtime: 148,\n    rating: 8.8\n  }\n}"
       } ],
       "detail" : null,
-      "owner" : "aggregation/expressions/deserializeEJSON/deserializeSpecificFields",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "deserializeSpecificFields",
       "title" : "Deserialize Specific Fields"
     }, {
       "blocks" : [ {
@@ -3435,9 +3435,9 @@
         "text" : "db.data.aggregate([\n  {\n    $project: {\n      result: {\n        $deserializeEJSON: {\n          input: \"$ejsonField\",\n          onError: { error: \"Invalid EJSON format\" }\n        }\n      }\n    }\n  }\n])"
       } ],
       "detail" : null,
-      "owner" : "aggregation/expressions/deserializeEJSON/useOnErrorForErrorHandling",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "useOnErrorForErrorHandling",
       "title" : "Use onError for Error Handling"
     } ],
     "includes" : [ ],
@@ -3997,18 +3997,57 @@
   }, {
     "context" : "aggregation/expressions",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "example1UsageExample",
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "ec77fc93769aec890333efbd0246e80a32c16f66788c8bc898a241885efd8d76",
+        "text" : "db.players.insertMany([\n   { _id: 1, name: \"Miss Cheevous\",  scores: [ 10, 5, 10 ] },\n   { _id: 2, name: \"Miss Ann Thrope\", scores: [ 10, 10, 10 ] },\n   { _id: 3, name: \"Mrs. Eppie Delta \", scores: [ 9, 8, 8 ] }\n])"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "6132b30e760a0d61c45061c202cee481ad3076e746f557aa74a7c35976d7c34f",
+        "text" : "db.players.aggregate( [\n   { $addFields:\n      {\n        isFound:\n            { $function:\n               {\n                  body: function(name) {\n                     return hex_md5(name) == \"15b0a220baa16331e8d80e15367677ad\"\n                  },\n                  args: [ \"$name\" ],\n                  lang: \"js\"\n               }\n            },\n         message:\n            { $function:\n               {\n                  body: function(name, scores) {\n                     let total = Array.sum(scores);\n                     return `Hello ${name}.  Your total score is ${total}.`\n                  },\n                  args: [ \"$name\", \"$scores\"],\n                  lang: \"js\"\n               }\n            }\n       }\n    }\n] )"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "9bffe694ed9d8ac47800b029a6044353c1dff89c99fb37e18287e6776ba4c50d",
+        "text" : "{ \"_id\" : 1, \"name\" : \"Miss Cheevous\", \"scores\" : [ 10, 5, 10 ], \"isFound\" : false, \"message\" : \"Hello Miss Cheevous.  Your total score is 25.\" }\n{ \"_id\" : 2, \"name\" : \"Miss Ann Thrope\", \"scores\" : [ 10, 10, 10 ], \"isFound\" : true, \"message\" : \"Hello Miss Ann Thrope.  Your total score is 30.\" }\n{ \"_id\" : 3, \"name\" : \"Mrs. Eppie Delta \", \"scores\" : [ 9, 8, 8 ], \"isFound\" : false, \"message\" : \"Hello Mrs. Eppie Delta .  Your total score is 25.\" }"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/function/example1UsageExample",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Example 1: Usage Example"
     }, {
-      "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "ec77fc93769aec890333efbd0246e80a32c16f66788c8bc898a241885efd8d76",
+        "text" : "db.players.insertMany([\n   { _id: 1, name: \"Miss Cheevous\",  scores: [ 10, 5, 10 ] },\n   { _id: 2, name: \"Miss Ann Thrope\", scores: [ 10, 10, 10 ] },\n   { _id: 3, name: \"Mrs. Eppie Delta \", scores: [ 9, 8, 8 ] }\n])"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "d066439a61c89cd5b16d3da3760f06b96328b2c22a31330bdf2313c862e0a452",
+        "text" : "db.players.find( { $where: function() {\n   return (hex_md5(this.name) == \"15b0a220baa16331e8d80e15367677ad\")\n} } );"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "f2f34f37f8c7468a569d77a62ddefe35854d0b9c5115f1ada01c9ca219470a2c",
+        "text" : "{ \"_id\" : 2, \"name\" : \"Miss Ann Thrope\", \"scores\" : [ 10, 10, 10 ] }"
+      } ],
+      "detail" : "the page has several examples titled \"Example 2: Alternative to $where\"",
       "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "example2AlternativeToWhere",
+      "status" : "AMBIGUOUS",
+      "stem" : null,
+      "title" : "Example 2: Alternative to $where"
+    }, {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "ec77fc93769aec890333efbd0246e80a32c16f66788c8bc898a241885efd8d76",
+        "text" : "db.players.insertMany([\n   { _id: 1, name: \"Miss Cheevous\",  scores: [ 10, 5, 10 ] },\n   { _id: 2, name: \"Miss Ann Thrope\", scores: [ 10, 10, 10 ] },\n   { _id: 3, name: \"Mrs. Eppie Delta \", scores: [ 9, 8, 8 ] }\n])"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "3da9bbd2ae34ab2e6d693f6ada2d4939d919052289842cdc8da3ec33cc0e304f",
+        "text" : "db.players.find( {$expr: { $function: {\n      body: function(name) { return hex_md5(name) == \"15b0a220baa16331e8d80e15367677ad\"; },\n      args: [ \"$name\" ],\n      lang: \"js\"\n} } } )"
+      } ],
+      "detail" : "the page has several examples titled \"Example 2: Alternative to $where\"",
+      "owner" : null,
+      "status" : "AMBIGUOUS",
+      "stem" : null,
       "title" : "Example 2: Alternative to $where"
     } ],
     "includes" : [ ],
@@ -7231,9 +7270,9 @@
         "text" : "{\n  _id: ObjectId(\"573a1398f29313caabcea974\"),\n  ejson: {\n    _id: { $oid: \"573a1398f29313caabcea974\" },\n    title: \"Inception\",\n    year: { $numberInt: \"2010\" },\n    runtime: { $numberInt: \"148\" },\n    released: { $date: { $numberLong: \"1279238400000\" } },\n    cast: [\n      \"Leonardo DiCaprio\",\n      \"Joseph Gordon-Levitt\",\n      \"Ellen Page\",\n      \"Tom Hardy\"\n    ],\n    genres: [ \"Action\", \"Sci-Fi\", \"Thriller\" ],\n    directors: [ \"Christopher Nolan\" ]\n  }\n}"
       } ],
       "detail" : null,
-      "owner" : "aggregation/expressions/serializeEJSON/canonicalExtendedJsonExample",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "canonicalExtendedJsonExample",
       "title" : "Canonical Extended JSON Example"
     }, {
       "blocks" : [ {
@@ -7246,9 +7285,9 @@
         "text" : "{\n  _id: ObjectId(\"573a1398f29313caabcea974\"),\n  ejson: {\n    _id: { $oid: \"573a1398f29313caabcea974\" },\n    title: \"Inception\",\n    year: 2010,\n    runtime: 148,\n    released: { $date: \"2010-07-16T00:00:00.000Z\" },\n    cast: [\n      \"Leonardo DiCaprio\",\n      \"Joseph Gordon-Levitt\",\n      \"Ellen Page\",\n      \"Tom Hardy\"\n    ],\n    genres: [ \"Action\", \"Sci-Fi\", \"Thriller\" ],\n    directors: [ \"Christopher Nolan\" ]\n  }\n}"
       } ],
       "detail" : null,
-      "owner" : "aggregation/expressions/serializeEJSON/relaxedExtendedJsonExample",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "relaxedExtendedJsonExample",
       "title" : "Relaxed Extended JSON Example"
     }, {
       "blocks" : [ {
@@ -7276,9 +7315,9 @@
         "text" : "[\n  {\n    _id: '573a13c5f29313caabd6ee61',\n    title: 'Inception',\n    metadataEJSON: {\n      releaseDate: { '$date': '2010-07-16T00:00:00.000Z' },\n      runtime: 148,\n      imdbRating: 8.8\n    }\n  }\n]"
       } ],
       "detail" : null,
-      "owner" : "aggregation/expressions/serializeEJSON/serializeSpecificFields",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "serializeSpecificFields",
       "title" : "Serialize Specific Fields"
     }, {
       "blocks" : [ {
@@ -7287,9 +7326,9 @@
         "text" : "db.movies.aggregate([\n  {\n    $project: {\n      title: 1,\n      ejson: {\n        $serializeEJSON: {\n          input: \"$customField\",\n          onError: { error: \"Serialization failed\" }\n        }\n      }\n    }\n  }\n])"
       } ],
       "detail" : null,
-      "owner" : "aggregation/expressions/serializeEJSON/useOnErrorForErrorHandling",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "useOnErrorForErrorHandling",
       "title" : "Use onError for Error Handling"
     } ],
     "includes" : [ ],
@@ -16090,10 +16129,37 @@
   }, {
     "context" : "query/filters",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "8e4313a5735f8f5467c1dae49637854f3ebb2d1140238836b349a78892ae9ce6",
+        "text" : "db.players.insertMany([\n   { _id: 12378, name: \"Steve\", username: \"steveisawesome\", first_login: \"2017-01-01\" },\n   { _id: 2, name: \"Anya\", username: \"anya\", first_login: \"2001-02-02\" }\n])"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "b4b537346b5dd11acdbb3622b997234decffeee80ba5d59eeff9f10b7ebd3edd",
+        "text" : "db.players.find( { $where: function() {\n   return (hex_md5(this.name) == \"9b53e667f30cd329dca1ec9e6a83e994\")\n} } );"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "e8a3db447df362f98f158fd7bb05378bb80cbe21b60ea364a91d09a2860321a7",
+        "text" : "{\n   \"_id\" : 2,\n   \"name\" : \"Anya\",\n   \"username\" : \"anya\",\n   \"first_login\" : \"2001-02-02\"\n}"
+      } ],
+      "detail" : "the page has several examples titled \"main\"",
       "owner" : null,
-      "status" : "UNSUPPORTED",
+      "status" : "AMBIGUOUS",
+      "stem" : null,
+      "title" : "main"
+    }, {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "8e4313a5735f8f5467c1dae49637854f3ebb2d1140238836b349a78892ae9ce6",
+        "text" : "db.players.insertMany([\n   { _id: 12378, name: \"Steve\", username: \"steveisawesome\", first_login: \"2017-01-01\" },\n   { _id: 2, name: \"Anya\", username: \"anya\", first_login: \"2001-02-02\" }\n])"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "24e2ba9cdc2c0c46b072d7b9aa5720dc55f454d89a16ae9603f6ec2cc373d586",
+        "text" : "db.players.find( {$expr: { $function: {\n      body: function(name) { return hex_md5(name) == \"9b53e667f30cd329dca1ec9e6a83e994\"; },\n      args: [ \"$name\" ],\n      lang: \"js\"\n} } } )"
+      } ],
+      "detail" : "the page has several examples titled \"main\"",
+      "owner" : null,
+      "status" : "AMBIGUOUS",
       "stem" : null,
       "title" : "main"
     } ],
@@ -17557,11 +17623,11 @@
   } ],
   "sourceRepository" : "mongodb/docs",
   "summary" : {
-    "examples.ambiguous" : 0,
-    "examples.owned" : 565,
+    "examples.ambiguous" : 4,
+    "examples.owned" : 561,
     "examples.unnamed" : 6,
-    "examples.unowned" : 34,
-    "examples.unsupported" : 86,
+    "examples.unowned" : 41,
+    "examples.unsupported" : 81,
     "pages" : 290,
     "pages.skipped" : 10,
     "reviews.stale" : 0

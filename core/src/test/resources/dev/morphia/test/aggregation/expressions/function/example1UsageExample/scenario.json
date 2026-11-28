@@ -1,0 +1,270 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/function/example1UsageExample",
+  "title": "Example 1: Usage Example",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/function.txt",
+    "blob": "e733da17d7237a837059b9ed2c0bdf80fec7ca28"
+  },
+  "dataset": null,
+  "collections": {
+    "players": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "Miss Cheevous",
+        "scores": [
+          {
+            "$numberInt": "10"
+          },
+          {
+            "$numberInt": "5"
+          },
+          {
+            "$numberInt": "10"
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "Miss Ann Thrope",
+        "scores": [
+          {
+            "$numberInt": "10"
+          },
+          {
+            "$numberInt": "10"
+          },
+          {
+            "$numberInt": "10"
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "Mrs. Eppie Delta ",
+        "scores": [
+          {
+            "$numberInt": "9"
+          },
+          {
+            "$numberInt": "8"
+          },
+          {
+            "$numberInt": "8"
+          }
+        ]
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "players",
+    "pipeline": [
+      {
+        "$addFields": {
+          "isFound": {
+            "$function": {
+              "body": "function(name) {\n                     return hex_md5(name) == \"15b0a220baa16331e8d80e15367677ad\"\n                  }",
+              "args": [
+                "$name"
+              ],
+              "lang": "js"
+            }
+          },
+          "message": {
+            "$function": {
+              "body": "function(name, scores) {\n                     let total = Array.sum(scores);\n                     return `Hello ${name}.  Your total score is ${total}.`\n                  }",
+              "args": [
+                "$name",
+                "$scores"
+              ],
+              "lang": "js"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "name",
+            "value": {
+              "text": "Miss Cheevous"
+            }
+          },
+          {
+            "name": "scores",
+            "value": {
+              "array": [
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "5"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "isFound",
+            "value": {
+              "exact": false
+            }
+          },
+          {
+            "name": "message",
+            "value": {
+              "text": "Hello Miss Cheevous.  Your total score is 25."
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          },
+          {
+            "name": "name",
+            "value": {
+              "text": "Miss Ann Thrope"
+            }
+          },
+          {
+            "name": "scores",
+            "value": {
+              "array": [
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "isFound",
+            "value": {
+              "exact": true
+            }
+          },
+          {
+            "name": "message",
+            "value": {
+              "text": "Hello Miss Ann Thrope.  Your total score is 30."
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "3"
+              }
+            }
+          },
+          {
+            "name": "name",
+            "value": {
+              "text": "Mrs. Eppie Delta "
+            }
+          },
+          {
+            "name": "scores",
+            "value": {
+              "array": [
+                {
+                  "whole": {
+                    "$numberInt": "9"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "8"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "isFound",
+            "value": {
+              "exact": false
+            }
+          },
+          {
+            "name": "message",
+            "value": {
+              "text": "Hello Mrs. Eppie Delta .  Your total score is 25."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

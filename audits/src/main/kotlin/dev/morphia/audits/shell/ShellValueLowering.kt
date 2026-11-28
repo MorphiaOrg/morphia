@@ -345,6 +345,23 @@ internal class ShellValueLowering(
                     )
                 )
             }
+            // A function (`$accumulator`'s and `$function`'s bodies) is its source text, as a
+            // string for the driver to pass along. A printed result is never one.
+            is FunctionNode ->
+                if (use == ShellValueUse.EXPECTED)
+                    unsupported(node, "UNSUPPORTED_AST", "A printed result is never a function")
+                else
+                    factory.text(
+                        string(
+                            span(node)?.let { source.substring(it.start, it.end) }
+                                ?: unsupported(
+                                    node,
+                                    "FUNCTION_SOURCE",
+                                    "Function has no source span",
+                                ),
+                            node,
+                        )
+                    )
             // Pages spell durations as arithmetic, `3*24*60*60000`; the shell sends the number.
             // Printed results are what the server returned, never a computation.
             is InfixExpression ->
