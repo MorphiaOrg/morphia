@@ -59,15 +59,21 @@ object ApiCoverage {
 
     /**
      * The documented operators of the families with no tagged factory, each with the untested
-     * scenarios that wait for it.
+     * scenarios that wait for it. The [unsupported] operators' pages are left out: Morphia doesn't
+     * mean to support them.
      */
     fun missing(
         inventory: ExampleInventory,
         tags: Map<String, Set<String>>,
         baseline: UntestedExamples,
+        unsupported: Set<String> = emptySet(),
     ): List<MissingApi> =
         inventory.operators
-            .filter { it.context in Extraction.FAMILIES && it.token !in tags[it.context].orEmpty() }
+            .filter {
+                it.context in Extraction.FAMILIES &&
+                    it.page !in unsupported &&
+                    it.token !in tags[it.context].orEmpty()
+            }
             .groupBy { it.context to it.token }
             .map { (key, pages) ->
                 MissingApi(

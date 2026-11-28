@@ -44,6 +44,21 @@ object Extraction {
         val pages =
             inventory.pages.map { page ->
                 if (page.context !in FAMILIES) return@map page
+                // An unsupported operator's examples get no scenario, and keep none.
+                if (page.id in overrides.unsupportedPages) {
+                    page.examples
+                        .zip(Coverage.exampleKeys(page))
+                        .filter { (example, _) -> example.status == ExampleStatus.OWNED }
+                        .forEach { (example, key) ->
+                            failures +=
+                                ExtractionFailure(
+                                    page.id,
+                                    key.removePrefix("${page.id}/"),
+                                    "the operator is unsupported: remove its scenario, ${example.owner}",
+                                )
+                        }
+                    return@map page
+                }
                 page.copy(
                     examples =
                         page.examples.zip(Coverage.exampleKeys(page)).map examples@{ (example, key)
@@ -163,6 +178,10 @@ object Extraction {
             failures +=
                 ExtractionFailure(it.page, it.title, "the override matches no example on the page")
         }
+        val documented = inventory.pages.map { it.id }.toSet() + inventory.operators.map { it.page }
+        (overrides.unsupportedPages - documented).forEach {
+            failures += ExtractionFailure(it, "", "the unsupported operator has no page")
+        }
         val examples = pages.flatMap { it.examples }
         return ExtractionResult(
             written,
@@ -206,7 +225,7 @@ object Extraction {
         val written = sortedMapOf<String, String>()
         val failures = mutableListOf<ExtractionFailure>()
         current.pages
-            .filter { it.context in FAMILIES }
+            .filter { it.context in FAMILIES && it.id !in overrides.unsupportedPages }
             .forEach { page ->
                 page.examples.zip(Coverage.exampleKeys(page)).forEach { (example, key) ->
                     val owner = example.owner

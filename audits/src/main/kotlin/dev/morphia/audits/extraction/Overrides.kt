@@ -56,14 +56,28 @@ data class ExampleOverride(
 data class ScenarioPatch(val pointer: String, val fromSha256: String, val value: JsonNode)
 
 /**
- * `audits/catalog/example-overrides.json`: every reviewed override, and the sample datasets an
- * example may query instead of seeding its own data, by collection name.
+ * An operator Morphia doesn't mean to support, by its [page] (`<context>/<operator>`), with the
+ * [reason] a reviewer can check. Its page's examples get no scenario and need no exclusion, its new
+ * examples aren't filed, and it isn't reported as missing API.
+ */
+data class UnsupportedOperator(val page: String, val reason: String)
+
+/**
+ * `audits/catalog/example-overrides.json`: every reviewed override, the operators Morphia doesn't
+ * mean to support, and the sample datasets an example may query instead of seeding its own data, by
+ * collection name.
  */
 data class ExampleOverrides(
     val schemaVersion: Int = 1,
     val sampleDatasets: Map<String, String> = emptyMap(),
+    @get:JsonInclude(JsonInclude.Include.NON_EMPTY)
+    val unsupportedOperators: List<UnsupportedOperator> = emptyList(),
     val overrides: List<ExampleOverride> = emptyList(),
-)
+) {
+    /** The pages of [unsupportedOperators]. */
+    val unsupportedPages: Set<String>
+        get() = unsupportedOperators.map { it.page }.toSet()
+}
 
 object Overrides {
     const val PATH = "audits/catalog/example-overrides.json"
@@ -99,10 +113,29 @@ object Overrides {
 
     /**
      * The problems with [overrides] on their own: a duplicate identity, a missing reason, an
-     * exclusion that also edits, or an unknown skip, order or rule.
+     * exclusion that also edits, an unknown skip, order or rule, or an override of an unsupported
+     * operator's example.
      */
     fun problems(overrides: ExampleOverrides): List<String> {
         val problems = mutableListOf<String>()
+        overrides.unsupportedOperators
+            .groupingBy { it.page }
+            .eachCount()
+            .filterValues { it > 1 }
+            .keys
+            .forEach { problems += "$it is unsupported more than once" }
+        overrides.unsupportedOperators.forEach { operator ->
+            if (operator.reason.isBlank())
+                problems += "${operator.page} is unsupported without a reason"
+            if (Extraction.FAMILIES.none { operator.page.startsWith("$it/") })
+                problems += "${operator.page} is not an operator page of a covered family"
+        }
+        overrides.overrides
+            .filter { it.page in overrides.unsupportedPages }
+            .forEach {
+                problems +=
+                    "${it.label} is an unsupported operator's example, so it has no override"
+            }
         overrides.overrides
             .groupingBy { Triple(it.page, it.title, it.blocksSha256) }
             .eachCount()

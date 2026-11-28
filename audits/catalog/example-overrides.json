@@ -3,6 +3,16 @@
   "sampleDatasets": {
     "movies": "sample_mflix"
   },
+  "unsupportedOperators": [
+    {
+      "page": "aggregation/expressions/deserializeEJSON",
+      "reason": "Morphia doesn't support $deserializeEJSON: its examples are out of scope for the audit, and it isn't reported as missing API."
+    },
+    {
+      "page": "aggregation/expressions/serializeEJSON",
+      "reason": "Morphia doesn't support $serializeEJSON: its examples are out of scope for the audit, and it isn't reported as missing API."
+    }
+  ],
   "overrides": [
     {
       "page": "aggregation/expressions/binarySize",
@@ -44,13 +54,6 @@
       "title": "Filter by Relative Dates",
       "blocksSha256": "a4e05e2a78f349ca13f4b50c0ee18dbcacf1ab3fb7d365d0fa284457bba8455b",
       "reason": "The pipeline keeps logouts within a week of $$NOW, so its result depends on the day it runs; the page's 2021 logouts are never within a week of today, and the server returns nothing. Serialization passes.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/expressions/deserializeEJSON",
-      "title": "Parse JSON String and Deserialize",
-      "blocksSha256": "b997ad4af7c13c360e314a9641741864f9567b1f310a019b70c8803431eeea73",
-      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit.",
       "exclude": true
     },
     {

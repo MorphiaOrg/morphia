@@ -8,6 +8,7 @@ import dev.morphia.audits.extraction.Overrides
 import dev.morphia.audits.extraction.ScenarioPatch
 import dev.morphia.audits.extraction.ScenarioWriter
 import dev.morphia.audits.extraction.SourceBlock
+import dev.morphia.audits.extraction.UnsupportedOperator
 import org.bson.BsonDocument
 import org.bson.BsonInt64
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -136,5 +137,28 @@ class OverridesTest {
         assertEquals("maxNArrayElement", ScenarioWriter.folder("maxN-array-element"))
         assertEquals("positionalAll", ScenarioWriter.folder("positional-all"))
         assertEquals("abs", ScenarioWriter.folder("abs"))
+    }
+
+    @Test
+    fun anUnsupportedOperatorNeedsAReasonAndACoveredPageAndNoExampleOverrides() {
+        val overrides =
+            ExampleOverrides(
+                unsupportedOperators =
+                    listOf(
+                        UnsupportedOperator("aggregation/expressions/abs", "unsupported"),
+                        UnsupportedOperator("aggregation/expressions/abs", " "),
+                        UnsupportedOperator("aggregation/variables/now", "unsupported"),
+                    ),
+                overrides = listOf(override()),
+            )
+        assertEquals(
+            listOf(
+                "aggregation/expressions/abs is unsupported more than once",
+                "aggregation/expressions/abs is unsupported without a reason",
+                "aggregation/variables/now is not an operator page of a covered family",
+                "aggregation/expressions/abs \"main\" is an unsupported operator's example, so it has no override",
+            ),
+            Overrides.problems(overrides),
+        )
     }
 }

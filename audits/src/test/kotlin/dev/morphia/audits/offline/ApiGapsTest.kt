@@ -4,6 +4,7 @@ import dev.morphia.audits.extraction.ApiCoverage
 import dev.morphia.audits.extraction.Coverage
 import dev.morphia.audits.extraction.DocumentedOperator
 import dev.morphia.audits.extraction.ExampleInventory
+import dev.morphia.audits.extraction.MissingApi
 import dev.morphia.audits.extraction.UntestedExample
 import dev.morphia.audits.extraction.UntestedExamples
 import dev.morphia.audits.extraction.UntestedReason
@@ -83,6 +84,16 @@ class ApiGapsTest {
             )
         assertEquals(listOf("\$sigmoid"), missing.map { it.operator })
         assertEquals(listOf(gap.scenario), missing.single().blocks)
+        // An operator Morphia doesn't mean to support isn't missing.
+        assertEquals(
+            emptyList<MissingApi>(),
+            ApiCoverage.missing(
+                inventory,
+                mapOf("aggregation/expressions" to setOf("\$abs")),
+                UntestedExamples(examples = listOf(gap)),
+                setOf("aggregation/expressions/sigmoid"),
+            ),
+        )
     }
 
     @Test

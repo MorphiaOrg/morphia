@@ -5,6 +5,7 @@ import dev.morphia.audits.extraction.BlockRole
 import dev.morphia.audits.extraction.Coverage
 import dev.morphia.audits.extraction.Documented
 import dev.morphia.audits.extraction.DocumentedExample
+import dev.morphia.audits.extraction.DocumentedOperator
 import dev.morphia.audits.extraction.DocumentedPage
 import dev.morphia.audits.extraction.ExampleInventory
 import dev.morphia.audits.extraction.ExampleOverride
@@ -17,6 +18,7 @@ import dev.morphia.audits.extraction.MissingReport
 import dev.morphia.audits.extraction.Overrides
 import dev.morphia.audits.extraction.ScenarioPatch
 import dev.morphia.audits.extraction.SourceBlock
+import dev.morphia.audits.extraction.UnsupportedOperator
 import java.nio.file.Files
 import java.nio.file.Path
 import org.bson.BsonDocument
@@ -468,5 +470,115 @@ class ExtractionTest {
         assertTrue(markdown.startsWith("# Missing scenarios: 4"), markdown)
         assertTrue(markdown.contains("### `query/filters/gt/Unread`"), markdown)
         assertTrue(markdown.contains(blocks[1].text), markdown)
+    }
+
+    private val unsupported =
+        ExampleOverrides(
+            unsupportedOperators =
+                listOf(UnsupportedOperator("query/filters/gt", "Morphia doesn't support it"))
+        )
+
+    @Test
+    fun anUnsupportedOperatorsExamplesGetNoScenarioAndAreNotMissing() {
+        val result = Extraction.extract(repository, inventory(), unsupported)
+        assertEquals(emptyList<Any>(), result.failures)
+        assertEquals(emptyMap<String, String>(), result.written)
+        val unreadable =
+            inventory().pages[0].copy(problems = listOf("MISSING_SECTION: no examples section"))
+        assertEquals(
+            emptyList<String>(),
+            Coverage.missingScenarios(
+                repository,
+                inventory().copy(pages = listOf(unreadable)),
+                unsupported,
+            ),
+        )
+    }
+
+    @Test
+    fun anUnsupportedOperatorKeepsNoScenario() {
+        val page = inventory().pages[0]
+        val owned =
+            page.examples[0].copy(
+                status = ExampleStatus.OWNED,
+                owner = "query/filters/gt/matchGreaterQuantities",
+            )
+        val result =
+            Extraction.extract(
+                repository,
+                inventory().copy(pages = listOf(page.copy(examples = listOf(owned)))),
+                unsupported,
+            )
+        assertEquals(
+            listOf(
+                "the operator is unsupported: remove its scenario, query/filters/gt/matchGreaterQuantities"
+            ),
+            result.failures.map { it.detail },
+        )
+    }
+
+    @Test
+    fun anUnsupportedOperatorWithNoPageIsStale() {
+        val result =
+            Extraction.extract(
+                repository,
+                inventory(),
+                ExampleOverrides(
+                    unsupportedOperators =
+                        listOf(
+                            UnsupportedOperator("query/filters/lt", "Morphia doesn't support it")
+                        )
+                ),
+            )
+        assertEquals(
+            listOf("query/filters/lt" to "the unsupported operator has no page"),
+            result.failures.map { it.page to it.detail },
+        )
+        // An operator the inventory documents without examples is still a page.
+        val documented =
+            inventory()
+                .copy(
+                    operators =
+                        listOf(DocumentedOperator("query/filters", "\$lt", "query/filters/lt"))
+                )
+        assertEquals(
+            emptyList<Any>(),
+            Extraction.extract(
+                    repository,
+                    documented,
+                    ExampleOverrides(
+                        unsupportedOperators =
+                            listOf(
+                                UnsupportedOperator(
+                                    "query/filters/lt",
+                                    "Morphia doesn't support it",
+                                )
+                            )
+                    ),
+                )
+                .failures,
+        )
+    }
+
+    @Test
+    fun anUnsupportedOperatorsLeftoverScenarioFailsCoverage() {
+        val page = inventory().pages[0]
+        val owned =
+            page.examples[0].copy(
+                status = ExampleStatus.OWNED,
+                owner = "query/filters/gt/matchGreaterQuantities",
+            )
+        val inventory = inventory().copy(pages = listOf(page.copy(examples = listOf(owned))))
+        // Only a scenario still on disk is left behind.
+        assertEquals(
+            emptyList<String>(),
+            Coverage.missingScenarios(repository, inventory, unsupported),
+        )
+        Files.createDirectories(repository.resolve(path).parent)
+        Files.writeString(repository.resolve(path), "{}")
+        assertEquals(
+            listOf(Coverage.UNSUPPORTED_OPERATOR_SCENARIO),
+            Coverage.missing(repository, inventory, unsupported).map { it.category },
+        )
     }
 }

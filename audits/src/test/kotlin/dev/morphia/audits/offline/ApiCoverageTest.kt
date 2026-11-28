@@ -4,6 +4,7 @@ import dev.morphia.audits.coverage.AuditJson
 import dev.morphia.audits.extraction.ApiCoverage
 import dev.morphia.audits.extraction.Coverage
 import dev.morphia.audits.extraction.DocumentedExamples
+import dev.morphia.audits.extraction.Overrides
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -22,6 +23,8 @@ class ApiCoverageTest {
 
     private val tags = ApiCoverage.tags(root)
     private val baseline = AuditJson.untested(Files.readString(root.resolve(Coverage.UNTESTED)))
+    private val unsupported =
+        AuditJson.overrides(Files.readString(root.resolve(Overrides.PATH))).unsupportedPages
 
     @Test
     fun theTagsAreRead() {
@@ -44,7 +47,7 @@ class ApiCoverageTest {
         val inventory =
             AuditJson.exampleInventory(Files.readString(root.resolve(DocumentedExamples.PATH)))
         assertTrue(inventory.operators.isNotEmpty(), "the inventory records no operators")
-        val missing = ApiCoverage.missing(inventory, tags, baseline)
+        val missing = ApiCoverage.missing(inventory, tags, baseline, unsupported)
         val report = root.resolve("audits/target/missing-api.json")
         Files.createDirectories(report.parent)
         Files.writeString(report, AuditJson.write(missing) + "\n")

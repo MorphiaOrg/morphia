@@ -35,9 +35,15 @@ fun main(args: Array<String>) {
                 DiscoveryFindings.findings(
                     AuditJson.exampleInventory(read(Path.of(args[2]))),
                     current,
-                    ApiCoverage.missing(current, ApiCoverage.tags(tree), baseline),
+                    ApiCoverage.missing(
+                        current,
+                        ApiCoverage.tags(tree),
+                        baseline,
+                        overrides.unsupportedPages,
+                    ),
                     args[3].takeIf { it != "-" }?.let { read(Path.of(it)) },
                     args[4].takeIf { it != "-" }?.let { read(Path.of(it)) },
+                    overrides.unsupportedPages,
                 )
             println(
                 AuditJson.write(
