@@ -596,7 +596,8 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
-     * Sets to the sort to use
+     * Sorts by the metadata and adds it to the projection under the same name. To sort by metadata without projecting
+     * it, or beside other keys in a given order, use {@link Sort#meta(Meta)} with {@link #sort(Sort...)}.
      *
      * @param meta the meta data to sort by
      * @return this
@@ -650,7 +651,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
         projection().project(meta);
         sort(meta.toDatabase());
         for (Sort sort : sorts) {
-            this.sort.append(sort.getField(), sort.getOrder());
+            this.sort.append(sort.getField(), sort.getValue());
         }
 
         return this;
@@ -665,7 +666,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     public FindOptions sort(Sort... sorts) {
         this.sort = new Document();
         for (Sort sort : sorts) {
-            this.sort.append(sort.getField(), sort.getOrder());
+            this.sort.append(sort.getField(), sort.getValue());
         }
         return this;
     }

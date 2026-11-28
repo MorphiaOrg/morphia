@@ -1,13 +1,14 @@
 package dev.morphia.test.query.filters;
 
 import dev.morphia.query.FindOptions;
+import dev.morphia.query.Sort;
 import dev.morphia.test.TemplatedTestBase;
 
-import org.bson.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.Meta.textScore;
+import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.filters.Filters.*;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.text;
@@ -151,8 +152,7 @@ public class TestText extends TemplatedTestBase {
     @DisplayName("Sort Articles by Their Text Score")
     public void testSortArticlesByTheirTextScore() {
         // sort(Meta) would also project the score, which the page leaves out.
-        testQuery((query) -> query.filter(text("cake")),
-                new FindOptions().sort(new Document("score", new Document("$meta", "textScore"))));
+        testQuery((query) -> query.filter(text("cake")), new FindOptions().sort(Sort.meta(textScore("score"))));
     }
 
     /**
@@ -163,7 +163,7 @@ public class TestText extends TemplatedTestBase {
     public void testSortByRelevanceScore() {
         // sort(Meta) would project the score under the sort's name, not the projection's.
         testQuery((query) -> query.filter(text("cake")), new FindOptions().projection().project(textScore("score"))
-                .sort(new Document("ignoredName", new Document("$meta", "textScore"))));
+                .sort(Sort.meta(textScore("ignoredName"))));
     }
 
     /**
@@ -186,5 +186,17 @@ public class TestText extends TemplatedTestBase {
         testQuery((query) -> query.filter(text("baseball colorado"), gt("runtime", 1000)),
                 new FindOptions().projection().include("title", "year").projection().exclude("_id")
                         .sort(textScore("score")).limit(2));
+    }
+
+    /**
+     * test data: dev/morphia/test/query/filters/text/combineTextWithOtherQueryAndSortOperations
+     */
+    @Test
+    @DisplayName("Combine $text with Other Query and Sort Operations")
+    public void testCombineTextWithOtherQueryAndSortOperations() {
+        testQuery((query) -> query.filter(gt("runtime", 1000), text("baseball colorado")),
+                new FindOptions().projection().include("title", "year").projection().exclude("_id")
+                        .projection().project(textScore("score"))
+                        .sort(ascending("year"), Sort.meta(textScore("score"))));
     }
 }
