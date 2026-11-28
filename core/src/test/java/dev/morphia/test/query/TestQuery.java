@@ -33,6 +33,7 @@ import dev.morphia.annotations.Property;
 import dev.morphia.annotations.Reference;
 import dev.morphia.query.CountOptions;
 import dev.morphia.query.FindOptions;
+import dev.morphia.query.Meta;
 import dev.morphia.query.Query;
 import dev.morphia.query.ValidationException;
 import dev.morphia.test.TestBase;
@@ -705,15 +706,26 @@ public class TestQuery extends TestBase {
             // all good
         }
 
-        try {
-            getDs().find(IntVector.class, new FindOptions()
-                    .projection().exclude("name")
-                    .projection().project("scalars", limit(5)))
-                    .iterator();
-            Assertions.fail("An exception should have been thrown indication a mixed projection");
-        } catch (ValidationException e) {
-            // all good
-        }
+        // The server takes a $slice beside excluded (or included) fields, so Morphia does too.
+        getMapper().map(IntVector.class);
+        FindOptions sliced = new FindOptions()
+                .projection().exclude("name")
+                .projection().project("scalars", limit(5));
+        Assertions.assertEquals(new Document("name", 0).append("scalars", new Document("$slice", 5)),
+                sliced.projection().map(getMapper(), IntVector.class));
+    }
+
+    @Test
+    public void testMetaBesideIncludedFields() {
+        // One document holds the excluded _id, the included fields and the $meta field, as the server takes them.
+        FindOptions options = new FindOptions()
+                .projection().exclude("_id")
+                .projection().include("title", "year")
+                .projection().project(Meta.textScore("score"));
+        options.projection().disableValidation(true);
+        Assertions.assertEquals(new Document("title", 1).append("year", 1).append("_id", 0)
+                .append("score", new Document("$meta", "textScore")),
+                options.projection().map(getMapper(), Document.class));
     }
 
     @Test

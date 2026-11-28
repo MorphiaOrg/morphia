@@ -61,13 +61,11 @@ public class Projection {
         return options;
     }
 
+    /**
+     * Rejects what the server rejects: including some fields while excluding others, where only {@code _id} may be
+     * excluded beside included fields. A {@code $slice} or {@code $meta} projection may sit beside either form.
+     */
     private void validateProjections() {
-        if ((includes != null || excludes != null) && (slice != null || meta != null)) {
-            throw new ValidationException(Sofia.mixedModeProjections());
-        }
-        if (slice != null && meta != null) {
-            throw new ValidationException(Sofia.mixedModeProjections());
-        }
         if (includes != null && excludes != null) {
             if (excludes.size() > 1 || !"_id".equals(excludes.get(0))) {
                 throw new ValidationException(Sofia.mixedProjections());
@@ -110,17 +108,19 @@ public class Projection {
      */
     @Nullable
     public Document map(Mapper mapper, Class<?> type) {
-        if (includes != null || excludes != null) {
-            return project(mapper, type);
-        } else if (arrayField != null && slice != null) {
-            return slice(mapper, type);
-        } else if (meta != null) {
-            return meta(mapper, type);
-        } else if (Boolean.TRUE.equals(knownFields)) {
-            return knownFields(mapper, type);
+        boolean sliced = arrayField != null && slice != null;
+        if (includes == null && excludes == null && !sliced && meta == null) {
+            return Boolean.TRUE.equals(knownFields) ? knownFields(mapper, type) : null;
         }
-
-        return null;
+        // One document holds every form: the included and excluded fields, then the slice, then the meta field.
+        Document projection = project(mapper, type);
+        if (sliced) {
+            projection.putAll(slice(mapper, type));
+        }
+        if (meta != null) {
+            projection.putAll(meta(mapper, type));
+        }
+        return projection;
     }
 
     private void iterate(Mapper mapper, Document projection, Class<?> clazz, @Nullable List<String> fields,

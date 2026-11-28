@@ -65,7 +65,9 @@
   },
   "comparison": {
     "order": "UNORDERED",
-    "rules": [],
+    "rules": [
+      "PROJECT_ID_FIRST"
+    ],
     "ignore": [],
     "tolerance": null
   },

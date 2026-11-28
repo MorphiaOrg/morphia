@@ -694,6 +694,24 @@
       "exclude": true
     },
     {
+      "page": "query/filters/text",
+      "title": "Return Top 2 Matching Documents",
+      "blocksSha256": "f549fd506b20f26c46ac21dbdea31e1939ccfa1f9956d1d5054996e713fe4e24",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/text",
+      "title": "Return the Relevance Score",
+      "blocksSha256": "02dd91a5ad1f2ba8fd7ea4dfa9b7ab32fdf01601e3b26d66eb39ef3019d344f7",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
       "page": "query/updates/mul",
       "title": "Apply $mul Operator to a Non-existing Field",
       "blocksSha256": "73141f7d543ec0866e98f4ac30f4898c18ab9d665653286722f852877f843668",
