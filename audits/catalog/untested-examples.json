@@ -2,14 +2,6 @@
   "schemaVersion": 1,
   "examples": [
     {
-      "scenario": "aggregation/expressions/accumulator/useAccumulatorToImplementTheAvgOperator",
-      "reason": "NOT_WRITTEN"
-    },
-    {
-      "scenario": "aggregation/expressions/accumulator/useInitArgsToVaryTheInitialStateByGroup",
-      "reason": "NOT_WRITTEN"
-    },
-    {
       "scenario": "aggregation/expressions/convert/baseConversionExample",
       "reason": "NOT_WRITTEN"
     },
