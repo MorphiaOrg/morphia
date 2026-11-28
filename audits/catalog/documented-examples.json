@@ -4029,9 +4029,10 @@
         "sha256" : "f2f34f37f8c7468a569d77a62ddefe35854d0b9c5115f1ada01c9ca219470a2c",
         "text" : "{ \"_id\" : 2, \"name\" : \"Miss Ann Thrope\", \"scores\" : [ 10, 10, 10 ] }"
       } ],
-      "detail" : "the page has several examples titled \"Example 2: Alternative to $where\"",
-      "owner" : null,
-      "status" : "AMBIGUOUS",
+      "detail" : null,
+      "name" : "Find a Player by Name Hash with $where",
+      "owner" : "aggregation/expressions/function/findAPlayerByNameHashWithWhere",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "Example 2: Alternative to $where"
     }, {
@@ -4044,9 +4045,10 @@
         "sha256" : "3da9bbd2ae34ab2e6d693f6ada2d4939d919052289842cdc8da3ec33cc0e304f",
         "text" : "db.players.find( {$expr: { $function: {\n      body: function(name) { return hex_md5(name) == \"15b0a220baa16331e8d80e15367677ad\"; },\n      args: [ \"$name\" ],\n      lang: \"js\"\n} } } )"
       } ],
-      "detail" : "the page has several examples titled \"Example 2: Alternative to $where\"",
-      "owner" : null,
-      "status" : "AMBIGUOUS",
+      "detail" : null,
+      "name" : "Find a Player by Name Hash with $function",
+      "owner" : "aggregation/expressions/function/findAPlayerByNameHashWithFunction",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "Example 2: Alternative to $where"
     } ],
@@ -17623,8 +17625,8 @@
   } ],
   "sourceRepository" : "mongodb/docs",
   "summary" : {
-    "examples.ambiguous" : 4,
-    "examples.owned" : 561,
+    "examples.ambiguous" : 2,
+    "examples.owned" : 563,
     "examples.unnamed" : 6,
     "examples.unowned" : 41,
     "examples.unsupported" : 81,
