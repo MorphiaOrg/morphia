@@ -21,7 +21,7 @@ import static dev.morphia.query.filters.Filters.eq;
 
 /**
  * Round-trips Java records through the datastore. The {@code Aot*} fixtures live in a package listed in
- * {@code morphia.packages}, so critter-maven pre-generates their models; the {@code Runtime*} fixtures live here, outside those
+ * {@code morphia.packages}, so the critter plugin pre-generates their models; the {@code Runtime*} fixtures live here, outside those
  * packages, so the critter mapper generates their models at runtime. Under the reflection mapper both sets use reflection.
  */
 public class TestRecordEntities extends TestBase {
@@ -88,7 +88,7 @@ public class TestRecordEntities extends TestBase {
         }
         Assertions.assertInstanceOf(CritterEntityModel.class, model,
                 "Expected a critter model for " + type.getName() + " but got " + model.getClass().getName());
-        // Builds that don't run critter-maven's generate-test-models (e.g. pull-request CI) have no pre-generated
+        // Builds that don't run the critter plugin's generate-test-models (e.g. pull-request CI) have no pre-generated
         // models, so an AOT fixture is generated at runtime there. Expect AOT exactly when its model is on the classpath.
         Tier expected = tier == Tier.AOT && !hasPregeneratedModel(type) ? Tier.RUNTIME : tier;
         boolean runtimeGenerated = model.getClass().getClassLoader() instanceof CritterClassLoader;
@@ -98,7 +98,7 @@ public class TestRecordEntities extends TestBase {
     }
 
     /**
-     * @return true if critter-maven pre-generated a model for {@code type}, using the name {@code CritterMapper} looks up
+     * @return true if the critter plugin pre-generated a model for {@code type}, using the name {@code CritterMapper} looks up
      */
     private static boolean hasPregeneratedModel(Class<?> type) {
         String modelClass = Critter.critterPackage(type) + "." + type.getSimpleName() + "EntityModel";

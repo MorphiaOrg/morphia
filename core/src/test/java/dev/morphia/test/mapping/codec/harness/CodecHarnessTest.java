@@ -132,7 +132,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  *
  * <pre>
  * ./mvnw test-compile -pl :morphia-core
- * (cd core &amp;&amp; ../mvnw dev.morphia.morphia:critter-maven:generate-test-models)
+ * (cd core &amp;&amp; ../mvnw dev.morphia.morphia:morphia-critter:generate-test-models)
  * (cd core &amp;&amp; ../mvnw surefire:test -Dtest=CodecHarnessTest)
  * </pre>
  */

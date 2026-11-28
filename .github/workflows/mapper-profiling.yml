@@ -50,8 +50,8 @@ jobs:
           distribution: temurin
           cache: maven
 
-      - name: Build morphia-core and critter-maven
-        run: ./mvnw -e -B install -pl :critter-maven -am -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true
+      - name: Build morphia-core and the critter plugin
+        run: ./mvnw -e -B install -pl :morphia-critter -am -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true
 
       - name: Build benchmarks
         run: ./mvnw -e -B package -Dbenchmarks -pl :morphia-benchmarks -Ddeploy.skip=true

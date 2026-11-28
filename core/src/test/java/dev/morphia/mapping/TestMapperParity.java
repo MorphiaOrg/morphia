@@ -132,7 +132,7 @@ public class TestMapperParity {
     }
 
     /**
-     * @return true if critter-maven generated a model for the entity, which the critter mapper loads before trying
+     * @return true if the critter plugin generated a model for the entity, which the critter mapper loads before trying
      *         anything else, even when the model fails validation
      */
     private static boolean isPregenerated(Class<?> entity) {
@@ -185,7 +185,7 @@ public class TestMapperParity {
     }
 
     /**
-     * The same cheap check critter-maven makes before loading a class: {@code @Entity} is {@code @Inherited}, so
+     * The same cheap check the critter plugin makes before loading a class: {@code @Entity} is {@code @Inherited}, so
      * {@code hasAnnotation} covers superclasses, and interfaces are checked separately.
      */
     private static boolean mayBeEntity(ClassInfo info) {

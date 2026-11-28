@@ -35,13 +35,13 @@ Systematic diagnosis of test failures in the Morphia project. Run the test, read
    - What method is missing/wrong?
    - What generated it? All critter bytecode comes from the Class-File API generators in
      `core/src/main/java/dev/morphia/critter/parser/generator/` (see "Critter Code Generation" below).
-   - Was it the AOT path (critter-maven, woven `__read*`/`__write*` methods) or the runtime path (hidden nestmate accessors)?
+   - Was it the AOT path (the critter plugin, woven `__read*`/`__write*` methods) or the runtime path (hidden nestmate accessors)?
    - What does the interface/superclass require?
    - Compare with a working generator for the same pattern (e.g. how `PropertyAccessorGenerator` boxes primitives)
 
 5. **Fix minimally** - One change at a time. Rebuild affected modules:
    ```
-   ./mvnw install -pl :morphia-core,:critter-maven -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true
+   ./mvnw install -pl :morphia-core,:morphia-critter -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true
    ```
 
 6. **Verify** - Re-run the failing test AND related tests in the same class.
@@ -63,13 +63,13 @@ There is no Gizmo or ASM in the generators. Everything is in
 | `VarHandleAccessorGenerator` | A VarHandle/MethodHandle-based accessor; not used by the main pipeline right now (only `TestVarHandleAccessor`) |
 
 The two paths:
-- **AOT:** `critter-maven` (`generate-models` / `generate-test-models`) calls `CritterGenerator.generate(type, loader, false)`.
+- **AOT:** The `critter` plugin (`generate-models` / `generate-test-models`) calls `CritterGenerator.generate(type, loader, false)`.
   It writes the generated models and the woven entity classes to disk under `__morphia/<entity>/`.
 - **Runtime:** when no pre-generated model is on the classpath, `CritterMapper` calls `generate(type, loader, true)`.
   That defines classes in a `CritterClassLoader` plus hidden nestmates. If it fails, it logs once and falls back to a reflective `EntityModel`.
   Hidden nestmates need full privilege access, so an entity outside Morphia's module (on the classpath: loaded by a different
   class loader) fails with a `NestmateAccessException`; `CritterMapper` logs a specific "can't access ... isn't in Morphia's
-  module" warning for it. That's expected for those layouts, and the fix is critter-maven AOT models, not a generator change.
+  module" warning for it. That's expected for those layouts, and the fix is AOT models from the critter plugin, not a generator change.
 
 `PropertyFinder` rejects some entities for AOT with `UnsupportedOperationException("AOT skip: ...")`:
 inherited fields the entity can't reach and whose declaring class can't be rewritten (e.g. a private field in a library
@@ -77,7 +77,7 @@ superclass), fields shadowing a superclass field, array-typed fields, and entiti
 Entities with no `@Id` at all (e.g., embedded types) are generated normally. A final field's `__writeXxx` sets it through
 a cached `java.lang.reflect.Field`, since `putfield` may only write a final field from a constructor. An inherited field from a superclass in the
 same output directory or jar gets its `__readXxx`/`__writeXxx` methods woven into that superclass, which the entity
-inherits. The rejected entities use runtime generation instead, so an "AOT skip" warning in the critter-maven output is
+inherits. The rejected entities use runtime generation instead, so an "AOT skip" warning in the critter plugin output is
 expected for them and is not an error.
 
 ## Common Morphia/Critter Issues

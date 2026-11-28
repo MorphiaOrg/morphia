@@ -44,9 +44,9 @@ Rules:
     run against plain `Document` collections, and `build.yml`'s mapper matrix covers mapper parity
 
 ## Critter Code Generator
-- The `critter-maven` plugin generates models at build time (AOT); runtime generation with the Class-File API
+- The `critter` plugin generates models at build time (AOT); runtime generation with the Class-File API
   (`java.lang.classfile` via the `jdk-classfile-backport` library, package `io.smallrye.classfile`) is the fallback
-- Build order for critter-maven: `morphia-core` → `critter-maven`
+- Build order for the critter plugin: `morphia-core` → `morphia-critter`
 - `morphia.mapper` config: `reflection` (default) or `critter` — selects `ReflectiveMapper` vs `CritterMapper`
 - Critter exists to reduce/eliminate reflection as much as possible — including mapping-time discovery, not only
   property get/set — and may become the default mapper. Fix critter/reflection divergence inside the generators

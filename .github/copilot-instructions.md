@@ -14,7 +14,7 @@ The current development branch targets **Java 17**, **Maven 4**, and the **Mongo
 |-----------|---------|
 | `core/` | Main library – mapping, query, aggregation, config |
 | `kotlin/` | Kotlin extensions for Morphia |
-| `critter/` | Annotation-processor / compile-time query-criteria generator |
+| `critter/` | Critter Maven plugin (`dev.morphia.morphia:morphia-critter`): build-time (AOT) model generation |
 | `validation/` | Bean-Validation integration |
 | `rewrite/` | OpenRewrite recipes for migrating user code |
 | `build-plugins/` | Custom Maven plug-ins used during the build |
