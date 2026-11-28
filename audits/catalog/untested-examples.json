@@ -27,10 +27,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/function/example1UsageExample",
-      "reason": "NOT_WRITTEN"
-    },
-    {
       "scenario": "aggregation/expressions/hexHash/hashAFieldValue",
       "reason": "NO_MORPHIA_API",
       "operator": "$hexHash"
