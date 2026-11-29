@@ -128,12 +128,19 @@ public class TestCritterMapper {
 
     @Test
     public void testMappersShareRuntimeModels() {
-        EntityModel first = assertRuntimeGenerated(mapper().mapEntity(CritterMapperTestEntity.class));
-        EntityModel second = assertRuntimeGenerated(mapper().mapEntity(CritterMapperTestEntity.class));
+        // Mappers share runtime models only while one of them is alive (the cache holds them weakly), so keep the first
+        // mapper reachable. The forced GC makes a failure to do so show up consistently rather than intermittently.
+        CritterMapper firstMapper = mapper();
+        EntityModel first = assertRuntimeGenerated(firstMapper.mapEntity(CritterMapperTestEntity.class));
+        System.gc();
+        CritterMapper secondMapper = mapper();
+        EntityModel second = assertRuntimeGenerated(secondMapper.mapEntity(CritterMapperTestEntity.class));
 
         Assertions.assertSame(first.getClass(), second.getClass(),
                 "Mappers with equivalent configs should reuse the generated model class");
         Assertions.assertNotSame(first, second, "Each mapper still gets its own model instance");
+        Reference.reachabilityFence(firstMapper);
+        Reference.reachabilityFence(secondMapper);
     }
 
     @Test
