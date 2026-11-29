@@ -11,6 +11,7 @@ import dev.morphia.audits.scenarios.ScenarioExtraction
 import dev.morphia.audits.scenarios.ScenarioExtractionPlan
 import dev.morphia.audits.scenarios.ScenarioPageRule
 import dev.morphia.audits.scenarios.ScenarioVariant
+import dev.morphia.audits.scenarios.SectionPrograms
 import dev.morphia.audits.shell.ProgramRole
 import dev.morphia.audits.shell.ShellLiteralState
 import dev.morphia.audits.sources.VerifiedSourceBundle
@@ -280,7 +281,12 @@ object DocumentedExamples {
      */
     private fun blocks(scenario: ExtractedScenario): Unrunnable {
         val problem =
-            scenario.normalizationProblem
+            // A section with no action because the grammar couldn't read a block: what it
+            // rejected there says what to fix, where "no action" doesn't.
+            SectionPrograms.unreadAction(scenario.skipped).takeIf {
+                scenario.normalizationProblem == "MISSING_COMMAND_OR_RESULT"
+            }
+                ?: scenario.normalizationProblem
                 ?: scenario.program
                     ?.takeIf { it.state != ShellLiteralState.NORMALIZED }
                     ?.let { program -> program.problems.joinToString { it.code } }

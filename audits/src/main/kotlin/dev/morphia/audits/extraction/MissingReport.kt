@@ -65,10 +65,11 @@ object MissingReport {
                 MissingCategory(
                     MissingFix.READER,
                     "No block in the section reads as an action (a find, aggregate, update or " +
-                        "other command on a collection), so there is nothing to run. Either the " +
+                        "other command on a collection), so there is nothing to run. The " +
                         "page's code isn't a collection command, or every block was skipped as " +
-                        "setup, a template or unreadable source. An entry with no blocks means " +
-                        "the reader captured nothing it could use.",
+                        "setup, a sample document or a template. (Where the grammar couldn't " +
+                        "read a block, the entry is filed under what it rejected instead.) An " +
+                        "entry with no blocks means the reader captured nothing it could use.",
                     listOf(
                         "$SRC/scenarios/SectionPrograms.kt (block kinds; the " +
                             "`MISSING_COMMAND_OR_RESULT` assignment)",
@@ -95,6 +96,36 @@ object MissingReport {
                     "Reproduce with the block text in ShellProgramsTest or ShellLiteralsTest, then " +
                         "extend the grammar. If the page's code is itself invalid, exclude it with " +
                         "that reason.",
+                ),
+            "DUPLICATE_KEY" to
+                MissingCategory(
+                    MissingFix.READER,
+                    "A document in the code names the same key twice, as in " +
+                        "`{ \$expr: ..., \$expr: ... }`. JavaScript keeps only the last one, so " +
+                        "the page's code doesn't do what it appears to, and the reader won't " +
+                        "guess which key was meant.",
+                    listOf("$SRC/shell/ShellValueLowering.kt (the `DUPLICATE_KEY` check)"),
+                    "The page's code is wrong: report it upstream. Until it is fixed there, " +
+                        "exclude the example in ${Overrides.PATH} with `exclude: true`, its " +
+                        "`blocksSha256` and that reason.",
+                ),
+            "ACTION_REQUIRED" to
+                MissingCategory(
+                    MissingFix.READER,
+                    "A block's statement isn't a call, such as a property read off a " +
+                        "command's result: `db.c.aggregate(...).toArray()[0].storageStats`.",
+                    listOf("$SRC/shell/ShellPrograms.kt (the `ACTION_REQUIRED` stop)"),
+                    "Read the command beneath the access when the result it prints is that " +
+                        "command's. $EXCLUDE",
+                ),
+            "COMMAND_METHOD" to
+                MissingCategory(
+                    MissingFix.READER,
+                    "A command on a collection uses a method the grammar doesn't know, such as " +
+                        "`countDocuments`.",
+                    listOf("$SRC/shell/ShellPrograms.kt (the `COMMAND_METHOD` stop)"),
+                    "Add the method to the grammar's commands when Morphia has an API for it. " +
+                        "$EXCLUDE",
                 ),
             "COLLECTION_REQUIRED" to
                 MissingCategory(

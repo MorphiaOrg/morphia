@@ -3013,7 +3013,7 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "DUPLICATE_KEY: Duplicate BSON key: $expr",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "subtractAFixedAmount",
@@ -3532,7 +3532,7 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : null,
@@ -3549,7 +3549,7 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : null,
@@ -3566,7 +3566,7 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : null,
@@ -3583,7 +3583,7 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : null,
@@ -6983,7 +6983,7 @@
       "title" : "s Option"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: missing ] after element list (block-1#6)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "useRegexMatchToCheckEmailAddress",
@@ -7004,7 +7004,7 @@
         "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
         "text" : "db.inventory.insertMany( [\n   { _id: 1, item: \"blue paint\" },\n   { _id: 2, item: \"blue and green paint\" },\n   { _id: 3, item: \"blue paint with blue paintbrush\" },\n   { _id: 4, item: \"blue paint with green paintbrush\" },\n] )"
       } ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: illegal character: \\ (block-1#5)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "replaceUsingRegex",
@@ -7044,7 +7044,7 @@
         "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
         "text" : "db.inventory.insertMany( [\n   { _id: 1, item: \"blue paint\" },\n   { _id: 2, item: \"blue and green paint\" },\n   { _id: 3, item: \"blue paint with blue paintbrush\" },\n   { _id: 4, item: \"blue paint with green paintbrush\" },\n] )"
       } ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: illegal character: \\ (block-1#5)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "replaceUsingRegex",
@@ -7578,14 +7578,14 @@
       "title" : "Elements Array Example"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "createTheRoles",
       "title" : "Create the roles"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "createTheUsers",
@@ -7599,7 +7599,7 @@
       "title" : "Create the collection"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "logInAsJohn",
@@ -7628,7 +7628,7 @@
       "title" : "Examine the documents"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "logInAsJane",
@@ -8879,7 +8879,7 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : null,
@@ -9383,7 +9383,7 @@
       "title" : "Obtain the Incrementing Ordinal from a Timestamp Field"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "CALL_TARGET: Only explicit BSON constructors are supported",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "useTsIncrementInAChangeStreamCursorToMonitorCollectionChanges",
@@ -9419,7 +9419,7 @@
       "title" : "Obtain the Number of Seconds from a Timestamp Field"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "CALL_TARGET: Only explicit BSON constructors are supported",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "useTsSecondInAChangeStreamCursorToMonitorCollectionChanges",
@@ -9949,7 +9949,7 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "CALL_TARGET: Only explicit BSON constructors are supported",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : null,
@@ -10028,7 +10028,7 @@
       "title" : "storageStats"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "ACTION_REQUIRED: Expected an explicit MQL command",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "storageStatsOnTimeSeriesCollections",
@@ -10133,21 +10133,21 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "inactiveSessions",
       "title" : "Inactive Sessions"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "sampledQueries",
       "title" : "Sampled Queries"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "countCollectionConnections",
@@ -10253,7 +10253,7 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "testAPipelineStage",
@@ -10966,14 +10966,14 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: missing ; before statement (block-0#1)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listInformationFromAllCollections",
       "title" : "List Information from All Collections"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: missing ; before statement (block-0#1)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "balancingConfiguration",
@@ -10993,21 +10993,21 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listAllLocalSessions",
       "title" : "List All Local Sessions"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listAllLocalSessionsForTheSpecifiedUsers",
       "title" : "List All Local Sessions for the Specified Users"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listAllLocalSessionsForTheCurrentUser",
@@ -11027,14 +11027,14 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listSampledQueriesForAllCollections",
       "title" : "List Sampled Queries for All Collections"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listSampledQueriesForASpecificCollection",
@@ -11112,21 +11112,21 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: missing ; before statement (block-0#1)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listAllSessions",
       "title" : "List All Sessions"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: missing ; before statement (block-0#1)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listAllSessionsForTheSpecifiedUsers",
       "title" : "List All Sessions for the Specified Users"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "SYNTAX: missing ; before statement (block-0#1)",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "listAllSessionsForTheCurrentUser",
@@ -12080,14 +12080,14 @@
       "title" : "Create the example collection and indexes"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "addTheQuerySettings",
       "title" : "Add the query settings"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "returnTheQuerySettings",
@@ -12114,14 +12114,14 @@
       "title" : "main"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "untransformedExample",
       "title" : "Untransformed Example"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "transformedExample",
@@ -12938,28 +12938,28 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "returnAllShardedDataDistibutionMetrics",
       "title" : "Return All Sharded Data Distibution Metrics"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "returnMetricsForASpecificShard",
       "title" : "Return Metrics for a Specific Shard"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "returnMetricsForANamespace",
       "title" : "Return Metrics for a Namespace"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "confirmNoOrphanedDocumentsRemain",
@@ -14282,7 +14282,7 @@
       "title" : "$exists: false"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
+      "detail" : "COMMAND_METHOD: Unrecognized or unsupported collection command: countDocuments",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "useASparseIndexToImproveExistsPerformance",

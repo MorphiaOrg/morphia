@@ -1910,6 +1910,24 @@ class ScenarioExtractionTest {
         assertEquals(listOf("UPDATE_RESULT"), update.skipped.map { it.reason })
         // A section without a command has nothing to run.
         assertEquals("MISSING_COMMAND_OR_RESULT", scenarios("{v:1}").single().normalizationProblem)
+        // An action the grammar can't read keeps what it rejected, for the report.
+        val unread = scenarios($$"db.items.find({$expr: 1, $expr: 2});").single()
+        assertEquals("MISSING_COMMAND_OR_RESULT", unread.normalizationProblem)
+        assertEquals(
+            listOf("UNSUPPORTED_SOURCE" to "DUPLICATE_KEY"),
+            unread.skipped.map { it.reason to it.problem?.substringBefore(':') },
+        )
+        // The unreadable collection command is the action, not a helper call beside it.
+        val helper =
+            scenarios("print('status');", $$"db.items.find({$expr: 1, $expr: 2});").single()
+        assertEquals(
+            "DUPLICATE_KEY",
+            SectionPrograms.unreadAction(helper.skipped)?.substringBefore(':'),
+        )
+        assertEquals(
+            "DUPLICATE_KEY",
+            SectionPrograms.unreadAction(unread.skipped)?.substringBefore(':'),
+        )
     }
 
     @Test
