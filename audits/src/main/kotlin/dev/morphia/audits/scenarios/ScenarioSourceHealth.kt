@@ -10,6 +10,27 @@ import java.util.Locale
 internal object ScenarioSourceHealth {
     private data class Owner(val node: DocumentNode, val foreign: Boolean)
 
+    /**
+     * A selected-content directive's choices. The expanded tree records them as a `selections`
+     * attribute, an object by selector; the raw tree only has the directive's `selections` option,
+     * a comma-separated list. A diagnostic is isolated only when both trees place it in a foreign
+     * branch, so both forms count.
+     */
+    private fun selections(node: DocumentNode): List<String?> =
+        if ("selections" in node.attributes) ScenarioExtraction.selections(node.attributes)
+        else
+            node.options["selections"]
+                ?.let {
+                    try {
+                        AuditJson.textValue(it)
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                ?.split(',')
+                ?.map { it.trim() }
+                .orEmpty()
+
     fun inspect(
         bundle: VerifiedSourceBundle,
         page: DocumentPage,
@@ -38,7 +59,15 @@ internal object ScenarioSourceHealth {
                         }
                     }
                 else null
-            val foreign = inheritedForeign || tab in rule.foreignTabs
+            // A composable tutorial's selected content names its selection the way a tab does,
+            // and extraction treats a branch with any foreign selection as foreign.
+            val selections =
+                if (node.kind == "directive" && node.name == "selected-content") selections(node)
+                else emptyList()
+            val foreign =
+                inheritedForeign ||
+                    tab in rule.foreignTabs ||
+                    selections.any { it in rule.foreignTabs }
             val path = node.origin.path
             val line = node.origin.reportedLine
             if (path != null && line != null)

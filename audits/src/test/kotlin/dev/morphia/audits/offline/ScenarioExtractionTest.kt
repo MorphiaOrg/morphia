@@ -546,6 +546,77 @@ class ScenarioExtractionTest {
         )
     }
 
+    /**
+     * `$merge` shows its C# example in a `selected-content` branch rather than a tab, and that
+     * branch pulls its intro from docs-shared, which an offline parse can't open.
+     */
+    @Test
+    fun failedIncludeInForeignSelectedContentIsIsolated() {
+        val include =
+            node(
+                    "directive",
+                    name = "sharedinclude",
+                    arguments =
+                        listOf(
+                            node("text", text = "dbx/csharp/aggregation/rst-files/method-intro.rst")
+                                .copy(origin = origin.copy(reportedLine = 21))
+                        ),
+                )
+                .copy(origin = origin.copy(reportedLine = 21))
+        // The raw tree has only the directive's option; the expanded tree has the parsed attribute.
+        fun branch(options: Map<String, String>, attributes: Map<String, String>) =
+            node(
+                "directive",
+                name = "composable-tutorial",
+                children =
+                    listOf(
+                        node(
+                            "directive",
+                            name = "selected-content",
+                            options = options,
+                            attributes = attributes,
+                            children = listOf(include),
+                        )
+                    ),
+            )
+        val raw =
+            root(
+                section("Find Values", "values", io()),
+                branch(mapOf("selections" to "\"csharp\""), emptyMap()),
+            )
+        val expanded =
+            root(
+                section("Find Values", "values", io()),
+                branch(
+                    emptyMap(),
+                    mapOf("selections" to "{\"language-no-dependencies\":\"csharp\"}"),
+                ),
+            )
+        val (bundle, document) = fixture(raw)
+        val diagnostic =
+            DocumentDiagnostic(
+                "CannotOpenFile",
+                "manual/source/index.txt",
+                21,
+                "ERROR",
+                "Foreign shared include is unavailable",
+            )
+        val report =
+            ScenarioExtraction.extract(
+                bundle,
+                document.copy(
+                    state = DocumentState.PARTIAL,
+                    diagnostics = listOf(diagnostic),
+                    pages = document.pages.map { it.copy(raw = raw, expanded = expanded) },
+                ),
+                plan(),
+            )
+        assertEquals(ScenarioExtractionState.READY, report.state, report.problems.toString())
+        val source = report.pages.single().sourceDiagnostics.single()
+        assertEquals("DECLARED_FOREIGN_VARIANT", source.reason)
+        assertFalse(source.blocksNaming)
+    }
+
     @Test
     fun failedForeignIncludeIsIsolatedButMixedOwnershipStillBlocksTheScope() {
         val include =
