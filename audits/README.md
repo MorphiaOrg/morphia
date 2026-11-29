@@ -19,8 +19,8 @@ repository root. `make help` lists the targets.
 | `make test` | The module's offline tests. | A JDK 17 toolchain |
 | `make parser-test` | The parser's regressions, the shell-result probes, and the coordinator's integration with the parser. | uv |
 | `make docs` | Checks out the docs at the pinned commit, or moves an existing checkout to it. | Git, network |
-| `make extract` | Moves the checkout to `REVISION`, rebuilds the inventory and scenarios in place from it, then runs `make report`. Review the result with `git diff`. | uv |
-| `make report` | Writes the missing-scenario report, `target/missing-scenarios.md` and `.json`, without failing on what it lists. | |
+| `make extract` | Moves the checkout to `REVISION`, rebuilds the inventory and scenarios in place from it, then runs `make report`. Review the result with `git diff`. Skipped when nothing it reads changed since its last run (see `FORCE`). | uv |
+| `make report` | Writes the missing-scenario report, `target/missing-scenarios.md` and `.json`, without failing on what it lists (an error writing it fails it). Skipped, replaying its last summary, when nothing it reads changed since its last run. | |
 | `make core-test` | Core's operator tests against the scenarios in this tree, once, under the default mapper. | Docker |
 | `make discover` | The weekly discovery against the docs' head, in a throwaway worktree of the committed `HEAD`: nothing in this checkout changes. The audit's code and catalogs come from `HEAD`, so commit a change before discovery can see it; the `bin/` scripts run from this checkout. `make discover-test` also runs core's operator tests against its result. | uv; Docker for `discover-test` |
 | `make all` | `test`, `parser-test`, `extract` (with its report) and `core-test`, in that order. | All of the above |
@@ -35,6 +35,13 @@ Variables:
   extract` discovers at the head and extracts at the pin.
 - `OUT`: where `extract` and `discover` write their reports (`target/extraction`,
   `target/discovery`).
+- `FORCE`: non-empty runs `extract` and `report` even when nothing they read changed. Each stores a
+  fingerprint after a successful run (`bin/fingerprint.sh`: a hash of the docs commit and the
+  content of the files the Makefile lists in `EXTRACT_INPUTS`, `EXTRACT_OUTPUTS` and
+  `REPORT_INPUTS`) and skips while it matches and its outputs exist. Content, not timestamps: a
+  branch switch that leaves the files as they were reruns nothing. An input edited during a run
+  isn't recorded, so the next run repeats it. A new file the reader or the report reads outside
+  those paths needs its path added there.
 
 The tests alone need no MongoDB, docs checkout or token: `./mvnw -Daudits -pl audits verify` runs
 them without `make`.
@@ -48,6 +55,7 @@ where it lives, so it works from any directory; relative arguments are relative 
 |---|---|
 | `bin/checkout-docs.sh [--update] <docs-dir> [<revision>]` | A shallow, blobless, sparse checkout of the source bundle's roots at the revision (the pin by default). `--update` moves an existing checkout to the revision instead of cloning again. |
 | `bin/extract.sh <docs-checkout> <out-dir>` | Bundles and parses the checkout's operator pages, then runs extraction with `--refresh` in this repository: the inventory, new scenarios, and refreshed scenarios whose example changed. |
+| `bin/fingerprint.sh [--docs <docs-checkout>] [--value <text>]… [<pathspec>…]` | One hash over the docs checkout's commit, the values, and the content of every file the git pathspecs match: what `extract` and `report` compare to skip a run. |
 | `bin/discover.sh <docs-checkout> <out-dir> [--test]` | `bin/extract.sh` in a throwaway worktree, then the findings the weekly Publish job files. |
 
 ## The audit
