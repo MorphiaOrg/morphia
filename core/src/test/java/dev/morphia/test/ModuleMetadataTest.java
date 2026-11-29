@@ -43,7 +43,7 @@ public class ModuleMetadataTest {
 
     @Test
     public void critterMavenJarDefinesAutomaticModuleName() throws Exception {
-        assertAutomaticModuleName("critter/critter-maven/pom.xml", "dev.morphia.critter.maven");
+        assertAutomaticModuleName("critter/pom.xml", "dev.morphia.critter.maven");
     }
 
     private static void assertAutomaticModuleName(String path, String expectedValue) throws Exception {

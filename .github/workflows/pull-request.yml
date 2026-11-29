@@ -21,7 +21,7 @@ jobs:
       maven-flags: "-e -Dmorphia.mapper=critter"
 
   # The Build job above runs a plain `install`, so critter has no pre-generated models and generates every model at
-  # runtime. This job covers the AOT path the way build.yml does: build, let critter-maven generate the test models,
+  # runtime. This job covers the AOT path the way build.yml does: build, let the critter plugin generate the test models,
   # then run the tests without recompiling (test-compile would replace the woven classes). Pushes to this repo also run
   # build.yml, but pull requests from forks only get this workflow.
   CritterAot:
@@ -44,7 +44,7 @@ jobs:
 
       - name: Generate critter test models
         working-directory: core
-        run: ../mvnw -e dev.morphia.morphia:critter-maven:generate-test-models
+        run: ../mvnw -e dev.morphia.morphia:morphia-critter:generate-test-models
 
       - name: Test against the generated models
         run: ./mvnw -e surefire:test -Dmorphia.mapper=critter

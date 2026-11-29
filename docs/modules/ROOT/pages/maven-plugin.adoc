@@ -1,6 +1,6 @@
 = Maven Plugin
 
-The `critter-maven` plugin generates Morphia entity models and property accessors at build time (AOT — ahead of time), so they are ready on the classpath before your application starts.
+The `critter` plugin generates Morphia entity models and property accessors at build time (AOT — ahead of time), so they are ready on the classpath before your application starts.
 Without the plugin, Morphia generates the same models at each JVM startup.
 
 The plugin is entirely optional; the runtime fallback produces identical results.  It is recommended to use the plugin, however.
@@ -34,7 +34,7 @@ Add the plugin to your `pom.xml` and set `morphia.mapper=critter` in your config
 ----
 <plugin>
     <groupId>dev.morphia.morphia</groupId>
-    <artifactId>critter-maven</artifactId>
+    <artifactId>morphia-critter</artifactId>
     <version>${morphia.version}</version>
     <executions>
         <execution>
@@ -68,7 +68,7 @@ This is the standard goal for most projects. It has no user-configurable paramet
 ----
 Maven build
   └─ compile phase          → your entity .class files
-  └─ process-classes phase  → critter-maven:generate-models
+  └─ process-classes phase  → morphia-critter:generate-models
        reads entity .class files
        writes generated entity model class files
   └─ package phase          → all .class files bundled in JAR

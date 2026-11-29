@@ -11,7 +11,7 @@ import io.smallrye.classfile.ClassTransform;
 import io.smallrye.classfile.FieldModel;
 
 /**
- * Stamps a class woven at build time with the ID of the critter-maven run that wove it: a private synthetic static field
+ * Stamps a class woven at build time with the ID of the critter plugin run that wove it: a private synthetic static field
  * named {@link CritterEntityModel#BUILD_STAMP} plus the ID. The models generated in the same run record the ID, so the
  * mapper can tell when a class they use was compiled again, or woven by another run, after they were generated. Being
  * private and static, the field leaves a {@code Serializable} class's default {@code serialVersionUID} alone.

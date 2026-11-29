@@ -56,7 +56,7 @@
             </plugin>
             <plugin>
                 <groupId>dev.morphia.morphia</groupId>
-                <artifactId>critter-maven</artifactId>
+                <artifactId>morphia-critter</artifactId>
                 <version>@project.version@</version>
                 <executions>
                     <execution>

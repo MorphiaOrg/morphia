@@ -52,7 +52,7 @@ jobs:
 
       - name: Pre-generate critter test models
         working-directory: core
-        run: ../mvnw dev.morphia.morphia:critter-maven:generate-test-models
+        run: ../mvnw dev.morphia.morphia:morphia-critter:generate-test-models
 
       - name: Cache build artifacts
         uses: actions/cache@v6

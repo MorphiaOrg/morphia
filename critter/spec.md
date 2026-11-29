@@ -1,4 +1,4 @@
-* this file is the ultimate source of truth for the critter-maven module.
+* this file is the ultimate source of truth for the critter module.
   * if you should be given a clarification on any of the items below, this file should be updated to reflect that clarification.
   * any updates to this file should offered for review before writing to this file
 * consider ~/dev/morphia-dev/critter as a reference implementation for the critter processor and critter source processor classes.
@@ -74,7 +74,7 @@
 
 ## Dependencies
 
-The critter-maven module requires:
+The critter module requires:
 * `morphia-core` - for bytecode generation (`CritterGenerator`, `CritterClassLoader`, under `dev.morphia.critter`)
 * `classgraph` - for scanning compiled classes
 * `roaster-api` and `roaster-jdt` - for parsing Java source files

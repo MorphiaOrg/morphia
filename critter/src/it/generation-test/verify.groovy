@@ -27,7 +27,7 @@ for (prop in properties) {
 // Load the modified Hotel.class from the output directory via a URLClassLoader
 // so we can use reflection to check for __read* methods, exactly as the original
 // CritterGenerationTest did.  morphia-core (and its bson transitive dep) are
-// available on the parent classloader because critter-maven depends on them.
+// available on the parent classloader because the critter plugin depends on them.
 
 def urls = [
     new File(basedir, "target/generated-classes/critter").toURI().toURL()

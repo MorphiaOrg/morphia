@@ -513,7 +513,7 @@ public class TestCritterMapper {
         String warning = warnings.get(0);
         Assertions.assertTrue(warning.contains("can't access app.IsolatedEntity"), warning);
         Assertions.assertTrue(warning.contains("isn't in Morphia's module"), warning);
-        Assertions.assertTrue(warning.contains("critter-maven"), warning);
+        Assertions.assertTrue(warning.contains("critter plugin"), warning);
     }
 
     @Test
@@ -541,11 +541,11 @@ public class TestCritterMapper {
         Assertions.assertTrue(generated.containsKey(modelName));
         Assertions.assertTrue(generated.containsKey("app.GuardedBase"), "the superclass's field is woven into it");
 
-        // as critter-maven leaves them
+        // as the critter plugin leaves them
         Path built = write(dir.resolve("built"), generated, null);
         // with the superclass compiled again afterwards without being woven
         Path stale = write(dir.resolve("stale"), generated, "app.GuardedBase");
-        // with the superclass woven again by another critter-maven run
+        // with the superclass woven again by another critter plugin run
         Map<String, byte[]> rewoven = new HashMap<>(generated);
         rewoven.put("app.GuardedBase", generate(config, compiled).get("app.GuardedBase"));
         Path otherBuild = write(dir.resolve("otherBuild"), rewoven, null);
@@ -604,7 +604,7 @@ public class TestCritterMapper {
     }
 
     /**
-     * Generates the models in {@code classes} as a critter-maven run would.
+     * Generates the models in {@code classes} as a critter plugin run would.
      *
      * @return the generated and woven classes
      */
