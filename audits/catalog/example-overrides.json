@@ -57,6 +57,13 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/dateSubtract",
+      "title": "Subtract A Fixed Amount",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The $match names $expr twice, for the year and then the month; the shell keeps only the month check, so the page's code doesn't do what it describes. A docs bug: until the page combines the checks, there is no one reading to test.",
+      "exclude": true
+    },
+    {
       "page": "aggregation/expressions/divide",
       "title": "main",
       "blocksSha256": "eba93cf601f377453b0f2f1e791b6c0fe086084e80a7bc702a999f1ac167e7f1",
