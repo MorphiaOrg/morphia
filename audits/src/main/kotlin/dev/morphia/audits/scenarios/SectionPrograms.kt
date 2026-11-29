@@ -35,7 +35,8 @@ internal object SectionPrograms {
 
         data object Document : Kind
 
-        data class Skip(val reason: String) : Kind
+        /** [problem] is what the grammar rejected in unreadable source, as `CODE: message`. */
+        data class Skip(val reason: String, val problem: String? = null) : Kind
     }
 
     /**
@@ -56,7 +57,7 @@ internal object SectionPrograms {
         val skipped =
             blocks.mapIndexedNotNull { i, block ->
                 when (val kind = kinds[i]) {
-                    is Kind.Skip -> SkippedCode(block, kind.reason)
+                    is Kind.Skip -> SkippedCode(block, kind.reason, kind.problem)
                     is Kind.Action -> SkippedCode(block, "SHARED_SECTION_COMMAND")
                     else -> null
                 }
@@ -64,7 +65,8 @@ internal object SectionPrograms {
         // Shared data the grammar can't read leaves every consumer without it.
         return Assignment(
             setup,
-            if (kinds.any { it == Kind.Skip("UNSUPPORTED_SETUP") }) "UNSUPPORTED_SHARED_SETUP"
+            if (kinds.any { (it as? Kind.Skip)?.reason == "UNSUPPORTED_SETUP" })
+                "UNSUPPORTED_SHARED_SETUP"
             else null,
             skipped,
         )
@@ -90,7 +92,7 @@ internal object SectionPrograms {
         val skipped =
             own.mapIndexedNotNull { i, block ->
                 when (val kind = kinds[i]) {
-                    is Kind.Skip -> SkippedCode(block, kind.reason)
+                    is Kind.Skip -> SkippedCode(block, kind.reason, kind.problem)
                     Kind.Document ->
                         when {
                             // The update's own scenario records what it printed.
@@ -124,7 +126,8 @@ internal object SectionPrograms {
                 own.getOrNull(action + 1)
                     ?.takeIf { result(action + 1) && !updated(action + 1) }
                     ?.copy(role = ProgramRole.EXPECTED)
-            val lostSetup = (0 until action).any { kinds[it] == Kind.Skip("UNSUPPORTED_SETUP") }
+            val lostSetup =
+                (0 until action).any { (kinds[it] as? Kind.Skip)?.reason == "UNSUPPORTED_SETUP" }
             Assignment(
                 shared +
                     setup +
@@ -190,8 +193,9 @@ internal object SectionPrograms {
                         isDocument(block) -> Kind.Document
                         // Data the page loads but the grammar can't read: what runs after it
                         // would run without it.
-                        setupCall.containsMatchIn(block.source) -> Kind.Skip("UNSUPPORTED_SETUP")
-                        else -> Kind.Skip("UNSUPPORTED_SOURCE")
+                        setupCall.containsMatchIn(block.source) ->
+                            Kind.Skip("UNSUPPORTED_SETUP", rejected(inspection))
+                        else -> Kind.Skip("UNSUPPORTED_SOURCE", rejected(inspection))
                     }
                 own.isEmpty() ->
                     if (expression(block)) Kind.Skip("OPERATOR_EXPRESSION")
@@ -256,6 +260,24 @@ internal object SectionPrograms {
 
     // Pages caption printed results with a comment: `// The result` above the documents.
     private val leadingComments = Regex("""^(?:\s|//[^\n]*(?:\n|$)|/\*[\s\S]*?\*/)*""")
+
+    /**
+     * What the grammar rejected in the skipped source that should have been a section's action: the
+     * first unreadable block that calls a collection, or the first unreadable block when none does.
+     * Null when nothing was unreadable.
+     */
+    fun unreadAction(skipped: List<SkippedCode>): String? {
+        val unread = skipped.filter { it.reason == "UNSUPPORTED_SOURCE" && it.problem != null }
+        return (unread.firstOrNull { collectionCall.containsMatchIn(it.code.source) }
+                ?: unread.firstOrNull())
+            ?.problem
+    }
+
+    private val collectionCall = Regex("""\bdb\s*\.\s*(?:getCollection\s*\(|\w+\s*\.\s*\w+\s*\()""")
+
+    // The blocks accepted before this one normalized, so what the grammar rejected is this one's.
+    private fun rejected(inspection: ShellPrograms.ProgramInspection) =
+        inspection.problems.firstOrNull()?.let { "${it.code}: ${it.message}" }
 
     private fun inspect(blocks: List<ScenarioCode>, dialect: ShellDialect) =
         ShellPrograms.inspect(

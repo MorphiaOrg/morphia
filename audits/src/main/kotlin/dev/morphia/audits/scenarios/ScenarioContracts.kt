@@ -114,8 +114,11 @@ data class ExtractedScenario(
     val skipped: List<SkippedCode> = emptyList(),
 )
 
-/** Source a section shows that no program role fits, such as a syntax template. */
-data class SkippedCode(val code: ScenarioCode, val reason: String)
+/**
+ * Source a section shows that no program role fits, such as a syntax template. For source the
+ * grammar can't read, [problem] is what it rejected, as `CODE: message`.
+ */
+data class SkippedCode(val code: ScenarioCode, val reason: String, val problem: String? = null)
 
 data class ScenarioExtractionProblem(
     val code: String,
