@@ -79,6 +79,20 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/function",
+      "title": "Example 2: Alternative to $where",
+      "actionSha256": "d066439a61c89cd5b16d3da3760f06b96328b2c22a31330bdf2313c862e0a452",
+      "name": "Find a Player by Name Hash with $where",
+      "reason": "the page gives its two examples the same title; this one is the $where query the $function form replaces"
+    },
+    {
+      "page": "aggregation/expressions/function",
+      "title": "Example 2: Alternative to $where",
+      "actionSha256": "3da9bbd2ae34ab2e6d693f6ada2d4939d919052289842cdc8da3ec33cc0e304f",
+      "name": "Find a Player by Name Hash with $function",
+      "reason": "the page gives its two examples the same title; this one is the $expr and $function form that replaces $where"
+    },
+    {
       "page": "aggregation/expressions/indexOfBytes",
       "title": "main",
       "actionSha256": "c2e4b37daf4c7037b5b3f3339d23d1c4bc4674d4748b43410953ad629186b1ac",
