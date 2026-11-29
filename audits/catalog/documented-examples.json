@@ -2781,6 +2781,7 @@
       "stem" : null,
       "title" : "Add a Future Date"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "c2237dd846b4303d802fe4c40b39bdb16753cb9e2abf6f9dc34f6197b5372df3",
@@ -2794,10 +2795,10 @@
         "sha256" : "f266724a8b3a3cb38297839772f3f6441aacd9d058a5b4be06ddea9a86c77d72",
         "text" : "{ \"custId\" : 456, \"purchased\" : \"2020-12-31\", \"delivery\" : \"2021-01-10\" }"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "filterOnADateRange",
+      "detail" : null,
+      "owner" : "aggregation/expressions/dateAdd/filterOnADateRange",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Filter on a Date Range"
     }, {
       "blocks" : [ {
@@ -6191,12 +6192,13 @@
         "sha256" : "895c31a1a556ec8590e317f7ea88778bdb6e7fe5f9e5600708daecfeed681d10",
         "text" : "db.donors.aggregate(\n   [\n      { $set: { amount: { $multiply: [ { $rand: {} }, 100 ] } } },\n      { $set: { amount: { $floor: \"$amount\" } } },\n      { $merge: \"donors\" }\n   ]\n)"
       } ],
-      "detail" : null,
+      "detail" : "matched by name",
       "owner" : "aggregation/expressions/rand/generateRandomDataPoints",
       "status" : "OWNED",
       "stem" : null,
       "title" : "Generate Random Data Points"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "11756e00d89922d8835ec4516c6bfefd45236a9b2fa520b581f2a204c5f9dcfb",
@@ -6210,10 +6212,11 @@
         "sha256" : "7a76c86afa73d728533ab63caab1cd699c4dca8c6dcf025af2c231597826ed3c",
         "text" : "{ \"donorId\" : 1000, \"amount\" : 27 }\n{ \"donorId\" : 1001, \"amount\" : 10 }\n{ \"donorId\" : 1002, \"amount\" : 88 }\n{ \"donorId\" : 1003, \"amount\" : 73 }\n{ \"donorId\" : 1004, \"amount\" : 5 }"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "generateRandomDataPoints",
+      "detail" : null,
+      "name" : "Read the Random Donation Amounts",
+      "owner" : "aggregation/expressions/rand/readTheRandomDonationAmounts",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Generate Random Data Points"
     }, {
       "blocks" : [ {
@@ -11467,25 +11470,19 @@
         "sha256" : "1b642279507416bfc099eb7aa4970fba5b00107e259140c60ca471d8a54581de",
         "text" : "[\n  { _id: 1970, movieCount: 1 },\n  { _id: 1972, movieCount: 1 }\n]\n"
       } ],
-      "detail" : null,
+      "detail" : "matched by name",
       "owner" : "aggregation/stages/merge/mergeResultsFromMultipleCollections",
       "status" : "OWNED",
       "stem" : null,
       "title" : "Merge Results from Multiple Collections"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "ACTION",
         "sha256" : "096b5ac5b751f44a9bcd8237a102eb02ab4d1ed493bd990592f9f9f9422f2221",
         "text" : "db.comments.aggregate( [\n   { $match: { date: { $gte: new Date(\"1970-01-01\"),\n     $lt: new Date(\"1973-01-01\") } } },\n   { $group: { _id: { $year: \"$date\" },\n     commentCount: { $sum: 1 } } },\n   { $merge : { into: \"yearlyStats\", on: \"_id\",\n     whenMatched: \"merge\", whenNotMatched: \"insert\" } }\n])\n"
-      } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "mergeResultsFromMultipleCollections",
-      "title" : "Merge Results from Multiple Collections"
-    }, {
-      "blocks" : [ {
-        "role" : "ACTION",
+      }, {
+        "role" : "READ",
         "sha256" : "2f5d3a96ac6ad96f53765aef767cf7f978955e62abd6b00542b8139488b86fef",
         "text" : "db.yearlyStats.find().sort( { _id: 1 } )\n"
       }, {
@@ -11493,10 +11490,11 @@
         "sha256" : "021234461674cb1c2535b16abdcaf337f2cad266476823f17731258453b9ab82",
         "text" : "[\n  { _id: 1970, movieCount: 1, commentCount: 889 },\n  { _id: 1971, commentCount: 825 },\n  { _id: 1972, movieCount: 1, commentCount: 863 }\n]\n"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
+      "detail" : null,
+      "name" : "Merge Comment Counts into the Yearly Stats",
       "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "mergeResultsFromMultipleCollections",
+      "status" : "UNOWNED",
+      "stem" : "mergeCommentCountsIntoTheYearlyStats",
       "title" : "Merge Results from Multiple Collections"
     }, {
       "blocks" : [ {
@@ -16413,6 +16411,7 @@
       "stem" : null,
       "title" : "Use $max to Compare Numbers"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "b263f32930312ef931a86cbfa85b24e8d9485d4533cf4dcc9d46a51883f89c6b",
@@ -16426,10 +16425,11 @@
         "sha256" : "ecf0420fc2322b3d2a08bed1718cc864e7ca4096c248359f3c67434106aa1f0d",
         "text" : "{ _id: 1, highScore: 950, lowScore: 200 }"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "useMaxToCompareNumbers",
+      "detail" : null,
+      "name" : "Keep a Higher Score with $max",
+      "owner" : "query/updates/max/keepAHigherScoreWithMax",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Use $max to Compare Numbers"
     }, {
       "blocks" : [ {
@@ -16480,6 +16480,7 @@
       "stem" : null,
       "title" : "Use $min to Compare Numbers"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "b263f32930312ef931a86cbfa85b24e8d9485d4533cf4dcc9d46a51883f89c6b",
@@ -16493,10 +16494,11 @@
         "sha256" : "5e939616b88738336eaa205732ac20808c5eb99380f821904fddd3384d2476e3",
         "text" : "{ _id: 1, highScore: 800, lowScore: 150 }"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "useMinToCompareNumbers",
+      "detail" : null,
+      "name" : "Keep a Lower Score with $min",
+      "owner" : "query/updates/min/keepALowerScoreWithMin",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Use $min to Compare Numbers"
     }, {
       "blocks" : [ {
@@ -16963,12 +16965,13 @@
         "sha256" : "3314c8d93aff2b49e06e6a95b7320e675014adec23ee730e22b30ab3a79baad2",
         "text" : "{\n   \"_id\" : 1,\n   \"grades\" : [\n      { \"type\" : \"quiz\", \"questions\" : [ 12, 10, 5 ] },\n      { \"type\" : \"quiz\", \"questions\" : [ 10, 11, 6 ] },\n      { \"type\" : \"hw\", \"questions\" : [ 5, 4, 3 ] },\n      { \"type\" : \"exam\", \"questions\" : [ 25, 10, 23, 0 ] }\n   ]\n}"
       } ],
-      "detail" : null,
+      "detail" : "matched by name",
       "owner" : "query/updates/positionalFiltered/updateNestedArraysInConjunctionWith",
       "status" : "OWNED",
       "stem" : null,
       "title" : "Update Nested Arrays in Conjunction with $[]"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "fce81433d997aac5c3d607dca83347e8fc16ab9c8d71d9c8def7e17084006c36",
@@ -16978,10 +16981,11 @@
         "sha256" : "54e40c618d8122c9de1e64e74b1e8b354905f91a0489a2366022f84d848ec85d",
         "text" : "db.students4.updateMany(\n   {},\n   { $inc: { \"grades.$[].questions.$[score]\": 2 } },\n   { arrayFilters: [  { \"score\": { $gte: 8 } } ] }\n)"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "updateNestedArraysInConjunctionWith",
+      "detail" : null,
+      "name" : "Increment Scores in Every Nested Array",
+      "owner" : "query/updates/positionalFiltered/incrementScoresInEveryNestedArray",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Update Nested Arrays in Conjunction with $[]"
     } ],
     "includes" : [ ],
@@ -17032,6 +17036,7 @@
       "stem" : null,
       "title" : "Remove All Items That Match a Specified $pull Condition"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "ACTION",
         "sha256" : "281520252e66ce3f674e6fd34ba4104feeef6834ce3a3ce087cd911e6b25b7f2",
@@ -17041,9 +17046,9 @@
         "sha256" : "cb06fb90eed971d5a0fd6c492bae204503ed602189c3ae657a19e328dac98459",
         "text" : "[ { _id: 1, votes: [ 5 ] } ]"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
+      "detail" : null,
       "owner" : null,
-      "status" : "UNSUPPORTED",
+      "status" : "UNOWNED",
       "stem" : "removeItemsUsingBulkWrite",
       "title" : "Remove Items Using bulkWrite()"
     }, {
@@ -17060,12 +17065,13 @@
         "sha256" : "69e33665861ea4079a86fe701ff6280fb2bd255ae6b3870213a3b2213107787c",
         "text" : "{ _id: 1, results: [ { item: 'A', score: 5 } ] },\n{\n  _id: 2,\n  results: [ { item: 'C', score: 8 }, { item: 'B', score: 4 } ]\n}"
       } ],
-      "detail" : null,
+      "detail" : "matched by name",
       "owner" : "query/updates/pull/removeItemsFromAnArrayOfDocuments",
       "status" : "OWNED",
       "stem" : null,
       "title" : "Remove Items from an Array of Documents"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "9beb1e751f41df92cff1a7150db3fadcc0626aa8593c0d8f2a8034c4db77c89d",
@@ -17075,10 +17081,11 @@
         "sha256" : "eb3f8fd17751fd76a4a368f67a88f4f530f847e2e88d9b31086ba0a33ea789d2",
         "text" : "db.survey.updateMany(\n  { },\n  { $pull: { results: { $elemMatch: { score: 8 , item: \"B\" } } } }\n)"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "removeItemsFromAnArrayOfDocuments",
+      "detail" : null,
+      "name" : "Remove Items Using $elemMatch",
+      "owner" : "query/updates/pull/removeItemsUsingElemMatch",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Remove Items from an Array of Documents"
     }, {
       "blocks" : [ {
@@ -17314,21 +17321,23 @@
         "sha256" : "2498744efaaa5252ced033c8878f93daf0eac7b94f776da16d2be3d65e3cc79c",
         "text" : "{\n  acknowledged: true,\n  insertedId: null,\n  matchedCount: 1,\n  modifiedCount: 1,\n  upsertedCount: 0\n}\n"
       } ],
-      "detail" : null,
+      "detail" : "matched by name",
       "owner" : "query/updates/set/setFieldsInEmbeddedDocuments",
       "status" : "OWNED",
       "stem" : null,
       "title" : "Set Fields in Embedded Documents"
     }, {
+      "afterEarlierWrite" : true,
       "blocks" : [ {
         "role" : "ACTION",
         "sha256" : "372b6c257e38b4a13aefd893286ea085cb3241fbdfd1942e7d64c980a5329b59",
         "text" : "db.movies.updateOne(\n   { title: \"The Dark Knight\" },\n   { $set: { imdb: { highlight: \"Critics' Choice\" } } }\n)"
       } ],
-      "detail" : "AFTER_EARLIER_WRITE",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "setFieldsInEmbeddedDocuments",
+      "detail" : null,
+      "name" : "Replace an Embedded Document",
+      "owner" : "query/updates/set/replaceAnEmbeddedDocument",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Set Fields in Embedded Documents"
     }, {
       "blocks" : [ {
@@ -17625,10 +17634,10 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 563,
+    "examples.owned" : 570,
     "examples.unnamed" : 6,
-    "examples.unowned" : 41,
-    "examples.unsupported" : 81,
+    "examples.unowned" : 43,
+    "examples.unsupported" : 71,
     "pages" : 290,
     "pages.skipped" : 10,
     "reviews.stale" : 0

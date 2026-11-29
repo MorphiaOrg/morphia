@@ -39,4 +39,12 @@ public class TestRand extends TemplatedTestBase {
                 project().suppressId().include("name").include("registered")));
     }
 
+    /**
+     * test data: dev/morphia/test/aggregation/expressions/rand/readTheRandomDonationAmounts
+     */
+    @Test
+    @DisplayName("Read the Random Donation Amounts")
+    public void testReadTheRandomDonationAmounts() {
+        testPipeline((aggregation) -> aggregation.pipeline(project().suppressId().include("donorId").include("amount")));
+    }
 }

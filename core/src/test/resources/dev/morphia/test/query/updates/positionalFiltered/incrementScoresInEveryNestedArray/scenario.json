@@ -1,0 +1,126 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/updates/positionalFiltered/incrementScoresInEveryNestedArray",
+  "title": "Increment Scores in Every Nested Array",
+  "context": "UPDATE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/update/positional-filtered.txt",
+    "blob": "856551f331869f4d0255fa6db0c32e0c92bd0230"
+  },
+  "dataset": null,
+  "collections": {
+    "students4": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "grades": [
+          {
+            "type": "quiz",
+            "questions": [
+              {
+                "$numberInt": "10"
+              },
+              {
+                "$numberInt": "8"
+              },
+              {
+                "$numberInt": "5"
+              }
+            ]
+          },
+          {
+            "type": "quiz",
+            "questions": [
+              {
+                "$numberInt": "8"
+              },
+              {
+                "$numberInt": "9"
+              },
+              {
+                "$numberInt": "6"
+              }
+            ]
+          },
+          {
+            "type": "hw",
+            "questions": [
+              {
+                "$numberInt": "5"
+              },
+              {
+                "$numberInt": "4"
+              },
+              {
+                "$numberInt": "3"
+              }
+            ]
+          },
+          {
+            "type": "exam",
+            "questions": [
+              {
+                "$numberInt": "25"
+              },
+              {
+                "$numberInt": "10"
+              },
+              {
+                "$numberInt": "23"
+              },
+              {
+                "$numberInt": "0"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "update",
+    "collection": "students4",
+    "filter": {},
+    "update": {
+      "$inc": {
+        "grades.$[].questions.$[score]": {
+          "$numberInt": "2"
+        }
+      }
+    },
+    "multi": true,
+    "options": {
+      "arrayFilters": [
+        {
+          "score": {
+            "$gte": {
+              "$numberInt": "8"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+  }
+}

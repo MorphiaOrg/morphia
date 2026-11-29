@@ -7,6 +7,7 @@ import dev.morphia.test.TemplatedTestBase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.gte;
 import static dev.morphia.query.filters.Filters.in;
@@ -42,4 +43,12 @@ public class TestPull extends TemplatedTestBase {
         testUpdate((query) -> query.filter(), pull("results", eq("score", 8), eq("item", "B")));
     }
 
+    /**
+     * test data: dev/morphia/test/query/updates/pull/removeItemsUsingElemMatch
+     */
+    @Test
+    @DisplayName("Remove Items Using $elemMatch")
+    public void testRemoveItemsUsingElemMatch() {
+        testUpdate((query) -> query.filter(), pull("results", elemMatch(eq("score", 8), eq("item", "B"))));
+    }
 }

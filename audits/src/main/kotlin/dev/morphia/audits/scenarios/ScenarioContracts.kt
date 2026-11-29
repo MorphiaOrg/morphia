@@ -112,6 +112,12 @@ data class ExtractedScenario(
     val naming: NamingScenario?,
     /** Selected source the program leaves out, each with the reason. */
     val skipped: List<SkippedCode> = emptyList(),
+    /**
+     * Whether the page runs the action after an earlier write the program doesn't run. The program
+     * still runs, but what the page printed shows that write's effect too, so it isn't this
+     * program's result.
+     */
+    val afterEarlierWrite: Boolean = false,
 )
 
 /**

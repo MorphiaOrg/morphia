@@ -29,4 +29,13 @@ public class TestMin extends TemplatedTestBase {
     public void testUseMinToCompareDates() {
         testUpdate((query) -> query.filter(eq("_id", 1)), min("dateEntered", LocalDate.of(2013, 9, 25)));
     }
+
+    /**
+     * test data: dev/morphia/test/query/updates/min/keepALowerScoreWithMin
+     */
+    @Test
+    @DisplayName("Keep a Lower Score with $min")
+    public void testKeepALowerScoreWithMin() {
+        testUpdate((query) -> query.filter(eq("_id", 1)), min("lowScore", 250));
+    }
 }

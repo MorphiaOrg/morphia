@@ -1,0 +1,92 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/updates/pull/removeItemsUsingElemMatch",
+  "title": "Remove Items Using $elemMatch",
+  "context": "UPDATE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/update/pull.txt",
+    "blob": "e768b818fcdeafd3e08da18a1e1bf4d97c51cb14"
+  },
+  "dataset": null,
+  "collections": {
+    "survey": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "results": [
+          {
+            "item": "A",
+            "score": {
+              "$numberInt": "5"
+            }
+          },
+          {
+            "item": "B",
+            "score": {
+              "$numberInt": "8"
+            }
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "results": [
+          {
+            "item": "C",
+            "score": {
+              "$numberInt": "8"
+            }
+          },
+          {
+            "item": "B",
+            "score": {
+              "$numberInt": "4"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "update",
+    "collection": "survey",
+    "filter": {},
+    "update": {
+      "$pull": {
+        "results": {
+          "$elemMatch": {
+            "score": {
+              "$numberInt": "8"
+            },
+            "item": "B"
+          }
+        }
+      }
+    },
+    "multi": true
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+  }
+}

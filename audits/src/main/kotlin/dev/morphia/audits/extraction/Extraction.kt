@@ -5,6 +5,7 @@ import java.nio.file.Path
 import org.bson.BsonArray
 import org.bson.BsonBoolean
 import org.bson.BsonDocument
+import org.bson.BsonString
 import org.bson.BsonValue
 
 /** An example extraction couldn't write a scenario for, and why. */
@@ -137,6 +138,7 @@ object Extraction {
                                             documented,
                                             dataset,
                                             override,
+                                            example.afterEarlierWrite,
                                         )
                                     )
                                 } catch (failure: IllegalArgumentException) {
@@ -253,7 +255,8 @@ object Extraction {
                             owner == null ||
                             example.blocks.isEmpty() ||
                             was == null ||
-                            Overrides.identity(was.blocks) == Overrides.identity(example.blocks)
+                            (Overrides.identity(was.blocks) == Overrides.identity(example.blocks) &&
+                                was.afterEarlierWrite == example.afterEarlierWrite)
                     ) {
                         return@forEach
                     }
@@ -283,11 +286,13 @@ object Extraction {
                                             example.blocks.none { it.role == BlockRole.DATA }
                                         },
                                         override,
+                                        example.afterEarlierWrite,
                                     )
                                 )
                             )
                         val scenario = BsonDocument.parse(Files.readString(file))
                         DOCUMENTED.forEach { field -> scenario[field] = fresh[field]!! }
+                        published(scenario, fresh)
                         written[path] = ScenarioWriter.text(scenario)
                     } catch (failure: IllegalArgumentException) {
                         failures +=
@@ -300,6 +305,23 @@ object Extraction {
                 }
             }
         return ExtractionResult(written, failures, current)
+    }
+
+    /**
+     * Brings [scenario]'s published skip for an example the page runs after an earlier write in
+     * line with [fresh]'s: the page decides that skip, so it follows the page as the documented
+     * fields do. A reviewed published skip stays.
+     */
+    private fun published(scenario: BsonDocument, fresh: BsonDocument) {
+        val reason = BsonString(ScenarioWriter.AFTER_EARLIER_WRITE)
+        val skipped = scenario.getDocument("skipped", BsonDocument())
+        val wanted = fresh.getDocument("skipped", BsonDocument())["published"] == reason
+        when {
+            wanted && "published" !in skipped -> skipped["published"] = reason
+            !wanted && skipped["published"] == reason -> skipped.remove("published")
+            else -> return
+        }
+        if (skipped.isEmpty()) scenario.remove("skipped") else scenario["skipped"] = skipped
     }
 
     /** The committed scenario in [path]'s operator folder whose action equals [text]'s, if any. */

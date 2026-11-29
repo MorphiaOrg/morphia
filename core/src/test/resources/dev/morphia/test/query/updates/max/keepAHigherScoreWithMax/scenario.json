@@ -1,0 +1,93 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/updates/max/keepAHigherScoreWithMax",
+  "title": "Keep a Higher Score with $max",
+  "context": "UPDATE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/update/max.txt",
+    "blob": "3aaa596386d8fb48e5924116e7dd40a9a3c9fd49"
+  },
+  "dataset": null,
+  "collections": {
+    "scores": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "highScore": {
+          "$numberInt": "800"
+        },
+        "lowScore": {
+          "$numberInt": "200"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "update",
+    "collection": "scores",
+    "filter": {
+      "_id": {
+        "$numberInt": "1"
+      }
+    },
+    "update": {
+      "$max": {
+        "highScore": {
+          "$numberInt": "870"
+        }
+      }
+    },
+    "multi": false
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "highScore",
+            "value": {
+              "whole": {
+                "$numberInt": "950"
+              }
+            }
+          },
+          {
+            "name": "lowScore",
+            "value": {
+              "whole": {
+                "$numberInt": "200"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+  }
+}

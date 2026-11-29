@@ -36,6 +36,15 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/dateAdd",
+      "title": "Filter on a Date Range",
+      "blocksSha256": "57e122c74cc60905a0b7cdd1fc414c537e4842bb02a8f337bfdd2c39397c035a",
+      "reason": "Morphia's dateToString() writes date before format; the page writes format first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
+    },
+    {
       "page": "aggregation/expressions/dateDiff",
       "title": "Year Boundary Crossing",
       "blocksSha256": "1aa8b1396d7623cf1751e18b7a5d01d6423cea39fe82077b215e00a6f8901e05",

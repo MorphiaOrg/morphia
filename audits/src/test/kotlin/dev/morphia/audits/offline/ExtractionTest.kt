@@ -17,6 +17,7 @@ import dev.morphia.audits.extraction.MissingFix
 import dev.morphia.audits.extraction.MissingReport
 import dev.morphia.audits.extraction.Overrides
 import dev.morphia.audits.extraction.ScenarioPatch
+import dev.morphia.audits.extraction.ScenarioWriter
 import dev.morphia.audits.extraction.SourceBlock
 import dev.morphia.audits.extraction.UnsupportedOperator
 import java.nio.file.Files
@@ -90,6 +91,30 @@ class ExtractionTest {
         )
         assertEquals("UNORDERED", scenario.getDocument("comparison").getString("order").value)
         assertEquals(ExampleStatus.OWNED, result.inventory.pages[0].examples[0].status)
+    }
+
+    @Test
+    fun anExampleAfterAnEarlierWriteSkipsOnlyThePublishedCheck() {
+        val after =
+            inventory().let { inventory ->
+                inventory.copy(
+                    pages =
+                        inventory.pages.map { page ->
+                            page.copy(
+                                examples = page.examples.map { it.copy(afterEarlierWrite = true) }
+                            )
+                        }
+                )
+            }
+        val result = Extraction.extract(repository, after, ExampleOverrides())
+        assertEquals(emptyList<Any>(), result.failures)
+        val scenario = BsonDocument.parse(result.written.getValue(path))
+        // Morphia's command and its behavior beside the reference's are still checked.
+        assertEquals(
+            BsonDocument("published", BsonString(ScenarioWriter.AFTER_EARLIER_WRITE)),
+            scenario.getDocument("skipped"),
+        )
+        assertTrue(scenario.getDocument("expected").containsKey("printed"))
     }
 
     @Test
@@ -338,6 +363,59 @@ class ExtractionTest {
         assertEquals(
             emptyMap<String, String>(),
             Extraction.refresh(repository, committed, committed, ExampleOverrides()).written,
+        )
+    }
+
+    @Test
+    fun aRefreshFollowsWhetherThePageRunsTheExampleAfterAWrite() {
+        val first = Extraction.extract(repository, inventory(), ExampleOverrides())
+        Files.createDirectories(repository.resolve(path).parent)
+        Files.writeString(repository.resolve(path), first.written.getValue(path))
+        val before = first.inventory
+        fun flagged(inventory: ExampleInventory, after: Boolean) =
+            inventory.copy(
+                pages =
+                    inventory.pages.map { page ->
+                        page.copy(
+                            examples = page.examples.map { it.copy(afterEarlierWrite = after) }
+                        )
+                    }
+            )
+        // The page now writes first: the published check is skipped, with no other change.
+        val after = flagged(before, true)
+        val skipped =
+            BsonDocument.parse(
+                Extraction.refresh(repository, after, before, ExampleOverrides())
+                    .written
+                    .getValue(path)
+            )
+        assertEquals(
+            BsonDocument("published", BsonString(ScenarioWriter.AFTER_EARLIER_WRITE)),
+            skipped.getDocument("skipped"),
+        )
+        // And when the write goes away, the check comes back.
+        Files.writeString(repository.resolve(path), skipped.toJson())
+        val restored =
+            BsonDocument.parse(
+                Extraction.refresh(repository, before, after, ExampleOverrides())
+                    .written
+                    .getValue(path)
+            )
+        assertTrue("skipped" !in restored, restored.toJson())
+        // A reviewed published skip isn't the page's to remove.
+        val reviewed = BsonDocument("published", BsonString("a reviewed reason"))
+        Files.writeString(
+            repository.resolve(path),
+            skipped.clone().apply { put("skipped", reviewed) }.toJson(),
+        )
+        assertEquals(
+            reviewed,
+            BsonDocument.parse(
+                    Extraction.refresh(repository, before, after, ExampleOverrides())
+                        .written
+                        .getValue(path)
+                )
+                .getDocument("skipped"),
         )
     }
 

@@ -1,0 +1,139 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/dateAdd/filterOnADateRange",
+  "title": "Filter on a Date Range",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/dateAdd.txt",
+    "blob": "099f72ebbdcdf570215315ac7e732b3aac310a82"
+  },
+  "dataset": null,
+  "collections": {
+    "shipping": [
+      {
+        "custId": {
+          "$numberInt": "456"
+        },
+        "purchaseDate": {
+          "$date": {
+            "$numberLong": "1609372800000"
+          }
+        }
+      },
+      {
+        "custId": {
+          "$numberInt": "457"
+        },
+        "purchaseDate": {
+          "$date": {
+            "$numberLong": "1614470400000"
+          }
+        }
+      },
+      {
+        "custId": {
+          "$numberInt": "458"
+        },
+        "purchaseDate": {
+          "$date": {
+            "$numberLong": "1614297600000"
+          }
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "shipping",
+    "pipeline": [
+      {
+        "$match": {
+          "$expr": {
+            "$gt": [
+              "$deliveryDate",
+              {
+                "$dateAdd": {
+                  "startDate": "$purchaseDate",
+                  "unit": "day",
+                  "amount": {
+                    "$numberInt": "5"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "custId": {
+            "$numberInt": "1"
+          },
+          "purchased": {
+            "$dateToString": {
+              "format": "%Y-%m-%d",
+              "date": "$purchaseDate"
+            }
+          },
+          "delivery": {
+            "$dateToString": {
+              "format": "%Y-%m-%d",
+              "date": "$deliveryDate"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "custId",
+            "value": {
+              "whole": {
+                "$numberInt": "456"
+              }
+            }
+          },
+          {
+            "name": "purchased",
+            "value": {
+              "text": "2020-12-31"
+            }
+          },
+          {
+            "name": "delivery",
+            "value": {
+              "text": "2021-01-10"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [
+      "NAMED_ARGUMENTS"
+    ],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+  }
+}
