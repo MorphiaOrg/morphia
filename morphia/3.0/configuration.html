@@ -401,7 +401,7 @@ provided options are not sufficient, you can implement your own by subclassing <
 </li>
 <li>
 <p><code>critter</code> — a bytecode-generation mapper that produces bytecode to handle serialization rather than using reflection.
-This option should give you better performance overall. Pre-generated models from the <code>critter-maven</code> plugin are used when available (AOT path), otherwise models are generated at JVM startup.</p>
+This option should give you better performance overall. Pre-generated models from the <code>critter</code> plugin are used when available (AOT path), otherwise models are generated at JVM startup.</p>
 </li>
 </ol>
 </div>
@@ -417,7 +417,7 @@ This option should give you better performance overall. Pre-generated models fro
 <p>Or pass <code>-Dmorphia.mapper=critter</code> on the Maven command line when running tests.</p>
 </div>
 <div class="paragraph">
-<p>For production deployments, consider using the <a href="maven-plugin.html" class="xref page">critter-maven plugin</a> to generate models at build time and eliminate the startup cost entirely.</p>
+<p>For production deployments, consider using the <a href="maven-plugin.html" class="xref page">critter plugin</a> to generate models at build time and eliminate the startup cost entirely.</p>
 </div>
 </div>
 </div>
