@@ -11644,7 +11644,6 @@
     } ],
     "operator" : "merge",
     "pageBlob" : "6154426511a893c23664d8eb81e5ccca03331a2c",
-    "problems" : [ "PARSER_SOURCE_ERROR: CannotOpenFile: Error opening dbx/csharp/aggregation/rst-files/method-intro.rst: UNRESOLVED_PINNED_RESOURCE: https://raw.githubusercontent.com/10gen/docs-shared/main/dbx/csharp/aggregation/rst-files/method-intro.rst" ],
     "source" : {
       "commit" : "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
       "path" : "content/manual/manual/source/reference/operator/aggregation/merge.txt"

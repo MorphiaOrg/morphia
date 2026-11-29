@@ -16,6 +16,20 @@ import javax.lang.model.SourceVersion
 /** Reviewed native IO/section ownership; no JavaScript evaluation or source mutation. */
 object ScenarioExtraction {
     const val VERSION = "native-sections:1"
+
+    /**
+     * The language (or other) choices a selected-content directive with these [attributes] is shown
+     * for; `null` stands for a choice that can't be read.
+     */
+    internal fun selections(attributes: Map<String, String>): List<String?> =
+        attributes["selections"]?.let {
+            try {
+                AuditJson.textValues(it).ifEmpty { listOf(null) }
+            } catch (_: Exception) {
+                listOf(null)
+            }
+        } ?: listOf(null)
+
     private val digest = Regex("[0-9a-f]{64}")
     private val shellLabels = setOf("javascript", "js", "shell", "mongosh")
     private val foreignLabels =
@@ -400,13 +414,7 @@ object ScenarioExtraction {
 
         /** The language (or other) choices a selected-content block is shown for. */
         fun selections(container: ScenarioContainer): List<String?> =
-            container.attributes["selections"]?.let {
-                try {
-                    AuditJson.textValues(it).ifEmpty { listOf(null) }
-                } catch (_: Exception) {
-                    listOf(null)
-                }
-            } ?: listOf(null)
+            selections(container.attributes)
 
         fun value(values: Map<String, String>, key: String): String? =
             values[key]?.let {
