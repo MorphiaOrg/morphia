@@ -42,8 +42,7 @@ fun main(args: Array<String>) {
 }
 
 private fun emit(result: ShellProgramResult) {
-    System.out.write(AuditJson.write(result).toByteArray(Charsets.UTF_8))
-    System.out.flush()
+    AuditJson.print(result)
     when (result.state) {
         ShellLiteralState.NORMALIZED -> Unit
         ShellLiteralState.UNSUPPORTED -> exitProcess(3)

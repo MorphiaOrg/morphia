@@ -31,13 +31,11 @@ fun main(args: Array<String>) {
                             )
                         ),
                 )
-            System.out.write(AuditJson.write(invalid).toByteArray(Charsets.UTF_8))
-            System.out.flush()
+            AuditJson.print(invalid)
             exitProcess(2)
         }
     val proposal = NameReconciliation.propose(inputs.first, inputs.second)
-    System.out.write(AuditJson.write(proposal).toByteArray(Charsets.UTF_8))
-    System.out.flush()
+    AuditJson.print(proposal)
     when (proposal.state) {
         NameProposalState.READY -> Unit
         NameProposalState.UNRESOLVED -> exitProcess(3)

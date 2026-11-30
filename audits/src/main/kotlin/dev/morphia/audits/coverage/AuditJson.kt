@@ -27,6 +27,8 @@ import dev.morphia.audits.shell.ShellProgramRequest
 import dev.morphia.audits.sources.GitSourceManifest
 import dev.morphia.audits.sources.GitSourceRequest
 import dev.morphia.audits.sources.SourceAcquisitionReport
+import java.io.FileDescriptor
+import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.HexFormat
 
@@ -59,6 +61,22 @@ object AuditJson {
 
     fun write(value: Any): String =
         mapper.writerWithDefaultPrettyPrinter().writeValueAsString(value) + "\n"
+
+    /**
+     * Writes [value] as [write] does to the process's standard output. It goes to the descriptor
+     * directly: under `exec:java`, Maven's `System.out` passes each byte to its own write call,
+     * which turns a report of a hundred megabytes into a minute of system calls. A failed write is
+     * an [IllegalArgumentException], which the mains report as an invalid run.
+     */
+    fun print(value: Any) {
+        val bytes = write(value).toByteArray(Charsets.UTF_8)
+        System.out.flush()
+        try {
+            FileOutputStream(FileDescriptor.out).write(bytes)
+        } catch (failure: java.io.IOException) {
+            throw IllegalArgumentException("Cannot write complete report to stdout", failure)
+        }
+    }
 
     /** Count the actual UTF-8 JSON stream without allocating an amplified artifact. */
     fun requireMaximumSize(value: Any, maximumBytes: Int): Int {
