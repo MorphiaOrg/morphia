@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Enrich revapi JSON reports (2.5.3 -> master) into a migration worklist.
+"""Enrich revapi JSON reports (the prior release -> this checkout) into a migration worklist.
 
 revapi supplies exact signatures; this adds what revapi can't know:
 
   * whether a "removed" element was really removed or only made @MorphiaInternal / @hidden
     (revapi's filter drops internal elements from the new API, so they look removed);
   * whether a removed type moved (same simple name is public elsewhere in master);
-  * the 2.5.3 @Deprecated flag and @deprecated javadoc, with {@link} replacement targets
+  * the prior release's @Deprecated flag and @deprecated javadoc, with {@link} replacement targets
     resolved against master;
   * whether a shipped recipe mentions the element.
 
 Each change is then sorted into an action bucket (recipe / doc / no-action / manual).
 
-stdlib only; `rewrite/bin/api-drift` runs revapi, extracts the 2.5.3 sources and then this script.
+stdlib only; `rewrite/bin/api-drift` picks the prior release, runs revapi, extracts that release's sources and then
+this script.
 """
 import argparse
 import collections
@@ -25,6 +26,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 WORK = REPO / "rewrite" / "target" / "api-drift"
+# the release revapi compared against, and its major.minor for labels; set from --baseline in main()
+BASELINE = SERIES = None
 MODULES = ["core", "kotlin", "validation"]
 OLD_SRC = ["core", "kotlin", "validation", "util"]
 NEW_SRC = ["core", "kotlin", "validation", "util", "annotations"]
@@ -655,7 +658,7 @@ def resolve_links(text, owner, old_idx, new_idx):
         if member:
             # honor the overload the link names; {@link #x(Foo)} must not resolve to an unrelated x()
             lparams = split_types(params) if params is not None else None
-            # link params are 2.5-era types (sortByCount(Expression) is sortByCount(Object) now): when the exact
+            # link params are prior-release types (sortByCount(Expression) is sortByCount(Object) now): when the exact
             # overload is gone, consider them all and let accepts() decide whether old calls still bind
             ms = new_idx.find_member(tfqn, member, lparams)
             if not ms:
@@ -732,7 +735,9 @@ def enrich(repo, modules, old_root):
         path = repo / mod / "target" / "revapi.json"
         if not path.exists():
             raise SystemExit(f"missing {path}: run revapi first (rewrite/bin/api-drift without --skip-revapi)")
-        for f in json.load(open(path)):
+        findings = json.load(open(path))
+        check_baseline(path, findings)
+        for f in findings:
             f["module"] = mod
             raw.append(f)
             if f["code"] == "java.class.added":
@@ -796,7 +801,7 @@ def enrich(repo, modules, old_root):
         dep = bool(odecl and odecl.deprecated) or bool(owner_old and owner_old.deprecated)
         dtext = deprecated_text(odecl.doc if odecl else None) or (
             deprecated_text(owner_old.doc) if owner_old and kind != "type" else None)
-        c["deprecated_in_2_5"] = dep
+        c["deprecated_in_baseline"] = dep
         c["deprecated_note"] = dtext
         c["replacements"] = resolve_links(dtext, src_class(owner), old_idx, new_idx)
         c["recipe_mentions"] = recipes.mentions(src_class(owner), None if kind == "type" else name)
@@ -855,7 +860,7 @@ def classify(c, old_el, new_el, nst, old_idx, new_idx, added_types):
             c["bucket"], c["why"] = "doc:covered-by-type", f"inherited by {via}, which is itself gone/internal"
         return
     if c.get("old_status") == "internal":
-        c["bucket"], c["why"] = "no-action", "already internal/@hidden in 2.5"
+        c["bucket"], c["why"] = "no-action", f"already internal/@hidden in {SERIES}"
         return
     if not owner.startswith("dev.morphia."):
         c["bucket"] = "doc:driver-superclass"
@@ -869,7 +874,7 @@ def classify(c, old_el, new_el, nst, old_idx, new_idx, added_types):
         c["bucket"] = "doc:internalized"
         c["why"] = "still in master but @MorphiaInternal/@hidden/internal"
         if good_repl:
-            c["bucket"], c["why"] = "recipe:replacement", "internalized; 2.5 @deprecated names a public replacement"
+            c["bucket"], c["why"] = "recipe:replacement", f"internalized; {SERIES} @deprecated names a public replacement"
         return
     if kind == "type" and removed:
         simple = owner.split(".")[-1].split("$")[-1]
@@ -880,16 +885,16 @@ def classify(c, old_el, new_el, nst, old_idx, new_idx, added_types):
             new_only = [m for m in moved if not old_idx.type(m)]
             if not new_only:
                 c["bucket"] = "manual:same-name-type"
-                c["why"] = "a same-named type exists, but it already existed in 2.5.3 (different API, not a move)"
+                c["why"] = f"a same-named type exists, but it already existed in {BASELINE} (different API, not a move)"
                 return
             c["moved_to"] = new_only
             c["bucket"] = "recipe:changeType" if len(new_only) == 1 else "manual:ambiguous-move"
             c["why"] = "same simple name is public elsewhere in master"
             return
         if good_repl:
-            c["bucket"], c["why"] = "recipe:replacement", "2.5 @deprecated names a public replacement"
+            c["bucket"], c["why"] = "recipe:replacement", f"{SERIES} @deprecated names a public replacement"
             return
-        c["bucket"] = "doc:removed-deprecated" if c["deprecated_in_2_5"] else "doc:removed-without-deprecation"
+        c["bucket"] = "doc:removed-deprecated" if c["deprecated_in_baseline"] else "doc:removed-without-deprecation"
         c["why"] = "type gone from master"
         return
     if kind in ("method", "field") and (removed or nst == "missing"):
@@ -900,7 +905,7 @@ def classify(c, old_el, new_el, nst, old_idx, new_idx, added_types):
             keeps = [o for o in bind if same_type(o["ret"], c.get("old_return"))]
             c["bucket"] = "recipe:changeMethodName" if (kind == "method" and r["member"] and same_owner
                                                         and r["member"] != name and keeps) else "recipe:replacement"
-            c["why"] = "2.5 @deprecated names a public replacement"
+            c["why"] = f"{SERIES} @deprecated names a public replacement"
             if bind and not keeps:
                 c["why"] += f" (return type changes: {c.get('old_return')} -> {bind[0]['ret']})"
             return
@@ -929,7 +934,7 @@ def classify(c, old_el, new_el, nst, old_idx, new_idx, added_types):
                 c["why"] = "same-name public overload(s) remain: " + "; ".join(
                     "(" + ",".join(o.params) + ")" for o in others)
                 return
-        c["bucket"] = "doc:removed-deprecated" if c["deprecated_in_2_5"] else "doc:removed-without-deprecation"
+        c["bucket"] = "doc:removed-deprecated" if c["deprecated_in_baseline"] else "doc:removed-without-deprecation"
         c["why"] = "no replacement named"
         return
     if codes & {"java.method.returnTypeChanged", "java.field.typeChanged"}:
@@ -952,7 +957,7 @@ def render(changes, out_md):
     actionable = [c for c in changes if c["bucket"] not in ("addition",)]
     counts = collections.Counter(c["bucket"] for c in actionable)
     covered = collections.Counter(c["bucket"] for c in actionable if c.get("recipe_mentions"))
-    lines = ["# revapi 2.5.3 → master: enriched migration worklist", "",
+    lines = [f"# revapi {BASELINE} → this checkout: enriched migration worklist", "",
              f"{len(actionable)} grouped changes from {sum(1 for _ in changes)} revapi groups "
              f"(additions excluded).", "",
              "| bucket | changes | recipe mentions it |", "|---|---|---|"]
@@ -981,23 +986,45 @@ def render(changes, out_md):
                 extra.append(c["why"])
             elif b.startswith("doc:") and c.get("deprecated_note") and not c.get("replacements"):
                 extra.append("“" + c["deprecated_note"][:120] + "”")
-            dep = " *(dep)*" if c.get("deprecated_in_2_5") else ""
+            dep = " *(dep)*" if c.get("deprecated_in_baseline") else ""
             lines.append(f"- `{c['old']}`{dep}{mark}" + (" — " + " · ".join(extra) if extra else ""))
         lines.append("")
     out_md.write_text("\n".join(lines))
     return counts, covered
 
 
+def check_baseline(path, findings):
+    """Every finding names the old archive revapi compared against: it must be the --baseline release, or a cached
+    report from another baseline would be classified against the wrong release's sources."""
+    old = {a["value"].rsplit(":", 1)[-1] for f in findings for a in f.get("attachments", [])
+           if a.get("name") == "oldArchive" and "morphia" in a.get("value", "")}
+    if old and old != {BASELINE}:
+        raise SystemExit(f"{path} compares against {', '.join(sorted(old))}, not --baseline {BASELINE}: rerun revapi "
+                         f"(rewrite/bin/api-drift without --skip-revapi) or pass --baseline {min(old)}")
+
+
+def series(version):
+    """'2.5.3' -> '2.5'"""
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise SystemExit(f"--baseline must be a release version such as 2.5.3, not {version!r}")
+    return version.rsplit(".", 1)[0]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", type=Path, default=REPO)
-    ap.add_argument("--old-src", type=Path, default=WORK / "baseline-v2.5.3",
-                    help="2.5.3 sources (core/kotlin/validation/util src/main)")
+    ap.add_argument("--baseline", required=True, help="the release revapi compared against, e.g. 2.5.3")
+    ap.add_argument("--old-src", type=Path, help="that release's sources (core/kotlin/validation/util src/main); "
+                                                  "default: rewrite/target/api-drift/baseline-v<baseline>")
     ap.add_argument("--out", type=Path, default=WORK / "reports")
     args = ap.parse_args()
+    global BASELINE, SERIES
+    BASELINE, SERIES = args.baseline, series(args.baseline)
+    args.old_src = args.old_src or WORK / f"baseline-v{BASELINE}"
     changes = enrich(args.repo.resolve(), MODULES, args.old_src.resolve())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "revapi-enriched.json").write_text(json.dumps(changes, indent=1))
+    (args.out / "meta.json").write_text(json.dumps({"baseline": BASELINE}) + "\n")
     counts, covered = render(changes, args.out / "revapi-enriched.md")
     for b, n in sorted(counts.items()):
         print(f"{n:5d}  {b}  ({covered[b]} with recipe mentions)")
