@@ -38,6 +38,7 @@ jobs:
           java-version: 17
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
       - name: Build without tests
         run: ./mvnw -e -U install -DskipTests

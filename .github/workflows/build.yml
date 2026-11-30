@@ -45,6 +45,9 @@ jobs:
           java-version: 17
           distribution: temurin
           server-id: central
+          # The only job that writes setup-java's Maven cache. setup-java saves a key once and never updates it, so a
+          # job that resolves only part of the build and finishes first would pin a near-empty repository under the
+          # key until the poms change. Every other job reads it.
           cache: maven
 
       - name: Build without Tests
@@ -85,7 +88,6 @@ jobs:
           java-version: 17
           distribution: 'temurin'
           server-id: central
-          cache: maven
 
       - name: Setup JBang
         uses: jbangdev/setup-jbang@v0.1.1
@@ -220,6 +222,7 @@ jobs:
           java-version: 17
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
       - name: Run tests with coverage
         run: ./mvnw -e -Dmorphia.mapper=${{ matrix.mapper }} -Pcoverage verify
@@ -234,11 +237,14 @@ jobs:
           path: "**/target/site/jacoco/"
           retention-days: 7
 
-  # Build saves **/target and ~/.m2 under a per-run cache key for the test legs to reuse. Drop it once they have all
-  # passed so these large one-off caches don't evict setup-java's Maven cache. If any of them failed or was skipped
-  # (e.g. Matrix failed), the default success() condition skips this job and the cache stays for re-runs.
+  # Build saves **/target and ~/.m2 under a per-run cache key for the test legs to reuse. Each one is ~700MB, so
+  # leftovers evict setup-java's Maven cache from the repository's 10GB. Once the legs are done, drop the build caches
+  # of this ref's earlier runs (a newer run supersedes them), and this run's own once every leg has passed: a failed,
+  # cancelled or skipped leg (skipped when Matrix fails) keeps it for "Re-run failed jobs". This runs whatever the
+  # legs' outcome, since the final field mutation legs fail often enough that waiting for a clean run let caches pile up.
   DropBuildCache:
-    name: Drop build cache
+    name: Drop build caches
+    if: ${{ !cancelled() }}
     needs:
       - ServerTests
       - DriversTests
@@ -249,10 +255,23 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Delete the run's build cache
-        run: gh cache delete "target-cache-${{ github.run_number }}" --repo "${{ github.repository }}" || true
+      - name: Delete superseded build caches
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          LEGS_PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+        run: |
+          set -o pipefail
+          gh cache list --ref "$GITHUB_REF" --key target-cache- --limit 100 --json key --jq '.[].key' |
+          while read -r key; do
+            run="${key#target-cache-}"
+            [[ "$run" =~ ^[0-9]+$ ]] || continue
+            # A later run's cache may still be serving its legs.
+            if (( run < RUN_NUMBER )) || { (( run == RUN_NUMBER )) && [ "$LEGS_PASSED" = true ]; }; then
+              gh cache delete "$key" --ref "$GITHUB_REF" || true
+            fi
+          done
 
   Release:
     needs:

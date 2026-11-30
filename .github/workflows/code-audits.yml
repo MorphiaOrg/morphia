@@ -26,6 +26,7 @@ jobs:
           distribution: temurin
           server-id: central
           cache: maven
+          cache-read-only: true
 
       - name: Run audits
         run: ./mvnw -B -ntp -U install -Dcode-audits
