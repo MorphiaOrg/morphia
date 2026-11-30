@@ -339,8 +339,14 @@ object DocumentedExamples {
                 ?.source
                 ?.takeIf { action != null && blocks.none { it.role == BlockRole.READ } }
                 ?.let { SourceBlock(BlockRole.EXPECTED, it, Documented.sha256(it.toByteArray())) }
+        // The earlier writes run after the data and before the action, as on the page.
+        val writes =
+            scenario.prelude.map {
+                SourceBlock(BlockRole.WRITE, it.source, Documented.sha256(it.source.toByteArray()))
+            }
+        val at = blocks.indexOfFirst { it.role == BlockRole.ACTION }.takeIf { it >= 0 } ?: 0
         return Unrunnable(
-            blocks + listOfNotNull(printed),
+            blocks.take(at) + writes + blocks.drop(at) + listOfNotNull(printed),
             problem ?: "no program".takeIf { scenario.program == null },
             scenario.afterEarlierWrite,
         )

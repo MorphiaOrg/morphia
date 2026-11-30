@@ -19,9 +19,11 @@ import dev.morphia.audits.shell.UpdateOperation
 import java.security.MessageDigest
 import java.util.HexFormat
 import org.bson.BsonArray
+import org.bson.BsonBoolean
 import org.bson.BsonDocument
 import org.bson.BsonInt32
 import org.bson.BsonInt64
+import org.bson.BsonString
 import org.bson.BsonValue
 
 /** A page of the documentation repository at an exact commit. */
@@ -57,6 +59,11 @@ enum class BlockRole {
     INDEX,
     /** The find a page runs after a write to show its effect; its printed result is [EXPECTED]. */
     READ,
+    /**
+     * A write the page runs before the action, which the action sees: it runs after the [DATA] and
+     * [INDEX] blocks, in order.
+     */
+    WRITE,
 }
 
 /** Source text as extracted from the page, so the claim can be rechecked without the page. */
@@ -104,6 +111,12 @@ data class DocumentedScenario(
      * only part of what the server returns, so [printed] is null and nothing checks them.
      */
     val elided: Boolean = false,
+    /**
+     * The earlier writes the page runs before the action, in order, each as the scenario's
+     * `prelude` spells it; empty when the page runs none, and null when they don't lower to
+     * commands the runner runs, so the action runs without them.
+     */
+    val writes: List<BsonDocument>? = emptyList(),
 )
 
 /** A find a page runs after a write: its collection, filter, projection and sort. */
@@ -184,7 +197,75 @@ object Documented {
             read = read,
             elided = elided,
             options = action.options,
+            writes = writes(blocks),
         )
+    }
+
+    /**
+     * The [BlockRole.WRITE] blocks lowered to the commands the runner runs before the action: an
+     * update, a pipeline or an insert on a collection of the current database. Null when one of
+     * them doesn't lower.
+     */
+    private fun writes(blocks: List<SourceBlock>): List<BsonDocument>? {
+        val writes = blocks.filter { it.role == BlockRole.WRITE }
+        if (writes.isEmpty()) return emptyList()
+        // The writes see the bindings the data declares.
+        val program =
+            ShellPrograms.normalize(
+                ShellProgramRequest(
+                    dialect = ShellDialect.MONGOSH,
+                    blocks =
+                        blocks
+                            .filter { it.role == BlockRole.DATA && INSERT.containsMatchIn(it.text) }
+                            .mapIndexed { index, block ->
+                                ProgramBlock("data$index", block.text, ProgramRole.SETUP)
+                            } +
+                            writes.mapIndexed { index, block ->
+                                ProgramBlock("write$index", block.text, ProgramRole.ACTION)
+                            },
+                )
+            )
+        if (program.state != ShellLiteralState.NORMALIZED) return null
+        return program.commands
+            .filter { it.role == ProgramRole.ACTION }
+            .map { command ->
+                if (command.namespace.database != null) return null
+                val spec = BsonDocument()
+                when (val operation = command.operation) {
+                    is UpdateOperation -> {
+                        val update = operation.update.value()
+                        val options = operation.options?.value()?.asDocument() ?: BsonDocument()
+                        // A replacement, as replaceOne writes, isn't an update the runner runs.
+                        if (
+                            operation.sourceMethod !in setOf("updateOne", "updateMany") ||
+                                !update.isDocument ||
+                                update.asDocument().keys.any { !it.startsWith("$") } ||
+                                (options.keys - UPDATE_OPTIONS).isNotEmpty()
+                        )
+                            return null
+                        spec["kind"] = BsonString("update")
+                        spec["collection"] = BsonString(command.namespace.collection)
+                        spec["filter"] = operation.filter.value()
+                        spec["update"] = update
+                        spec["multi"] = BsonBoolean(operation.sourceMethod == "updateMany")
+                        options.takeUnless { it.isEmpty() }?.let { spec["options"] = it }
+                    }
+                    is AggregateOperation -> {
+                        if (operation.options != null) return null
+                        spec["kind"] = BsonString("aggregate")
+                        spec["collection"] = BsonString(command.namespace.collection)
+                        spec["pipeline"] = operation.pipeline.value()
+                    }
+                    is InsertOperation -> {
+                        if (operation.options != null) return null
+                        spec["kind"] = BsonString("insert")
+                        spec["collection"] = BsonString(command.namespace.collection)
+                        spec["documents"] = BsonArray(operation.documents.map { it.value() })
+                    }
+                    else -> return null
+                }
+                spec
+            }
     }
 
     /**
@@ -206,13 +287,15 @@ object Documented {
                             .filter {
                                 it.role == BlockRole.INDEX ||
                                     it.role == BlockRole.ACTION ||
+                                    it.role == BlockRole.WRITE ||
                                     it.role == BlockRole.DATA && INSERT.containsMatchIn(it.text)
                             }
                             .mapIndexed { index, it ->
                                 ProgramBlock(
                                     "before$index",
                                     it.text,
-                                    if (it.role == BlockRole.ACTION) ProgramRole.ACTION
+                                    if (it.role == BlockRole.ACTION || it.role == BlockRole.WRITE)
+                                        ProgramRole.ACTION
                                     else ProgramRole.SETUP,
                                 )
                             } + ProgramBlock("read", block.text, ProgramRole.ACTION),

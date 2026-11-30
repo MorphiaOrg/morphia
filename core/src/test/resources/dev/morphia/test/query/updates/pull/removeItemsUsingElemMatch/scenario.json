@@ -55,6 +55,24 @@
     ]
   },
   "indexes": [],
+  "prelude": [
+    {
+      "kind": "update",
+      "collection": "survey",
+      "filter": {},
+      "update": {
+        "$pull": {
+          "results": {
+            "score": {
+              "$numberInt": "8"
+            },
+            "item": "B"
+          }
+        }
+      },
+      "multi": true
+    }
+  ],
   "action": {
     "kind": "update",
     "collection": "survey",
@@ -85,8 +103,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
   }
 }

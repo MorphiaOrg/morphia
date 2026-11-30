@@ -117,9 +117,17 @@ object Extraction {
                                 overrides.sampleDatasets[documented.collection].takeIf {
                                     example.blocks.none { it.role == BlockRole.DATA }
                                 }
-                            // An upsert writes what it prints into the empty collection itself.
+                            // An upsert writes what it prints into the empty collection itself, as
+                            // an earlier insert or upsert the scenario runs first may.
+                            val seeds =
+                                documented.writes.orEmpty().any {
+                                    it.getString("kind").value == "insert" ||
+                                        it.getDocument("options", BsonDocument())["upsert"] ==
+                                            BsonBoolean.TRUE
+                                }
                             if (
                                 dataset == null &&
+                                    !seeds &&
                                     documented.data.values.all { it.isEmpty() } &&
                                     documented.printed?.isNotEmpty() == true &&
                                     documented.options?.get("upsert") != BsonBoolean.TRUE
@@ -147,8 +155,12 @@ object Extraction {
                             // The runner refuses a stage that reads or writes another database,
                             // since its two behavior runs would share it. The written action is
                             // checked, patches and alternatives included.
-                            val action = BsonDocument.parse(text).getDocument("action")
+                            val rendered = BsonDocument.parse(text)
+                            val action = rendered.getDocument("action")
                             (listOfNotNull(action["pipeline"]) +
+                                    rendered.getArray("prelude", BsonArray()).mapNotNull {
+                                        it.asDocument()["pipeline"]
+                                    } +
                                     action.getArray("alternatives", BsonArray()).mapNotNull {
                                         it.asDocument()["pipeline"]
                                     })
@@ -202,7 +214,7 @@ object Extraction {
 
     /** The fields a refresh takes from the page: everything the page documents. */
     private val DOCUMENTED =
-        listOf("source", "dataset", "collections", "indexes", "action", "expected")
+        listOf("source", "dataset", "collections", "indexes", "prelude", "action", "expected")
 
     /**
      * Re-extracts each owned example whose source changed since [committed] recorded it: what a
@@ -291,9 +303,16 @@ object Extraction {
                                 )
                             )
                         val scenario = BsonDocument.parse(Files.readString(file))
-                        DOCUMENTED.forEach { field -> scenario[field] = fresh[field]!! }
+                        // A field the page no longer documents, such as a prelude, goes.
+                        DOCUMENTED.forEach { field ->
+                            fresh[field]?.let { scenario[field] = it } ?: scenario.remove(field)
+                        }
                         published(scenario, fresh)
-                        written[path] = ScenarioWriter.text(scenario)
+                        // In the order the writer writes them, so a new field sits in its place.
+                        val keys = fresh.keys + (scenario.keys - fresh.keys)
+                        val ordered = BsonDocument()
+                        keys.filter { it in scenario }.forEach { ordered[it] = scenario[it] }
+                        written[path] = ScenarioWriter.text(ordered)
                     } catch (failure: IllegalArgumentException) {
                         failures +=
                             ExtractionFailure(

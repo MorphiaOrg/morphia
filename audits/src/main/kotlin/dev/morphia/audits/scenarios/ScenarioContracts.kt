@@ -118,6 +118,11 @@ data class ExtractedScenario(
      * program's result.
      */
     val afterEarlierWrite: Boolean = false,
+    /**
+     * The action blocks of the earlier writes, in page order, when running them between the
+     * scenario's setup and its action reproduces what the page ran; empty otherwise.
+     */
+    val prelude: List<ScenarioCode> = emptyList(),
 )
 
 /**

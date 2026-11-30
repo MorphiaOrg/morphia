@@ -6204,6 +6204,10 @@
         "sha256" : "11756e00d89922d8835ec4516c6bfefd45236a9b2fa520b581f2a204c5f9dcfb",
         "text" : "db.donors.insertMany(\n   [\n     { donorId: 1000, amount: 0, frequency: 1 },\n     { donorId: 1001, amount: 0, frequency: 2 },\n     { donorId: 1002, amount: 0, frequency: 1 },\n     { donorId: 1003, amount: 0, frequency: 2 },\n     { donorId: 1004, amount: 0, frequency: 1 }\n   ]\n)"
       }, {
+        "role" : "WRITE",
+        "sha256" : "895c31a1a556ec8590e317f7ea88778bdb6e7fe5f9e5600708daecfeed681d10",
+        "text" : "db.donors.aggregate(\n   [\n      { $set: { amount: { $multiply: [ { $rand: {} }, 100 ] } } },\n      { $set: { amount: { $floor: \"$amount\" } } },\n      { $merge: \"donors\" }\n   ]\n)"
+      }, {
         "role" : "ACTION",
         "sha256" : "c8e974466fe99275e01885a46adda38419ad1fd832a773dc501669ce8a8d790f",
         "text" : "db.donors.aggregate(\n   [\n      { $project: {_id: 0, donorId: 1, amount: 1 } }\n   ]\n)"
@@ -11478,6 +11482,10 @@
     }, {
       "afterEarlierWrite" : true,
       "blocks" : [ {
+        "role" : "WRITE",
+        "sha256" : "c1340aae31ddfda0474e5ad95aebac468c415f59959d9893a8cc23b67ccca715",
+        "text" : "db.movies.aggregate( [\n   { $match: { metacritic: 100, rated: { $ne: null },\n     year: { $gte: 1970, $lte: 1972 } } },\n   { $group: { _id: \"$year\", movieCount: { $sum: 1 } } },\n   { $merge : { into: \"yearlyStats\", on: \"_id\",\n     whenMatched: \"merge\", whenNotMatched: \"insert\" } }\n])\n"
+      }, {
         "role" : "ACTION",
         "sha256" : "096b5ac5b751f44a9bcd8237a102eb02ab4d1ed493bd990592f9f9f9422f2221",
         "text" : "db.comments.aggregate( [\n   { $match: { date: { $gte: new Date(\"1970-01-01\"),\n     $lt: new Date(\"1973-01-01\") } } },\n   { $group: { _id: { $year: \"$date\" },\n     commentCount: { $sum: 1 } } },\n   { $merge : { into: \"yearlyStats\", on: \"_id\",\n     whenMatched: \"merge\", whenNotMatched: \"insert\" } }\n])\n"
@@ -16417,6 +16425,10 @@
         "sha256" : "b263f32930312ef931a86cbfa85b24e8d9485d4533cf4dcc9d46a51883f89c6b",
         "text" : "db.scores.insertOne( { _id: 1, highScore: 800, lowScore: 200 } )"
       }, {
+        "role" : "WRITE",
+        "sha256" : "617e1b0dc038093c3470432eb7fbebaf75083ebbae9e52493a47918c51e1d5dc",
+        "text" : "db.scores.updateOne( { _id: 1 }, { $max: { highScore: 950 } } )"
+      }, {
         "role" : "ACTION",
         "sha256" : "0c7b37132b9dac64b84d81d732302588ebf944d37a22203646403acfd04e2a2d",
         "text" : "db.scores.updateOne( { _id: 1 }, { $max: { highScore: 870 } } )"
@@ -16485,6 +16497,10 @@
         "role" : "DATA",
         "sha256" : "b263f32930312ef931a86cbfa85b24e8d9485d4533cf4dcc9d46a51883f89c6b",
         "text" : "db.scores.insertOne( { _id: 1, highScore: 800, lowScore: 200 } )"
+      }, {
+        "role" : "WRITE",
+        "sha256" : "2130601fe69024cf01996b36408ccf97bc73a0e41f793c691102a7c559bdd2c8",
+        "text" : "db.scores.updateOne( { _id: 1 }, { $min: { lowScore: 150 } } )"
       }, {
         "role" : "ACTION",
         "sha256" : "ce861ed7b4823cbf4a45848c3ea4fcd14bae44a2fdd2f03c61030eb08ccd74b4",
@@ -16977,6 +16993,10 @@
         "sha256" : "fce81433d997aac5c3d607dca83347e8fc16ab9c8d71d9c8def7e17084006c36",
         "text" : "db.students4.insertOne(\n   { \"_id\" : 1,\n      \"grades\" : [\n        { type: \"quiz\", questions: [ 10, 8, 5 ] },\n        { type: \"quiz\", questions: [ 8, 9, 6 ] },\n        { type: \"hw\", questions: [ 5, 4, 3 ] },\n        { type: \"exam\", questions: [ 25, 10, 23, 0 ] },\n      ]\n   }\n)"
       }, {
+        "role" : "WRITE",
+        "sha256" : "74ab65430f36ec746df361bb9cd283befd489bfdb816612cfc60b18182b3bff2",
+        "text" : "db.students4.updateMany(\n   {},\n   { $inc: { \"grades.$[t].questions.$[score]\": 2 } },\n   { arrayFilters: [ { \"t.type\": \"quiz\" }, { \"score\": { $gte: 8 } } ] }\n)"
+      }, {
         "role" : "ACTION",
         "sha256" : "54e40c618d8122c9de1e64e74b1e8b354905f91a0489a2366022f84d848ec85d",
         "text" : "db.students4.updateMany(\n   {},\n   { $inc: { \"grades.$[].questions.$[score]\": 2 } },\n   { arrayFilters: [  { \"score\": { $gte: 8 } } ] }\n)"
@@ -17076,6 +17096,10 @@
         "role" : "DATA",
         "sha256" : "9beb1e751f41df92cff1a7150db3fadcc0626aa8593c0d8f2a8034c4db77c89d",
         "text" : "db.survey.insertMany([\n   {\n      _id: 1,\n      results: [\n         { item: \"A\", score: 5 },\n         { item: \"B\", score: 8 }\n      ]\n   },\n   {\n      _id: 2,\n      results: [\n         { item: \"C\", score: 8 },\n         { item: \"B\", score: 4 }\n      ]\n   }\n] )"
+      }, {
+        "role" : "WRITE",
+        "sha256" : "ad8e3e126f93721769fba6709015a9796c564c13f9e1d81f53e17e09d9a4069c",
+        "text" : "db.survey.updateMany(\n  { },\n  { $pull: { results: { score: 8 , item: \"B\" } } }\n)"
       }, {
         "role" : "ACTION",
         "sha256" : "eb3f8fd17751fd76a4a368f67a88f4f530f847e2e88d9b31086ba0a33ea789d2",
@@ -17329,6 +17353,10 @@
     }, {
       "afterEarlierWrite" : true,
       "blocks" : [ {
+        "role" : "WRITE",
+        "sha256" : "1f883ffd4e568ffb899769712e17e401c9e50b5bb4f4b2c8f1eb54125ee41dea",
+        "text" : "db.movies.updateOne(\n   { title: \"The Dark Knight\" },\n   { $set: { \"imdb.highlight\": \"Critics' Choice\" } }\n)\n"
+      }, {
         "role" : "ACTION",
         "sha256" : "372b6c257e38b4a13aefd893286ea085cb3241fbdfd1942e7d64c980a5329b59",
         "text" : "db.movies.updateOne(\n   { title: \"The Dark Knight\" },\n   { $set: { imdb: { highlight: \"Critics' Choice\" } } }\n)"

@@ -16,6 +16,7 @@ import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.ne;
 import static dev.morphia.query.updates.UpdateOperators.inc;
+import static dev.morphia.query.updates.UpdateOperators.max;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static dev.morphia.query.updates.UpdateOperators.unset;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -84,6 +85,22 @@ public class OperatorCaseRunnerTest extends TestBase {
         // The page prints the whole collection after the update; with its read, that is what both sides return.
         runner.update(OperatorCase.of("/dev/morphia/test/runner/readAfterUpdate/scenario.json"),
                 (query) -> query.filter(ne("grades", 100)), inc("grades.$[]", 10));
+    }
+
+    @Test
+    public void thePreludeRunsBeforeTheAction() {
+        // The prelude raised the score to 950, so $max with 870 leaves it; without the prelude it would be 870. Its
+        // insert and its upsert name no _id, and both databases still hold the same players.
+        runner.update(OperatorCase.of("/dev/morphia/test/runner/preludeBeforeUpdate/scenario.json"),
+                (query) -> query.filter(Filters.eq("_id", 1)), max("highScore", 870));
+    }
+
+    @Test
+    public void aPreludeWriteTheRunnerCannotRunIsNotSupported() {
+        AssertionFailedError failure = assertThrows(AssertionFailedError.class,
+                () -> runner.update(OperatorCase.of("/dev/morphia/test/runner/unsupportedPrelude/scenario.json"),
+                        (query) -> query.filter(Filters.eq("_id", 1)), max("highScore", 870)));
+        assertTrue(failure.getMessage().contains("prelude write"), failure.getMessage());
     }
 
     @Test

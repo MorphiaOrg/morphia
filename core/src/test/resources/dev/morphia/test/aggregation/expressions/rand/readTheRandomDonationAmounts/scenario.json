@@ -72,6 +72,38 @@
     ]
   },
   "indexes": [],
+  "prelude": [
+    {
+      "kind": "aggregate",
+      "collection": "donors",
+      "pipeline": [
+        {
+          "$set": {
+            "amount": {
+              "$multiply": [
+                {
+                  "$rand": {}
+                },
+                {
+                  "$numberInt": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$set": {
+            "amount": {
+              "$floor": "$amount"
+            }
+          }
+        },
+        {
+          "$merge": "donors"
+        }
+      ]
+    }
+  ],
   "action": {
     "kind": "aggregate",
     "collection": "donors",
@@ -206,6 +238,6 @@
     "topology": "STANDALONE"
   },
   "skipped": {
-    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+    "published": "The prelude's $rand writes random amounts, so the page's printed amounts can't match. Both databases start from the same amounts, so serialization and behavior are checked."
   }
 }

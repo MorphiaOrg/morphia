@@ -62,7 +62,11 @@ import static org.junit.jupiter.api.Assertions.fail;
  * than being checked loosely. Documented indexes are created on both databases after they are seeded. A write (an
  * update, or a pipeline that writes with {@code $merge} or {@code $out}) can carry {@code action.read}, the find the
  * page runs afterwards to show its effect: both sides run that find after the write, and its results replace the
- * action's own in the behavior and published checks.
+ * action's own in the behavior and published checks. A {@code prelude} lists the earlier writes the page runs before
+ * the action (an update, a pipeline or an insert, as documented): once both databases are seeded and indexed, the driver
+ * runs each, in order, on Morphia's, and the reference's collections then get the documents they hold, so the action
+ * starts from the state the page's results assume and both sides start from the same one, even where a write assigns
+ * ids or random values.
  */
 public class OperatorCaseRunner {
     // Canonical extended JSON, so a failure shows BSON types: relaxed JSON prints an Int64 like an Int32.
@@ -313,6 +317,12 @@ public class OperatorCaseRunner {
             seed(reference, seeded);
             index(morphia, scenario.getArray("indexes"));
             index(reference, scenario.getArray("indexes"));
+            BsonArray prelude = scenario.getArray("prelude", new BsonArray());
+            if (!prelude.isEmpty()) {
+                // Run once and copied, so the ids and values a write generates are the same on both sides.
+                prelude(morphia, prelude);
+                copy(morphia, reference);
+            }
 
             Execution execution = plan.apply(action, collection);
             // Morphia's own command runs even when its serialization isn't compared, so it is held to the same rule.
@@ -435,6 +445,9 @@ public class OperatorCaseRunner {
                 unsupported.add("index " + index);
             }
         }
+        if (scenario.containsKey("prelude")) {
+            prelude(scenario.get("prelude"), unsupported);
+        }
         for (BsonValue rule : comparison.getArray("rules")) {
             if (Arrays.stream(Rule.values()).noneMatch(known -> known.name().equals(rule.asString().getValue()))) {
                 unsupported.add("rule " + rule.asString().getValue());
@@ -454,7 +467,7 @@ public class OperatorCaseRunner {
             unsupported.add("comparison fields " + comparison.keySet());
         }
         Set<String> keys = Set.of("schemaVersion", "name", "title", "context", "source", "dataset", "collections", "indexes",
-                "action", "expected", "comparison", "requirements", "skipped");
+                "prelude", "action", "expected", "comparison", "requirements", "skipped");
         if (!keys.containsAll(scenario.keySet())) {
             unsupported.add("scenario fields " + scenario.keySet());
         }
@@ -556,6 +569,100 @@ public class OperatorCaseRunner {
         schema(operatorCase, scenario, unsupported);
         if (!unsupported.isEmpty()) {
             fail(operatorCase.resource() + ": not supported by this runner: " + unsupported);
+        }
+    }
+
+    /**
+     * Checks a scenario's {@code prelude}: a non-empty array of writes, each an update ({@code filter}, {@code update},
+     * {@code multi} and optional {@code options}), a pipeline that names no other database, or an insert of documents.
+     */
+    private static void prelude(BsonValue prelude, List<String> unsupported) {
+        if (!prelude.isArray() || prelude.asArray().isEmpty()) {
+            unsupported.add("prelude " + prelude);
+            return;
+        }
+        for (BsonValue value : prelude.asArray()) {
+            BsonDocument write = value.isDocument() ? value.asDocument() : new BsonDocument();
+            String kind = write.isString("kind") ? write.getString("kind").getValue() : "";
+            boolean valid = write.isString("collection") && switch (kind) {
+                case "update" -> write.isDocument("filter") && write.isDocument("update") && write.isBoolean("multi")
+                        && !write.getDocument("update").isEmpty()
+                        && write.getDocument("update").keySet().stream().allMatch(key -> key.startsWith("$"))
+                        && Set.of("kind", "collection", "filter", "update", "multi", "options").containsAll(write.keySet())
+                        && (!write.containsKey("options") || updateOptions(write.get("options")));
+                case "aggregate" -> write.isArray("pipeline") && write.keySet().equals(Set.of("kind", "collection", "pipeline"))
+                        && write.getArray("pipeline").stream().allMatch(BsonValue::isDocument)
+                        && write.getArray("pipeline").stream().noneMatch(OperatorCaseRunner::namesADatabase);
+                case "insert" -> write.isArray("documents") && write.keySet().equals(Set.of("kind", "collection", "documents"))
+                        && !write.getArray("documents").isEmpty()
+                        && write.getArray("documents").stream().allMatch(BsonValue::isDocument);
+                default -> false;
+            };
+            if (!valid) {
+                unsupported.add("prelude write " + value);
+            }
+        }
+    }
+
+    /** Whether {@code options} are update options a prelude write may pass: {@code arrayFilters} and {@code upsert}. */
+    private static boolean updateOptions(BsonValue options) {
+        return options.isDocument() && !options.asDocument().isEmpty()
+                && Set.of("arrayFilters", "upsert").containsAll(options.asDocument().keySet())
+                && (!options.asDocument().containsKey("arrayFilters") || options.asDocument().isArray("arrayFilters")
+                        && options.asDocument().getArray("arrayFilters").stream().allMatch(BsonValue::isDocument))
+                && (!options.asDocument().containsKey("upsert") || options.asDocument().isBoolean("upsert"));
+    }
+
+    /** Runs each of the {@code prelude}'s writes on {@code database}, in order, through the driver. */
+    private static void prelude(MongoDatabase database, BsonArray prelude) {
+        for (BsonValue value : prelude) {
+            BsonDocument write = value.asDocument();
+            var target = database.getCollection(write.getString("collection").getValue(), BsonDocument.class);
+            switch (write.getString("kind").getValue()) {
+                case "update" -> {
+                    BsonDocument options = write.getDocument("options", new BsonDocument());
+                    var updateOptions = new com.mongodb.client.model.UpdateOptions()
+                            .upsert(options.getBoolean("upsert", BsonBoolean.FALSE).getValue());
+                    if (options.containsKey("arrayFilters")) {
+                        updateOptions.arrayFilters(new ArrayList<>(options.getArray("arrayFilters").getValues().stream()
+                                .map(BsonValue::asDocument).toList()));
+                    }
+                    if (write.getBoolean("multi").getValue()) {
+                        target.updateMany(write.getDocument("filter"), write.getDocument("update"), updateOptions);
+                    } else {
+                        target.updateOne(write.getDocument("filter"), write.getDocument("update"), updateOptions);
+                    }
+                }
+                // Iterating runs the pipeline, whatever its last stage writes.
+                case "aggregate" -> target.aggregate(write.getArray("pipeline").getValues().stream()
+                        .map(BsonValue::asDocument).toList()).into(new ArrayList<>());
+                case "insert" -> target.insertMany(write.getArray("documents").getValues().stream()
+                        .map(BsonValue::asDocument).toList());
+                default -> throw new IllegalStateException("prelude write " + write);
+            }
+        }
+    }
+
+    /**
+     * Gives each of {@code to}'s collections the documents {@code from}'s holds, keeping its indexes. A collection only
+     * {@code from} has is created.
+     */
+    private static void copy(MongoDatabase from, MongoDatabase to) {
+        Set<String> existing = to.listCollectionNames().into(new TreeSet<>());
+        for (String name : from.listCollectionNames()) {
+            if (name.startsWith("system.")) {
+                continue;
+            }
+            // Even an empty one, as $out can leave, exists on both sides.
+            if (!existing.contains(name)) {
+                to.createCollection(name);
+            }
+            var target = to.getCollection(name, BsonDocument.class);
+            target.deleteMany(new BsonDocument());
+            List<BsonDocument> documents = from.getCollection(name, BsonDocument.class).find().into(new ArrayList<>());
+            if (!documents.isEmpty()) {
+                target.insertMany(documents);
+            }
         }
     }
 

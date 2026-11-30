@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "name": "runner/unsupportedPrelude",
+  "context": "UPDATE",
+  "source": null,
+  "dataset": null,
+  "collections": {
+    "scores": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "highScore": {
+          "$numberInt": "800"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "prelude": [
+    {
+      "kind": "delete",
+      "collection": "scores",
+      "filter": {}
+    }
+  ],
+  "action": {
+    "kind": "update",
+    "collection": "scores",
+    "filter": {
+      "_id": {
+        "$numberInt": "1"
+      }
+    },
+    "update": {
+      "$max": {
+        "highScore": {
+          "$numberInt": "870"
+        }
+      }
+    },
+    "multi": false
+  },
+  "expected": {
+    "documents": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "highScore": {
+          "$numberInt": "950"
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

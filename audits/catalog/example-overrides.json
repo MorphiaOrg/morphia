@@ -168,6 +168,15 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/rand",
+      "title": "Generate Random Data Points",
+      "blocksSha256": "5f9b4b0ac96e98c83b806f89f0d1361f31c760e0747cda4d2855a8105d3487a8",
+      "reason": "The prelude's $rand writes random amounts, so the page's printed amounts can't match. Both databases start from the same amounts, so serialization and behavior are checked.",
+      "skipped": {
+        "published": "The prelude's $rand writes random amounts, so the page's printed amounts can't match. Both databases start from the same amounts, so serialization and behavior are checked."
+      }
+    },
+    {
       "page": "aggregation/expressions/reduce",
       "title": "Computing a Multiple Reductions",
       "blocksSha256": "5ce054ebe115c80814973454c8b0eaa654beabd34de0c489c42cd2ec49e5b083",

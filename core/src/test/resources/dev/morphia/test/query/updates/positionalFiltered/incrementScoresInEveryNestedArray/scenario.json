@@ -83,6 +83,35 @@
     ]
   },
   "indexes": [],
+  "prelude": [
+    {
+      "kind": "update",
+      "collection": "students4",
+      "filter": {},
+      "update": {
+        "$inc": {
+          "grades.$[t].questions.$[score]": {
+            "$numberInt": "2"
+          }
+        }
+      },
+      "multi": true,
+      "options": {
+        "arrayFilters": [
+          {
+            "t.type": "quiz"
+          },
+          {
+            "score": {
+              "$gte": {
+                "$numberInt": "8"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
   "action": {
     "kind": "update",
     "collection": "students4",
@@ -119,8 +148,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
   }
 }
