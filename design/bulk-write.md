@@ -63,17 +63,27 @@ Morphia has no way to express it, so the operator audit can't test it. It's one 
 
 ## API
 
+Everything this design adds is marked `@MorphiaExperimental`: `Datastore.bulkWrite`, `BulkWrite`, `BulkWriteOptions`
+and the new members of existing types: `BulkWriteFailure.partial()`, and
+`MorphiaBulkWriteException.getUnprocessedIndexes()` and `isTransactionAborted()`. How a mixed batch should report failures, group commands and treat versions
+is partly guesswork until people use it, so the shape and behavior can change in response to feedback without
+counting as a breaking change. The marker comes off once the API has settled, and the docs section calls the API
+experimental until then.
+
 ```java
 public interface Datastore {
     /** A batch of writes on {@code type}'s mapped collection, sent by {@link BulkWrite#execute()}. */
+    @MorphiaExperimental
     default <T> BulkWrite<T> bulkWrite(Class<T> type) {
         return bulkWrite(type, new BulkWriteOptions());
     }
 
     /** A batch of writes configured by {@code options}, fixed for the life of the batch, as find(Class, FindOptions) is. */
+    @MorphiaExperimental
     <T> BulkWrite<T> bulkWrite(Class<T> type, BulkWriteOptions options);
 }
 
+@MorphiaExperimental
 public interface BulkWrite<T> {
     BulkWrite<T> insert(T entity);
 
@@ -96,6 +106,7 @@ public interface BulkWrite<T> {
 }
 
 /** The driver's ordered, bypassDocumentValidation, comment and let, plus a collection and a write concern. */
+@MorphiaExperimental
 public class BulkWriteOptions extends com.mongodb.client.model.BulkWriteOptions
         implements WriteConfigurable<BulkWriteOptions> { ... }
 ```
@@ -157,7 +168,10 @@ datastore.bulkWrite(Document.class, new BulkWriteOptions().collection("profilesB
   as `insertMany` does today.
 - **Single use.** `execute()` twice throws `IllegalStateException`. An empty batch returns an acknowledged, all-zero
   result without contacting the server; the driver rejects an empty list.
-- **Result type.** The driver's `BulkWriteResult`, as `Query.update` returns the driver's `UpdateResult`.
+- **Result type.** The driver's `BulkWriteResult`, as `Query.update` returns the driver's `UpdateResult`. It stays
+  that type if a batch is later sent through the client-level bulk write (see "Versioned replaces"): the driver's
+  `BulkWriteResult.acknowledged(...)` builds one from the client-level counts and upserts, and
+  `MorphiaBulkWriteException`, a `MongoBulkWriteException`, has to carry this type anyway.
 
 ## Semantics per operation
 
@@ -188,9 +202,30 @@ index. A versioned replace whose result matched 0 documents is the lost race, so
 for exactly that operation. After a failure, `ClientBulkWriteException.getPartialResult()` is optional and holds
 results only for operations the driver confirmed. A connection or cursor failure can leave operations that ran with
 no result, and a missing result never counts as a version mismatch: those replaces are reported as of unknown outcome.
-Using it means a second backend (`ClientNamespacedWriteModel`, `ClientBulkWriteResult`)
-chosen by server version, and keeping the rejection on older servers. A matched count of 0 can also mean the
-document was deleted, but `replace(entity)` has that ambiguity today too.
+A matched count of 0 can also mean the document was deleted, but `replace(entity)` has that ambiguity today too.
+
+#4641 tracks allowing them, gated on both requirements and failing early otherwise:
+
+- **Driver 5.3+**, checked through `MorphiaInternals.getDriverVersion()` when a versioned replace is queued. The code
+  that touches `MongoCluster.bulkWrite` lives in a class loaded only after that check passes, so an older driver
+  never hits `NoClassDefFoundError`.
+- **Server 8.0+ (wire version 25)**, which the driver doesn't check: an older server answers `CommandNotFound`. At
+  the start of `execute`, before any version bump, every data-bearing server in the client's cluster description must
+  report a max wire version of at least 25. The cluster description doesn't block, so on a client that hasn't
+  connected yet it can be empty or list only servers whose type is still unknown, and checking those would pass
+  vacuously. Whenever no data-bearing server with a known version is listed, `execute` runs `hello` first, which waits for a server and reports its wire
+  version, so the check always happens before any entity is encoded, a callback runs or an id is generated. A
+  `CommandNotFound` (code 59) from the bulk command itself is still turned into the same clear exception, as a
+  backstop.
+- **Acknowledged writes only.** The driver rejects `verboseResults(true)` under an unacknowledged write concern, and
+  a version race can't be detected without an acknowledgement anyway. The batch's write concern is fixed when it is
+  created, so a versioned replace in a batch whose write concern is unacknowledged is rejected when queued.
+- Only a batch with a versioned replace uses the client-level path. It builds the driver's `BulkWriteResult` from
+  `ClientBulkWriteResult` with `BulkWriteResult.acknowledged(...)`, so `execute()`'s return type and
+  `MorphiaBulkWriteException` are the same on both paths, and the per-operation results stay internal. The
+  client-level counts are `long` and `acknowledged(...)` takes `int`, so each count is clamped to
+  `Integer.MAX_VALUE` rather than narrowed or checked: the writes have already succeeded, and throwing then would
+  report a successful batch as a failure. The javadoc notes the cap.
 
 An unversioned replace that matches nothing isn't an error in a batch (no `DocumentNotFoundException`), the same as an
 update that matches nothing. A replace of an entity without an id is rejected when queued (`MissingIdException`), as
@@ -332,7 +367,8 @@ In `core/src/test/java/dev/morphia/test/`, beside `TestBulkWrites`:
 
 morphia-docs (`docs-redesign`, `content/morphia/3.0/`): a "Bulk writes" section beside the update and delete pages,
 covering the `$pull` example, how the driver groups commands, ordered vs. unordered, the three outcomes and `partial()`,
-transactions, and the versioned-replace limitation. The code and docs PRs reference each other.
+transactions, the versioned-replace limitation, and that the API is experimental and may change. The code and docs PRs
+reference each other.
 
 ## The operator audit's use of it
 
@@ -376,7 +412,7 @@ what can't be checked.
 ## Later
 
 - Cross-collection batches through `MongoCluster.bulkWrite` (server 8.0+), whose verbose results report each
-  successful operation. That would allow versioned replaces in a batch (see "Versioned replaces"). It wouldn't make a
+  successful operation. Versioned replaces would use the same path (#4641). It wouldn't make a
   failed `updateMany` or `deleteMany` exact: a failed operation is still reported only by its error.
 - Rebuilding `insert(List)`/`save(List)` on `BulkWrite`, if it simplifies them.
 
@@ -391,5 +427,7 @@ what can't be checked.
    separate change.
 3. **Failures without an entity:** `BulkWriteFailure.entity` becomes `@Nullable`, with a new `partial()`, rather
    than a separate failure type.
-4. **Versioned replaces:** rejected for now, and allowed later through the client-level bulk write's verbose results
-   on server 8.0+.
+4. **Versioned replaces:** rejected for now, and allowed in #4641 through the client-level bulk write's verbose
+   results where the driver (5.3+) and server (8.0+) support it, failing early where they don't.
+5. **Result type:** the driver's `BulkWriteResult` on every path, not a Morphia-owned result type.
+6. **Experimental:** the new API ships marked `@MorphiaExperimental`, so it can change in response to user feedback.
