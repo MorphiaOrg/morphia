@@ -192,6 +192,44 @@ class DiscoveryFindingsTest {
         assertEquals(listOf("MISSING_API:aggregation/expressions/\$sigmoid"), found.map { it.key })
 
         assertTrue(found[0].body.contains("aggregation/expressions/sigmoid/applySigmoid"))
+        assertTrue(
+            found[0]
+                .body
+                .contains(
+                    "[`\$sigmoid`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/sigmoid/)"
+                ),
+            found[0].body,
+        )
+    }
+
+    @Test
+    fun aNewExampleLinksItsManualPage() {
+        val found = findings(inventory(owned), inventory(owned, added)).single()
+        assertTrue(
+            found.body.contains(
+                "[gt page](https://www.mongodb.com/docs/manual/reference/operator/query/gt/)"
+            ),
+            found.body,
+        )
+    }
+
+    @Test
+    fun manualLinksAreLowercasedPerFamily() {
+        assertEquals(
+            listOf(
+                "https://www.mongodb.com/docs/manual/reference/operator/aggregation/rankfusion/",
+                "https://www.mongodb.com/docs/manual/reference/operator/aggregation/datetostring/",
+                "https://www.mongodb.com/docs/manual/reference/operator/query/elemmatch/",
+                "https://www.mongodb.com/docs/manual/reference/operator/update/addtoset/",
+            ),
+            listOf(
+                    "aggregation/stages/rankFusion",
+                    "aggregation/expressions/dateToString",
+                    "query/filters/elemMatch",
+                    "query/updates/addToSet",
+                )
+                .map(DiscoveryFindings::manual),
+        )
     }
 
     @Test

@@ -98,8 +98,8 @@ summary and `missing-scenarios.txt`, and is not filed.
 
 | Finding | Filed for |
 |---|---|
-| `MISSING_API` | A documented operator with no tagged Morphia factory, listing the scenarios it blocks. |
-| `NEW_EXAMPLE` | An example the docs gained since the committed inventory, with no scenario. |
+| `MISSING_API` | A documented operator with no tagged Morphia factory, linking its manual page and listing the scenarios it blocks. |
+| `NEW_EXAMPLE` | An example the docs gained since the committed inventory, with no scenario, linking its manual page. |
 | `FAILING_AUDIT` | Operator tests failing against the current docs' scenarios. |
 
 Run it locally with `make discover` (or `make discover-test`), then, from the repository root,

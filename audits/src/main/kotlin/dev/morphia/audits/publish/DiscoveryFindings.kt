@@ -38,6 +38,27 @@ object DiscoveryFindings {
             "its source changed" to "refresh",
         )
 
+    /** Each family's directory under the manual's `reference/operator/`. */
+    private val manualDirectories =
+        mapOf(
+            "aggregation/expressions" to "aggregation",
+            "aggregation/stages" to "aggregation",
+            "query/filters" to "query",
+            "query/updates" to "update",
+        )
+
+    /**
+     * The manual's page for an operator page (`<context>/<operator>`): the site serves its pages at
+     * lowercased paths, and redirects the source's camel case there.
+     */
+    fun manual(page: String): String {
+        val context = page.substringBeforeLast('/')
+        val directory =
+            requireNotNull(manualDirectories[context]) { "$page is not in an operator family" }
+        return "https://www.mongodb.com/docs/manual/reference/operator/$directory/" +
+            "${page.substringAfterLast('/').lowercase()}/"
+    }
+
     fun findings(
         committed: ExampleInventory,
         current: ExampleInventory,
@@ -57,7 +78,8 @@ object DiscoveryFindings {
             "${FindingType.MISSING_API}:${missing.context}/${missing.operator}",
             FindingType.MISSING_API,
             "Add support for ${missing.operator} (${missing.context})",
-            "mongodb/docs `${current.commit.take(10)}` documents `${missing.operator}` in the " +
+            "mongodb/docs `${current.commit.take(10)}` documents " +
+                "[`${missing.operator}`](${manual(missing.page)}) in the " +
                 "${missing.context} family (`${missing.page}`), and no Morphia factory is tagged " +
                 "`${missing.operator}`. If a factory exists, tag it; otherwise the API comes first." +
                 if (missing.blocks.isEmpty()) ""
@@ -97,7 +119,8 @@ object DiscoveryFindings {
                             FindingType.NEW_EXAMPLE,
                             "Cover the documented ${page.operator} example \"$label\"",
                             "mongodb/docs `${current.commit.take(10)}` documents this new ${page.context} " +
-                                "example at `${page.source.path}`.\n\n$state",
+                                "example on the [${page.operator} page](${manual(page.id)}) " +
+                                "(`${page.source.path}`).\n\n$state",
                         )
                     }
             }
