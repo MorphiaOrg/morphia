@@ -37,6 +37,7 @@ jobs:
           java-version: '17'
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
       # A shallow, blobless, sparse checkout of the bundle's roots: git checks every blob, and it
       # makes no rate-limited API calls.
@@ -91,6 +92,7 @@ jobs:
           java-version: '17'
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
       - name: Download reports
         uses: actions/download-artifact@v8

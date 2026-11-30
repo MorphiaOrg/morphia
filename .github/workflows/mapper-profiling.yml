@@ -49,6 +49,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
       - name: Build morphia-core and the critter plugin
         run: ./mvnw -e -B install -pl :morphia-critter -am -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true

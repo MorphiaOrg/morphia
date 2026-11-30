@@ -28,6 +28,7 @@ jobs:
           java-version: '17'
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
       - name: Run offline operator audit tests
         run: ./mvnw -B -ntp -Daudits -pl audits verify
@@ -52,6 +53,7 @@ jobs:
           java-version: '17'
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
       - name: Setup isolated parser Python
         uses: actions/setup-python@v7
