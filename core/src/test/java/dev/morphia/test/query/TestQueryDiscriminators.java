@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 import static dev.morphia.query.filters.Filters.eq;
 
 /**
- * Covers the discriminator filter a query adds for its entity type.
+ * Covers the discriminator filter a query adds for its entity type. As in 2.5 (#2833), a type that's alone in its
+ * collection gets no filter unless polymorphic queries are enabled.
  */
 public class TestQueryDiscriminators extends TestBase {
     @Test
@@ -49,6 +50,41 @@ public class TestQueryDiscriminators extends TestBase {
     public void proxiesQueryAsTheirEntity() {
         withConfig(buildConfig(Animal.class, Dog.class, Puppy.class).enablePolymorphicQueries(false), () -> {
             Assertions.assertEquals(in(Animal.class), queryDocument(ProxiedAnimal.class));
+        });
+    }
+
+    @Test
+    public void addsNothingForTheOnlyTypeInItsCollection() {
+        withTestConfig(buildConfig().enablePolymorphicQueries(false), List.of(Solo.class), () -> {
+            Assertions.assertEquals(new Document(), queryDocument(Solo.class));
+        });
+    }
+
+    @Test
+    public void findsDocumentsWithoutADiscriminatorWhenTheTypeIsAloneInItsCollection() {
+        withTestConfig(buildConfig().enablePolymorphicQueries(false), List.of(Solo.class), () -> {
+            getDatabase().getCollection("solos").insertOne(new Document("name", "written elsewhere"));
+
+            Solo found = getDs().find(Solo.class).first();
+            Assertions.assertNotNull(found, "a document with no discriminator should still load as the only type mapped there");
+            Assertions.assertEquals("written elsewhere", found.name);
+        });
+    }
+
+    @Test
+    public void limitsToTheTypeOnceAnotherSharesItsCollection() {
+        withTestConfig(buildConfig().enablePolymorphicQueries(false), List.of(Solo.class), () -> {
+            Assertions.assertEquals(new Document(), queryDocument(Solo.class));
+
+            getMapper().map(List.of(SoloTwin.class));
+            Assertions.assertEquals(in(Solo.class), queryDocument(Solo.class));
+        });
+    }
+
+    @Test
+    public void polymorphicQueriesLimitEvenTheOnlyType() {
+        withTestConfig(buildConfig().enablePolymorphicQueries(true), List.of(Solo.class), () -> {
+            Assertions.assertEquals(in(Solo.class), queryDocument(Solo.class));
         });
     }
 
@@ -87,6 +123,22 @@ public class TestQueryDiscriminators extends TestBase {
 
     @Entity("animals")
     public static class Puppy extends Dog {
+    }
+
+    @Entity("solos")
+    public static class Solo {
+        @Id
+        private ObjectId id;
+        private String name;
+    }
+
+    /**
+     * Shares {@link Solo}'s collection without being related to it.
+     */
+    @Entity("solos")
+    public static class SoloTwin {
+        @Id
+        private ObjectId id;
     }
 
     @Entity(useDiscriminator = false)
