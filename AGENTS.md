@@ -72,8 +72,6 @@ Rules:
 - Prefer small PRs: when a task bundles several independent changes, give each its own PR.
 - Before pushing, run local multi-agent review rounds in the worktree until clean (see the global review-round
   instructions).
-- After opening a PR, request a GitHub Copilot review, evaluate each comment, and fix it or reply with reasoning. Max 3
-  review cycles, or stop earlier when Copilot finds nothing new.
 - PR bodies describe each problem being solved (what was wrong, with a concrete case), not just a terse restatement of
   the task. Flag significant implementation decisions in the PR description for the user's review.
 - For a series of PRs, don't start the next one until the user has reviewed and approved the current one.
