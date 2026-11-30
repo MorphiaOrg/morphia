@@ -462,35 +462,41 @@ def parse(data, raw_input):
                     raise ValueError(
                         "UNSUPPORTED_SOURCE_ROOT: expected the explicit project/source directory"
                     )
-                # Isolate raw-page failures and always restore the callback.
-                for page_id in sorted(data["pages"]):
-                    captured = []
-                    original = backend.on_update
+                # Capture each requested page's raw tree from the build's own parse, as it is
+                # parsed and before postprocess expands it; parsing it again separately would
+                # double the per-page cost.
+                requested = set(data["pages"])
+                upstream_page_updated = parser._Project._page_updated
+                raw_updates = {}
 
-                    def capture(prefix, build_identifiers, current_id, page):
-                        captured.append(
+                def capture(self, page, diagnostics):
+                    upstream_page_updated(self, page, diagnostics)
+                    page_id = str(page.fileid)
+                    if page_id in requested:
+                        raw_updates.setdefault(page_id, []).append(
                             (page.ast.serialize(), page.dependencies.dependencies)
                         )
 
-                    backend.on_update = capture
-                    try:
-                        project.update(FileId(page_id))
-                        if len(captured) != 1:
-                            raise ValueError("Expected one raw page callback")
-                        raw_pages[page_id] = captured[0]
-                    except Exception as failure:
-                        problems.append(
-                            {
-                                "code": "PARSER_PAGE_FAILED",
-                                "path": source_prefix + page_id,
-                                "line": None,
-                                "severity": "ERROR",
-                                "message": clean(str(failure)),
-                            }
-                        )
-                    finally:
-                        backend.on_update = original
-                project.build(max_workers=1, postprocess=True)
+                parser._Project._page_updated = capture
+                try:
+                    project.build(max_workers=1, postprocess=True)
+                finally:
+                    parser._Project._page_updated = upstream_page_updated
+                    # Keep what was captured even when the build fails part way through.
+                    for page_id in sorted(requested):
+                        updates = raw_updates.get(page_id, [])
+                        if len(updates) == 1:
+                            raw_pages[page_id] = updates[0]
+                        else:
+                            problems.append(
+                                {
+                                    "code": "PARSER_PAGE_FAILED",
+                                    "path": source_prefix + page_id,
+                                    "line": None,
+                                    "severity": "ERROR",
+                                    "message": "Expected one raw page callback",
+                                }
+                            )
             except Exception as failure:
                 problems.append(
                     {
@@ -502,17 +508,28 @@ def parse(data, raw_input):
                     }
                 )
 
+            located = {}
+
+            def locate(fileid):
+                # Every node of a file shares its path lookups; resolve them once per file.
+                if fileid not in located:
+                    candidate = source / source_prefix / fileid
+                    actual = candidate.resolve()
+                    canonical_path = (
+                        actual.relative_to(source).as_posix()
+                        if actual.is_relative_to(source)
+                        else None
+                    )
+                    resource = resources.get(canonical_path)
+                    if resource and (
+                        resource["kind"] == "SYMLINK" or not actual.is_file()
+                    ):
+                        resource = None
+                    located[fileid] = (canonical_path, resource)
+                return located[fileid]
+
             def origin(fileid, line, chain):
-                candidate = source / source_prefix / fileid
-                actual = candidate.resolve()
-                canonical_path = (
-                    actual.relative_to(source).as_posix()
-                    if actual.is_relative_to(source)
-                    else None
-                )
-                resource = resources.get(canonical_path)
-                if resource and (resource["kind"] == "SYMLINK" or not actual.is_file()):
-                    resource = None
+                canonical_path, resource = locate(fileid)
                 # Giza/generated nodes do not have trustworthy RST line positions.
                 precision = (
                     "PARSER_REPORTED"
