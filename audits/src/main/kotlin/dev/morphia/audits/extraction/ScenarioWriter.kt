@@ -38,9 +38,9 @@ object ScenarioWriter {
         "the page elides its printed results with ..., so they prove only part of them"
 
     /**
-     * Why the results of an example the page runs after an earlier write aren't checked: they show
-     * that write's effect too, and the scenario doesn't run it. Morphia's command is still held to
-     * the documented one, and both run on the same seed.
+     * Why the results of an example the page runs after an earlier write aren't checked, when the
+     * scenario can't run that write in its `prelude`: they show the write's effect too. Morphia's
+     * command is still held to the documented one, and both run on the same seed.
      */
     const val AFTER_EARLIER_WRITE =
         "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
@@ -139,7 +139,10 @@ object ScenarioWriter {
             skipped["published"] = BsonString(reason)
         }
         if (documented.elided && "published" !in skipped) skipped["published"] = BsonString(ELIDED)
-        if (input.afterEarlierWrite && "published" !in skipped)
+        // The earlier writes run first when they lower to commands; otherwise the printed results
+        // aren't this command's alone.
+        val prelude = documented.writes.orEmpty()
+        if (input.afterEarlierWrite && prelude.isEmpty() && "published" !in skipped)
             skipped["published"] = BsonString(AFTER_EARLIER_WRITE)
         override?.skipped?.forEach { (check, reason) -> skipped[check] = BsonString(reason) }
         val scenario =
@@ -169,6 +172,9 @@ object ScenarioWriter {
                         }
                     ),
                 )
+                .also { scenario ->
+                    if (prelude.isNotEmpty()) scenario["prelude"] = BsonArray(prelude)
+                }
                 .append("action", action)
                 .append(
                     "expected",

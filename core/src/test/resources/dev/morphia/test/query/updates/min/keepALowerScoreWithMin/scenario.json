@@ -28,6 +28,25 @@
     ]
   },
   "indexes": [],
+  "prelude": [
+    {
+      "kind": "update",
+      "collection": "scores",
+      "filter": {
+        "_id": {
+          "$numberInt": "1"
+        }
+      },
+      "update": {
+        "$min": {
+          "lowScore": {
+            "$numberInt": "150"
+          }
+        }
+      },
+      "multi": false
+    }
+  ],
   "action": {
     "kind": "update",
     "collection": "scores",
@@ -86,8 +105,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
   }
 }

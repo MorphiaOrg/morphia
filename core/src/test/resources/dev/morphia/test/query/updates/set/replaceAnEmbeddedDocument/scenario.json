@@ -14,6 +14,21 @@
   "dataset": "sample_mflix",
   "collections": {},
   "indexes": [],
+  "prelude": [
+    {
+      "kind": "update",
+      "collection": "movies",
+      "filter": {
+        "title": "The Dark Knight"
+      },
+      "update": {
+        "$set": {
+          "imdb.highlight": "Critics' Choice"
+        }
+      },
+      "multi": false
+    }
+  ],
   "action": {
     "kind": "update",
     "collection": "movies",

@@ -1419,10 +1419,17 @@ class ScenarioExtractionTest {
         // A write after a write sees its effect, so it isn't run alone either.
         val twice = updates(insert, update, $$"db.items.updateOne({}, {$set: {v: 3}});")
         assertAfterEarlierWrite(twice)
+        // The earlier write runs before it, after the shared insert.
+        assertEquals(
+            listOf(update),
+            twice.single { it.afterEarlierWrite }.prelude.map { it.source },
+        )
         // Setup between them would change what the find sees without the pair running it.
         val reseeded =
             updates(insert, update, "db.items.insertOne({v:5});", "db.items.find({});", "[{v:2}]")
         assertAfterEarlierWrite(reseeded)
+        // Its seed would run before the write it follows, so the write can't run first.
+        assertEquals(emptyList<ScenarioCode>(), reseeded.single { it.afterEarlierWrite }.prelude)
         // A write in one tab neither pairs with nor stales a read in another: tabs are separate
         // examples under one section.
         fun tab(id: String, vararg sources: String) =
@@ -1685,6 +1692,8 @@ class ScenarioExtractionTest {
                 .single()
         assertTrue(bulk.afterEarlierWrite)
         assertNull(bulk.normalizationProblem)
+        // A write no scenario runs can't run before it.
+        assertEquals(emptyList<ScenarioCode>(), bulk.prelude)
         // An inherited insert brings the declarations it reads.
         val declared =
             extract(

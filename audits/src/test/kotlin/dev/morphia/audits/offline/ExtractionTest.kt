@@ -25,6 +25,7 @@ import java.nio.file.Path
 import org.bson.BsonDocument
 import org.bson.BsonString
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -115,6 +116,65 @@ class ExtractionTest {
             scenario.getDocument("skipped"),
         )
         assertTrue(scenario.getDocument("expected").containsKey("printed"))
+    }
+
+    @Test
+    fun anExampleAfterAnEarlierWriteRunsItFirst() {
+        val update = "db.items.updateOne({ _id: 1 }, { \$set: { qty: 7 } })"
+        val after =
+            inventory().let { inventory ->
+                inventory.copy(
+                    pages =
+                        inventory.pages.map { page ->
+                            page.copy(
+                                examples =
+                                    page.examples.map {
+                                        it.copy(
+                                            afterEarlierWrite = true,
+                                            blocks =
+                                                listOf(
+                                                    blocks[0],
+                                                    block(BlockRole.WRITE, update),
+                                                    blocks[1],
+                                                    block(
+                                                        BlockRole.EXPECTED,
+                                                        "[ { _id: 1, qty: 7 } ]",
+                                                    ),
+                                                ),
+                                        )
+                                    }
+                            )
+                        }
+                )
+            }
+        val result = Extraction.extract(repository, after, ExampleOverrides())
+        assertEquals(emptyList<Any>(), result.failures)
+        val scenario = BsonDocument.parse(result.written.getValue(path))
+        assertEquals(
+            BsonDocument.parse(
+                "{kind: 'update', collection: 'items', filter: {_id: 1}, update: {\$set: {qty: 7}}, multi: false}"
+            ),
+            scenario.getArray("prelude").single(),
+        )
+        // With the write run first, the page's results are the action's, and they are checked.
+        assertTrue("skipped" !in scenario, scenario.toJson())
+        // The prelude sits before the action, as the runner reads them.
+        val keys = scenario.keys.toList()
+        assertEquals(keys.indexOf("indexes") + 1, keys.indexOf("prelude"))
+    }
+
+    @Test
+    fun onlyAnUpdateWithOperatorsRunsBeforeTheAction() {
+        fun writes(write: String) =
+            Documented.documented(
+                    "prelude",
+                    null,
+                    listOf(blocks[0], block(BlockRole.WRITE, write), blocks[1]),
+                )
+                .writes
+        assertEquals(1, writes("db.items.updateMany({}, { \$inc: { qty: 1 } })")?.size)
+        // A replacement isn't an update the runner runs, so the action runs without it.
+        assertNull(writes("db.items.replaceOne({ _id: 1 }, { qty: 2 })"))
     }
 
     @Test

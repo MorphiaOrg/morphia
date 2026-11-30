@@ -1069,6 +1069,7 @@ object ScenarioExtraction {
          * input/output group. Such an action keeps its program and is marked
          * [ExtractedScenario.afterEarlierWrite], since what the page printed isn't its result
          * alone, unless it is the find the page runs to show the write's effect: see [withRead].
+         * When every such write can run before it, they are its [ExtractedScenario.prelude].
          */
         fun afterWrites(rule: ScenarioPageRule, start: Int) {
             fun action(scenario: ExtractedScenario) =
@@ -1087,7 +1088,51 @@ object ScenarioExtraction {
                     a.zip(b).firstOrNull { (x, y) -> x != y }?.let { (x, y) -> x.compareTo(y) }
                         ?: a.size.compareTo(b.size)
                 }
-            val written = mutableListOf<Place>()
+            // Each write so far: where it is, and its scenario.
+            val written = mutableListOf<Pair<Place, Int>>()
+            fun key(code: ScenarioCode) = code.locator to code.sha256
+            /**
+             * The action blocks of [earlier], in page order, when running them after [scenario]'s
+             * setup and before its action reproduces what the page ran; otherwise none. Each must
+             * run, its setup must be [scenario]'s, and none of [scenario]'s setup may come after
+             * one of them, since the scenario seeds its data first.
+             */
+            fun prelude(scenario: ExtractedScenario, earlier: List<Int>): List<ScenarioCode> {
+                val setup =
+                    scenario.blocks.filter { it.role == ProgramRole.SETUP }.map(::key).toSet()
+                val writes =
+                    earlier
+                        .map { scenarios[it] }
+                        .map { write ->
+                            val block = action(write) ?: return emptyList()
+                            if (
+                                write.normalizationProblem != null ||
+                                    write.program?.state != ShellLiteralState.NORMALIZED ||
+                                    write.blocks
+                                        .filter { it.role == ProgramRole.SETUP }
+                                        .any { key(it) !in setup }
+                            )
+                                return emptyList()
+                            block
+                        }
+                val first = writes.minOfWith(order) { it.locator }
+                if (
+                    scenario.blocks.any {
+                        it.role == ProgramRole.SETUP && order.compare(it.locator, first) > 0
+                    }
+                )
+                    return emptyList()
+                return writes.sortedWith(compareBy(order) { it.locator }).map {
+                    it.copy(role = ProgramRole.ACTION)
+                }
+            }
+            // The writes the page shows but no scenario runs, with where they are.
+            val unrun = mutableListOf<Pair<Place, List<Int>>>()
+            fun unrun(code: SkippedCode) =
+                code.reason != "SYNTAX_TEMPLATE" && write.containsMatchIn(code.code.source)
+            // For each scenario after a write: the writes before it, or null when one of them
+            // can't run.
+            val before = mutableMapOf<Int, List<Int>?>()
             // The scenario with an action just before this one in page order, and the reads
             // folded into the write before them.
             var previous: Int? = null
@@ -1100,7 +1145,14 @@ object ScenarioExtraction {
                     val section = section(scenario)
                     val paired = previous?.let { withRead(rule, scenarios[it], scenario) }
                     if (paired != null) {
-                        scenarios[previous!!] = paired
+                        // The read brings setup of its own, which may come after an earlier write.
+                        scenarios[previous!!] =
+                            if (!paired.afterEarlierWrite) paired
+                            else
+                                paired.copy(
+                                    prelude =
+                                        before[previous]?.let { prelude(paired, it) }.orEmpty()
+                                )
                         folded += index
                         previous = null
                         return@forEach
@@ -1111,19 +1163,38 @@ object ScenarioExtraction {
                     // nothing.
                     val skippedWrite =
                         scenario.skipped.any {
-                            it.reason != "SYNTAX_TEMPLATE" &&
-                                write.containsMatchIn(it.code.source) &&
-                                order.compare(it.code.locator, position(scenario)) < 0
+                            unrun(it) && order.compare(it.code.locator, position(scenario)) < 0
                         }
+                    // One an earlier scenario skipped, before an earlier write, can't run before
+                    // this one either.
+                    val blocked =
+                        skippedWrite ||
+                            unrun.any { (place, locator) ->
+                                place.reaches(section) &&
+                                    order.compare(locator, position(scenario)) < 0
+                            }
                     // A write after a write sees its effect too. A scenario that already can't
                     // run keeps its own problem.
+                    val earlier =
+                        written.filter { (place, _) -> place.reaches(section) }.map { it.second }
                     if (
-                        (written.any { it.reaches(section) } || skippedWrite) &&
+                        (earlier.isNotEmpty() || blocked) &&
                             action(scenario) != null &&
                             scenario.normalizationProblem == null
-                    )
-                        scenarios[index] = scenario.copy(afterEarlierWrite = true)
-                    if (writes(scenario)) written += section
+                    ) {
+                        before[index] = earlier.takeUnless { blocked }
+                        scenarios[index] =
+                            scenario.copy(
+                                afterEarlierWrite = true,
+                                // A write no scenario runs can't run before it either.
+                                prelude = if (blocked) emptyList() else prelude(scenario, earlier),
+                            )
+                    }
+                    if (writes(scenario)) written += section to index
+                    unrun +=
+                        scenario.skipped.filter(::unrun).map {
+                            section(scenario) to it.code.locator
+                        }
                 }
             folded.sortedDescending().forEach { scenarios.removeAt(it) }
         }
