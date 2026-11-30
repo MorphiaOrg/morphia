@@ -21,8 +21,7 @@ fun main(args: Array<String>) {
                 timeoutSeconds = 600,
                 maximumOutputBytes = 128L * 1024 * 1024,
             )
-        System.out.write(AuditJson.write(report).toByteArray(Charsets.UTF_8))
-        System.out.flush()
+        AuditJson.print(report)
         if (report.state == DocumentState.PARTIAL) exitProcess(3)
     } catch (failure: Exception) {
         System.err.println("PARSER_INVALID: ${failure.message ?: failure.javaClass.simpleName}")

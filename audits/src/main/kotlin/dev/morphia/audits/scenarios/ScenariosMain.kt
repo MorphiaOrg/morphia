@@ -21,9 +21,7 @@ fun main(args: Array<String>) {
         val document = AuditJson.documents(read(args[2], 512 * 1024 * 1024))
         val plan = AuditJson.scenarioPlan(read(args[3], 1024 * 1024))
         val report = ScenarioExtraction.extract(bundle, document, plan)
-        System.out.write(AuditJson.write(report).toByteArray(Charsets.UTF_8))
-        System.out.flush()
-        require(!System.out.checkError()) { "Cannot write complete scenario artifact to stdout" }
+        AuditJson.print(report)
         if (report.state == ScenarioExtractionState.PARTIAL) exitProcess(3)
     } catch (failure: IllegalArgumentException) {
         invalid(failure)

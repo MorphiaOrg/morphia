@@ -50,8 +50,7 @@ fun main(args: Array<String>) {
                     ),
             )
         }
-    System.out.write(AuditJson.write(report).toByteArray(Charsets.UTF_8))
-    System.out.flush()
+    AuditJson.print(report)
     when (report.state) {
         AcquisitionState.READY -> Unit
         AcquisitionState.PARTIAL -> exitProcess(3)
