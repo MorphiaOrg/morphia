@@ -15,6 +15,9 @@
 
     <properties>
         <morphia.prior.version>2.5.0</morphia.prior.version>
+        <rewrite-maven-plugin.version>6.46.1</rewrite-maven-plugin.version>
+        <!-- the invoker IT follows the unit tests: skipped with -DskipTests and by the unsupported-rewrite-jdk profile -->
+        <skipTests>false</skipTests>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
     </properties>
@@ -87,6 +90,38 @@
                             <artifact>${project.groupId}:morphia-core:${morphia.prior.version}</artifact>
                             <outputDirectory>target/classes/META-INF/rewrite/classpath</outputDirectory>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Runs UpgradeToMorphia30 through the real rewrite-maven-plugin. Unit tests call the recipes directly,
+                 so they miss failures that only happen when the plugin loads them, such as dependency conflicts. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-invoker-plugin</artifactId>
+                <version>3.8.1</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.groovy</groupId>
+                        <artifactId>groovy</artifactId>
+                        <version>4.0.27</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
+                    <localRepositoryPath>${project.build.directory}/local-repo</localRepositoryPath>
+                    <postBuildHookScript>verify</postBuildHookScript>
+                    <skipInvocation>${skipTests}</skipInvocation>
+                    <filterProperties>
+                        <rewrite-maven-plugin.version>${rewrite-maven-plugin.version}</rewrite-maven-plugin.version>
+                    </filterProperties>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>integration-test</id>
+                        <goals>
+                            <goal>install</goal>
+                            <goal>run</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>
