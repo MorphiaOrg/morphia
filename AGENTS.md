@@ -63,7 +63,10 @@ Rules:
 - Anything annotated `@MorphiaInternal` (a type such as `MorphiaDatastore`, or a method or field), and every member of
   such a type, is implementation detail: never mention it in public docs (morphia-docs pages, examples, migration
   notes, javadoc on public API) or in public API proposals. Point users at the public type instead (`Datastore`, not
-  `MorphiaDatastore`). Design docs and issues may name internals when describing the implementation.
+  `MorphiaDatastore`). A design for public API describes it in public terms too: the behavior it builds on
+  (`Query.update`, `Datastore.insert(List)`), not internal classes, helpers or method names, which don't help a
+  reader judge the API and go stale as the implementation changes. Only an issue or design about the internals
+  themselves names them.
 - When filing PRs, if a docs PR is needed, make sure the code PR and the docs PR each reference the other so the docs
   stay in sync
 
