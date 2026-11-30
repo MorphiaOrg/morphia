@@ -1,7 +1,6 @@
 package dev.morphia.rewrite.recipes;
 
 import java.io.File;
-import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openrewrite.Cursor;
 import org.openrewrite.SourceFile;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.tree.Expression;
@@ -28,8 +28,6 @@ import org.openrewrite.kotlin.KotlinTemplate;
 import org.openrewrite.kotlin.tree.K;
 import org.semver4j.Semver;
 
-import io.github.classgraph.ClassGraph;
-
 import static org.openrewrite.java.JavaParser.fromJavaVersion;
 
 /**
@@ -40,7 +38,14 @@ public class RewriteUtils {
     private RewriteUtils() {
     }
 
-    private static List<URI> runtimeClasspath = new ClassGraph().enableClasspath().disableNestedJarScanning().getClasspathURIs();
+    /**
+     * The runtime classpath, from OpenRewrite rather than a direct ClassGraph call: under the rewrite-maven-plugin the
+     * plugin's own ClassGraph wins over ours, and a version mismatch there stopped every recipe using this class from
+     * loading.
+     */
+    private static List<Path> runtimeClasspath() {
+        return JavaParser.runtimeClasspath();
+    }
 
     private static LinkedHashSet<Path> dependencies = new LinkedHashSet<Path>();
 
@@ -78,10 +83,10 @@ public class RewriteUtils {
      */
     @NotNull
     protected static List<String> findMongoDependencies() {
-        return runtimeClasspath.stream()
-                .filter(uri -> uri.toString().contains("mongodb")
-                        || uri.toString().contains("bson"))
-                .map(uri -> new File(uri).getAbsolutePath())
+        return runtimeClasspath().stream()
+                .filter(path -> path.toString().contains("mongodb")
+                        || path.toString().contains("bson"))
+                .map(path -> path.toAbsolutePath().toString())
                 .collect(ArrayList::new, List::add, List::addAll);
     }
 
@@ -104,9 +109,7 @@ public class RewriteUtils {
      * @return the runtime classpath as a set of paths
      */
     public static Set<Path> runtimeClasspathPaths() {
-        return runtimeClasspath.stream()
-                .map(uri -> Path.of(uri))
-                .collect(LinkedHashSet::new, Set::add, Set::addAll);
+        return new LinkedHashSet<>(runtimeClasspath());
     }
 
     /**
