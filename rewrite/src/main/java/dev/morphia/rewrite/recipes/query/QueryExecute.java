@@ -13,8 +13,8 @@ import org.openrewrite.java.tree.J.MethodInvocation;
 import org.openrewrite.java.tree.JavaType.Method;
 
 /**
- * An OpenRewrite recipe that renames the removed {@code Query.execute()} and {@code Query.execute(FindOptions)} to
- * {@code iterator()} and {@code iterator(FindOptions)}, including method references such as
+ * An OpenRewrite recipe that renames the removed {@code Query.execute()} and {@code Query.find()}, with or without a
+ * {@code FindOptions}, to {@code iterator()} and {@code iterator(FindOptions)}, including method references such as
  * {@code query::execute}. This needs to run before {@link QueryFindOptions} so that any
  * {@code FindOptions} argument is then moved to {@code Datastore#find()}.
  */
@@ -24,17 +24,20 @@ public class QueryExecute extends Recipe {
     }
 
     private static final MethodMatcher EXECUTE = new MethodMatcher("dev.morphia.query.Query execute(..)");
+    // find() and find(FindOptions), deprecated in 2.0 for iterator(), are the same calls under an older name
+    private static final MethodMatcher FIND = new MethodMatcher("dev.morphia.query.Query find(..)");
 
     @NotNull
     @Override
     public @DisplayName String getDisplayName() {
-        return "Replace Query.execute() with Query.iterator()";
+        return "Replace Query.execute() and Query.find() with Query.iterator()";
     }
 
     @NotNull
     @Override
     public @Description String getDescription() {
-        return "Renames the removed Query.execute() and Query.execute(FindOptions) to iterator() and iterator(FindOptions).";
+        return "Renames the removed Query.execute() and Query.find(), with or without FindOptions, to iterator() and "
+                + "iterator(FindOptions).";
     }
 
     @NotNull
@@ -44,7 +47,7 @@ public class QueryExecute extends Recipe {
             @Override
             public MethodInvocation visitMethodInvocation(MethodInvocation method, ExecutionContext executionContext) {
                 MethodInvocation invocation = super.visitMethodInvocation(method, executionContext);
-                if (EXECUTE.matches(invocation)) {
+                if (EXECUTE.matches(invocation) || FIND.matches(invocation)) {
                     Method type = invocation.getMethodType();
                     if (type != null) {
                         type = type.withName("iterator");
@@ -60,7 +63,7 @@ public class QueryExecute extends Recipe {
             public J.MemberReference visitMemberReference(J.MemberReference memberRef, ExecutionContext executionContext) {
                 J.MemberReference reference = super.visitMemberReference(memberRef, executionContext);
                 Method type = reference.getMethodType();
-                if (type != null && EXECUTE.matches(type)) {
+                if (type != null && (EXECUTE.matches(type) || FIND.matches(type))) {
                     Method newType = type.withName("iterator");
                     reference = reference
                             .withReference(reference.getReference().withSimpleName("iterator").withType(newType))

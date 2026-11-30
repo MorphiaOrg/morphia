@@ -53,6 +53,74 @@ public class QueryExecuteTest extends MorphiaRewriteTest {
     }
 
     @Test
+    public void find() {
+        rewriteRun(java(
+                //language=java
+                """
+                        import java.util.List;
+
+                        import dev.morphia.Datastore;
+                        import dev.morphia.query.FindOptions;
+                        import dev.morphia.query.MorphiaCursor;
+                        import dev.morphia.query.Query;
+
+                        public class Finds {
+                            public List<Object> find(Datastore ds, Query<Object> query) {
+                                MorphiaCursor<Object> cursor = query.find(new FindOptions().limit(1));
+                                return ds.find(Object.class).find().toList();
+                            }
+                        }
+                        """,
+                //language=java
+                """
+                        import java.util.List;
+
+                        import dev.morphia.Datastore;
+                        import dev.morphia.query.FindOptions;
+                        import dev.morphia.query.MorphiaCursor;
+                        import dev.morphia.query.Query;
+
+                        public class Finds {
+                            public List<Object> find(Datastore ds, Query<Object> query) {
+                                MorphiaCursor<Object> cursor = query.iterator(new FindOptions().limit(1));
+                                return ds.find(Object.class).iterator().toList();
+                            }
+                        }
+                        """));
+    }
+
+    @Test
+    public void findMethodReference() {
+        rewriteRun(java(
+                //language=java
+                """
+                        import java.util.function.Supplier;
+
+                        import dev.morphia.query.MorphiaCursor;
+                        import dev.morphia.query.Query;
+
+                        public class Finds {
+                            public Supplier<MorphiaCursor<Object>> find(Query<Object> query) {
+                                return query::find;
+                            }
+                        }
+                        """,
+                //language=java
+                """
+                        import java.util.function.Supplier;
+
+                        import dev.morphia.query.MorphiaCursor;
+                        import dev.morphia.query.Query;
+
+                        public class Finds {
+                            public Supplier<MorphiaCursor<Object>> find(Query<Object> query) {
+                                return query::iterator;
+                            }
+                        }
+                        """));
+    }
+
+    @Test
     public void methodReference() {
         rewriteRun(java(
                 //language=java
