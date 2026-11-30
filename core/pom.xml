@@ -260,6 +260,17 @@
                     <plugin>
                         <groupId>org.revapi</groupId>
                         <artifactId>revapi-maven-plugin</artifactId>
+                        <configuration>
+                            <!-- 2.5 shipped the mapping annotations inside morphia-core; 3.0 moved them to
+                                 morphia-annotations. Treat that jar as part of core's API so the moved types are
+                                 compared instead of reported as removed. -->
+                            <promotedDependencies>
+                                <promotedDependency>
+                                    <groupId>dev.morphia.morphia</groupId>
+                                    <artifactId>morphia-annotations</artifactId>
+                                </promotedDependency>
+                            </promotedDependencies>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>
