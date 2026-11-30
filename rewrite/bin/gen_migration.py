@@ -27,6 +27,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 WORK = REPO / "rewrite" / "target" / "api-drift"
+# the release the report compares against, and its major.minor for labels; set in main()
+BASELINE = SERIES = None
 RECIPE_NAME = "dev.morphia.UpgradeToMorphia30.Generated"
 
 
@@ -199,7 +201,7 @@ def gen_recipes(changes, notes, out):
          "# member that an existing recipe also mentions: check whether it already handles them before keeping both.",
          "---", "type: specs.openrewrite.org/v1beta/recipe", f"name: {RECIPE_NAME}",
          "displayName: Morphia 3.0 generated renames and type moves",
-         "description: Mechanical renames and type moves derived from the revapi 2.5.3 -> 3.0 report.",
+         f"description: Mechanical renames and type moves derived from the revapi {BASELINE} -> 3.0 report.",
          "recipeList:"]
     mentioned = {id(c) for c, _ in covered}
     for c, (name, args) in steps:
@@ -212,7 +214,7 @@ def gen_recipes(changes, notes, out):
     (out / "rewrite-generated.yml").write_text("\n".join(y) + "\n")
 
     s = ["# Recipe stubs: replacements that need a hand-written recipe", "",
-         "A 2.5 `@deprecated` note names a 3.0 replacement, but the call can't be renamed in place: the receiver, the",
+         f"A {SERIES} `@deprecated` note names a 3.0 replacement, but the call can't be renamed in place: the receiver, the",
          "arguments, or the return type changes. Each needs a Java recipe (see `rewrite/src/main/java/.../datastore/`).",
          ""]
     for c in stubs:
@@ -221,7 +223,7 @@ def gen_recipes(changes, notes, out):
         mark = " (a recipe already mentions it)" if c.get("recipe_mentions") else ""
         on = "" if c["element"]["kind"] == "type" else f" on `{owner_type(c)}`"
         s.append(f"- {readable(c)}{on} → {target}{mark}")
-        s.append(f"  - 2.5 note: {javadoc_text(c.get('deprecated_note')) or '—'}")
+        s.append(f"  - {SERIES} note: {javadoc_text(c.get('deprecated_note')) or '—'}")
         if "return type" in (c.get("why") or ""):
             s.append(f"  - {c['why'].split('(', 1)[1].rstrip(')')}")
     (out / "recipe-stubs.md").write_text("\n".join(s) + "\n")
@@ -324,7 +326,7 @@ def yaml_str(v):
 # --------------------------------------------------------------------------------------------- directives
 
 CODE_TEXT = {
-    "java.class.noLongerImplementsInterface": "no longer implements an interface it implemented in 2.5",
+    "java.class.noLongerImplementsInterface": "no longer implements an interface it implemented in {SERIES}",
     "java.class.nowImplementsInterface": "implements a different set of interfaces",
     "java.method.parameterTypeParameterChanged": "a parameter's generic type argument changed",
     "java.method.numberOfParametersChanged": "the number of parameters changed",
@@ -347,25 +349,25 @@ def rule(c, factories):
     if b == "recipe:changeType":
         return "recipe", f"Moved to `{c['moved_to'][0]}`. The recipe updates imports and references.", False
     if b == "recipe:replacement":
-        # a @deprecated link names related API, not necessarily a drop-in replacement: say what 2.5 said, and
+        # a @deprecated link names related API, not necessarily a drop-in replacement: say what the prior release said, and
         # ask for a hand-written rule unless it's a single same-owner target
         extra = f" ({c['why'].split('(', 1)[1].rstrip(')')})" if "return type" in (c.get("why") or "") else ""
         e = c.get("element") or {}
         simple_case = len(repl) == 1 and repl[0]["type"] == e.get("owner") and not extra
-        return "rewrite", f"2.5 points to {target}{extra}." + (f" 2.5 note: {note}" if note else ""), not simple_case
+        return "rewrite", f"{SERIES} points to {target}{extra}." + (f" {SERIES} note: {note}" if note else ""), not simple_case
     if b == "doc:internalized":
         e = c.get("element") or {}
         fac = factories.get(e.get("owner")) if e.get("name") == "<init>" else None
         if fac:
             return "internal", f"Now internal API: use the static factory {fac} instead.", False
         return "internal", ("Now internal API: don't call it." +
-                            (f" 2.5 note: {note}" if note else " Use the public factory or builder for this type.")), \
+                            (f" {SERIES} note: {note}" if note else " Use the public factory or builder for this type.")), \
             not note
     if b == "doc:removed-deprecated":
-        return "removed", "Removed (deprecated in 2.5)." + (f" 2.5 note: {note}" if note else ""), \
+        return "removed", f"Removed (deprecated in {SERIES})." + (f" {SERIES} note: {note}" if note else ""), \
             not note or bool(dead)
     if b == "doc:removed-without-deprecation":
-        return "removed", "Removed without a 2.5 deprecation.", True
+        return "removed", f"Removed without a {SERIES} deprecation.", True
     if b == "doc:overriders":
         e = c.get("element") or {}
         sig = f"`{e.get('name')}({', '.join(c.get('new_params') or [])})`"
@@ -374,7 +376,7 @@ def rule(c, factories):
     if b == "doc:implementors":
         return "implementors", "New abstract method: classes implementing this interface must implement it.", False
     if b == "doc:visibility-reduced":
-        return "removed", "No longer accessible from user code." + (f" 2.5 note: {note}" if note else ""), not note
+        return "removed", "No longer accessible from user code." + (f" {SERIES} note: {note}" if note else ""), not note
     if b == "doc:covered-by-type":
         return None
     if b == "manual:type-changed":
@@ -386,13 +388,13 @@ def rule(c, factories):
         ovs = "; ".join(f"`{e.get('name')}({', '.join(o)})`" for o in c.get("overloads", []))
         return "overloads", f"Signature changed. 3.0 overloads: {ovs}.", True
     if b == "verify:inherited":
-        return "inherited", (f"Inherited from `{simple(e_owner(c))}` in 2.5; may no longer be available here. "
+        return "inherited", (f"Inherited from `{simple(e_owner(c))}` in {SERIES}; may no longer be available here. "
                              f"Check the 3.0 javadoc for this type."), True
     if b == "manual:same-name-type":
         return "removed", ("Removed. A different type with the same name exists elsewhere; it is not a drop-in "
                            "replacement."), True
     if b.startswith("manual:"):
-        what = "; ".join(CODE_TEXT.get(x, x.replace("java.", "")) for x in c.get("codes", []))
+        what = "; ".join(CODE_TEXT.get(x, x.replace("java.", "")).replace("{SERIES}", SERIES) for x in c.get("codes", []))
         return "types", f"Changed incompatibly: {what}.", True
     return None  # no-action, verify:*, addition
 
@@ -414,9 +416,9 @@ HEADINGS = {
     "noted": "with hand-written notes only",
 }
 
-PREAMBLE = """# Migrating from Morphia 2.5 to 3.0: agent directives
+PREAMBLE = """# Migrating from Morphia {SERIES} to 3.0: agent directives
 
-GENERATED by `gen_migration.py` from the revapi 2.5.3 → 3.0 report. Rules are keyed by the 2.5 API element.
+GENERATED by `gen_migration.py` from the revapi {BASELINE} → 3.0 report. Rules are keyed by the {SERIES} API element.
 
 ## How to migrate
 
@@ -433,7 +435,7 @@ GENERATED by `gen_migration.py` from the revapi 2.5.3 → 3.0 report. Rules are 
    - Gradle: apply the `org.openrewrite.rewrite` plugin, add
      `rewrite("dev.morphia.morphia:morphia-rewrite:<3.0 version>")` to `dependencies`, set
      `activeRecipe("dev.morphia.UpgradeToMorphia30")` in the `rewrite` block, and run `gradle rewriteRun`.
-2. Compile. For each remaining error, find the 2.5 type in **Rules by type** and apply its rule.
+2. Compile. For each remaining error, find the {SERIES} type in **Rules by type** and apply its rule.
 3. Never call API annotated `@MorphiaInternal` or in an `.internal` package, even if it compiles.
 4. If no rule fits, read the 3.0 javadoc for the type; don't reintroduce removed API through reflection or
    internal classes.
@@ -466,7 +468,7 @@ def gen_directives(changes, notes, out):
         counts[cat] += 1
         by_type[owner_type(c)].append((cat, readable(c), text, c))
 
-    lines = [PREAMBLE, "## Summary", ""]
+    lines = [PREAMBLE.replace("{SERIES}", SERIES).replace("{BASELINE}", BASELINE), "## Summary", ""]
     for cat, h in HEADINGS.items():
         if counts[cat]:
             lines.append(f"- {counts[cat]} {h}")
@@ -490,16 +492,28 @@ def gen_directives(changes, notes, out):
     return sum(counts.values()), len(by_type), len(missing)
 
 
+def read_baseline(report):
+    meta = report.parent / "meta.json"
+    if not meta.exists():
+        raise SystemExit(f"missing {meta}: rerun revapi_enrich.py, or pass --baseline")
+    return json.load(open(meta))["baseline"]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", nargs="?", default="all", choices=["recipes", "directives", "coverage", "all"])
     ap.add_argument("--report", type=Path, default=WORK / "reports" / "revapi-enriched.json")
     ap.add_argument("--notes", type=Path, default=REPO / "rewrite" / "api-drift" / "notes.json")
     ap.add_argument("--out", type=Path, default=WORK / "generated")
+    ap.add_argument("--baseline", help="the release the report compares against; default: the meta.json "
+                                       "revapi_enrich.py writes beside the report")
     args = ap.parse_args()
     if args.what == "coverage":
         coverage(args.out)
         return
+    global BASELINE, SERIES
+    BASELINE = args.baseline or read_baseline(args.report)
+    SERIES = BASELINE.rsplit(".", 1)[0]
     changes, notes = load(args.report, args.notes)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.what in ("recipes", "all"):

@@ -1,6 +1,6 @@
-# 2.5 → 3.0 API drift
+# API drift from the prior release
 
-Tooling that turns revapi's diff of the public API (2.5.3 → this checkout) into a migration worklist and draft
+Tooling that turns revapi's diff of the public API (the prior release → this checkout) into a migration worklist and draft
 migration artifacts, so every removed, moved or internalized element ends up with a recipe, a migration note, or a
 recorded reason it needs neither. It tracks the 3.0 migration work (#4459) and can be deleted once 3.0 ships.
 
@@ -10,11 +10,16 @@ recorded reason it needs neither. It tracks the 3.0 migration work (#4459) and c
 rewrite/bin/api-drift                # revapi → enrich → generate
 rewrite/bin/api-drift --skip-revapi  # reuse each module's existing target/revapi.json
 rewrite/bin/api-drift --coverage     # also score the recipes against generated call sites
+rewrite/bin/api-drift --baseline 2.5.2  # compare against a specific release
 ```
+
+The baseline defaults to the newest release tag (`vX.Y.Z`, without a prerelease suffix) below this checkout's version:
+`v2.5.3` while master is `3.0.0-SNAPSHOT`. The script fetches tags first, so a 2.x patch release is picked up as soon as
+it's tagged; revapi then needs that release's jars, which are published shortly after the tag.
 
 Run it after installing the modules (`./mvnw install -DskipTests -Ddeploy.skip=true`); `--coverage` runs the
 `morphia-rewrite` tests, which need the current `morphia-core` in the local repository. It needs `python3` (stdlib
-only) and the `v2.5.3` tag, which it fetches if missing.
+only) and the baseline's release tag, which it fetches if missing.
 
 Everything it writes goes under `rewrite/target/api-drift/`:
 
@@ -27,17 +32,18 @@ Everything it writes goes under `rewrite/target/api-drift/`:
 | `generated/agent-directives.md` | Per-type rules for an agent (or person) to follow after the recipes run |
 | `generated/notes-missing.md` | Rows whose rule still needs a hand-written note in `notes.json` |
 | `generated/coverage.md` | With `--coverage`: which mechanical rows the shipped recipe and the generated YAML actually rewrite |
-| `baseline-v2.5.3/` | `git archive v2.5.3` of the 2.5 sources, used for deprecations and javadoc; delete it to refresh |
+| `reports/meta.json` | The baseline version the report compares against, which `gen_migration.py` reads |
+| `baseline-v<version>/` | `git archive` of the baseline release's sources, used for deprecations and javadoc |
 
 ## How it works
 
 1. **revapi** (the `code-audits` profile) writes `target/revapi.json` for `morphia-core`, `morphia-kotlin` and
-   `morphia-validation`, comparing them against the 2.5.3 release.
+   `morphia-validation`, comparing them against the baseline release.
 2. **`rewrite/bin/revapi_enrich.py`** adds what revapi can't know:
    - whether a "removed" element was really removed or only made `@MorphiaInternal` / `@hidden` (revapi's filter
      drops internal elements, so they look removed);
    - whether a removed type moved (its simple name is public elsewhere in this checkout);
-   - the 2.5.3 `@Deprecated` flag and `@deprecated` javadoc, with `{@link}` replacement targets resolved against
+   - the baseline's `@Deprecated` flag and `@deprecated` javadoc, with `{@link}` replacement targets resolved against
      this checkout;
    - whether a shipped recipe mentions the element.
 
@@ -45,7 +51,7 @@ Everything it writes goes under `rewrite/target/api-drift/`:
    note), `manual:*` (needs a person to decide), `verify:*` (check this checkout by hand) or `no-action`.
 3. **`rewrite/bin/gen_migration.py`** turns the enriched JSON into the generated files, folding in `notes.json`.
 4. With `--coverage`, `ApiDriftCoverageTest` applies the shipped `UpgradeToMorphia30` recipe and the generated
-   YAML to `generated/CallSites.java` (one call per mechanical row, compiled against 2.5.3), and
+   YAML to `generated/CallSites.java` (one call per mechanical row, compiled against the baseline), and
    `gen_migration.py coverage` reports which rows each one rewrote. The test is skipped in a normal build.
 
 ## Known gaps

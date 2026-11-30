@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Builds the 2.5 -> 3.0 public API drift worklist and the generated migration artifacts.
-# See rewrite/api-drift/README.md. Output lands in rewrite/target/api-drift/.
+# Builds the public API drift worklist, from the prior release to this checkout, and the generated migration
+# artifacts. See rewrite/api-drift/README.md. Output lands in rewrite/target/api-drift/.
 #
-#   rewrite/bin/api-drift                 run revapi, enrich its findings, generate recipes and directives
-#   rewrite/bin/api-drift --skip-revapi   reuse the modules' existing target/revapi.json
-#   rewrite/bin/api-drift --coverage      also apply the recipes to the generated call sites and score them
+#   rewrite/bin/api-drift                     run revapi, enrich its findings, generate recipes and directives
+#   rewrite/bin/api-drift --skip-revapi       reuse the modules' existing target/revapi.json
+#   rewrite/bin/api-drift --coverage          also apply the recipes to the generated call sites and score them
+#   rewrite/bin/api-drift --baseline X.Y.Z    compare against that release instead of the newest one before this
+#                                             checkout's version
 set -euo pipefail
 
-BASELINE=2.5.3
 MODULES=(core kotlin validation)
 OLD_SRC=(core kotlin validation util)
 
@@ -17,42 +18,73 @@ BIN="$REPO/rewrite/bin"
 
 revapi=1
 coverage=0
-for arg in "$@"; do
-    case "$arg" in
+baseline_version=
+while (( $# )); do
+    case "$1" in
         --skip-revapi) revapi=0 ;;
         --coverage) coverage=1 ;;
-        -h|--help) sed -n '2,8s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
-        *) echo "unknown option: $arg" >&2; exit 2 ;;
+        --baseline) baseline_version=${2:?--baseline needs a version}; shift ;;
+        --baseline=*) baseline_version=${1#--baseline=} ;;
+        -h|--help) sed -n '2,10s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
+    shift
 done
 
 cd "$REPO"
 mkdir -p "$WORK"
 
+# The newest release tag (vX.Y.Z, no prerelease suffix) below this checkout's version, e.g. v2.5.3 for 3.0.0-SNAPSHOT.
+latest_prior_release() {
+    local current
+    # the root pom's own <version> (stdlib parser: the input is this repo's pom, not external data)
+    current=$(python3 -I -c '
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+ns = root.tag[:root.tag.index("}") + 1] if root.tag.startswith("{") else ""
+print(root.find(ns + "version").text)' "$REPO/pom.xml")
+    current=${current%%-*}
+    git fetch -q --tags origin 2>/dev/null || echo "warning: couldn't fetch tags; using the local ones" >&2
+    git tag -l 'v[0-9]*' | sed -n 's/^v\([0-9]\+\.[0-9]\+\.[0-9]\+\)$/\1/p' \
+        | { cat; echo "$current"; } | sort -uV | sed -n "/^${current//./\\.}\$/q;p" | tail -1
+}
+
+if [[ -z "$baseline_version" ]]; then
+    baseline_version=$(latest_prior_release)
+    [[ -n "$baseline_version" ]] || { echo "no release tag older than this checkout's version" >&2; exit 1; }
+fi
+if [[ ! "$baseline_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "--baseline must be a release version such as 2.5.3, not '$baseline_version'" >&2
+    exit 2
+fi
+echo "baseline:  $baseline_version"
+
 if (( revapi )); then
     pl=$(printf ':morphia-%s,' "${MODULES[@]}")
     ./mvnw -q verify -pl "${pl%,}" -Dcode-audits -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true \
-        -Dspotbugs.skip=true -Drevapi.failBuildOnProblemsFound=false -Drevapi.oldVersion="$BASELINE"
+        -Dspotbugs.skip=true -Drevapi.failBuildOnProblemsFound=false -Drevapi.oldVersion="$baseline_version"
 fi
 
-baseline="$WORK/baseline-v$BASELINE"
+baseline="$WORK/baseline-v$baseline_version"
 if [[ ! -d "$baseline" ]]; then
-    git rev-parse -q --verify "refs/tags/v$BASELINE" >/dev/null || git fetch -q origin "refs/tags/v$BASELINE:refs/tags/v$BASELINE"
+    git rev-parse -q --verify "refs/tags/v$baseline_version" >/dev/null \
+        || git fetch -q origin "refs/tags/v$baseline_version:refs/tags/v$baseline_version"
     rm -rf "$baseline.tmp" && mkdir -p "$baseline.tmp"
-    git archive "v$BASELINE" $(printf '%s/src/main ' "${OLD_SRC[@]}") | tar -x -C "$baseline.tmp"
+    git archive "v$baseline_version" $(printf '%s/src/main ' "${OLD_SRC[@]}") | tar -x -C "$baseline.tmp"
     mv "$baseline.tmp" "$baseline"
 fi
 
-python3 -I "$BIN/revapi_enrich.py" --old-src "$baseline" --out "$WORK/reports"
+python3 -I "$BIN/revapi_enrich.py" --baseline "$baseline_version" --old-src "$baseline" --out "$WORK/reports"
 python3 -I "$BIN/gen_migration.py" all --report "$WORK/reports/revapi-enriched.json" --out "$WORK/generated"
 
 if (( coverage )); then
     # remove the last run's output so a skipped test (e.g. the rewrite module skips its tests on JDK 26+) fails
     # the scoring step instead of scoring stale files
     rm -f "$WORK"/generated/CallSites.{existing,generated}.java
-    ./mvnw -q dependency:get -Dartifact="dev.morphia.morphia:morphia-core:$BASELINE"
+    ./mvnw -q dependency:get -Dartifact="dev.morphia.morphia:morphia-core:$baseline_version"
     ./mvnw -q test -pl :morphia-rewrite -Dtest=ApiDriftCoverageTest -Dsurefire.failIfNoSpecifiedTests=false \
-        -Dapi-drift.generated="$WORK/generated" -Ddeploy.skip=true -Dinvoker.skip=true
+        -Dapi-drift.generated="$WORK/generated" -Dapi-drift.baseline="$baseline_version" \
+        -Ddeploy.skip=true -Dinvoker.skip=true
     python3 -I "$BIN/gen_migration.py" coverage --out "$WORK/generated"
 fi
 
