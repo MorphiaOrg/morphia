@@ -31,7 +31,6 @@ jobs:
           java-version: 17
           distribution: 'temurin'
           server-id: central
-          cache: maven
 
       - name: Setup JBang
         uses: jbangdev/setup-jbang@main
@@ -111,6 +110,45 @@ jobs:
       reuseBuild: true
       archive-name: "${{matrix.mongo}}-${{matrix.driver}}-${{matrix.java}}-${{github.run_id}}"
       maven-flags: "-e -Dmongodb=${{ matrix.mongo }} -Ddriver.version=${{ matrix.driver }}"
+
+  # Build saves **/target and ~/.m2 under a per-run cache key for the test legs to reuse. Each one is several hundred
+  # MB, so leftovers evict setup-java's Maven cache from the repository's 10GB. Once the legs are done, drop the build
+  # caches of this ref's earlier, finished runs (a newer run supersedes them), and this run's own once every leg has
+  # passed: a failed, cancelled or skipped leg (skipped when Matrix fails) keeps it for "Re-run failed jobs".
+  DropBuildCache:
+    name: Drop build caches
+    if: ${{ !cancelled() }}
+    needs:
+      - ServerTests
+      - DriversTests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete superseded build caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          WORKFLOW_REF: build.yml
+          LEGS_PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+        run: |
+          set -o pipefail
+          # Runs of this workflow that haven't finished, whose legs may still need their caches.
+          active=" $(gh run list --workflow "$WORKFLOW_REF" --limit 100 --json number,status \
+            --jq '.[] | select(.status != "completed") | .number' | tr '\n' ' ') "
+          gh cache list --ref "$GITHUB_REF" --key target-cache- --limit 100 --json key --jq '.[].key' |
+          while read -r key; do
+            run="${key#target-cache-}"
+            [[ "$run" =~ ^[0-9]+$ ]] || continue
+            if (( run == RUN_NUMBER )); then
+              [ "$LEGS_PASSED" = true ] || continue
+            elif (( run > RUN_NUMBER )) || [[ "$active" == *" $run "* ]]; then
+              continue
+            fi
+            gh cache delete "$key" --ref "$GITHUB_REF" || true
+          done
 
   Release:
     needs:
