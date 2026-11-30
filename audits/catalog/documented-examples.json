@@ -8371,9 +8371,9 @@
       } ],
       "detail" : null,
       "name" : "Split Titles into Two Parts",
-      "owner" : "aggregation/expressions/substr/splitTitlesIntoTwoParts",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "splitTitlesIntoTwoParts",
       "title" : "main"
     } ],
     "includes" : [ {
@@ -17662,9 +17662,9 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 570,
+    "examples.owned" : 569,
     "examples.unnamed" : 6,
-    "examples.unowned" : 43,
+    "examples.unowned" : 44,
     "examples.unsupported" : 71,
     "pages" : 290,
     "pages.skipped" : 10,
