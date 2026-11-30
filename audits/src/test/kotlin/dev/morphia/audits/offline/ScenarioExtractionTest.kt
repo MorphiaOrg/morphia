@@ -1413,28 +1413,16 @@ class ScenarioExtractionTest {
                 "db.items.find({v:2});",
                 "[{v:2}]",
             )
-        assertEquals(
-            setOf(null, "AFTER_EARLIER_WRITE"),
-            second.map { it.normalizationProblem }.toSet(),
-        )
+        assertAfterEarlierWrite(second)
         val unprinted = updates(insert, update, "db.items.find({});")
-        assertEquals(
-            setOf(null, "AFTER_EARLIER_WRITE"),
-            unprinted.map { it.normalizationProblem }.toSet(),
-        )
+        assertAfterEarlierWrite(unprinted)
         // A write after a write sees its effect, so it isn't run alone either.
         val twice = updates(insert, update, $$"db.items.updateOne({}, {$set: {v: 3}});")
-        assertEquals(
-            setOf(null, "AFTER_EARLIER_WRITE"),
-            twice.map { it.normalizationProblem }.toSet(),
-        )
+        assertAfterEarlierWrite(twice)
         // Setup between them would change what the find sees without the pair running it.
         val reseeded =
             updates(insert, update, "db.items.insertOne({v:5});", "db.items.find({});", "[{v:2}]")
-        assertEquals(
-            setOf(null, "AFTER_EARLIER_WRITE"),
-            reseeded.map { it.normalizationProblem }.toSet(),
-        )
+        assertAfterEarlierWrite(reseeded)
         // A write in one tab neither pairs with nor stales a read in another: tabs are separate
         // examples under one section.
         fun tab(id: String, vararg sources: String) =
@@ -1695,7 +1683,8 @@ class ScenarioExtractionTest {
                 )
                 .scenarios
                 .single()
-        assertEquals("AFTER_EARLIER_WRITE", bulk.normalizationProblem)
+        assertTrue(bulk.afterEarlierWrite)
+        assertNull(bulk.normalizationProblem)
         // An inherited insert brings the declarations it reads.
         val declared =
             extract(
@@ -1733,10 +1722,7 @@ class ScenarioExtractionTest {
                     assembledRule(),
                 )
                 .scenarios
-        assertTrue(
-            reads.none { it.normalizationProblem == "AFTER_EARLIER_WRITE" },
-            reads.toString(),
-        )
+        assertTrue(reads.none { it.afterEarlierWrite }, reads.toString())
     }
 
     @Test
@@ -2352,6 +2338,18 @@ class ScenarioExtractionTest {
             assertEquals(ShellLiteralState.NORMALIZED, executable.program!!.state)
             assertEquals(3, executable.blocks.size)
             assertEquals(1, report.pages.single().sharedSetup.size)
+        }
+    }
+
+    /**
+     * One of [scenarios] runs first and the other after its write: the later one keeps its program,
+     * marked as running after an earlier write, rather than losing it.
+     */
+    private fun assertAfterEarlierWrite(scenarios: List<ExtractedScenario>) {
+        assertEquals(listOf(false, true), scenarios.map { it.afterEarlierWrite }.sorted())
+        scenarios.forEach {
+            assertNull(it.normalizationProblem, it.toString())
+            assertEquals(ShellLiteralState.NORMALIZED, it.program?.state, it.toString())
         }
     }
 }

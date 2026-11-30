@@ -1,0 +1,93 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/updates/min/keepALowerScoreWithMin",
+  "title": "Keep a Lower Score with $min",
+  "context": "UPDATE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/update/min.txt",
+    "blob": "5fdc43a9da3018e0d5604c7cf711ca7bf19d80df"
+  },
+  "dataset": null,
+  "collections": {
+    "scores": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "highScore": {
+          "$numberInt": "800"
+        },
+        "lowScore": {
+          "$numberInt": "200"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "update",
+    "collection": "scores",
+    "filter": {
+      "_id": {
+        "$numberInt": "1"
+      }
+    },
+    "update": {
+      "$min": {
+        "lowScore": {
+          "$numberInt": "250"
+        }
+      }
+    },
+    "multi": false
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "highScore",
+            "value": {
+              "whole": {
+                "$numberInt": "800"
+              }
+            }
+          },
+          {
+            "name": "lowScore",
+            "value": {
+              "whole": {
+                "$numberInt": "150"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+  }
+}

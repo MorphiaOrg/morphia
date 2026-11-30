@@ -63,4 +63,14 @@ public class TestPositionalFiltered extends TemplatedTestBase {
         testUpdate((query) -> query, new UpdateOptions().arrayFilter(eq("t.type", "quiz")).arrayFilter(gte("score", 8)),
                 inc("grades.$[t].questions.$[score]", 2));
     }
+
+    /**
+     * test data: dev/morphia/test/query/updates/positionalFiltered/incrementScoresInEveryNestedArray
+     */
+    @Test
+    @DisplayName("Increment Scores in Every Nested Array")
+    public void testIncrementScoresInEveryNestedArray() {
+        testUpdate((query) -> query, new UpdateOptions().arrayFilter(gte("score", 8)),
+                inc("grades.$[].questions.$[score]", 2));
+    }
 }

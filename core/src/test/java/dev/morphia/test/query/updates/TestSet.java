@@ -42,4 +42,14 @@ public class TestSet extends TemplatedTestBase {
         testUpdate((query) -> query.filter(Filters.eq("_id", 100)), set("tags.1", "rain gear"),
                 set("ratings.0.rating", 2));
     }
+
+    /**
+     * test data: dev/morphia/test/query/updates/set/replaceAnEmbeddedDocument
+     */
+    @Test
+    @DisplayName("Replace an Embedded Document")
+    public void testReplaceAnEmbeddedDocument() {
+        testUpdate((query) -> query.filter(Filters.eq("title", "The Dark Knight")),
+                set("imdb", new Document("highlight", "Critics' Choice")));
+    }
 }

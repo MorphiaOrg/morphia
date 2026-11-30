@@ -59,6 +59,11 @@ data class DocumentedExample(
      * the examples a review declared alternatives of it.
      */
     @get:JsonInclude(JsonInclude.Include.NON_DEFAULT) val alternatives: Boolean = false,
+    /**
+     * Whether the page runs it after an earlier write its scenario doesn't run, so what the page
+     * printed isn't its result alone and the scenario skips comparing with it.
+     */
+    @get:JsonInclude(JsonInclude.Include.NON_DEFAULT) val afterEarlierWrite: Boolean = false,
 )
 
 /**
@@ -337,11 +342,19 @@ object DocumentedExamples {
         return Unrunnable(
             blocks + listOfNotNull(printed),
             problem ?: "no program".takeIf { scenario.program == null },
+            scenario.afterEarlierWrite,
         )
     }
 
-    /** A scenario's source blocks, and why it has no program when it hasn't. */
-    internal data class Unrunnable(val blocks: List<SourceBlock>, val problem: String?)
+    /**
+     * A scenario's source blocks, why it has no program when it hasn't, and whether the page runs
+     * it after an earlier write.
+     */
+    internal data class Unrunnable(
+        val blocks: List<SourceBlock>,
+        val problem: String?,
+        val afterEarlierWrite: Boolean = false,
+    )
 
     /** Where a scenario's action sits on its page, so examples keep the page's order. */
     private fun position(scenario: ExtractedScenario): List<Int> =
@@ -558,7 +571,10 @@ object DocumentedExamples {
                     (counts.getValue(owner) == 1) ||
                     (reviewed && reviewedClaims.count { it == owner } == 1)
             )
-                example.copy(alternatives = alternatives[index])
+                example.copy(
+                    alternatives = alternatives[index],
+                    afterEarlierWrite = read[index].second.afterEarlierWrite,
+                )
             else
                 DocumentedExample(
                     example.title,
@@ -566,6 +582,7 @@ object DocumentedExamples {
                     detail = "$owner matches several examples",
                     blocks = read[index].second.blocks,
                     alternatives = alternatives[index],
+                    afterEarlierWrite = read[index].second.afterEarlierWrite,
                 )
         }
     }

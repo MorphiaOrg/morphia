@@ -1,0 +1,211 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/rand/readTheRandomDonationAmounts",
+  "title": "Read the Random Donation Amounts",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/rand.txt",
+    "blob": "437368824ef73863b0d4fdbbed96d895b9cbfe26"
+  },
+  "dataset": null,
+  "collections": {
+    "donors": [
+      {
+        "donorId": {
+          "$numberInt": "1000"
+        },
+        "amount": {
+          "$numberInt": "0"
+        },
+        "frequency": {
+          "$numberInt": "1"
+        }
+      },
+      {
+        "donorId": {
+          "$numberInt": "1001"
+        },
+        "amount": {
+          "$numberInt": "0"
+        },
+        "frequency": {
+          "$numberInt": "2"
+        }
+      },
+      {
+        "donorId": {
+          "$numberInt": "1002"
+        },
+        "amount": {
+          "$numberInt": "0"
+        },
+        "frequency": {
+          "$numberInt": "1"
+        }
+      },
+      {
+        "donorId": {
+          "$numberInt": "1003"
+        },
+        "amount": {
+          "$numberInt": "0"
+        },
+        "frequency": {
+          "$numberInt": "2"
+        }
+      },
+      {
+        "donorId": {
+          "$numberInt": "1004"
+        },
+        "amount": {
+          "$numberInt": "0"
+        },
+        "frequency": {
+          "$numberInt": "1"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "donors",
+    "pipeline": [
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "donorId": {
+            "$numberInt": "1"
+          },
+          "amount": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "donorId",
+            "value": {
+              "whole": {
+                "$numberInt": "1000"
+              }
+            }
+          },
+          {
+            "name": "amount",
+            "value": {
+              "whole": {
+                "$numberInt": "27"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "donorId",
+            "value": {
+              "whole": {
+                "$numberInt": "1001"
+              }
+            }
+          },
+          {
+            "name": "amount",
+            "value": {
+              "whole": {
+                "$numberInt": "10"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "donorId",
+            "value": {
+              "whole": {
+                "$numberInt": "1002"
+              }
+            }
+          },
+          {
+            "name": "amount",
+            "value": {
+              "whole": {
+                "$numberInt": "88"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "donorId",
+            "value": {
+              "whole": {
+                "$numberInt": "1003"
+              }
+            }
+          },
+          {
+            "name": "amount",
+            "value": {
+              "whole": {
+                "$numberInt": "73"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "donorId",
+            "value": {
+              "whole": {
+                "$numberInt": "1004"
+              }
+            }
+          },
+          {
+            "name": "amount",
+            "value": {
+              "whole": {
+                "$numberInt": "5"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+  }
+}

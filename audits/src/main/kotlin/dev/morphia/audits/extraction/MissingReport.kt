@@ -78,15 +78,6 @@ object MissingReport {
                     "Find the block that should be the action, and teach the block " +
                         "classification or the shell grammar to read it. $EXCLUDE",
                 ),
-            "AFTER_EARLIER_WRITE" to
-                MissingCategory(
-                    MissingFix.READER,
-                    "A read or write that runs after an earlier write on the page. Run alone, it " +
-                        "would miss that write's effect, so it isn't extracted.",
-                    listOf("$SRC/scenarios/ScenarioExtraction.kt (`afterWrites`)"),
-                    "Carry the earlier writes into the scenario as setup, so that it starts from " +
-                        "the data the page's result assumes.",
-                ),
             "SYNTAX" to
                 MissingCategory(
                     MissingFix.READER,

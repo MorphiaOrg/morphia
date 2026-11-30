@@ -134,7 +134,8 @@ internal object SectionPrograms {
                     own[action].copy(role = ProgramRole.ACTION) +
                     listOfNotNull(result),
                 // A read after a write in the same section is settled page-wide, with the reads
-                // in other input/output groups: it is the write's read, or AFTER_EARLIER_WRITE.
+                // in other input/output groups: it is the write's read, or runs after an earlier
+                // write.
                 if (lostSetup) "UNSUPPORTED_SETUP" else null,
                 skipped +
                     listOfNotNull(

@@ -1066,8 +1066,9 @@ object ScenarioExtraction {
         /**
          * An action that follows a write in the same section sees the write's effect, which its own
          * program doesn't run, whether the write sits in its section's code or in another
-         * input/output group. Such an action keeps its source and reports `AFTER_EARLIER_WRITE`,
-         * unless it is the find the page runs to show the write's effect: see [withRead].
+         * input/output group. Such an action keeps its program and is marked
+         * [ExtractedScenario.afterEarlierWrite], since what the page printed isn't its result
+         * alone, unless it is the find the page runs to show the write's effect: see [withRead].
          */
         fun afterWrites(rule: ScenarioPageRule, start: Int) {
             fun action(scenario: ExtractedScenario) =
@@ -1121,11 +1122,7 @@ object ScenarioExtraction {
                             action(scenario) != null &&
                             scenario.normalizationProblem == null
                     )
-                        scenarios[index] =
-                            scenario.copy(
-                                program = null,
-                                normalizationProblem = "AFTER_EARLIER_WRITE",
-                            )
+                        scenarios[index] = scenario.copy(afterEarlierWrite = true)
                     if (writes(scenario)) written += section
                 }
             folded.sortedDescending().forEach { scenarios.removeAt(it) }

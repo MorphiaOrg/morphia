@@ -184,6 +184,13 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/rand",
+      "title": "Generate Random Data Points",
+      "actionSha256": "c8e974466fe99275e01885a46adda38419ad1fd832a773dc501669ce8a8d790f",
+      "name": "Read the Random Donation Amounts",
+      "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
+    },
+    {
       "page": "aggregation/expressions/regexFind",
       "title": "$regexFind and Its Options",
       "actionSha256": "1f2f7891906c9b6c5c06ccceb58ed22c3bc1eb2ca7e4886c3158a982eec9a4ce",
@@ -420,6 +427,13 @@
       "actionSha256": "ea6a4bd51f0bf6b368429b16ad4969761587d7b89a34300a7febf37132915a33",
       "name": "Correlate with Local and Foreign Fields",
       "reason": "the section shows several examples under one title"
+    },
+    {
+      "page": "aggregation/stages/merge",
+      "title": "Merge Results from Multiple Collections",
+      "actionSha256": "096b5ac5b751f44a9bcd8237a102eb02ab4d1ed493bd990592f9f9f9422f2221",
+      "name": "Merge Comment Counts into the Yearly Stats",
+      "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
     },
     {
       "page": "aggregation/stages/merge",
@@ -714,6 +728,41 @@
       "actionSha256": "9eb1d96bcd464f0204a39dac12f6b245d764915699b0dadf8f4b1b27f65c424f",
       "name": "Match Several Types by Alias",
       "reason": "the section shows several examples under one title"
+    },
+    {
+      "page": "query/updates/max",
+      "title": "Use $max to Compare Numbers",
+      "actionSha256": "0c7b37132b9dac64b84d81d732302588ebf944d37a22203646403acfd04e2a2d",
+      "name": "Keep a Higher Score with $max",
+      "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
+    },
+    {
+      "page": "query/updates/min",
+      "title": "Use $min to Compare Numbers",
+      "actionSha256": "ce861ed7b4823cbf4a45848c3ea4fcd14bae44a2fdd2f03c61030eb08ccd74b4",
+      "name": "Keep a Lower Score with $min",
+      "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
+    },
+    {
+      "page": "query/updates/positional-filtered",
+      "title": "Update Nested Arrays in Conjunction with $[]",
+      "actionSha256": "54e40c618d8122c9de1e64e74b1e8b354905f91a0489a2366022f84d848ec85d",
+      "name": "Increment Scores in Every Nested Array",
+      "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
+    },
+    {
+      "page": "query/updates/pull",
+      "title": "Remove Items from an Array of Documents",
+      "actionSha256": "eb3f8fd17751fd76a4a368f67a88f4f530f847e2e88d9b31086ba0a33ea789d2",
+      "name": "Remove Items Using $elemMatch",
+      "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
+    },
+    {
+      "page": "query/updates/set",
+      "title": "Set Fields in Embedded Documents",
+      "actionSha256": "372b6c257e38b4a13aefd893286ea085cb3241fbdfd1942e7d64c980a5329b59",
+      "name": "Replace an Embedded Document",
+      "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
     },
     {
       "page": "query/updates/setOnInsert",

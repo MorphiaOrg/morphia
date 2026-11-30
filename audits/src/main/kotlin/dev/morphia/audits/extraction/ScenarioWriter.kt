@@ -21,6 +21,8 @@ data class ScenarioInput(
     /** The sample dataset the example queries instead of seeding its own data. */
     val dataset: String? = null,
     val override: ExampleOverride? = null,
+    /** Whether the page runs the example after an earlier write the scenario doesn't run. */
+    val afterEarlierWrite: Boolean = false,
 )
 
 /**
@@ -34,6 +36,14 @@ object ScenarioWriter {
      */
     const val ELIDED =
         "the page elides its printed results with ..., so they prove only part of them"
+
+    /**
+     * Why the results of an example the page runs after an earlier write aren't checked: they show
+     * that write's effect too, and the scenario doesn't run it. Morphia's command is still held to
+     * the documented one, and both run on the same seed.
+     */
+    const val AFTER_EARLIER_WRITE =
+        "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
 
     private val settings =
         JsonWriterSettings.builder().outputMode(JsonMode.EXTENDED).indent(true).build()
@@ -129,6 +139,8 @@ object ScenarioWriter {
             skipped["published"] = BsonString(reason)
         }
         if (documented.elided && "published" !in skipped) skipped["published"] = BsonString(ELIDED)
+        if (input.afterEarlierWrite && "published" !in skipped)
+            skipped["published"] = BsonString(AFTER_EARLIER_WRITE)
         override?.skipped?.forEach { (check, reason) -> skipped[check] = BsonString(reason) }
         val scenario =
             BsonDocument()
