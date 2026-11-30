@@ -110,6 +110,40 @@ def erase(t):
     return base + "[]" * (dims - 1) + "..." if varargs else base + "[]" * dims
 
 
+def type_params(t):
+    """'<T extends Foo<T> & Bar, U>' at the start of `t` -> {'T': 'Foo', 'U': 'Object'} (each variable's erasure)."""
+    t = t.lstrip()
+    if not t.startswith("<"):
+        return {}
+    out = {}
+    for part in split_outside_generics(t[1:match_close(t, 0, "<", ">")], ","):
+        m = re.match(r"\s*(?:@[\w.]+\s*)*(\w+)(?:\s+extends\s+(.*))?$", part.strip(), re.S)
+        if m:
+            bound = split_bounds(m.group(2)) if m.group(2) else None
+            out[m.group(1)] = erase(bound) if bound else "Object"
+    return out
+
+
+def split_outside_generics(t, sep):
+    """Split `t` on `sep` outside any <...>."""
+    parts, depth, start = [], 0, 0
+    for k, ch in enumerate(t):
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth -= 1
+        elif ch == sep and depth == 0:
+            parts.append(t[start:k])
+            start = k + 1
+    parts.append(t[start:])
+    return parts
+
+
+def split_bounds(b):
+    """The first bound of 'Foo<T> & Bar'."""
+    return split_outside_generics(b, "&")[0].strip()
+
+
 def norm(params):
     return tuple(p.replace("...", "[]") for p in params) if params is not None else None
 
@@ -145,10 +179,10 @@ FIELD_RE = re.compile(r"(\w+)\s*(=|;|,)")
 
 class Decl:
     __slots__ = ("kind", "owner", "name", "params", "public", "internal", "deprecated", "doc", "file",
-                 "ret", "static", "final")
+                 "ret", "static", "final", "tparams", "inner")
 
     def __init__(self, **kw):
-        self.ret, self.static, self.final = None, False, False
+        self.ret, self.static, self.final, self.tparams, self.inner = None, False, False, {}, False
         for k, v in kw.items():
             setattr(self, k, v)
 
@@ -236,7 +270,11 @@ def index_file(path, pkg_root, index):
             kind = tm.group(1).replace(" ", "")
             index.add(Decl(kind="type", owner=owner, name=name, params=None, public=public, internal=internal,
                            deprecated=deprecated, doc=doc, file=str(path),
-                           final=bool(re.search(r"\bfinal\b", h)) or tm.group(1) in ("enum", "record")))
+                           final=bool(re.search(r"\bfinal\b", h)) or tm.group(1) in ("enum", "record"),
+                           tparams=type_params(masked[tm.end():brace]),
+                           # an inner (non-static nested) class sees its outer type's type variables; nested
+                           # interfaces, enums and records are implicitly static
+                           inner=bool(parent) and kind == "class" and not re.search(r"\bstatic\b", h)))
             stack_entry = (fqn, depth + 1, kind, public, internal, deprecated, name, brace)
             stack.append(stack_entry)
             # members are scanned when we hit the brace
@@ -378,15 +416,20 @@ def emit(text, masked, docs, owner, simple, in_iface, opub, ointernal, s, e, ind
     ret = return_type(mods) if kind == "method" and name != "<init>" else None
     index.add(Decl(kind=kind, owner=owner, name=name, params=params, public=public and opub,
                    internal=internal or ointernal, deprecated=deprecated, doc=doc, file="", ret=ret,
-                   static=bool(re.search(r"\bstatic\b", mods)), final=bool(re.search(r"\bfinal\b", mods))))
+                   static=bool(re.search(r"\bstatic\b", mods)), final=bool(re.search(r"\bfinal\b", mods)),
+                   tparams=type_params(strip_modifiers(mods)) if kind == "method" else {}))
 
 
 MODIFIERS = r"\b(public|protected|private|static|final|abstract|default|synchronized|native|strictfp|transient|volatile)\b"
 
 
-def return_type(mods):
+def strip_modifiers(mods):
     t = re.sub(r"@\s*[\w.]+(\s*\([^)]*\))?", " ", mods)
-    t = re.sub(MODIFIERS, " ", t).strip()
+    return re.sub(MODIFIERS, " ", t).strip()
+
+
+def return_type(mods):
+    t = strip_modifiers(mods)
     if t.startswith("<"):  # method type parameters
         t = t[match_close(t, 0, "<", ">") + 1:].strip()
     return erase(t) if t else None
@@ -416,6 +459,28 @@ class Index:
     def type(self, fqn):
         return self.types.get(fqn)
 
+    def erased(self, d):
+        """`d`'s parameter types with type variables replaced by their erasures: a {@link #save(Object)} names
+        `<T> save(T)` by its erasure. Method type variables shadow the enclosing types' ones."""
+        scope = {}
+        owner = d.owner
+        while owner:
+            t = self.types.get(owner)
+            if t is None:
+                break
+            for k, v in t.tparams.items():
+                scope.setdefault(k, v)
+            if not t.inner:
+                break
+            owner = t.owner
+        scope = {**scope, **d.tparams}
+
+        def one(p):
+            p = p.replace("...", "[]")
+            base = p.rstrip("[]")
+            return scope.get(base, base) + p[len(base):]
+        return tuple(one(p) for p in d.params)
+
     def find_member(self, owner, name, params=None):
         cands = self.members.get((owner, name), [])
         if params is None:
@@ -424,6 +489,9 @@ class Index:
         exact = [c for c in cands if norm(c.params) == params]
         if exact:
             return exact
+        erased = [c for c in cands if c.params is not None and self.erased(c) == params]
+        if erased:
+            return erased
         # type variables (T, S, ...) and erasure differences: fall back to arity + non-typevar matches
         def tv(x):
             x = x.rstrip("[]")
@@ -712,6 +780,8 @@ def enrich(repo, modules, old_root):
                 if new_el:
                     c["element"] = {"kind": new_el[0], "owner": new_el[1], "name": new_el[2],
                                     "params": list(new_el[3]) if new_el[3] else new_el[3]}
+                # an inherited addition (AutoCloseable.close() @ Aggregation) belongs to the type that exposes it
+                c["exposed_via"] = exposed_via(primary["new"])
                 c["old"] = "(added) " + (primary["new"] or "")
             changes.append(c)
             continue

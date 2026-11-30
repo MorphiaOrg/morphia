@@ -1,4 +1,4 @@
-package dev.morphia.rewrite.recipes.test;
+package dev.morphia.rewrite.recipes.test.apidrift;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -7,6 +7,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
+
+import dev.morphia.rewrite.recipes.test.QueryDatastoreUpgradeTest;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.InMemoryExecutionContext;
