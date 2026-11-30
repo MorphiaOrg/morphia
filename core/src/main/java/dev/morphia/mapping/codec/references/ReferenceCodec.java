@@ -459,7 +459,8 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
     private Map<RefKey, Object> queryCollection(String collection, List<Object> collectionIds, EntityModel entityModel,
             boolean ignoreMissing) {
         Map<RefKey, Object> idMap = new HashMap<>();
-        try (MongoCursor<?> cursor = datastore.find(collection).disableValidation().filter(in("_id", collectionIds)).iterator()) {
+        try (MongoCursor<?> cursor = datastore.find(mapper.getClassFromCollection(collection)).disableValidation()
+                .filter(in("_id", collectionIds)).iterator()) {
             while (cursor.hasNext()) {
                 Object entity = cursor.next();
                 idMap.put(new RefKey(collection, mapper.getId(entity)), entity);
@@ -496,7 +497,7 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
             DBRef dbRef = entry.getValue() instanceof DBRef
                     ? (DBRef) entry.getValue()
                     : new DBRef(entityModel.collectionName(), entry.getValue());
-            try (MongoCursor<Object> cursor = (MongoCursor<Object>) datastore.find(dbRef.getCollectionName())
+            try (MongoCursor<Object> cursor = (MongoCursor<Object>) datastore.find(mapper.getClassFromCollection(dbRef.getCollectionName()))
                     .filter(eq("_id", dbRef.getId())).iterator()) {
                 values.put(entry.getKey(), cursor.next());
             }

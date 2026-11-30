@@ -1165,26 +1165,6 @@ public class MorphiaDatastore implements Datastore {
     }
 
     /**
-     * @param collection the collection
-     * @param <T>        the query type
-     * @return the new query
-     */
-    public <T> Query<T> find(String collection) {
-        Class<T> type = mapper.getClassFromCollection(collection);
-        return queryFactory.createQuery(this, type, new FindOptions());
-    }
-
-    /**
-     * @param collection the collection
-     * @param type       the type Class
-     * @param <T>        the query type
-     * @return the new query
-     */
-    public <T> Query<T> find(String collection, Class<T> type) {
-        return queryFactory.createQuery(this, collection, type);
-    }
-
-    /**
      * @return the operations
      */
     public DatastoreOperations operations() {
