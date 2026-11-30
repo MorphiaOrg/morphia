@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Builds the 2.5 -> 3.0 public API drift worklist and the generated migration artifacts.
+# See rewrite/api-drift/README.md. Output lands in rewrite/target/api-drift/.
+#
+#   rewrite/bin/api-drift                 run revapi, enrich its findings, generate recipes and directives
+#   rewrite/bin/api-drift --skip-revapi   reuse the modules' existing target/revapi.json
+#   rewrite/bin/api-drift --coverage      also apply the recipes to the generated call sites and score them
+set -euo pipefail
+
+BASELINE=2.5.3
+MODULES=(core kotlin validation)
+OLD_SRC=(core kotlin validation util)
+
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+WORK="$REPO/rewrite/target/api-drift"
+BIN="$REPO/rewrite/bin"
+
+revapi=1
+coverage=0
+for arg in "$@"; do
+    case "$arg" in
+        --skip-revapi) revapi=0 ;;
+        --coverage) coverage=1 ;;
+        -h|--help) sed -n '2,8s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        *) echo "unknown option: $arg" >&2; exit 2 ;;
+    esac
+done
+
+cd "$REPO"
+mkdir -p "$WORK"
+
+if (( revapi )); then
+    pl=$(printf ':morphia-%s,' "${MODULES[@]}")
+    ./mvnw -q verify -pl "${pl%,}" -Dcode-audits -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true \
+        -Dspotbugs.skip=true -Drevapi.failBuildOnProblemsFound=false -Drevapi.oldVersion="$BASELINE"
+fi
+
+baseline="$WORK/baseline-v$BASELINE"
+if [[ ! -d "$baseline" ]]; then
+    git rev-parse -q --verify "refs/tags/v$BASELINE" >/dev/null || git fetch -q origin "refs/tags/v$BASELINE:refs/tags/v$BASELINE"
+    rm -rf "$baseline.tmp" && mkdir -p "$baseline.tmp"
+    git archive "v$BASELINE" $(printf '%s/src/main ' "${OLD_SRC[@]}") | tar -x -C "$baseline.tmp"
+    mv "$baseline.tmp" "$baseline"
+fi
+
+python3 -I "$BIN/revapi_enrich.py" --old-src "$baseline" --out "$WORK/reports"
+python3 -I "$BIN/gen_migration.py" all --report "$WORK/reports/revapi-enriched.json" --out "$WORK/generated"
+
+if (( coverage )); then
+    # remove the last run's output so a skipped test (e.g. the rewrite module skips its tests on JDK 26+) fails
+    # the scoring step instead of scoring stale files
+    rm -f "$WORK"/generated/CallSites.{existing,generated}.java
+    ./mvnw -q dependency:get -Dartifact="dev.morphia.morphia:morphia-core:$BASELINE"
+    ./mvnw -q test -pl :morphia-rewrite -Dtest=ApiDriftCoverageTest -Dsurefire.failIfNoSpecifiedTests=false \
+        -Dapi-drift.generated="$WORK/generated" -Ddeploy.skip=true -Dinvoker.skip=true
+    python3 -I "$BIN/gen_migration.py" coverage --out "$WORK/generated"
+fi
+
+echo "reports:   $WORK/reports/revapi-enriched.md"
+echo "generated: $WORK/generated/"
