@@ -26,21 +26,22 @@ db.profilesBulkWrite.bulkWrite( [
 ] )
 ```
 
-Morphia has no way to express it, so the operator audit can't test it. It's one of the two remaining
-`AFTER_EARLIER_WRITE` examples after #4631 and #4633, and the only `bulkWrite` on an operator page.
+Morphia has no way to express it, so the operator audit can't test it. It's one of the two examples the audit
+still can't run after #4631 and #4633, and the only `bulkWrite` on an operator page.
 
-## What already exists
+## What it builds on
 
-| Piece | Where |
+Each piece of a batch already exists as a single operation, and the batch reuses that behavior rather than redefining it:
+
+| Piece | Single-operation behavior it matches |
 |---|---|
-| Filter document | `MorphiaQuery.toDocument()`: mapped, validated, with the discriminator |
-| Update document | `Operations.toDocument(datastore)`, which also adds `$inc` of the `@Version` field (`Operations.versionUpdate`) |
-| Upsert discriminator | added to the *filter* by `MorphiaQuery.update(UpdateOptions, UpdateOperator...)` |
-| Pipeline update | the `Stage` encoding in `MorphiaQuery.update(UpdateOptions, Stage...)`, which adds neither the version increment nor the discriminator |
-| Entity encoding, generated ids, `@Version` bumps and rollback | `MorphiaDatastore.insert(List)` (`insertBatches`, `VersionBumpInfo`, `resetNotStored`, `abandonBulkWrite`) |
-| Replace filter (id, version, shard keys) | `MorphiaDatastore.replace(entity, ReplaceOptions)` |
-| Session routing | `MorphiaDatastore.DatastoreOperations`, overridden by `SessionDatastore.TransactionalOperations` |
-| Per-entity failures | `MorphiaBulkWriteException`, `BulkWriteFailure`, `internal.BulkWriteFailures` |
+| Filter | `Query`'s filter: mapped field names, validation against the entity model, the discriminator |
+| Operator update | `Query.update(UpdateOptions, UpdateOperator...)`: the `$inc` of the `@Version` field, and on upsert the discriminator in the filter |
+| Pipeline update | `Query.update(UpdateOptions, Stage...)`: neither the version increment nor the discriminator |
+| Insert | `Datastore.insert(List)`: codec encoding, generated ids, `@Version` bumps, and their rollback when an entity isn't stored |
+| Replace | `Datastore.replace(entity, ReplaceOptions)`: a filter on the id, version and shard keys |
+| Sessions | writes made through a `MorphiaSession` run in its session and transaction |
+| Failures | `MorphiaBulkWriteException` and `BulkWriteFailure` (#3360) |
 
 ## Goals
 
@@ -136,8 +137,7 @@ datastore.bulkWrite(Document.class, new BulkWriteOptions().collection("profilesB
   is to `find(Class, FindOptions)`, and is copied then: changing the options object afterwards changes nothing, and
   `execute()` takes no options. Everything a queued operation is checked against is therefore known when it is
   queued. There's no `bulkWrite(String collection, Class)` overload: an alternate collection is named through the
-  options, the way `Datastore` names one for `find` (`FindOptions.collection`). `MorphiaDatastore`'s
-  `find(String)` and `find(String, Class)` are being removed separately for the same reason.
+  options, the way `Datastore` names one for `find` (`FindOptions.collection`).
 - **One collection per batch.** It is `BulkWriteOptions.collection` if set, otherwise `type`'s mapped collection.
   Every operation is checked against it when queued. A named collection overrides the mapping, as
   `InsertManyOptions.collection` does for `insert(List)`:
@@ -185,9 +185,8 @@ Each kind keeps its single-operation behavior exactly, differences included:
 | `update(query, options, Stage...)` | same, with a pipeline | `Query.update(options, Stage...)`'s: no version increment, no discriminator |
 | `delete(query[, options])` | `DeleteOneModel`/`DeleteManyModel` | `Query.delete`'s filter |
 
-The encoding is shared, not copied: `MorphiaQuery.update` and `delete` are refactored so the step that builds the
-filter and update documents is a method both they and `BulkWrite` call. A test asserts, per kind, that a batch sends
-the same documents as the single-operation path.
+The encoding is shared with `Query.update` and `Query.delete`, not reimplemented, so the two can't drift apart. A test
+asserts, per kind, that a batch sends the same documents as the single-operation path.
 
 ### Versioned replaces
 
@@ -206,7 +205,7 @@ A matched count of 0 can also mean the document was deleted, but `replace(entity
 
 #4641 tracks allowing them, gated on both requirements and failing early otherwise:
 
-- **Driver 5.3+**, checked through `MorphiaInternals.getDriverVersion()` when a versioned replace is queued. The code
+- **Driver 5.3+**, checked against the driver's version when a versioned replace is queued. The code
   that touches `MongoCluster.bulkWrite` lives in a class loaded only after that check passes, so an older driver
   never hits `NoClassDefFoundError`.
 - **Server 8.0+ (wire version 25)**, which the driver doesn't check: an older server answers `CommandNotFound`. At
@@ -233,7 +232,7 @@ update that matches nothing. A replace of an entity without an id is rejected wh
 
 ### Lifecycle callbacks
 
-Entities run their callbacks as `insert(List)` and `replace(entity)` run them: `LifecycleEncoder` calls `@PrePersist`
+Entities run their callbacks as `insert(List)` and `replace(entity)` run them: Morphia calls `@PrePersist`
 and `@PostPersist` each time the driver encodes the entity, which is before the server acknowledges it. That is usually
 once per queued entity, but not always, and the javadoc says so rather than promising "once":
 
@@ -284,12 +283,10 @@ classifies each queued operation by what is known, and says which outcomes are u
 - `partial()` is new (see above). `getFailedEntities()` skips nulls; `getUnprocessedEntities()` lists only the
   unprocessed inserts and replaces.
 
-The exception keeps the driver's whole result, not only inserted counts. `internal.BulkWriteFailures` sums inserted
-counts across `insertMany` batches and drops the rest, which suits `insert(List)` but would misreport the updates and
-deletes that succeeded before the error. A batch is one driver call, so its exception carries that call's
-`BulkWriteResult` (inserted, matched, modified, deleted, upserts and their indexes), its write-concern error and its
-error labels unchanged. `BulkWriteFailures` either gains a mode for this or the batch builds the exception directly;
-the implementer's call.
+The exception keeps the driver's whole result, not only inserted counts. `insert(List)`'s exception sums inserted
+counts across its `insertMany` batches, which suits inserts but would misreport the updates and deletes that succeeded
+before the error. A batch is one driver call, so its exception carries that call's `BulkWriteResult` (inserted,
+matched, modified, deleted, upserts and their indexes), its write-concern error and its error labels unchanged.
 
 Resetting entities for retry follows #3360:
 
@@ -298,11 +295,10 @@ Resetting entities for retry follows #3360:
 - The same instance queued twice is bumped once, and keeps its id and version if either occurrence is stored.
   Equal-but-distinct objects stay separate operations with separate outcomes. Bookkeeping is by position, never by
   `equals`.
-- For a `Document` insert there's no `EntityModel`: the existing helpers that call `getEntityModel` are guarded, and
-  a generated `_id` is cleared from the `Document` itself.
+- A `Document` insert has no mapped entity model, so a generated `_id` is cleared from the `Document` itself.
 
 Errors with no per-operation `WriteError` (connection, timeout, a write-concern-only `MongoBulkWriteException`,
-client-side encoding or callback failures) propagate unchanged. Before rethrowing, as `abandonBulkWrite` does:
+client-side encoding or callback failures) propagate unchanged. Before rethrowing, as `insert(List)` does:
 
 - the batch's version bumps are rolled back (outcome unknown);
 - in an active transaction, any `MongoException` (a write conflict labeled `TransientTransactionError`, for example)
@@ -311,13 +307,13 @@ client-side encoding or callback failures) propagate unchanged. Before rethrowin
 
 ## Sessions and transactions
 
-`DatastoreOperations` gains `bulkWrite(MongoCollection<T>, List<WriteModel<T>>, BulkWriteOptions)`. The plain
-implementation calls `collection.bulkWrite(models, options)`; `TransactionalOperations` calls
-`collection.bulkWrite(session, models, options)`. Failure handling inside a transaction is under "Failures".
+A `BulkWrite` created from a `MorphiaSession` sends its batch in that session, and in its transaction if one is
+active, as every other write through the session does. One from a plain `Datastore` sends it without a session.
+Failure handling inside a transaction is under "Failures".
 
 ## Mappers
 
-Encoding goes through the same codecs and `Operations` path as the single-operation writes, so critter and reflection
+Encoding goes through the same codecs and update encoding as the single-operation writes, so critter and reflection
 need no separate code. Every test runs under both, critter first.
 
 ## Tests
@@ -423,8 +419,7 @@ what can't be checked.
    checks and encodes each write where the caller queues it, and needs no second operation type hierarchy.
 2. **Alternate collections:** named through `BulkWriteOptions.collection`, with the options fixed when the batch is
    created, as `find(Class, FindOptions)` names one through `FindOptions.collection`. There's no
-   `bulkWrite(String, Class)` overload. `MorphiaDatastore.find(String)` and `find(String, Class)` are removed in a
-   separate change.
+   `bulkWrite(String, Class)` overload.
 3. **Failures without an entity:** `BulkWriteFailure.entity` becomes `@Nullable`, with a new `partial()`, rather
    than a separate failure type.
 4. **Versioned replaces:** rejected for now, and allowed in #4641 through the client-level bulk write's verbose
