@@ -66,12 +66,12 @@ Morphia has no way to express it, so the operator audit can't test it. It's one 
 ```java
 public interface Datastore {
     /** A batch of writes on {@code type}'s mapped collection, sent by {@link BulkWrite#execute()}. */
-    <T> BulkWrite<T> bulkWrite(Class<T> type);
-}
+    default <T> BulkWrite<T> bulkWrite(Class<T> type) {
+        return bulkWrite(type, new BulkWriteOptions());
+    }
 
-public class MorphiaDatastore implements Datastore {
-    /** A batch of writes on {@code collection}, beside {@code find(String, Class)}, which names one the same way. */
-    public <T> BulkWrite<T> bulkWrite(String collection, Class<T> type);
+    /** A batch of writes configured by {@code options}, fixed for the life of the batch, as find(Class, FindOptions) is. */
+    <T> BulkWrite<T> bulkWrite(Class<T> type, BulkWriteOptions options);
 }
 
 public interface BulkWrite<T> {
@@ -93,10 +93,9 @@ public interface BulkWrite<T> {
     int size();
 
     com.mongodb.bulk.BulkWriteResult execute();
-    com.mongodb.bulk.BulkWriteResult execute(BulkWriteOptions options);
 }
 
-/** The driver's ordered, bypassDocumentValidation, comment and let, plus a write concern. */
+/** The driver's ordered, bypassDocumentValidation, comment and let, plus a collection and a write concern. */
 public class BulkWriteOptions extends com.mongodb.client.model.BulkWriteOptions
         implements WriteConfigurable<BulkWriteOptions> { ... }
 ```
@@ -104,9 +103,9 @@ public class BulkWriteOptions extends com.mongodb.client.model.BulkWriteOptions
 The `$pull` page's example in Morphia:
 
 ```java
-// datastore is a MorphiaDatastore: find(String, Class) and bulkWrite(String, Class) live there, not on Datastore.
-Query<Document> profile = datastore.find("profilesBulkWrite", Document.class).filter(eq("_id", 1));
-datastore.bulkWrite("profilesBulkWrite", Document.class)
+Query<Document> profile = datastore.find(Document.class, new FindOptions().collection("profilesBulkWrite"))
+        .filter(eq("_id", 1));
+datastore.bulkWrite(Document.class, new BulkWriteOptions().collection("profilesBulkWrite"))
         .insert(new Document("_id", 1).append("votes", List.of(3, 5, 6, 7, 7, 8)))
         .update(profile, pull("votes", gte(6)))
         .update(profile, pull("votes", lte(3)))
@@ -116,30 +115,36 @@ datastore.bulkWrite("profilesBulkWrite", Document.class)
 ### Decisions behind the shape
 
 - **Queries, not bare filters.** An update or delete takes a `Query<T>`, so it gets the query's mapping, validation,
-  discriminator and `disableValidation()` without a second filter API. Only the query's filter is used. A query that
+  discriminator and `disableValidation()` without a second filter API. Only the query's filter is used, plus its
+  `FindOptions.collection`, which must match the batch's (below). A query that
   sets anything else on its `FindOptions` (projection, sort, skip, limit, collation, hint, and so on) is rejected when
   queued with an `IllegalArgumentException` naming the option. A write's collation and hint come from its own
   `UpdateOptions`/`DeleteOptions`, as they do for `Query.update` and `Query.delete` today, and accepting them in two
   places would need a precedence rule nobody would remember.
-- **One collection per batch, fixed up front.** It is the collection `bulkWrite(String, Class)` names, otherwise
-  `type`'s mapped collection. Every operation is checked against it when queued, which is why `BulkWriteOptions` has
-  no `collection`. A named collection overrides the mapping, as `InsertManyOptions.collection` does for
-  `insert(List)`: `bulkWrite("archive", Order.class).insert(order)` writes `order` to `archive`, whatever `Order`
-  maps to. Rejected when queued:
-  - a query whose collection differs from the batch's: by its own `FindOptions.collection` or, for a typed batch, its
-    type's mapping;
-  - in a typed batch (`bulkWrite(Class)`), an entity whose runtime class maps to another collection (a subclass with
+- **Options fixed up front.** `BulkWriteOptions` is passed to `bulkWrite(Class, BulkWriteOptions)`, as `FindOptions`
+  is to `find(Class, FindOptions)`, and is copied then: changing the options object afterwards changes nothing, and
+  `execute()` takes no options. Everything a queued operation is checked against is therefore known when it is
+  queued. There's no `bulkWrite(String collection, Class)` overload: an alternate collection is named through the
+  options, the way `Datastore` names one for `find` (`FindOptions.collection`). `MorphiaDatastore`'s
+  `find(String)` and `find(String, Class)` are being removed separately for the same reason.
+- **One collection per batch.** It is `BulkWriteOptions.collection` if set, otherwise `type`'s mapped collection.
+  Every operation is checked against it when queued. A named collection overrides the mapping, as
+  `InsertManyOptions.collection` does for `insert(List)`:
+  `bulkWrite(Order.class, new BulkWriteOptions().collection("archive")).insert(order)` writes `order` to `archive`,
+  whatever `Order` maps to. Rejected when queued:
+  - a query whose collection differs from the batch's: by its own `FindOptions.collection` or, when the batch names
+    no collection, its type's mapping;
+  - in a batch that names no collection, an entity whose runtime class maps to another collection (a subclass with
     its own `@Entity` collection);
   - per-operation `collection` or write concern on `UpdateOptions`, `DeleteOptions` or `ReplaceOptions`;
   - per-operation `comment`, `let` or `bypassDocumentValidation`. The driver reads those from the bulk call's options
     only, so they belong on `BulkWriteOptions`.
 - **Write concern.** `BulkWriteOptions`' if set, otherwise `type`'s `@Entity` write concern, otherwise the database
-  default, which is what `getCollection(type)` applies today. An entity whose runtime class declares a different
-  `@Entity` write concern is recorded when queued, since the batch can't yet know whether `execute` will set one. At
-  `execute`, if any such entity was queued and `BulkWriteOptions` sets no write concern, it throws
-  `IllegalArgumentException` naming the entity's class, since one call can't honor two.
-- **What `execute` checks first.** Everything that depends on `execute`'s options is checked at its start, before any
-  `@Version` is bumped or anything is sent, so a rejected batch changes nothing. Version bumps for inserts happen at
+  default, which is what `getCollection(type)` applies today. If `BulkWriteOptions` sets no write concern, an entity
+  whose runtime class declares a different `@Entity` write concern is rejected when queued
+  (`IllegalArgumentException` naming its class), since one call can't honor two.
+- **Nothing changes before `execute`.** Since every check runs when an operation is queued, a rejected operation
+  never enters the batch, and the batch changes nothing until `execute`. Version bumps for inserts happen at
   `execute`, not when queued.
 - **Per-operation options the driver carries.** `UpdateOptions`: `upsert`, `arrayFilters`, `hint`, `collation`, and
   `sort` for a single-document update only (the driver doesn't send `sort` for `updateMany`, so `sort` with
@@ -176,6 +181,16 @@ the same documents as the single-operation path.
 A collection `bulkWrite` result only sums matched counts across every update and replace in the batch, so it can't tell
 which replace matched nothing; a matching update elsewhere would hide it. So `BulkWrite.replace` **rejects a versioned
 entity** (`IllegalArgumentException`) until per-operation results are available (see "Later").
+
+Those results exist on server 8.0+. The client-level `MongoCluster.bulkWrite` (driver 5.3+) with
+`ClientBulkWriteOptions.verboseResults(true)` returns a `ClientUpdateResult` per update or replace, keyed by its
+index. A versioned replace whose result matched 0 documents is the lost race, so it maps to `VersionMismatchException`
+for exactly that operation. After a failure, `ClientBulkWriteException.getPartialResult()` is optional and holds
+results only for operations the driver confirmed. A connection or cursor failure can leave operations that ran with
+no result, and a missing result never counts as a version mismatch: those replaces are reported as of unknown outcome.
+Using it means a second backend (`ClientNamespacedWriteModel`, `ClientBulkWriteResult`)
+chosen by server version, and keeping the rejection on older servers. A matched count of 0 can also mean the
+document was deleted, but `replace(entity)` has that ambiguity today too.
 
 An unversioned replace that matches nothing isn't an error in a batch (no `DocumentNotFoundException`), the same as an
 update that matches nothing. A replace of an entity without an id is rejected when queued (`MissingIdException`), as
@@ -284,7 +299,10 @@ In `core/src/test/java/dev/morphia/test/`, beside `TestBulkWrites`:
   updates reach the server.
 - **Rejected when queued:** a query for another collection; a query with projection, sort, limit, collation or hint;
   per-operation collection, write concern, comment, let or bypass; `sort` with `multi(true)`; a versioned replace; a
-  replace without an id; in a typed batch, an entity whose runtime class maps elsewhere.
+  replace without an id; in a batch that names no collection, an entity whose runtime class maps elsewhere; with no
+  batch write concern, an entity whose runtime class declares a different one.
+- **Options copied:** changing the `BulkWriteOptions` passed to `bulkWrite` after creating the batch doesn't change
+  its collection, ordering or write concern.
 - **Snapshot:** changing the `Query`, a nested native filter document, an array filter or an options object after
   queuing doesn't change what is sent.
 - **Ordered failure** in the middle: earlier operations applied, the failure at its index, the rest in
@@ -304,9 +322,9 @@ In `core/src/test/java/dev/morphia/test/`, beside `TestBulkWrites`:
   boundary runs them twice, and an unprocessed insert in the failing command has run them (both pinning the documented
   behavior); a callback that throws surfaces unchanged and resets the
   batch; a listener that changes the document is honored.
-- **Collections and write concern:** a named batch writes mapped entities to the named collection; a typed batch
-  rejects a subclass mapped elsewhere; a subclass with a different `@Entity` write concern fails at `execute` with no
-  write concern set, changing nothing, and succeeds when `BulkWriteOptions` sets one.
+- **Collections and write concern:** a batch with `BulkWriteOptions.collection` writes mapped entities to that
+  collection; a batch without one rejects a subclass mapped elsewhere; a subclass with a different `@Entity` write
+  concern is rejected when queued with no batch write concern, and accepted when `BulkWriteOptions` sets one.
 - **Edge cases:** an empty batch returns an all-zero acknowledged result and sends nothing; a second `execute()` throws;
   replace with mapped shard keys puts them in the filter.
 
@@ -358,13 +376,20 @@ what can't be checked.
 ## Later
 
 - Cross-collection batches through `MongoCluster.bulkWrite` (server 8.0+), whose verbose results report each
-  successful operation. That would allow versioned replaces in a batch. It wouldn't make a failed `updateMany` or
-  `deleteMany` exact: a failed operation is still reported only by its error.
+  successful operation. That would allow versioned replaces in a batch (see "Versioned replaces"). It wouldn't make a
+  failed `updateMany` or `deleteMany` exact: a failed operation is still reported only by its error.
 - Rebuilding `insert(List)`/`save(List)` on `BulkWrite`, if it simplifies them.
 
-## Open questions
+## Decisions settled in review
 
-1. Entry point: `Datastore.bulkWrite(Class<T>)` returning a builder (proposed), or `bulkWrite(List<BulkOperation>,
-   BulkWriteOptions)` taking a list built elsewhere?
-2. `bulkWrite(String, Class)` on `MorphiaDatastore` only, as `find(String, Class)` is, or on `Datastore` too?
-3. `BulkWriteFailure.entity` becoming nullable, versus a separate failure type for non-entity operations.
+1. **Entry point:** a builder from `Datastore.bulkWrite(Class<T>[, BulkWriteOptions])`, not a
+   `bulkWrite(List<BulkOperation>, BulkWriteOptions)` taking a list built elsewhere. Queuing through the builder
+   checks and encodes each write where the caller queues it, and needs no second operation type hierarchy.
+2. **Alternate collections:** named through `BulkWriteOptions.collection`, with the options fixed when the batch is
+   created, as `find(Class, FindOptions)` names one through `FindOptions.collection`. There's no
+   `bulkWrite(String, Class)` overload. `MorphiaDatastore.find(String)` and `find(String, Class)` are removed in a
+   separate change.
+3. **Failures without an entity:** `BulkWriteFailure.entity` becomes `@Nullable`, with a new `partial()`, rather
+   than a separate failure type.
+4. **Versioned replaces:** rejected for now, and allowed later through the client-level bulk write's verbose results
+   on server 8.0+.
