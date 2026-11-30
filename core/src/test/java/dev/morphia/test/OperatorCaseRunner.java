@@ -155,7 +155,8 @@ public class OperatorCaseRunner {
     public void update(OperatorCase operatorCase, Function<Query<Document>, Query<Document>> dsl, UpdateOptions options,
             UpdateOperator... operators) {
         run(operatorCase, "update", Shape.UPDATE, (action, collection) -> {
-            Query<Document> query = dsl.apply(test.getDs().find(collection, Document.class).disableValidation());
+            Query<Document> query = dsl
+                    .apply(test.getDs().find(Document.class, new FindOptions().collection(collection)).disableValidation());
             Document updates = new Operations(test.getDs(), null, List.of(operators), false).toDocument(test.getDs());
             BsonDocument filter = action.getDocument("filter");
             BsonDocument update = action.getDocument("update");

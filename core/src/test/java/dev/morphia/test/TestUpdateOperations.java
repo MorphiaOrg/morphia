@@ -300,7 +300,7 @@ public class TestUpdateOperations extends TestBase {
         query.update(new UpdateOptions().upsert(true),
                 inc("rad", 1D));
 
-        Document shapes = getDs().find("shapes", Document.class)
+        Document shapes = getDs().find(Document.class, new FindOptions().collection("shapes"))
                 .first();
         Assertions.assertTrue(shapes.containsKey("rad"));
     }

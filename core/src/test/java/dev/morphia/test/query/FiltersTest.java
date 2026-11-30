@@ -105,7 +105,7 @@ public class FiltersTest extends TemplatedTestBase {
                   }
                 }""");
 
-        List<Document> inventory = getDs().find("inventory", Document.class).filter(jsonSchema(myschema))
+        List<Document> inventory = getDs().find(Document.class, new FindOptions().collection("inventory")).filter(jsonSchema(myschema))
                 .iterator()
                 .toList();
 
@@ -174,7 +174,7 @@ public class FiltersTest extends TemplatedTestBase {
         String collectionName = "rand";
         InsertManyResult bulk = getDatabase().getCollection(collectionName).insertMany(list, new InsertManyOptions().ordered(false));
         Assertions.assertEquals(count, bulk.getInsertedIds().size());
-        long matches = getDs().find(collectionName, Document.class)
+        long matches = getDs().find(Document.class, new FindOptions().collection(collectionName))
                 .filter(expr(ComparisonExpressions.lt(0.5, rand())))
                 .count();
         Assertions.assertTrue(matches < 100);
