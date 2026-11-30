@@ -100,11 +100,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/substr/splitTitlesIntoTwoParts",
-      "reason": "OUT_OF_SCOPE",
-      "detail": "deprecated on the server side and aliased to $substrBytes"
-    },
-    {
       "scenario": "aggregation/expressions/toArray/convertBinDataToArray",
       "reason": "NO_MORPHIA_API",
       "operator": "$toArray"

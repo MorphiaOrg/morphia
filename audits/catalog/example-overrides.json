@@ -11,6 +11,10 @@
     {
       "page": "aggregation/expressions/serializeEJSON",
       "reason": "Morphia doesn't support $serializeEJSON: its examples are out of scope for the audit, and it isn't reported as missing API."
+    },
+    {
+      "page": "aggregation/expressions/substr",
+      "reason": "The server deprecated $substr as an alias of $substrBytes, which Morphia supports: its examples are out of scope for the audit, and it isn't reported as missing API."
     }
   ],
   "overrides": [
