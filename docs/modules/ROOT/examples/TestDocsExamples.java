@@ -1,6 +1,6 @@
 package dev.morphia.test.aggregation;
 
-import dev.morphia.MorphiaDatastore;
+import dev.morphia.Datastore;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.aggregation.model.Author;
 import dev.morphia.test.aggregation.model.Book;
@@ -24,7 +24,7 @@ import static dev.morphia.aggregation.stages.Sort.sort;
 public class TestDocsExamples extends TestBase {
     @Test
     public void testBasic() {
-        MorphiaDatastore datastore = getDs();
+        Datastore datastore = getDs();
 // @formatter:off
 // tag::basic[]
 datastore.aggregate(Book.class, Author.class).pipeline(
@@ -39,7 +39,7 @@ datastore.aggregate(Book.class, Author.class).pipeline(
 
     @Test
     public void testMerge() {
-        var datastore = getDs();
+        Datastore datastore = getDs();
 // @formatter:off
 // tag::merge[]
 var aggregation = datastore.aggregate(aggregationOptions().collection("some collection"));
@@ -59,7 +59,7 @@ aggregation.pipeline(
 
     @Test
     public void testOut() {
-        MorphiaDatastore datastore = getDs();
+        Datastore datastore = getDs();
 // @formatter:off
 // tag::out[]
 datastore.aggregate(Book.class, Author.class)
