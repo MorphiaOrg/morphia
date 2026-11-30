@@ -392,12 +392,16 @@ public class MorphiaQuery<T> implements Query<T> {
 
     /**
      * Limits a query on a type that stores its discriminator to that type and, if polymorphic queries are enabled, its
-     * subtypes, unless the query already selects by id or by discriminator.
+     * subtypes, unless the query already selects by id or by discriminator. Without polymorphic queries, a type that's
+     * the only one mapped to its collection gets no filter, as in 2.x (#2833): every document there is its own, and the
+     * filter would only exclude documents stored without a discriminator and need the key indexed.
      */
     private void addDiscriminators(EntityModel model, Document query) {
         if (model.useDiscriminator() && !query.containsKey("_id") && !query.containsKey(model.discriminatorKey())) {
-            query.put(model.discriminatorKey(),
-                    new Document("$in", model.discriminatorValues(mapper.getConfig().enablePolymorphicQueries())));
+            boolean polymorphic = mapper.getConfig().enablePolymorphicQueries();
+            if (polymorphic || mapper.isSharedCollection(model.collectionName())) {
+                query.put(model.discriminatorKey(), new Document("$in", model.discriminatorValues(polymorphic)));
+            }
         }
     }
 

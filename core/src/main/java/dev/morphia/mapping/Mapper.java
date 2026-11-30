@@ -70,6 +70,18 @@ public interface Mapper {
     <T> Class<T> getClassFromCollection(String collection);
 
     /**
+     * Whether more than one mapped class stores its documents in a collection, so that a query on one of them needs the
+     * discriminator to tell its documents apart. It reflects the classes mapped so far.
+     *
+     * @param collection the collection name
+     * @return true if two or more mapped classes use the collection
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    boolean isSharedCollection(String collection);
+
+    /**
      * @return the DiscriminatorLookup in use
      * @hidden
      * @morphia.internal
