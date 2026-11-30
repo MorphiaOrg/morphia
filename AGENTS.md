@@ -60,6 +60,10 @@ Rules:
 - When implementing a new feature or fixing a bug, consult the docs in `~/dev/morphia.dev/morphia-docs` (repo
   `MorphiaOrg/morphia-docs`) for any updates the change needs there. Doc changes go there, not in this repo's `docs/`.
   - Until the 3.0 release, doc edits go on the `docs-redesign` branch; 3.0 content lives under `content/morphia/3.0/`
+- Anything annotated `@MorphiaInternal` (a type such as `MorphiaDatastore`, or a method or field), and every member of
+  such a type, is implementation detail: never mention it in public docs (morphia-docs pages, examples, migration
+  notes, javadoc on public API) or in public API proposals. Point users at the public type instead (`Datastore`, not
+  `MorphiaDatastore`). Design docs and issues may name internals when describing the implementation.
 - When filing PRs, if a docs PR is needed, make sure the code PR and the docs PR each reference the other so the docs
   stay in sync
 
