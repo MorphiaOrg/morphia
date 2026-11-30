@@ -309,6 +309,12 @@ def parse(data, raw_input):
     # Upstream always creates a process pool, even with one worker. Keep parsing
     # in one trusted worker thread so no child process inherits private inputs.
     parser.multiprocessing.Pool = lambda workers: ThreadPool(1)
+    # A reference with no target makes upstream edit-distance every target in the manual for a
+    # "did you mean" hint. Across the manual's thousands of unresolved references that is most of
+    # the run, and the hint never reaches the report, so skip it.
+    from snooty import target_database
+
+    target_database.TargetDatabase.get_suggestions = lambda self, key: []
     resources = {r["path"]: r for r in data["resources"]}
     with tempfile.TemporaryDirectory(prefix="morphia-doc-parser-") as temporary:
         root = Path(temporary).resolve()
