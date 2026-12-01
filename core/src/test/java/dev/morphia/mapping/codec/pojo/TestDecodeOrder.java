@@ -480,7 +480,7 @@ public class TestDecodeOrder {
                 .database("decode_order")
                 .mapper(mapper)
                 .packages(List.of())
-                .codecProvider(probes)
+                .codecProviders(List.of(probes))
                 .applyIndexes(false)
                 .applyCaps(false)
                 .applyDocumentValidations(false);

@@ -216,7 +216,7 @@ public class TestDatastore extends TestBase {
     public void testCustomCodecProvider() {
         getDs().save(new User("Christopher Turk", LocalDate.of(1974, Month.JUNE, 22)));
         withConfig(buildConfig()
-                .codecProvider(new AlwaysFailingCodecProvider()), () -> {
+                .codecProviders(List.of(new AlwaysFailingCodecProvider())), () -> {
                     Assertions.assertThrows(QueryException.class,
                             () -> getDs().save(new User("John \"J.D.\" Dorian", LocalDate.of(1974, Month.APRIL, 6))));
                     Assertions.assertThrows(QueryException.class, () -> getDs().find(User.class).first());

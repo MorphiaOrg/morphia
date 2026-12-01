@@ -45,7 +45,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 public class TestIndexes extends TestBase {
     public TestIndexes() {
         super(buildConfig(UniqueIndexOnValue.class)
-                .codecProvider(new ZDTCodecProvider())
+                .codecProviders(List.of(new ZDTCodecProvider()))
                 .applyIndexes(true));
     }
 

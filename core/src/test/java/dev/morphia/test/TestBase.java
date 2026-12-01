@@ -93,7 +93,7 @@ public abstract class TestBase {
     protected MorphiaConfig morphiaConfig;
 
     public TestBase() {
-        morphiaConfig = buildConfig().codecProvider(new ZDTCodecProvider());
+        morphiaConfig = buildConfig().codecProviders(List.of(new ZDTCodecProvider()));
     }
 
     public TestBase(MorphiaConfig config) {
