@@ -28,6 +28,7 @@ import dev.morphia.aggregation.codecs.stages.MergeCodec;
 import dev.morphia.aggregation.codecs.stages.OutCodec;
 import dev.morphia.aggregation.codecs.stages.PlanCacheStatsCodec;
 import dev.morphia.aggregation.codecs.stages.ProjectionCodec;
+import dev.morphia.aggregation.codecs.stages.QuerySettingsCodec;
 import dev.morphia.aggregation.codecs.stages.RedactCodec;
 import dev.morphia.aggregation.codecs.stages.ReplaceRootCodec;
 import dev.morphia.aggregation.codecs.stages.ReplaceWithCodec;
@@ -92,6 +93,7 @@ public class AggregationCodecProvider implements CodecProvider {
                     new MatchCodec(datastore),
                     new OutCodec(datastore),
                     new ProjectionCodec(datastore),
+                    new QuerySettingsCodec(datastore),
                     new RedactCodec(datastore),
                     new ReplaceRootCodec(datastore),
                     new ReplaceWithCodec(datastore),
