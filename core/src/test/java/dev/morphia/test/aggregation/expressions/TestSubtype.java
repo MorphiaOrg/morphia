@@ -32,7 +32,8 @@ public class TestSubtype extends TestBase {
         getDatabase().getCollection("files").insertMany(List.of(
                 new Document("_id", 1).append("data", new Binary((byte) 0, bytes)),
                 new Document("_id", 2).append("data", new Binary((byte) 4, bytes)),
-                new Document("_id", 3)));
+                new Document("_id", 3).append("data", null),
+                new Document("_id", 4)));
 
         Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection("files"))
                 .pipeline(project()
@@ -53,5 +54,6 @@ public class TestSubtype extends TestBase {
         assertEquals(0, results.get(0).get("literal"));
         assertEquals(4, results.get(1).get("subtype"));
         assertNull(results.get(2).get("subtype"));
+        assertNull(results.get(3).get("subtype"));
     }
 }
