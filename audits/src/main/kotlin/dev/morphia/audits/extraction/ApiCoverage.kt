@@ -30,6 +30,13 @@ object ApiCoverage {
             "update.operator" to "query/updates",
         )
 
+    /**
+     * Operator pages whose source declares the wrong kind, by the family a factory's tag claims
+     * them under. The docs declare `$vectorSearch` with `.. expression::`, but it is a pipeline
+     * stage, so `@aggregation.stage $vectorSearch` covers it.
+     */
+    val MISFILED = mapOf("aggregation/expressions/vectorSearch" to "aggregation/stages")
+
     private val TAG =
         Regex(
             """@(aggregation\.expression|aggregation\.stage|query\.filter|update\.operator)\s+(\$[^\s*]*)"""
@@ -72,7 +79,7 @@ object ApiCoverage {
             .filter {
                 it.context in Extraction.FAMILIES &&
                     it.page !in unsupported &&
-                    it.token !in tags[it.context].orEmpty()
+                    it.token !in tags[MISFILED[it.page] ?: it.context].orEmpty()
             }
             .groupBy { it.context to it.token }
             .map { (key, pages) ->
