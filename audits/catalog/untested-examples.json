@@ -101,11 +101,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/sigmoid/scaleScoresWithASigmoid",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$sigmoid"
-    },
-    {
       "scenario": "aggregation/expressions/similarityCosine/computeRawAndNormalizedCosineSimilarity",
       "reason": "NO_MORPHIA_API",
       "operator": "$similarityCosine"

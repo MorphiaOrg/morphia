@@ -315,6 +315,16 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/sigmoid",
+      "title": "main",
+      "blocksSha256": "791f86b5cc8567ca368134a67a5f0dd8bd6a595f362115dd02d508ab5693ba6a",
+      "reason": "The page inserts a score of 21 but prints it as 19 (its scaled value, 0.9999999992, is 21's), and prints every scaled value rounded to ten digits, where the server returns the full double (0.7310585786300049 for 1). Serialization and behavior pass; the page is wrong.",
+      "skipped": {
+        "published": "a page error: the page prints the last score as 19, which its own insert stores as 21, and rounds every scaled value to ten digits, which the server returns in full; serialization and behavior pass"
+      },
+      "minimumServer": "8.2.0"
+    },
+    {
       "page": "aggregation/expressions/tsIncrement",
       "title": "Use $tsIncrement in a Change Stream Cursor to Monitor Collection Changes",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

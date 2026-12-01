@@ -271,6 +271,21 @@ public final class MathExpressions {
     }
 
     /**
+     * Applies the sigmoid (logistic) function, {@code 1 / (1 + e^-x)}, to a number, scaling it into the range 0 to 1.
+     * Resolves to {@code null} when the value is null or missing.
+     *
+     * @param value the numeric value to scale
+     * @return the new expression
+     * @aggregation.expression $sigmoid
+     * @mongodb.server.release 8.2
+     * @since 3.0
+     */
+    public static Expression sigmoid(Object value) {
+        // Not a MathExpression: that writes its operand as an array, which $sigmoid rejects.
+        return new Expression("$sigmoid", wrap(value));
+    }
+
+    /**
      * Calculates the square root.
      *
      * @param value the value
