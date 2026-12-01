@@ -43,6 +43,20 @@ public final class TypeExpressions {
     }
 
     /**
+     * Returns the subtype of a value as an integer. Only binary data has a subtype; any other value is an error, and a null
+     * or missing value yields null.
+     *
+     * @param input the value to check
+     * @return the new expression
+     * @aggregation.expression $subtype
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression subtype(Object input) {
+        return new Expression("$subtype", wrap(input));
+    }
+
+    /**
      * Converts value to a boolean.
      *
      * @param input the value to process
