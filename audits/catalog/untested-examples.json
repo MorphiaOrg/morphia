@@ -23,11 +23,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/encStrNormalizedEq/matchAnEncryptedFieldIgnoringCaseAndDiacritics",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrNormalizedEq"
-    },
-    {
       "scenario": "aggregation/expressions/encStrStartsWith/matchTheStartOfAnEncryptedField",
       "reason": "NO_MORPHIA_API",
       "operator": "$encStrStartsWith"
