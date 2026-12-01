@@ -232,6 +232,22 @@ class ShellProgramsTest {
             "stats",
             ok("db.getCollection('stats').find({});").commands.single().namespace.collection,
         )
+        // the Node.js driver's db.collection('name'), which some shell blocks use
+        assertEquals(
+            "MyCollection",
+            ok("db.collection('MyCollection').aggregate([{ \$match: {} }]);")
+                .commands
+                .single()
+                .namespace
+                .collection,
+        )
+        blocked("db.collection('a${'$'}b').find({});", "NAMESPACE_NAME")
+        blocked("db.collection().find({});", "CALL_FORM")
+        blocked("db.collection('a', 'b').find({});", "CALL_FORM")
+        blocked("items.collection('a').find({});", "COLLECTION_REQUIRED")
+        val sibling = ok("db.getSiblingDB('other').collection('items').find({});")
+        assertEquals("other", sibling.commands.single().namespace.database)
+        assertEquals("items", sibling.commands.single().namespace.collection)
     }
 
     @Test

@@ -65,6 +65,41 @@
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
+      "page": "aggregation/expressions/encStrContains",
+      "title": "main",
+      "actionSha256": "439165b8d124f4b30952bf22c75e335a74f3841b06ade05c09ba116214dcd02e",
+      "name": "Match a Substring of an Encrypted Field",
+      "reason": "the page gives its examples no titles; the name says what the first pipeline matches"
+    },
+    {
+      "page": "aggregation/expressions/encStrContains",
+      "title": "main",
+      "actionSha256": "67612b9bfe1f6cdfb5fc50bd2eabeac69d1a4d9c0380b94905b6fae78ff764f6",
+      "name": "Match Substrings of Several Encrypted Fields",
+      "reason": "the page gives its examples no titles; the name says what the second pipeline matches"
+    },
+    {
+      "page": "aggregation/expressions/encStrEndsWith",
+      "title": "main",
+      "actionSha256": "31a65962f19997c88759b2c7986bb385d7f2673137d91318f083336a7ffa95b9",
+      "name": "Match the End of an Encrypted Field",
+      "reason": "the page gives its example no title; the name says what the pipeline matches"
+    },
+    {
+      "page": "aggregation/expressions/encStrNormalizedEq",
+      "title": "main",
+      "actionSha256": "9f83861d081923ddacc1dadbf61d4d8e7541203e1fd94e802d3264d23d98210a",
+      "name": "Match an Encrypted Field Ignoring Case and Diacritics",
+      "reason": "the page gives its example no title; the name says what the pipeline matches"
+    },
+    {
+      "page": "aggregation/expressions/encStrStartsWith",
+      "title": "main",
+      "actionSha256": "9d269e8a85656803552e70bf616cda49c8bfef42194941f93df701ffae3bba5b",
+      "name": "Match the Start of an Encrypted Field",
+      "reason": "the page gives its example no title; the name says what the pipeline matches"
+    },
+    {
       "page": "aggregation/expressions/filter",
       "title": "Filter Based on Number Comparison",
       "actionSha256": "036f442b57874916cff9d0ece5fdaa1224c041c7f0892823a2da12fdbd2a4985",

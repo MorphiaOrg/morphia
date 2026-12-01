@@ -1,0 +1,50 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/encStrNormalizedEq/matchAnEncryptedFieldIgnoringCaseAndDiacritics",
+  "title": "Match an Encrypted Field Ignoring Case and Diacritics",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/encStrNormalizedEq.txt",
+    "blob": "c9aca01712353f28537c330a33877e86612d1a5a"
+  },
+  "dataset": null,
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "MyCollection",
+    "pipeline": [
+      {
+        "$match": {
+          "$expr": {
+            "$encStrNormalizedEq": {
+              "input": "$employeeLastName",
+              "string": "Béatrice"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+    "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+  }
+}

@@ -3532,10 +3532,27 @@
   }, {
     "context" : "aggregation/expressions",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "439165b8d124f4b30952bf22c75e335a74f3841b06ade05c09ba116214dcd02e",
+        "text" : "db.collection('MyCollection').aggregate([\n   {\n      $match: {\n         $expr: {\n            $encStrContains: {\n               input: '$employeeLastName',\n               substring: 'earso'\n            }\n         }\n      }\n   }\n])"
+      } ],
+      "detail" : null,
+      "name" : "Match a Substring of an Encrypted Field",
+      "owner" : "aggregation/expressions/encStrContains/matchASubstringOfAnEncryptedField",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    }, {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "67612b9bfe1f6cdfb5fc50bd2eabeac69d1a4d9c0380b94905b6fae78ff764f6",
+        "text" : "db.collection('MyCollection').aggregate([\n   {\n      $match: {\n         $expr: {\n            $and: [\n               {\n                  $encStrContains: {\n                     input: '$employeeLastName',\n                     substring: 'earso'\n                  }\n               },\n               {\n                  $encStrContains: {\n                     input: '$employeeFirstName',\n                     substring: 'John'\n                  }\n               }\n            ]\n         }\n      }\n   }\n])"
+      } ],
+      "detail" : null,
+      "name" : "Match Substrings of Several Encrypted Fields",
+      "owner" : "aggregation/expressions/encStrContains/matchSubstringsOfSeveralEncryptedFields",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     } ],
@@ -3549,10 +3566,15 @@
   }, {
     "context" : "aggregation/expressions",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "31a65962f19997c88759b2c7986bb385d7f2673137d91318f083336a7ffa95b9",
+        "text" : "db.collection('MyCollection').aggregate([\n   {\n      $match: {\n         $expr: {\n            $encStrEndsWith: {\n               input: '$employeeFirstName',\n               suffix: 'son'\n            }\n         }\n      }\n   }\n])"
+      } ],
+      "detail" : null,
+      "name" : "Match the End of an Encrypted Field",
+      "owner" : "aggregation/expressions/encStrEndsWith/matchTheEndOfAnEncryptedField",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     } ],
@@ -3566,10 +3588,15 @@
   }, {
     "context" : "aggregation/expressions",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "9f83861d081923ddacc1dadbf61d4d8e7541203e1fd94e802d3264d23d98210a",
+        "text" : "db.collection('MyCollection').aggregate([\n   {\n      $match: {\n         $expr: {\n            $encStrNormalizedEq: {\n               input: '$employeeLastName',\n               string: 'Béatrice'\n            }\n         }\n      }\n   }\n])"
+      } ],
+      "detail" : null,
+      "name" : "Match an Encrypted Field Ignoring Case and Diacritics",
+      "owner" : "aggregation/expressions/encStrNormalizedEq/matchAnEncryptedFieldIgnoringCaseAndDiacritics",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     } ],
@@ -3583,10 +3610,15 @@
   }, {
     "context" : "aggregation/expressions",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "9d269e8a85656803552e70bf616cda49c8bfef42194941f93df701ffae3bba5b",
+        "text" : "db.collection('MyCollection').aggregate([\n   {\n      $match: {\n         $expr: {\n            $encStrStartsWith: {\n               input: '$employeeFirstName',\n               prefix: 'Sam'\n            }\n         }\n      }\n   }\n])"
+      } ],
+      "detail" : null,
+      "name" : "Match the Start of an Encrypted Field",
+      "owner" : "aggregation/expressions/encStrStartsWith/matchTheStartOfAnEncryptedField",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     } ],
@@ -17662,10 +17694,10 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 569,
+    "examples.owned" : 574,
     "examples.unnamed" : 6,
     "examples.unowned" : 44,
-    "examples.unsupported" : 71,
+    "examples.unsupported" : 67,
     "pages" : 290,
     "pages.skipped" : 10,
     "reviews.stale" : 0
