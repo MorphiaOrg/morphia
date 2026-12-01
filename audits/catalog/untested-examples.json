@@ -23,11 +23,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/encStrStartsWith/matchTheStartOfAnEncryptedField",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrStartsWith"
-    },
-    {
       "scenario": "aggregation/expressions/filter/accessTheIndexOfEachItemInAnArray",
       "reason": "NOT_WRITTEN"
     },
