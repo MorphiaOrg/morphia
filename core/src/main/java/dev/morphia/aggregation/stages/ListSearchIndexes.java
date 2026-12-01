@@ -3,6 +3,7 @@ package dev.morphia.aggregation.stages;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.AggregationException;
+import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.sofia.Sofia;
 
@@ -12,8 +13,10 @@ import dev.morphia.sofia.Sofia;
  *
  * @aggregation.stage $listSearchIndexes
  * @mongodb.server.release 7.0
+ * @morphia.experimental
  * @since 3.0
  */
+@MorphiaExperimental
 public class ListSearchIndexes extends Stage {
     @Nullable
     private String id;
