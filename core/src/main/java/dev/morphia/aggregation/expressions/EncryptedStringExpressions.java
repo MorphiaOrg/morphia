@@ -1,0 +1,33 @@
+package dev.morphia.aggregation.expressions;
+
+import dev.morphia.aggregation.expressions.impls.Expression;
+
+import static dev.morphia.aggregation.expressions.Expressions.document;
+
+/**
+ * Defines helper methods for the encrypted string expressions. These evaluate an argument against an encrypted field in a
+ * collection with Queryable Encryption enabled, and return a boolean. They only work on encrypted fields whose encryption
+ * schema enables the matching query type; for unencrypted fields, use the text search operators instead.
+ *
+ * @mongodb.driver.manual reference/mql/expressions/#encrypted-string-operators Encrypted String Expressions
+ * @since 3.0
+ */
+public final class EncryptedStringExpressions {
+    private EncryptedStringExpressions() {
+    }
+
+    /**
+     * Returns true if a subset of characters in the encrypted string matches the given string. The field must have substring
+     * queries enabled, and the length of the substring must be between the configured minimum and maximum, inclusive.
+     *
+     * @param input     the encrypted field to search, e.g. {@code "$lastName"}
+     * @param substring the string to search for
+     * @return the new expression
+     * @aggregation.expression $encStrContains
+     * @mongodb.server.release 8.2
+     * @since 3.0
+     */
+    public static Expression encStrContains(Object input, Object substring) {
+        return new Expression("$encStrContains", document("input", input).field("substring", substring));
+    }
+}
