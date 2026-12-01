@@ -55,13 +55,12 @@ public class MorphiaCodecProvider implements CodecProvider {
         this.mapper = datastore.getMapper();
         this.conversions = mapper.getConversions();
 
+        // the first provider to return a codec wins, so the ones registered through ServiceLoader go ahead of Morphia's
+        // own: they can then take over Map and Collection types, which the defaults would otherwise claim
+        ServiceLoader.load(MorphiaPropertyCodecProvider.class).forEach(propertyCodecProviders::add);
+
         propertyCodecProviders.addAll(List.of(new MorphiaMapPropertyCodecProvider(datastore, conversions),
                 new MorphiaCollectionPropertyCodecProvider()));
-
-        ServiceLoader<MorphiaPropertyCodecProvider> providers = ServiceLoader.load(MorphiaPropertyCodecProvider.class);
-        providers.forEach(provider -> {
-            propertyCodecProviders.add(provider);
-        });
     }
 
     /**
