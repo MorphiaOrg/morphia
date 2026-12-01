@@ -52,11 +52,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/hexHash/hashAFieldValue",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$hexHash"
-    },
-    {
       "scenario": "aggregation/expressions/map/accessTheIndexOfEachItemInAnArray",
       "reason": "NOT_WRITTEN"
     },

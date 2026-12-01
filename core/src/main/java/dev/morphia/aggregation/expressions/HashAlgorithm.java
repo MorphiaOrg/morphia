@@ -1,7 +1,7 @@
 package dev.morphia.aggregation.expressions;
 
 /**
- * The hash functions {@code $hash} can apply.
+ * The hash functions {@code $hash} and {@code $hexHash} can apply.
  *
  * @since 3.0
  */
