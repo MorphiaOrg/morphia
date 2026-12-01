@@ -67,6 +67,11 @@ public abstract class AtlasSearchTestBase {
                     .mapper(MapperType.valueOf(System.getProperty("morphia.mapper", "reflection").toUpperCase()))
                     .packages(entities().stream().map(Class::getPackageName).distinct().toList());
             datastore = new MorphiaDatastore(AtlasLocalExtension.getMongoClient(), config);
+            if (config.mapper() == MapperType.CRITTER) {
+                entities().forEach(type -> org.junit.jupiter.api.Assertions.assertInstanceOf(
+                        dev.morphia.mapping.codec.pojo.critter.CritterEntityModel.class,
+                        datastore.getMapper().getEntityModel(type), type.getName()));
+            }
         }
         return datastore;
     }
