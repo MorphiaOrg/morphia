@@ -325,6 +325,13 @@
       }
     },
     {
+      "page": "aggregation/expressions/similarityDotProduct",
+      "title": "main",
+      "blocksSha256": "9456d6e9bb91c99967037e4777df72d9bb664599d13f7a4909b0be64470cbf74",
+      "reason": "$similarityDotProduct is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
       "page": "aggregation/expressions/tsIncrement",
       "title": "Use $tsIncrement in a Change Stream Cursor to Monitor Collection Changes",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
