@@ -16,8 +16,12 @@ import dev.morphia.test.TestBase;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 public class TestConfig extends TestBase {
+    private static final String PROFILE = "smallrye.config.profile";
+
     @Test
     public void testConfig() {
         Datastore datastore = Morphia.createDatastore(getMongoClient());
@@ -36,6 +40,36 @@ public class TestConfig extends TestBase {
             MorphiaDatastore datastore = (MorphiaDatastore) Morphia.createDatastore(getMongoClient(), config);
             Assertions.assertFalse(datastore.getMapper().getMappedEntities().isEmpty(), "Should find packages to map by default");
         });
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    public void loadProfileSpecificConfig() {
+        var location = "META-INF/morphia-config-profiles.properties";
+        var previous = System.clearProperty(PROFILE);
+        try {
+            var base = MorphiaConfig.load(location);
+            Assertions.assertEquals("base_db", base.database(), "no profile should use the base file");
+            Assertions.assertEquals("base_key", base.discriminatorKey());
+            Assertions.assertFalse(base.applyIndexes(), "%envtest keys should be ignored without the profile");
+
+            System.setProperty(PROFILE, "other");
+            var other = MorphiaConfig.load(location);
+            Assertions.assertEquals("base_db", other.database(), "an unrelated profile should use the base file");
+            Assertions.assertFalse(other.applyIndexes(), "%envtest keys should be ignored under another profile");
+
+            System.setProperty(PROFILE, "envtest");
+            var envtest = MorphiaConfig.load(location);
+            Assertions.assertEquals("envtest_db", envtest.database(), "the profile file should override the base file");
+            Assertions.assertEquals("base_key", envtest.discriminatorKey(), "values missing from the profile file come from the base file");
+            Assertions.assertTrue(envtest.applyIndexes(), "%envtest keys should apply under the profile");
+        } finally {
+            if (previous == null) {
+                System.clearProperty(PROFILE);
+            } else {
+                System.setProperty(PROFILE, previous);
+            }
+        }
     }
 
     @Test
