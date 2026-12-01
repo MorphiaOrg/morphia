@@ -315,6 +315,13 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/similarityCosine",
+      "title": "main",
+      "blocksSha256": "7f82d8a7137892e2781400969aa7303d941e306dfee08deb6d15a04007a836f2",
+      "reason": "$similarityCosine is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
       "page": "aggregation/expressions/tsIncrement",
       "title": "Use $tsIncrement in a Change Stream Cursor to Monitor Collection Changes",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
