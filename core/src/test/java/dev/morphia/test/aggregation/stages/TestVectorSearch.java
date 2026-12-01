@@ -1,9 +1,5 @@
 package dev.morphia.test.aggregation.stages;
 
-import java.util.List;
-
-import com.mongodb.MongoCommandException;
-
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
@@ -19,17 +15,16 @@ import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.VectorSearch.vectorSearch;
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.gte;
 import static dev.morphia.query.filters.Filters.or;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The manual's $vectorSearch page has no examples, and the stage needs MongoDB Vector Search (Atlas, or a server with mongot), which
- * the test servers don't have: these tests check the encoded stage, and run it only where vector search is available.
+ * The manual's $vectorSearch page has no examples, so these tests check the encoded stage. The stage needs MongoDB Vector Search
+ * (mongot), which the regular test servers don't have: {@link dev.morphia.test.atlas.TestAtlasVectorSearch} runs it against Atlas
+ * Local.
  */
 public class TestVectorSearch extends TemplatedTestBase {
     @Test
@@ -80,24 +75,6 @@ public class TestVectorSearch extends TemplatedTestBase {
         Document stage = ((AggregationImpl<Book>) aggregation).pipeline().get(0).get("$vectorSearch", Document.class);
         assertEquals(Document.parse("{ name: { $gte: 'Dune' }, $or: [ { name: 'Emma' }, { name: 'Kim' } ] }"), stage.get("filter"));
         assertEquals(new Document("name", "Emma"), stage.get("parentFilter"));
-    }
-
-    @Test
-    public void testVectorSearch() {
-        List<Document> results;
-        try {
-            results = getDs().aggregate(aggregationOptions().collection(EXAMPLE_TEST_COLLECTION))
-                    .pipeline(vectorSearch("vector_index", "embedding", 10)
-                            .queryVector(0.5, 1.0)
-                            .numCandidates(100))
-                    .toList();
-        } catch (MongoCommandException e) {
-            assumeTrue(!e.getErrorMessage().contains("$vectorSearch"),
-                    "$vectorSearch needs MongoDB Vector Search (Atlas, or a server with mongot): " + e.getErrorMessage());
-            throw e;
-        }
-        // the server accepted the stage; with no vector search index, it returns no documents
-        assertTrue(results.isEmpty(), results.toString());
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
