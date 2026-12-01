@@ -318,8 +318,11 @@
       "page": "aggregation/expressions/similarityCosine",
       "title": "main",
       "blocksSha256": "7f82d8a7137892e2781400969aa7303d941e306dfee08deb6d15a04007a836f2",
-      "reason": "$similarityCosine is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
-      "minimumServer": "8.3.0"
+      "reason": "$similarityCosine is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it. The page prints document 2's normalized similarity as 0.8571428571428571; 8.3 returns 0.8571428571428572, one unit in the last place off. Serialization and behavior pass; the printed value is off.",
+      "minimumServer": "8.3.0",
+      "skipped": {
+        "published": "a page error: the page prints document 2's normalized similarity as 0.8571428571428571, one unit in the last place from the 0.8571428571428572 the server returns; serialization and behavior pass"
+      }
     },
     {
       "page": "aggregation/expressions/tsIncrement",
