@@ -53,6 +53,7 @@ import dev.morphia.mapping.codec.expressions.RegexExpressionCodec;
 import dev.morphia.mapping.codec.expressions.ReplaceExpressionCodec;
 import dev.morphia.mapping.codec.expressions.SetFieldExpressionCodec;
 import dev.morphia.mapping.codec.expressions.ShiftExpressionCodec;
+import dev.morphia.mapping.codec.expressions.SimilarityExpressionCodec;
 import dev.morphia.mapping.codec.expressions.SliceExpressionCodec;
 import dev.morphia.mapping.codec.expressions.SortArrayExpressionCodec;
 import dev.morphia.mapping.codec.expressions.SwitchExpressionCodec;
@@ -121,6 +122,7 @@ public class MorphiaExpressionCodecProvider implements CodecProvider {
         addCodec(new ReplaceExpressionCodec(datastore));
         addCodec(new SetFieldExpressionCodec(datastore));
         addCodec(new ShiftExpressionCodec(datastore));
+        addCodec(new SimilarityExpressionCodec(datastore));
         addCodec(new SliceExpressionCodec(datastore));
         addCodec(new SortArrayExpressionCodec(datastore));
         addCodec(new SwitchExpressionCodec(datastore));

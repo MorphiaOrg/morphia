@@ -6,6 +6,7 @@ import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.MathExpression;
 import dev.morphia.aggregation.expressions.impls.MedianExpression;
 import dev.morphia.aggregation.expressions.impls.PercentileExpression;
+import dev.morphia.aggregation.expressions.impls.SimilarityExpression;
 
 import static dev.morphia.aggregation.expressions.Expressions.wrap;
 import static java.util.Arrays.asList;
@@ -268,6 +269,25 @@ public final class MathExpressions {
      */
     public static Expression round(Object number, Object place) {
         return new MathExpression("$round", wrap(asList(number, place)));
+    }
+
+    /**
+     * Returns the cosine similarity of two vectors, a double between -1 and 1. Call
+     * {@link SimilarityExpression#score(boolean) score(true)} to get {@code (1 + cosine) / 2} instead, a score between 0
+     * and 1.
+     * <p>
+     * Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+     * like {@code "$embedding"}. Both vectors must have the same length.
+     *
+     * @param vector1 the first vector
+     * @param vector2 the second vector
+     * @return the new expression
+     * @aggregation.expression $similarityCosine
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static SimilarityExpression similarityCosine(Object vector1, Object vector2) {
+        return new SimilarityExpression("$similarityCosine", wrap(vector1), wrap(vector2));
     }
 
     /**
