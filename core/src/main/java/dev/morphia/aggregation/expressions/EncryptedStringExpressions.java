@@ -44,4 +44,20 @@ public final class EncryptedStringExpressions {
     public static Expression encStrEndsWith(Object input, Object suffix) {
         return new Expression("$encStrEndsWith", document("input", input).field("suffix", suffix));
     }
+
+    /**
+     * Returns true if the normalized form of the encrypted string equals the normalized form of the given string, so precomposed and
+     * decomposed spellings of the same characters match. The field must have substring queries enabled; case and diacritic sensitivity come
+     * from the field's text search index.
+     *
+     * @param input  the encrypted field to search, e.g. {@code "$lastName"}
+     * @param string the string to compare with
+     * @return the new expression
+     * @aggregation.expression $encStrNormalizedEq
+     * @mongodb.server.release 8.2
+     * @since 3.0
+     */
+    public static Expression encStrNormalizedEq(Object input, Object string) {
+        return new Expression("$encStrNormalizedEq", document("input", input).field("string", string));
+    }
 }
