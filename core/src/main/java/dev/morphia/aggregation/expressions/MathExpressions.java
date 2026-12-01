@@ -309,6 +309,25 @@ public final class MathExpressions {
     }
 
     /**
+     * Returns the Euclidean distance between two vectors, a double of 0 or more, where 0 means the vectors are identical.
+     * Call {@link SimilarityExpression#score(boolean) score(true)} to get {@code 1 / (1 + distance)} instead, a score
+     * greater than 0 and at most 1, where 1 means the vectors are identical.
+     * <p>
+     * Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+     * like {@code "$embedding"}. Both vectors must have the same length.
+     *
+     * @param vector1 the first vector
+     * @param vector2 the second vector
+     * @return the new expression
+     * @aggregation.expression $similarityEuclidean
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static SimilarityExpression similarityEuclidean(Object vector1, Object vector2) {
+        return new SimilarityExpression("$similarityEuclidean", wrap(vector1), wrap(vector2));
+    }
+
+    /**
      * Calculates the square root.
      *
      * @param value the value

@@ -106,11 +106,6 @@
       "operator": "$sigmoid"
     },
     {
-      "scenario": "aggregation/expressions/similarityEuclidean/computeRawAndNormalizedEuclideanDistances",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$similarityEuclidean"
-    },
-    {
       "scenario": "aggregation/expressions/sortArray/sortOnMixedTypeFields",
       "reason": "NOT_WRITTEN"
     },
