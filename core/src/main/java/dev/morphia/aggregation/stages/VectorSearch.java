@@ -2,6 +2,7 @@ package dev.morphia.aggregation.stages;
 
 import com.mongodb.lang.Nullable;
 
+import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.query.filters.Filter;
 
@@ -18,8 +19,10 @@ import org.bson.BinaryVector;
  *
  * @aggregation.stage $vectorSearch
  * @mongodb.server.release 6.0.11
+ * @morphia.experimental
  * @since 3.0
  */
+@MorphiaExperimental
 public class VectorSearch extends Stage {
     private final String index;
     private final String path;
@@ -362,8 +365,10 @@ public class VectorSearch extends Stage {
     /**
      * How a document whose nested arrays hold several matching vectors is scored.
      *
+     * @morphia.experimental
      * @since 3.0
      */
+    @MorphiaExperimental
     public enum NestedScoreMode {
         /**
          * The highest score of the nested elements
