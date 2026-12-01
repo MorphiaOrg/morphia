@@ -144,21 +144,35 @@
       "page": "aggregation/expressions/hash",
       "title": "Hash a Literal String",
       "blocksSha256": "2af502c4432b2fa30ac3daa4abd5759e37635f50574fd34993d8ac2ea9a0d688",
-      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit.",
+      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/expressions/hash",
       "title": "Null or Missing Input",
       "blocksSha256": "e5df7d9df51e195fcff51c8e122ae3d44653cba4479a0a6d6e9874ebc70a8013",
-      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit.",
+      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/hash",
+      "title": "Hash a Field Value",
+      "blocksSha256": "cc3cab7d357df2d47c550aeeeb5aab58688ed9df86ffa7bc624456479ae5677c",
+      "reason": "The reader can't resolve the example's call target (CALL_TARGET), so it has no scenario. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/hash",
+      "title": "Hash BinData",
+      "blocksSha256": "17ab46906a25c067788b7b40aa57a6b3218d7b47fde795e5abf4f19911916d73",
+      "reason": "The reader can't resolve the example's call target (CALL_TARGET), so it has no scenario. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/expressions/hexHash",
       "title": "Null or Missing Input",
       "blocksSha256": "a8cd2161d071f39de41ddceb65806a256eedd5ad7be5c57512ac1a9e2e987902",
-      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit.",
+      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit's scenarios; core's TestHexHash covers the operator by hand.",
       "exclude": true
     },
     {
@@ -312,6 +326,20 @@
       "title": "Log in as John",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/subtype",
+      "title": "main",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The page's only example is a bare expression with no command or result (MISSING_COMMAND_OR_RESULT). Out of scope for the audit's scenarios; core's TestSubtype covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/toHashedIndexKey",
+      "title": "main",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The page's only example runs a database-level db.aggregate() with $documents, so it has no collection (COLLECTION_REQUIRED). Out of scope for the audit's scenarios; core's TestToHashedIndexKey covers the operator by hand.",
       "exclude": true
     },
     {
@@ -482,70 +510,70 @@
       "page": "aggregation/stages/listClusterCatalog",
       "title": "Balancing Configuration",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listClusterCatalog reports the cluster's catalog and balancing configuration, which depend on the deployment rather than seeded data. Out of scope.",
+      "reason": "$listClusterCatalog reports the cluster's catalog and balancing configuration, which depend on the deployment rather than seeded data. Out of scope for the audit's scenarios; core's TestListClusterCatalog covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listClusterCatalog",
       "title": "List Information from All Collections",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listClusterCatalog reports the cluster's catalog and balancing configuration, which depend on the deployment rather than seeded data. Out of scope.",
+      "reason": "$listClusterCatalog reports the cluster's catalog and balancing configuration, which depend on the deployment rather than seeded data. Out of scope for the audit's scenarios; core's TestListClusterCatalog covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listLocalSessions",
       "title": "List All Local Sessions",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope.",
+      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListLocalSessions covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listLocalSessions",
       "title": "List All Local Sessions for the Current User",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope.",
+      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListLocalSessions covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listLocalSessions",
       "title": "List All Local Sessions for the Specified Users",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope.",
+      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListLocalSessions covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listSampledQueries",
       "title": "List Sampled Queries for A Specific Collection",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listSampledQueries returns queries sampled for shard key analysis, which needs configureQueryAnalyzer on a replica set or sharded cluster; nothing seeds it. Out of scope.",
+      "reason": "$listSampledQueries returns queries sampled for shard key analysis, which needs configureQueryAnalyzer on a replica set or sharded cluster; nothing seeds it. Out of scope for the audit's scenarios; core's TestListSampledQueries covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listSampledQueries",
       "title": "List Sampled Queries for All Collections",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listSampledQueries returns queries sampled for shard key analysis, which needs configureQueryAnalyzer on a replica set or sharded cluster; nothing seeds it. Out of scope.",
+      "reason": "$listSampledQueries returns queries sampled for shard key analysis, which needs configureQueryAnalyzer on a replica set or sharded cluster; nothing seeds it. Out of scope for the audit's scenarios; core's TestListSampledQueries covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listSessions",
       "title": "List All Sessions",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope.",
+      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListSessions covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listSessions",
       "title": "List All Sessions for the Current User",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope.",
+      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListSessions covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/listSessions",
       "title": "List All Sessions for the Specified Users",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope.",
+      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListSessions covers the operator by hand.",
       "exclude": true
     },
     {
@@ -594,42 +622,42 @@
       "page": "aggregation/stages/querySettings",
       "title": "Add the query settings",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope.",
+      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope for the audit's scenarios; core's TestQuerySettings covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/querySettings",
       "title": "Create the example collection and indexes",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope.",
+      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope for the audit's scenarios; core's TestQuerySettings covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/querySettings",
       "title": "Return the query settings",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope.",
+      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope for the audit's scenarios; core's TestQuerySettings covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/queryStats",
       "title": "Transformed Example",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$queryStats reports the server's recorded query statistics, which needs a configured Atlas or cluster deployment and depends on the server's query history. Out of scope.",
+      "reason": "$queryStats reports the server's recorded query statistics, which depend on the server's query history and, on a self-managed server, on the internalQueryStatsRateLimit parameter; nothing seeds them. Out of scope for the audit's scenarios; core's TestQueryStats covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/queryStats",
       "title": "Untransformed Example",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$queryStats reports the server's recorded query statistics, which needs a configured Atlas or cluster deployment and depends on the server's query history. Out of scope.",
+      "reason": "$queryStats reports the server's recorded query statistics, which depend on the server's query history and, on a self-managed server, on the internalQueryStatsRateLimit parameter; nothing seeds them. Out of scope for the audit's scenarios; core's TestQueryStats covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/queryStats",
       "title": "main",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$queryStats reports the server's recorded query statistics, which needs a configured Atlas or cluster deployment and depends on the server's query history. Out of scope.",
+      "reason": "$queryStats reports the server's recorded query statistics, which depend on the server's query history and, on a self-managed server, on the internalQueryStatsRateLimit parameter; nothing seeds them. Out of scope for the audit's scenarios; core's TestQueryStats covers the operator by hand.",
       "exclude": true
     },
     {
@@ -643,28 +671,28 @@
       "page": "aggregation/stages/shardedDataDistribution",
       "title": "Confirm No Orphaned Documents Remain",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope.",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/shardedDataDistribution",
       "title": "Return All Sharded Data Distibution Metrics",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope.",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/shardedDataDistribution",
       "title": "Return Metrics for a Namespace",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope.",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
       "exclude": true
     },
     {
       "page": "aggregation/stages/shardedDataDistribution",
       "title": "Return Metrics for a Specific Shard",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope.",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
       "exclude": true
     },
     {
@@ -807,6 +835,39 @@
       "skipped": {
         "published": "the page prints the upserted fields in an order the server doesn't store"
       }
+    }
+  ],
+  "unreadablePages": [
+    {
+      "page": "aggregation/expressions/minMaxScaler",
+      "problems": [
+        "GROUP_COUNT_DROP",
+        "UNRESOLVED_LANGUAGE"
+      ],
+      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP, UNRESOLVED_LANGUAGE), so it has no scenarios; core's TestMinMaxScaler covers the operator by hand. Remove this entry once the reader can read the page."
+    },
+    {
+      "page": "aggregation/stages/changeStreamSplitLargeEvent",
+      "problems": [
+        "GROUP_COUNT_DROP"
+      ],
+      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP), so it has no scenarios; core's TestChangeStreamSplitLargeEvent covers the operator by hand. Remove this entry once the reader can read the page."
+    },
+    {
+      "page": "aggregation/stages/rankFusion",
+      "problems": [
+        "GROUP_COUNT_DROP",
+        "UNRESOLVED_LANGUAGE"
+      ],
+      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP, UNRESOLVED_LANGUAGE), so it has no scenarios; core's TestRankFusion covers the operator by hand. Remove this entry once the reader can read the page."
+    },
+    {
+      "page": "aggregation/stages/scoreFusion",
+      "problems": [
+        "GROUP_COUNT_DROP",
+        "UNRESOLVED_LANGUAGE"
+      ],
+      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP, UNRESOLVED_LANGUAGE), so it has no scenarios; core's TestScoreFusion covers the operator by hand. Remove this entry once the reader can read the page."
     }
   ]
 }

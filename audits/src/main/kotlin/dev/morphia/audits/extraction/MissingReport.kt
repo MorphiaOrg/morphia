@@ -211,6 +211,16 @@ object MissingReport {
                     "Delete the scenario, its test and its baseline entry, then rerun " +
                         "extraction; or take the operator out of `unsupportedOperators`.",
                 ),
+            Coverage.STALE_UNREADABLE_PAGE to
+                MissingCategory(
+                    MissingFix.REVIEW,
+                    "The page is listed in `unreadablePages` with a problem code it no longer " +
+                        "reports, usually because the reader can now read it. The detail is the " +
+                        "code.",
+                    listOf(Overrides.PATH),
+                    "Remove the code from the page's `unreadablePages` entry, or the whole entry " +
+                        "when none is left, then rerun the report and review the page's examples.",
+                ),
             "SCENARIO_FILE_MISSING" to
                 MissingCategory(
                     MissingFix.REVIEW,
@@ -232,7 +242,9 @@ object MissingReport {
                 "$SRC/scenarios/ScenarioExtraction.kt (the `problem(...)` calls)",
                 "audits/catalog/scenario-plan.json (the page's rule)",
             ),
-            "Teach the reader the page's layout, or adjust the page's rule in the scenario plan.",
+            "Teach the reader the page's layout, or adjust the page's rule in the scenario plan. " +
+                "When a hand-written test in core covers the operator instead, list the page and " +
+                "its codes in `unreadablePages` in ${Overrides.PATH}, with a reason naming the test.",
         )
 
     /**
@@ -262,7 +274,9 @@ object MissingReport {
             .groupBy { (if (it.title == null) "PAGE" else "EXAMPLE") to it.category }
             .map { (group, entries) ->
                 val (scope, category) = group
-                val guidance = if (scope == "PAGE") PAGE else CATEGORIES[category]
+                val guidance =
+                    if (category == Coverage.STALE_UNREADABLE_PAGE) CATEGORIES[category]
+                    else if (scope == "PAGE") PAGE else CATEGORIES[category]
                 MissingReportGroup(
                     category,
                     scope,
