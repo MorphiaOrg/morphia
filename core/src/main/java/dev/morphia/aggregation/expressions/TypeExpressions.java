@@ -111,6 +111,20 @@ public final class TypeExpressions {
     }
 
     /**
+     * Converts a string holding a JSON object to a document. A null or missing value yields null; any other value, or a
+     * string that isn't a JSON object, is an error. This is the shorthand for {@code $convert} with {@code to: "object"}.
+     *
+     * @param input the value to convert
+     * @return the new expression
+     * @aggregation.expression $toObject
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression toObject(Object input) {
+        return new Expression("$toObject", wrap(input));
+    }
+
+    /**
      * Converts value to an ObjectId.
      *
      * @param input the value to process
