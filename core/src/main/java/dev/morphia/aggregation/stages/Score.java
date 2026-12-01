@@ -3,6 +3,7 @@ package dev.morphia.aggregation.stages;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.expressions.impls.Expression;
+import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 
 import static dev.morphia.aggregation.expressions.Expressions.wrap;
@@ -13,8 +14,10 @@ import static dev.morphia.aggregation.expressions.Expressions.wrap;
  *
  * @aggregation.stage $score
  * @mongodb.server.release 8.2
+ * @morphia.experimental
  * @since 3.0
  */
+@MorphiaExperimental
 public class Score extends Stage {
     private final Expression score;
     @Nullable
