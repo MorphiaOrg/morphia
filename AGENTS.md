@@ -76,6 +76,12 @@ Rules:
 - Once a task's PR has merged, clean up: remove its worktree, delete the local branch, and delete the remote branch if
   it wasn't auto-deleted. Check first that the worktree has no uncommitted or unpushed work worth keeping.
 
+## Porting Fixes Across Release Lines
+- A fix on an older line isn't done until the newer lines are checked: for a fix on 2.4.x or 2.5.x, check every newer
+  branch (including master) and port it where the bug still exists.
+- 2.4.x and 2.5.x are treated as identical except for the driver-related changes 2.5 needed for the newer driver: any
+  fix to one must be checked against the other, in both directions.
+
 ## Pull Requests
 - Prefer small PRs: when a task bundles several independent changes, give each its own PR.
 - Before pushing, run local multi-agent review rounds in the worktree until clean (see the global review-round
