@@ -139,7 +139,7 @@ public class TestPrimitiveArrayCodecs {
                 return clazz == double.class || clazz == Double.class ? (Codec<T>) new TenthsCodec() : null;
             }
         };
-        withDatastore(ManualMorphiaConfig.configure().codecProvider(provider), datastore -> {
+        withDatastore(ManualMorphiaConfig.configure().codecProviders(List.of(provider)), datastore -> {
             Codec<Object> arrays = arrayCodec(datastore, double.class);
             BsonArray encoded = new BsonArray(List.of(new BsonInt64(15), new BsonInt64(-5)));
             Assertions.assertEquals(encoded, encode(arrays, new double[] { 1.5, -0.5 }));

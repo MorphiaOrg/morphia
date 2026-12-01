@@ -84,6 +84,10 @@ recipeList:
       artifactId: morphia-core
       newVersion: 3.0.0-SNAPSHOT
   - dev.morphia.rewrite.recipes.config.MorphiaConfigMigration
+  - dev.morphia.rewrite.recipes.config.CodecProviderMigration
+  - org.openrewrite.properties.ChangePropertyKey:
+      oldPropertyKey: morphia.codec-provider
+      newPropertyKey: morphia.codec-providers
   - dev.morphia.rewrite.recipes.datastore.CreateDatastoreMigration
   - dev.morphia.rewrite.recipes.datastore.FindAndModifyOptionsMigration
   - dev.morphia.rewrite.recipes.pipeline.UnwrapFieldExpressions

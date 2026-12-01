@@ -119,7 +119,7 @@ public class TestRecursiveEmbeddedTypes extends TestBase {
 
     @Test
     public void preservesCustomPropertyCodecInRecursiveType() {
-        withConfig(morphiaConfig.codecProvider(new TokenCodecProvider()), () -> {
+        withConfig(morphiaConfig.codecProviders(List.of(new TokenCodecProvider())), () -> {
             getMapper().map(CustomNode.class);
             CustomNode node = new CustomNode();
             node.token = new Token("root");

@@ -11,7 +11,7 @@ import dev.morphia.annotations.Property;
 import dev.morphia.annotations.Validation;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
-import dev.morphia.config.converters.CodecProviderConverter;
+import dev.morphia.config.converters.CodecProviderListConverter;
 import dev.morphia.config.converters.DiscriminatorFunctionConverter;
 import dev.morphia.config.converters.EntityListenerConverter;
 import dev.morphia.config.converters.NamingStrategyConverter;
@@ -20,6 +20,7 @@ import dev.morphia.config.converters.QueryFactoryConverter;
 import dev.morphia.mapping.DateStorage;
 import dev.morphia.mapping.DiscriminatorFunction;
 import dev.morphia.mapping.MapperType;
+import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.NamingStrategy;
 import dev.morphia.mapping.PropertyDiscovery;
 import dev.morphia.query.QueryFactory;
@@ -30,6 +31,7 @@ import org.eclipse.microprofile.config.spi.ConfigSource;
 import org.eclipse.microprofile.config.spi.Converter;
 
 import io.smallrye.config.ConfigMapping;
+import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.WithConverter;
 import io.smallrye.config.WithDefault;
@@ -96,6 +98,7 @@ public interface MorphiaConfig {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     static MorphiaConfig load(String location, ClassLoader classLoader) {
         List<ConfigSource> configSources = inClassPath(location, 0, classLoader);
+        rejectRenamedKeys(configSources);
         if (configSources.isEmpty()) {
             Sofia.logMissingConfigFile(location);
             return new ManualMorphiaConfig();
@@ -109,6 +112,21 @@ public interface MorphiaConfig {
                 .addDefaultSources()
                 .build()
                 .getConfigMapping(MorphiaConfig.class);
+    }
+
+    /**
+     * Fails on a key that 3.0 renamed. Checked before the mapping is built: smallrye rejects an unknown key from the config file
+     * with a message that doesn't name the replacement, and ignores one set as a system property or environment variable.
+     */
+    private static void rejectRenamedKeys(List<ConfigSource> configSources) {
+        SmallRyeConfig raw = new SmallRyeConfigBuilder()
+                .addDefaultInterceptors()
+                .withSources(configSources)
+                .addDefaultSources()
+                .build();
+        if (raw.getConfigValue("morphia.codec-provider").getValue() != null) {
+            throw new MappingException(Sofia.renamedConfigKey("morphia.codec-provider", "morphia.codec-providers"));
+        }
     }
 
     /**
@@ -203,26 +221,29 @@ public interface MorphiaConfig {
     }
 
     /**
-     * Specifies a {@code CodecProvider} to supply user defined codecs that Morphia should use.
+     * A comma delimited list of {@code CodecProvider} classes, each with a public no-argument constructor, that supply user
+     * defined codecs for Morphia to use. The providers are consulted in list order and ahead of Morphia's own providers, so a
+     * provider listed earlier takes precedence over a later one and over Morphia's built-in codecs for the same type.
      *
-     * @return the user configured CodecProvider
+     * @return the user configured CodecProviders
      * @see CodecProvider
-     * @since 2.4
+     * @since 3.0
      */
-    @WithConverter(CodecProviderConverter.class)
-    Optional<CodecProvider> codecProvider();
+    @WithConverter(CodecProviderListConverter.class)
+    Optional<List<CodecProvider>> codecProviders();
 
     /**
      * Updates this configuration with a new value and returns a new instance. The original instance is unchanged.
      *
-     * @param value the new value
+     * @param value the providers, in the order they should be consulted
      * @return a new instance with the updated configuration
+     * @see #codecProviders()
      * @since 3.0
      */
-    default MorphiaConfig codecProvider(CodecProvider value) {
+    default MorphiaConfig codecProviders(List<? extends CodecProvider> value) {
         var newConfig = new ManualMorphiaConfig(this);
 
-        newConfig.codecProvider = Optional.of(value);
+        newConfig.codecProviders = new ArrayList<>(value);
         return newConfig;
     }
 

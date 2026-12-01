@@ -6,6 +6,7 @@ import org.openrewrite.Recipe;
 import org.openrewrite.config.Environment;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.properties.Assertions.properties;
 
 /**
  * Runs the declarative {@code dev.morphia.UpgradeToMorphia30} recipe from rewrite.yml.
@@ -143,6 +144,53 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
 
                                 @Entity(useDiscriminator = false)
                                 public class Address {
+                                }
+                                """));
+    }
+
+    @Test
+    void renamesTheCodecProviderProperty() {
+        rewriteRun(
+                properties(
+                        """
+                                morphia.database=test
+                                morphia.codec-provider=com.example.MoneyCodecProvider
+                                """,
+                        """
+                                morphia.database=test
+                                morphia.codec-providers=com.example.MoneyCodecProvider
+                                """,
+                        spec -> spec.path("src/main/resources/META-INF/morphia-config.properties")));
+    }
+
+    @Test
+    void migratesTheBuildersCodecProvider() {
+        rewriteRun(
+                //language=java
+                java(
+                        """
+                                import dev.morphia.mapping.MapperOptions;
+                                import org.bson.codecs.configuration.CodecProvider;
+
+                                public class Configure {
+                                    public void configure(CodecProvider provider) {
+                                        MapperOptions options = MapperOptions.builder()
+                                            .codecProvider(provider)
+                                            .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import dev.morphia.config.MorphiaConfig;
+                                import org.bson.codecs.configuration.CodecProvider;
+
+                                import java.util.List;
+
+                                public class Configure {
+                                    public void configure(CodecProvider provider) {
+                                        MorphiaConfig options = MorphiaConfig.load()
+                                                .codecProviders(List.of(provider));
+                                    }
                                 }
                                 """));
     }

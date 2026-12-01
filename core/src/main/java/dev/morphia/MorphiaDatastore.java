@@ -246,7 +246,7 @@ public class MorphiaDatastore implements Datastore {
         morphiaCodecProviders.add(new MorphiaCodecProvider(this));
 
         List<CodecProvider> providers = new ArrayList<>();
-        mapper.getConfig().codecProvider().ifPresent(providers::add);
+        mapper.getConfig().codecProviders().ifPresent(providers::addAll);
 
         providers.addAll(List.of(new MorphiaTypesCodecProvider(this),
                 new PrimitiveCodecRegistry(codecRegistry),
