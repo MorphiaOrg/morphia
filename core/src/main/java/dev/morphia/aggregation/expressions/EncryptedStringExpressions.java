@@ -30,4 +30,18 @@ public final class EncryptedStringExpressions {
     public static Expression encStrContains(Object input, Object substring) {
         return new Expression("$encStrContains", document("input", input).field("substring", substring));
     }
+
+    /**
+     * Returns true if the last characters of the encrypted string match the given string. The field must have suffix queries enabled.
+     *
+     * @param input  the encrypted field to search, e.g. {@code "$lastName"}
+     * @param suffix the string the field must end with
+     * @return the new expression
+     * @aggregation.expression $encStrEndsWith
+     * @mongodb.server.release 8.2
+     * @since 3.0
+     */
+    public static Expression encStrEndsWith(Object input, Object suffix) {
+        return new Expression("$encStrEndsWith", document("input", input).field("suffix", suffix));
+    }
 }
