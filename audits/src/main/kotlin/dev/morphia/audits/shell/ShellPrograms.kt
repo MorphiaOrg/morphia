@@ -619,7 +619,9 @@ object ShellPrograms {
             }
             if (node is FunctionCall && node.target is PropertyGet) {
                 val member = node.target as PropertyGet
-                if (member.property.identifier != "getCollection") return null
+                // The docs sometimes write the Node.js driver's db.collection('name') in a shell
+                // block; it names the collection just as getCollection does.
+                if (member.property.identifier !in collectionAccessors) return null
                 val owner = database(member.target, dependencies, scope, depth + 1) ?: return null
                 arity(node, 1, 1)
                 val name =
@@ -1199,6 +1201,11 @@ object ShellPrograms {
             "RegExp",
             "BSONRegExp",
         )
+    // The database methods that name a collection: mongosh's getCollection, and the Node.js
+    // driver's
+    // collection, which some of the docs' shell blocks use.
+    private val collectionAccessors = setOf("getCollection", "collection")
+
     // Public database methods from mongosh bd8133d2, database.ts blob 83815dda.
     // Underscore-prefixed internal members are rejected separately; inherited names stay reserved.
     private val databaseMembers =

@@ -86,30 +86,52 @@
     {
       "page": "aggregation/expressions/encStrContains",
       "title": "main",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "The encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the audit runs unencrypted. Out of scope.",
-      "exclude": true
+      "blocksSha256": "4ab49ebafcae649e4ff0347f07288e575c9264f863499dc5907fcc1ca7108add",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
+    },
+    {
+      "page": "aggregation/expressions/encStrContains",
+      "title": "main",
+      "blocksSha256": "290c3f9d83ea22f62c5284245ff467cf168e65c826f1e8c80ad06e1f699e52eb",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
     },
     {
       "page": "aggregation/expressions/encStrEndsWith",
       "title": "main",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "The encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the audit runs unencrypted. Out of scope.",
-      "exclude": true
+      "blocksSha256": "938f031433023b651d0f640090d5fb340b9477d88bbac50a761181c478aa54e1",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
     },
     {
       "page": "aggregation/expressions/encStrNormalizedEq",
       "title": "main",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "The encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the audit runs unencrypted. Out of scope.",
-      "exclude": true
+      "blocksSha256": "bc0dba2c9713300d80112846e3867de5bc36cf3c60a86464117794e5bd74c3a6",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
     },
     {
       "page": "aggregation/expressions/encStrStartsWith",
       "title": "main",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "The encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the audit runs unencrypted. Out of scope.",
-      "exclude": true
+      "blocksSha256": "1c63775683bd541ccb1225e1c2f7c31e6a12103fd3f92fcd0cb12da90c0fb98c",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
     },
     {
       "page": "aggregation/expressions/filter",

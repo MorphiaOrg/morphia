@@ -1,0 +1,50 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/encStrStartsWith/matchTheStartOfAnEncryptedField",
+  "title": "Match the Start of an Encrypted Field",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/encStrStartsWith.txt",
+    "blob": "7ea9831cbb1b91e0d5845e68a23db38df156795d"
+  },
+  "dataset": null,
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "MyCollection",
+    "pipeline": [
+      {
+        "$match": {
+          "$expr": {
+            "$encStrStartsWith": {
+              "input": "$employeeFirstName",
+              "prefix": "Sam"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+    "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+  }
+}
