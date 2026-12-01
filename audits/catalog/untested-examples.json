@@ -106,11 +106,6 @@
       "operator": "$sigmoid"
     },
     {
-      "scenario": "aggregation/expressions/similarityDotProduct/computeRawAndNormalizedDotProducts",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$similarityDotProduct"
-    },
-    {
       "scenario": "aggregation/expressions/similarityEuclidean/computeRawAndNormalizedEuclideanDistances",
       "reason": "NO_MORPHIA_API",
       "operator": "$similarityEuclidean"
