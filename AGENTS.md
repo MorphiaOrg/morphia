@@ -67,6 +67,7 @@ Rules:
   (`Query.update`, `Datastore.insert(List)`), not internal classes, helpers or method names, which don't help a
   reader judge the API and go stale as the implementation changes. Only an issue or design about the internals
   themselves names them.
+- `MorphiaOrg/morphia-docs` has no milestones: its PRs and issues are exempt from the global milestone rule.
 - When filing PRs, if a docs PR is needed, make sure the code PR and the docs PR each reference the other so the docs
   stay in sync
 
