@@ -156,6 +156,13 @@
     },
     {
       "page": "aggregation/expressions/hexHash",
+      "title": "Hash a Field Value",
+      "blocksSha256": "8699e632c941c8f0e0f438ff2ffa1522052840d65cc4bc528e83c7f62fe1953c",
+      "reason": "$hexHash is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/hexHash",
       "title": "Null or Missing Input",
       "blocksSha256": "a8cd2161d071f39de41ddceb65806a256eedd5ad7be5c57512ac1a9e2e987902",
       "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit.",
