@@ -11,8 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * The documented examples query the {@code sample_mflix} dataset, which the tests don't load, so their scenarios compare Morphia's
- * serialization with the documented pipeline and skip running it. Running it would need Atlas or a deployment with search
- * enabled anyway: the test servers reject {@code $listSearchIndexes} with {@code SearchNotEnabled}.
+ * serialization with the documented pipeline and skip running it. The regular test servers have no MongoDB Search and reject
+ * {@code $listSearchIndexes} with {@code SearchNotEnabled}: {@link dev.morphia.test.atlas.TestAtlasListSearchIndexes} runs the stage
+ * against Atlas Local.
  */
 public class TestListSearchIndexes extends TemplatedTestBase {
     /**
