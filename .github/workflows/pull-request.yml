@@ -60,6 +60,11 @@ jobs:
             **/target/**/*.err
           retention-days: 7
 
+  AtlasSearch:
+    uses: ./.github/workflows/atlas-search.yml
+    with:
+      java: 17
+
   dependabot:
     if: ${{ github.actor == 'dependabot[bot]' && github.event_name == 'pull_request' }}
     name: Automerge dependabot PRs
@@ -67,6 +72,7 @@ jobs:
       - CodeAudits
       - Build
       - CritterAot
+      - AtlasSearch
     runs-on: ubuntu-latest
     permissions:
       contents: write

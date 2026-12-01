@@ -25,6 +25,11 @@ jobs:
     with:
       java: 17
 
+  AtlasSearch:
+    uses: ./.github/workflows/atlas-search.yml
+    with:
+      java: 17
+
   Build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -281,6 +286,7 @@ jobs:
       - DriversTests
       - JdkTests
       - FinalFieldMutationTests
+      - AtlasSearch
     if: needs.Matrix.outputs.releasable == 'true'
     uses: evanchooly/workflows/.github/workflows/jreleaser.yml@master
     permissions:
