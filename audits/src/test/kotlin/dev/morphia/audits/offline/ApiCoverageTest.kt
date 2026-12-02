@@ -59,6 +59,20 @@ class ApiCoverageTest {
     }
 
     @Test
+    fun misfiledOperatorsAreCoveredByTheirTaggedFamily() {
+        val inventory =
+            AuditJson.exampleInventory(Files.readString(root.resolve(DocumentedExamples.PATH)))
+        val pages = inventory.operators.map { it.page }.toSet()
+        val missing = ApiCoverage.missing(inventory, tags, baseline, unsupported).map { it.page }
+        ApiCoverage.MISFILED.forEach { (page, family) ->
+            // once the docs file the operator correctly, its old page is gone and the entry is
+            // stale
+            assertTrue(page in pages, "$page is no longer documented: drop it from MISFILED")
+            assertTrue(page !in missing, "$page is tagged in $family but reported missing")
+        }
+    }
+
+    @Test
     fun operatorGapsStillHold() {
         assertEquals(emptyList<String>(), ApiCoverage.staleGaps(baseline, tags))
     }

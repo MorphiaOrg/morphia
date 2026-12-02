@@ -90,6 +90,7 @@ public abstract class TestBase {
 
     private MorphiaDatastore datastore;
     private MongoDatabase database;
+    private MongoClient mongoClient;
     protected MorphiaConfig morphiaConfig;
 
     public TestBase() {
@@ -140,7 +141,7 @@ public abstract class TestBase {
     }
 
     protected MongoClient getMongoClient() {
-        return MongoExtension.getMongoClient();
+        return mongoClient != null ? mongoClient : MongoExtension.getMongoClient();
     }
 
     public MorphiaDatastore getDs() {
@@ -200,7 +201,7 @@ public abstract class TestBase {
     }
 
     public MongoDatabase getDatabase(String databaseName) {
-        return MongoExtension.getMongoClient().getDatabase(databaseName);
+        return getMongoClient().getDatabase(databaseName);
     }
 
     public Mapper getMapper() {
@@ -266,6 +267,7 @@ public abstract class TestBase {
         var savedConfig = morphiaConfig;
         var savedDatastore = datastore;
         var savedDatabase = database;
+        var savedClient = mongoClient;
         try {
             String mongodb = MongoExtension.mongodbVersion();
             if ("local".equals(mongodb)) {
@@ -281,6 +283,7 @@ public abstract class TestBase {
                         .applyConnectionString(new ConnectionString(shardedContainer.getConnectionString()))
                         .build())) {
                     morphiaConfig = MorphiaConfig.load();
+                    mongoClient = shardedClient;
                     datastore = new MorphiaDatastore(shardedClient, morphiaConfig);
                     database = datastore.getDatabase();
                     body.run();
@@ -292,6 +295,7 @@ public abstract class TestBase {
             morphiaConfig = savedConfig;
             datastore = savedDatastore;
             database = savedDatabase;
+            mongoClient = savedClient;
         }
     }
 
