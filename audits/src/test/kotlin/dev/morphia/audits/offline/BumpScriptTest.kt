@@ -411,6 +411,36 @@ class BumpScriptTest {
     }
 
     @Test
+    fun anImplicitRenameIsRefused() {
+        // A hand-made patch whose old and new paths differ: git apply deletes pom.xml, though
+        // neither its numstat nor its summary names it.
+        val dir = bundle(a, name = "implicit")
+        val target = scenario.replace("/b/", "/fresh/")
+        Files.writeString(
+            dir.resolve("bump.patch"),
+            "diff --git a/pom.xml b/$target\n--- a/pom.xml\n+++ b/$target\n" +
+                "@@ -1 +1 @@\n-<project/>\n+{}\n",
+        )
+        assertNotEquals(0, bump(dir).exit)
+        assertEquals(null, remoteTip())
+    }
+
+    @Test
+    fun aSymlinkIsRefused() {
+        val linked =
+            bundle(a, name = "link") {
+                Files.createSymbolicLink(
+                    it.resolve(scenario.replace("/b/", "/l/")).also { link ->
+                        Files.createDirectories(link.parent)
+                    },
+                    Path.of("../../../../../../../../../pom.xml"),
+                )
+            }
+        assertNotEquals(0, bump(linked).exit)
+        assertEquals(null, remoteTip())
+    }
+
+    @Test
     fun aTabInAPathIsRefused() {
         val tabbed = bundle(a, name = "tab") { write(it.resolve("$scenario\tunexpected"), "{}\n") }
         assertNotEquals(0, bump(tabbed).exit)

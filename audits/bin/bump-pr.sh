@@ -52,54 +52,39 @@ done
 patch=$dir/bump.patch
 body=$dir/bump-body.md
 [ -f "$body" ] || die "$body is missing"
-if [ "$empty" = false ]; then
-    # Every path the patch names must be one the bump may touch: numstat gives each file's path
-    # (a rename's destination only), the summary gives a rename's source, modes and copies. Both are
-    # read whole into files, so no early-exiting reader can cut a check short.
-    listing=$(mktemp -d)
-    git apply --numstat -z "$patch" > "$listing/numstat"
-    git apply --summary "$patch" > "$listing/summary"
-    python3 -I - "$listing/numstat" "$listing/summary" <<'PY'
-import re, sys
-numstat, summary = (open(path, "rb").read().decode() for path in sys.argv[1:])
-paths, problems = [], []
-for record in filter(None, numstat.split("\0")):
-    fields = record.split("\t", 2)  # added, deleted, path: a path may itself hold a tab
-    if len(fields) != 3 or not fields[2]:
-        problems.append("an unreadable numstat record")
-    else:
-        paths.append(fields[2])
-for line in filter(None, summary.splitlines()):
-    rename = re.fullmatch(r" rename (.*) \(\d+%\)", line)
-    if re.fullmatch(r" (create|delete) mode 100644 .*", line):
-        paths.append(line.split(" ", 4)[4])
-    elif rename:
-        text = rename.group(1)
-        braces = re.fullmatch(r"(.*)\{(.*) => (.*)\}(.*)", text)
-        if braces:
-            pre, old, new, post = braces.groups()
-            paths += [re.sub("//+", "/", pre + old + post), re.sub("//+", "/", pre + new + post)]
-        else:
-            paths += text.split(" => ", 1)
-    else:
-        problems.append("a mode change or copy: " + line.strip())
-allowed = re.compile(r"audits/config/manual-baseline-sources\.json|audits/catalog/documented-examples\.json"
-                     r"|core/src/test/resources/dev/morphia/test/[^\t\n\"]+/scenario\.json")
-problems += ["a path it may not touch: " + path for path in paths if not allowed.fullmatch(path)]
-if not paths:
-    problems.append("no paths")
-if problems:
-    sys.exit("the bump patch is refused: " + "; ".join(sorted(set(problems))))
-PY
-    rm -rf "$listing"
-fi
-
 # 2. The patch is against the default branch as discovery saw it; anything newer may have changed
 # what extraction read, so this run waits for the next.
 git fetch -q origin "$default"
 if [ "$(git rev-parse "origin/$default")" != "$base" ]; then
     notice "$default moved since discovery ran, so the docs bump waits for the next run."
     exit 0
+fi
+
+# What the patch does, not what it says: applied to a scratch index of the base, every path it
+# changes must be one the bump may touch, as a plain file. Renames count as both their sides.
+if [ "$empty" = false ]; then
+    index=$(mktemp)
+    GIT_INDEX_FILE=$index git read-tree "$base"
+    GIT_INDEX_FILE=$index git apply --cached --binary "$patch"
+    GIT_INDEX_FILE=$index git diff-index --cached --raw -z --no-renames "$base" | python3 -I -c '
+import re, sys
+fields = sys.stdin.buffer.read().decode().split("\0")
+allowed = re.compile(r"audits/config/manual-baseline-sources\.json|audits/catalog/documented-examples\.json"
+                     r"|core/src/test/resources/dev/morphia/test/[^\t\n]+/scenario\.json")
+problems, changed = [], 0
+for meta, path in zip(fields[0::2], fields[1::2]):
+    old, new = meta.lstrip(":").split(" ")[:2]
+    changed += 1
+    if not allowed.fullmatch(path) or ".." in path.split("/"):
+        problems.append("a path it may not touch: " + path)
+    if {old, new} - {"000000", "100644"}:
+        problems.append("a mode other than a plain file: " + path)
+if not changed:
+    problems.append("no change")
+if problems:
+    sys.exit("the bump patch is refused: " + "; ".join(sorted(set(problems))))
+'
+    rm -f "$index"
 fi
 
 # 3. The branch, if it exists.
