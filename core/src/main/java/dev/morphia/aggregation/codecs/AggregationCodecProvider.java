@@ -49,6 +49,7 @@ import dev.morphia.aggregation.codecs.stages.StageCodec;
 import dev.morphia.aggregation.codecs.stages.UnionWithCodec;
 import dev.morphia.aggregation.codecs.stages.UnsetCodec;
 import dev.morphia.aggregation.codecs.stages.UnwindCodec;
+import dev.morphia.aggregation.codecs.stages.VectorSearchCodec;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
@@ -119,7 +120,8 @@ public class AggregationCodecProvider implements CodecProvider {
                     new SortByCountCodec(datastore),
                     new UnionWithCodec(datastore),
                     new UnsetCodec(datastore),
-                    new UnwindCodec(datastore));
+                    new UnwindCodec(datastore),
+                    new VectorSearchCodec(datastore));
         }
         return codecs;
     }

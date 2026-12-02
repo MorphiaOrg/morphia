@@ -3,7 +3,9 @@ package dev.morphia.aggregation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
@@ -14,6 +16,7 @@ import dev.morphia.aggregation.stages.Match;
 import dev.morphia.aggregation.stages.Merge;
 import dev.morphia.aggregation.stages.Out;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.aggregation.stages.VectorSearch;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.codec.DecodeSession;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
@@ -94,6 +97,11 @@ public class AggregationImpl<T> implements Aggregation<T> {
                 Filter[] filters = match.getFilters();
                 Arrays.stream(filters)
                         .filter(f -> f.getName().equals("$eq"))
+                        .forEach(f -> f.entityType(source));
+            } else if (stage instanceof VectorSearch vectorSearch) {
+                Stream.of(vectorSearch.filters(), vectorSearch.parentFilters())
+                        .filter(Objects::nonNull)
+                        .flatMap(Arrays::stream)
                         .forEach(f -> f.entityType(source));
             }
         }
