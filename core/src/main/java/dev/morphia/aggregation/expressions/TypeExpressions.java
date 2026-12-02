@@ -57,6 +57,21 @@ public final class TypeExpressions {
     }
 
     /**
+     * Converts a value to an array. A string must hold a JSON array, and binary data must be a vector (subtype 9), which
+     * converts to an array of booleans, integers or doubles. A null or missing value yields null; any other value is an
+     * error. This is the shorthand for {@code $convert} with {@code to: "array"}.
+     *
+     * @param input the value to convert
+     * @return the new expression
+     * @aggregation.expression $toArray
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression toArray(Object input) {
+        return new Expression("$toArray", wrap(input));
+    }
+
+    /**
      * Converts value to a boolean.
      *
      * @param input the value to process
@@ -122,6 +137,20 @@ public final class TypeExpressions {
      */
     public static Expression toLong(Object input) {
         return new Expression("$toLong", wrap(input));
+    }
+
+    /**
+     * Converts a string holding a JSON object to a document. A null or missing value yields null; any other value, or a
+     * string that isn't a JSON object, is an error. This is the shorthand for {@code $convert} with {@code to: "object"}.
+     *
+     * @param input the value to convert
+     * @return the new expression
+     * @aggregation.expression $toObject
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression toObject(Object input) {
+        return new Expression("$toObject", wrap(input));
     }
 
     /**

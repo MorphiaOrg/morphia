@@ -171,7 +171,10 @@
     "tolerance": null
   },
   "requirements": {
-    "minimumServer": null,
+    "minimumServer": "8.2.0",
     "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "a page error: the page prints the last score as 19, which its own insert stores as 21, and rounds every scaled value to ten digits, which the server returns in full; serialization and behavior pass"
   }
 }
