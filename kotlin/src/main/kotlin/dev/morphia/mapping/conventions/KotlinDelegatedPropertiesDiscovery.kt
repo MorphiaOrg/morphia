@@ -15,6 +15,9 @@ class KotlinDelegatedPropertiesDiscovery : MorphiaConvention {
                 for (kProperty in field.get(model.type) as Array<KProperty<*>>) {
                     val property = model.getProperty("${kProperty.name}\$delegate") ?: continue
                     property.accessor(ReadWritePropertyAccessor(kProperty as KMutableProperty<*>))
+                    // the final `$delegate` field is never written: values go through the
+                    // delegate's setValue
+                    property.isFinal(false)
                     model.renameProperty(
                         property,
                         kProperty.name,
