@@ -8,6 +8,7 @@ import dev.morphia.audits.extraction.Overrides
 import dev.morphia.audits.extraction.ScenarioPatch
 import dev.morphia.audits.extraction.ScenarioWriter
 import dev.morphia.audits.extraction.SourceBlock
+import dev.morphia.audits.extraction.UnreadablePage
 import dev.morphia.audits.extraction.UnsupportedOperator
 import org.bson.BsonDocument
 import org.bson.BsonInt64
@@ -157,6 +158,57 @@ class OverridesTest {
                 "aggregation/expressions/abs is unsupported without a reason",
                 "aggregation/variables/now is not an operator page of a covered family",
                 "aggregation/expressions/abs \"main\" is an unsupported operator's example, so it has no override",
+            ),
+            Overrides.problems(overrides),
+        )
+    }
+
+    @Test
+    fun anUnreadablePageNeedsAReasonCodesACoveredPageAndASupportedOperator() {
+        val overrides =
+            ExampleOverrides(
+                unsupportedOperators =
+                    listOf(UnsupportedOperator("aggregation/expressions/abs", "unsupported")),
+                unreadablePages =
+                    listOf(
+                        UnreadablePage(
+                            "aggregation/stages/score",
+                            listOf("GROUP_COUNT_DROP"),
+                            "ok",
+                        ),
+                        UnreadablePage("aggregation/stages/score", listOf("GROUP_COUNT_DROP"), " "),
+                        UnreadablePage("aggregation/stages/rankFusion", emptyList(), "covered"),
+                        UnreadablePage(
+                            "aggregation/stages/changeStreamSplitLargeEvent",
+                            listOf("GROUP_COUNT_DROP", "GROUP_COUNT_DROP"),
+                            "covered",
+                        ),
+                        UnreadablePage(
+                            "aggregation/stages/scoreFusion",
+                            listOf("not a code"),
+                            "ok",
+                        ),
+                        UnreadablePage(
+                            "aggregation/variables/now",
+                            listOf("MISSING_SECTION"),
+                            "ok",
+                        ),
+                        UnreadablePage(
+                            "aggregation/expressions/abs",
+                            listOf("MISSING_SECTION"),
+                            "ok",
+                        ),
+                    ),
+            )
+        assertEquals(
+            listOf(
+                "aggregation/stages/score is listed as unreadable more than once",
+                "aggregation/stages/score is unreadable without a reason",
+                "aggregation/stages/rankFusion is unreadable without naming its problems",
+                "aggregation/stages/changeStreamSplitLargeEvent names unreadable problem GROUP_COUNT_DROP more than once",
+                "aggregation/stages/scoreFusion: unreadable problem not a code is not a code",
+                "aggregation/variables/now is not an operator page of a covered family",
+                "aggregation/expressions/abs is unsupported, so it needs no unreadable entry",
             ),
             Overrides.problems(overrides),
         )

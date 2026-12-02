@@ -63,6 +63,15 @@ data class ScenarioPatch(val pointer: String, val fromSha256: String, val value:
 data class UnsupportedOperator(val page: String, val reason: String)
 
 /**
+ * A supported operator's page the reader can't read, reviewed: the page-level [problems] it reports
+ * (their codes, such as `GROUP_COUNT_DROP`) don't fail the missing-scenario check, and [reason]
+ * says what covers the operator instead, typically a hand-written test in core. Any other problem
+ * on the page still fails, and so does an entry whose page no longer reports one of its codes, so
+ * the list can't outlive the reader's trouble with the page.
+ */
+data class UnreadablePage(val page: String, val problems: List<String>, val reason: String)
+
+/**
  * `audits/catalog/example-overrides.json`: every reviewed override, the operators Morphia doesn't
  * mean to support, and the sample datasets an example may query instead of seeding its own data, by
  * collection name.
@@ -73,10 +82,16 @@ data class ExampleOverrides(
     @get:JsonInclude(JsonInclude.Include.NON_EMPTY)
     val unsupportedOperators: List<UnsupportedOperator> = emptyList(),
     val overrides: List<ExampleOverride> = emptyList(),
+    @get:JsonInclude(JsonInclude.Include.NON_EMPTY)
+    val unreadablePages: List<UnreadablePage> = emptyList(),
 ) {
     /** The pages of [unsupportedOperators]. */
     val unsupportedPages: Set<String>
         get() = unsupportedOperators.map { it.page }.toSet()
+
+    /** The problem codes each of [unreadablePages] may report without failing. */
+    val acceptedPageProblems: Map<String, Set<String>>
+        get() = unreadablePages.associate { it.page to it.problems.toSet() }
 }
 
 object Overrides {
@@ -113,8 +128,9 @@ object Overrides {
 
     /**
      * The problems with [overrides] on their own: a duplicate identity, a missing reason, an
-     * exclusion that also edits, an unknown skip, order or rule, or an override of an unsupported
-     * operator's example.
+     * exclusion that also edits, an unknown skip, order or rule, an override of an unsupported
+     * operator's example, or an unreadable page that is unsupported, unexplained or names no
+     * problem code.
      */
     fun problems(overrides: ExampleOverrides): List<String> {
         val problems = mutableListOf<String>()
@@ -129,6 +145,30 @@ object Overrides {
                 problems += "${operator.page} is unsupported without a reason"
             if (Extraction.FAMILIES.none { operator.page.startsWith("$it/") })
                 problems += "${operator.page} is not an operator page of a covered family"
+        }
+        overrides.unreadablePages
+            .groupingBy { it.page }
+            .eachCount()
+            .filterValues { it > 1 }
+            .keys
+            .forEach { problems += "$it is listed as unreadable more than once" }
+        overrides.unreadablePages.forEach { page ->
+            if (page.reason.isBlank()) problems += "${page.page} is unreadable without a reason"
+            if (page.problems.isEmpty())
+                problems += "${page.page} is unreadable without naming its problems"
+            page.problems
+                .groupingBy { it }
+                .eachCount()
+                .filterValues { it > 1 }
+                .keys
+                .forEach { problems += "${page.page} names unreadable problem $it more than once" }
+            page.problems
+                .filterNot { Regex("[A-Z][A-Z_]*").matches(it) }
+                .forEach { problems += "${page.page}: unreadable problem $it is not a code" }
+            if (Extraction.FAMILIES.none { page.page.startsWith("$it/") })
+                problems += "${page.page} is not an operator page of a covered family"
+            if (page.page in overrides.unsupportedPages)
+                problems += "${page.page} is unsupported, so it needs no unreadable entry"
         }
         overrides.overrides
             .filter { it.page in overrides.unsupportedPages }

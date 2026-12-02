@@ -83,6 +83,8 @@ object Coverage {
     private const val SOURCES = "core/src/test/java/dev/morphia/test"
     /** The category of a scenario kept for an unsupported operator's example. */
     const val UNSUPPORTED_OPERATOR_SCENARIO = "UNSUPPORTED_OPERATOR_SCENARIO"
+    /** The category of an `unreadablePages` entry whose page no longer reports one of its codes. */
+    const val STALE_UNREADABLE_PAGE = "STALE_UNREADABLE_PAGE"
 
     /**
      * The in-scope examples with neither a scenario nor an exclusion, one line each; an unsupported
@@ -133,18 +135,42 @@ object Coverage {
                             )
                         }
                 }
+        // A reviewed unreadable page accepts the codes it names; a code the page no longer reports
+        // fails, so the entry goes once the reader can read the page.
+        val accepted = overrides.acceptedPageProblems
+        val reported =
+            inventory.pages.associate { page ->
+                page.id to page.problems.map { it.substringBefore(':') }.toSet()
+            }
+        val stale =
+            overrides.unreadablePages.flatMap { entry ->
+                val codes = reported[entry.page]
+                (entry.problems - codes.orEmpty()).map { code ->
+                    MissingScenario(
+                        "${entry.page}#$STALE_UNREADABLE_PAGE#$code",
+                        "${entry.page}: listed as unreadable with $code, but " +
+                            if (codes == null) "the page isn't in the inventory"
+                            else "the page no longer reports it",
+                        entry.page,
+                        category = STALE_UNREADABLE_PAGE,
+                        detail = code,
+                    )
+                }
+            }
         return retained +
+            stale +
             inventory.pages
                 .filter {
                     it.context in Extraction.FAMILIES && it.id !in overrides.unsupportedPages
                 }
                 .flatMap { page ->
                     val problems =
-                        page.problems.mapIndexed { index, problem ->
+                        page.problems.mapIndexedNotNull { index, problem ->
                             val code = problem.substringBefore(':')
                             // A code the page reports twice keeps the two apart by order.
                             val ordinal =
                                 page.problems.take(index).count { it.substringBefore(':') == code }
+                            if (code in accepted[page.id].orEmpty()) return@mapIndexedNotNull null
                             MissingScenario(
                                 "${page.id}#$code" + if (ordinal > 0) "#${ordinal + 1}" else "",
                                 "${page.id}: the reader couldn't read the page: $problem",

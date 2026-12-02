@@ -19,6 +19,7 @@ import dev.morphia.audits.extraction.Overrides
 import dev.morphia.audits.extraction.ScenarioPatch
 import dev.morphia.audits.extraction.ScenarioWriter
 import dev.morphia.audits.extraction.SourceBlock
+import dev.morphia.audits.extraction.UnreadablePage
 import dev.morphia.audits.extraction.UnsupportedOperator
 import java.nio.file.Files
 import java.nio.file.Path
@@ -630,6 +631,72 @@ class ExtractionTest {
                 inventory().copy(pages = listOf(unreadable)),
                 unsupported,
             ),
+        )
+    }
+
+    private fun unreadable(vararg problems: String) =
+        inventory()
+            .copy(
+                pages =
+                    listOf(
+                        inventory()
+                            .pages[0]
+                            .copy(problems = problems.toList(), examples = emptyList())
+                    )
+            )
+
+    private fun accepting(vararg codes: String) =
+        ExampleOverrides(
+            unreadablePages =
+                listOf(UnreadablePage("query/filters/gt", codes.toList(), "TestGt covers it"))
+        )
+
+    @Test
+    fun anUnreadablePagesAcceptedProblemsAreNotMissing() {
+        val inventory =
+            unreadable(
+                "GROUP_COUNT_DROP: Observed 0 reference groups",
+                "UNRESOLVED_LANGUAGE: Input language/tab is missing",
+            )
+        assertEquals(
+            emptyList<String>(),
+            Coverage.missingScenarios(
+                repository,
+                inventory,
+                accepting("GROUP_COUNT_DROP", "UNRESOLVED_LANGUAGE"),
+            ),
+        )
+        // a problem the entry doesn't name still fails
+        assertEquals(
+            listOf("UNRESOLVED_LANGUAGE"),
+            Coverage.missing(repository, inventory, accepting("GROUP_COUNT_DROP")).map {
+                it.category
+            },
+        )
+    }
+
+    @Test
+    fun anUnreadablePageThatNoLongerReportsItsProblemFails() {
+        val inventory = unreadable("GROUP_COUNT_DROP: Observed 0 reference groups")
+        val overrides = accepting("GROUP_COUNT_DROP", "UNRESOLVED_LANGUAGE")
+        val missing = Coverage.missing(repository, inventory, overrides)
+        assertEquals(listOf(Coverage.STALE_UNREADABLE_PAGE), missing.map { it.category })
+        assertEquals("UNRESOLVED_LANGUAGE", missing.single().detail)
+        val group = MissingReport.groups(repository, inventory, overrides).single()
+        assertEquals("PAGE", group.scope)
+        assertEquals(MissingFix.REVIEW, group.fix)
+        assertTrue(group.meaning!!.contains("unreadablePages"), group.meaning)
+        // an entry for a page that has left the inventory fails too, saying so
+        val gone =
+            Coverage.missing(
+                repository,
+                inventory.copy(pages = emptyList()),
+                accepting("GROUP_COUNT_DROP"),
+            )
+        assertEquals(listOf(Coverage.STALE_UNREADABLE_PAGE), gone.map { it.category })
+        assertTrue(
+            gone.single().line.endsWith("the page isn't in the inventory"),
+            gone.single().line,
         )
     }
 
