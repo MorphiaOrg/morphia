@@ -6,18 +6,14 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-import dev.morphia.annotations.internal.MorphiaExperimental;
-
 /**
  * Specifies options to be applied when sharding.
  *
- * @morphia.experimental
  * @since 2.3
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ ElementType.ANNOTATION_TYPE })
-@MorphiaExperimental
 public @interface ShardOptions {
     /**
      * Optional. Specifies the minimum number of chunks to create initially when sharding an empty collection with a hashed shard key.

@@ -9,7 +9,6 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.PossibleValues;
 import dev.morphia.annotations.Property;
 import dev.morphia.annotations.Validation;
-import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.config.converters.CodecProviderListConverter;
 import dev.morphia.config.converters.DiscriminatorFunctionConverter;
@@ -43,14 +42,10 @@ import static io.smallrye.config.PropertiesConfigSourceLoader.*;
 import static java.lang.Thread.currentThread;
 
 /**
- * Please note that there is every expectation that this format/naming is stable. However, based on usage feedback prior to 3.0 some
- * tweaks might be made to improve the experience. As of 3.0, the experimental label will be dropped and the format fixed for the
- * existing configuration values.
+ * Morphia's configuration. As of 3.0, the format and naming of the existing configuration values are stable.
  *
  * @since 2.4
- * @morphia.experimental
  */
-@MorphiaExperimental
 @ConfigMapping(prefix = "morphia")
 public interface MorphiaConfig {
 
@@ -532,13 +527,11 @@ public interface MorphiaConfig {
      *
      * @return the list of providers
      * @since 3.0
-     * @morphia.experimental
      * @morphia.internal
      *
      * @see PropertyAnnotationProvider
      */
     @MorphiaInternal
-    @MorphiaExperimental
     @WithConverter(PropertyAnnotationProviderConverter.class)
     @WithDefault("dev.morphia.config.MorphiaPropertyAnnotationProvider")
     List<PropertyAnnotationProvider<?>> propertyAnnotationProviders();
@@ -552,11 +545,9 @@ public interface MorphiaConfig {
      * @return this
      * @since 3.0
      * @morphia.internal
-     * @morphia.experimental
      * @see #propertyAnnotationProviders()
      */
     @MorphiaInternal
-    @MorphiaExperimental
     default MorphiaConfig propertyAnnotationProviders(List<PropertyAnnotationProvider<?>> list) {
         var newConfig = new ManualMorphiaConfig(this);
         // Store only user-provided extras; MorphiaPropertyAnnotationProvider is always prepended by the getter
