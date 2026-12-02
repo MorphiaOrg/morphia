@@ -24,6 +24,12 @@ public enum Experiment {
     CONSTRUCTOR_MAPPING,
 
     /**
+     * Scoring documents and combining the results of several pipelines: {@code $score}, {@code $scoreFusion} and {@code $rankFusion},
+     * with their score normalization and score metadata.
+     */
+    HYBRID_SCORING,
+
+    /**
      * Queries given as raw query documents, for example copied from the shell or Compass: {@code Datastore.find(Class, Document)} and
      * its {@code FindOptions} overload.
      */
