@@ -156,6 +156,13 @@
     },
     {
       "page": "aggregation/expressions/hexHash",
+      "title": "Hash a Field Value",
+      "blocksSha256": "8699e632c941c8f0e0f438ff2ffa1522052840d65cc4bc528e83c7f62fe1953c",
+      "reason": "$hexHash is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/hexHash",
       "title": "Null or Missing Input",
       "blocksSha256": "a8cd2161d071f39de41ddceb65806a256eedd5ad7be5c57512ac1a9e2e987902",
       "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit.",
@@ -323,6 +330,47 @@
         "published": "a page error: the page prints the last score as 19, which its own insert stores as 21, and rounds every scaled value to ten digits, which the server returns in full; serialization and behavior pass"
       },
       "minimumServer": "8.2.0"
+    },
+    {
+      "page": "aggregation/expressions/similarityCosine",
+      "title": "main",
+      "blocksSha256": "7f82d8a7137892e2781400969aa7303d941e306dfee08deb6d15a04007a836f2",
+      "reason": "$similarityCosine is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it. The page prints document 2's normalized similarity as 0.8571428571428571; 8.3 returns 0.8571428571428572, one unit in the last place off. Serialization and behavior pass; the printed value is off.",
+      "minimumServer": "8.3.0",
+      "skipped": {
+        "published": "a page error: the page prints document 2's normalized similarity as 0.8571428571428571, one unit in the last place from the 0.8571428571428572 the server returns; serialization and behavior pass"
+      }
+    },
+    {
+      "page": "aggregation/expressions/similarityDotProduct",
+      "title": "main",
+      "blocksSha256": "9456d6e9bb91c99967037e4777df72d9bb664599d13f7a4909b0be64470cbf74",
+      "reason": "$similarityDotProduct is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/similarityEuclidean",
+      "title": "main",
+      "blocksSha256": "af5bf0d3a917b051bb44de1c4ecf1600ba52cef7245eac439a18c7f9c5a616de",
+      "reason": "$similarityEuclidean is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it. The page prints the normalized distances as 0.2612038749637415 and 0.16139702886038895; 8.3 returns 0.2612038749637414 and 0.16139047779640892, and 1 / (1 + 5.196152422706632) is 0.16139047779640892. Serialization and behavior pass; the page is wrong.",
+      "minimumServer": "8.3.0",
+      "skipped": {
+        "published": "a page error: the page prints the normalized distances of documents 2 and 3 as 0.2612038749637415 and 0.16139702886038895, but 1 / (1 + distance) gives the 0.2612038749637414 and 0.16139047779640892 the server returns; serialization and behavior pass"
+      }
+    },
+    {
+      "page": "aggregation/expressions/toArray",
+      "title": "Convert String to Array",
+      "blocksSha256": "4d50fd80b32065aa90c1695b09f95cda1dc18a59971c527d5c6852dea07b3382",
+      "reason": "$toArray is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/toArray",
+      "title": "Convert binData to Array",
+      "blocksSha256": "6bd595c08b14b697fcc0f651dbb8efe6259972eef70490e35d3eb52889844e0b",
+      "reason": "$toArray is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
     },
     {
       "page": "aggregation/expressions/tsIncrement",

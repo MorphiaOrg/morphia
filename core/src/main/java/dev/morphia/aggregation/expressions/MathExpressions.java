@@ -6,6 +6,7 @@ import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.MathExpression;
 import dev.morphia.aggregation.expressions.impls.MedianExpression;
 import dev.morphia.aggregation.expressions.impls.PercentileExpression;
+import dev.morphia.aggregation.expressions.impls.SimilarityExpression;
 
 import static dev.morphia.aggregation.expressions.Expressions.wrap;
 import static java.util.Arrays.asList;
@@ -283,6 +284,62 @@ public final class MathExpressions {
     public static Expression sigmoid(Object value) {
         // Not a MathExpression: that writes its operand as an array, which $sigmoid rejects.
         return new Expression("$sigmoid", wrap(value));
+    }
+
+    /**
+     * Returns the cosine similarity of two vectors, a double between -1 and 1. Call
+     * {@link SimilarityExpression#score(boolean) score(true)} to get {@code (1 + cosine) / 2} instead, a score between 0
+     * and 1.
+     * <p>
+     * Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+     * like {@code "$embedding"}. Both vectors must have the same length.
+     *
+     * @param vector1 the first vector
+     * @param vector2 the second vector
+     * @return the new expression
+     * @aggregation.expression $similarityCosine
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static SimilarityExpression similarityCosine(Object vector1, Object vector2) {
+        return new SimilarityExpression("$similarityCosine", wrap(vector1), wrap(vector2));
+    }
+
+    /**
+     * Returns the dot product of two vectors, a double. Call {@link SimilarityExpression#score(boolean) score(true)} to
+     * get {@code (1 + dotProduct) / 2} instead, which is a score between 0 and 1 when both vectors have unit length.
+     * <p>
+     * Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+     * like {@code "$embedding"}. Both vectors must have the same length.
+     *
+     * @param vector1 the first vector
+     * @param vector2 the second vector
+     * @return the new expression
+     * @aggregation.expression $similarityDotProduct
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static SimilarityExpression similarityDotProduct(Object vector1, Object vector2) {
+        return new SimilarityExpression("$similarityDotProduct", wrap(vector1), wrap(vector2));
+    }
+
+    /**
+     * Returns the Euclidean distance between two vectors, a double of 0 or more, where 0 means the vectors are identical.
+     * Call {@link SimilarityExpression#score(boolean) score(true)} to get {@code 1 / (1 + distance)} instead, a score
+     * greater than 0 and at most 1, where 1 means the vectors are identical.
+     * <p>
+     * Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+     * like {@code "$embedding"}. Both vectors must have the same length.
+     *
+     * @param vector1 the first vector
+     * @param vector2 the second vector
+     * @return the new expression
+     * @aggregation.expression $similarityEuclidean
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static SimilarityExpression similarityEuclidean(Object vector1, Object vector2) {
+        return new SimilarityExpression("$similarityEuclidean", wrap(vector1), wrap(vector2));
     }
 
     /**
