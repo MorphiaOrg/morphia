@@ -7,7 +7,7 @@ import org.bson.types.ObjectId
 
 @Entity
 data class VersionedDataClass(
-    @Id val id: ObjectId?,
+    @Id var id: ObjectId?,
     val name: String,
-    @Version val version: Long = 0,
+    @Version var version: Long = 0,
 )
