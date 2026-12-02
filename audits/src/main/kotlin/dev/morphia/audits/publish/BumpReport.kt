@@ -24,6 +24,12 @@ data class MissingScenarioReport(val schemaVersion: Int = 1, val missing: List<M
 /** The docs bump PR's description, from one discovery run. */
 object BumpReport {
     private val unextracted = Regex("""^NOT EXTRACTED .*$""")
+    /**
+     * Extraction's own count lines, matched whole: an error's continuation line can hold docs text
+     * that merely starts the same way, and that must not leave its span.
+     */
+    private val counts =
+        Regex("""^(Wrote \d+ scenarios|Refreshed \d+ scenarios whose source changed)$""")
 
     fun missingReport(missing: List<MissingScenario>) = MissingScenarioReport(missing = missing)
 
@@ -65,7 +71,7 @@ object BumpReport {
         extraction
             .lines()
             .map { it.trim() }
-            .filter { it.startsWith("Wrote ") || it.startsWith("Refreshed ") }
+            .filter { counts.matches(it) }
             .takeIf { it.isNotEmpty() }
             ?.let {
                 appendLine()

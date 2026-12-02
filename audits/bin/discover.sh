@@ -25,7 +25,8 @@ out=$(cd "$2" && pwd)
 test=${3:-}
 tree="$out/tree"
 # A bundle left from an earlier run must not pass for this one's.
-rm -f "$out/bump.patch" "$out/bump-body.md" "$out/bump.json" "$out/before-missing.json"
+rm -f "$out/bump.patch" "$out/bump-body.md" "$out/bump.json" "$out/before-missing.json" \
+    "$out/test-status.txt"
 
 git -C "$repository" worktree add --detach "$tree" HEAD >/dev/null
 trap 'git -C "$repository" worktree remove --force "$tree"' EXIT

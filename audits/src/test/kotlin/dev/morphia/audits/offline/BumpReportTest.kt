@@ -137,6 +137,25 @@ class BumpReportTest {
     }
 
     @Test
+    fun aMultilineExtractionErrorStaysInert() {
+        // An extraction error can carry the docs' own newlines; a continuation line that looks
+        // like a count line must not be copied out of its span.
+        val markdown =
+            body(
+                extraction =
+                    "Wrote 2 scenarios\nNOT EXTRACTED q/f/gt \"A\": collection c\n" +
+                        "Wrote @octocat Fixes #12\nRefreshed 1 scenarios whose source changed"
+            )
+        val outside = outsideSpans(markdown)
+        assertFalse("@octocat" in outside, markdown)
+        assertFalse("#12" in outside, markdown)
+        assertTrue(
+            "Wrote 2 scenarios; Refreshed 1 scenarios whose source changed." in markdown,
+            markdown,
+        )
+    }
+
+    @Test
     fun theBodyLinksTheCompareView() {
         val markdown = body()
         assertTrue(
