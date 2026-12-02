@@ -1,5 +1,6 @@
 package dev.morphia.aggregation.expressions;
 
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 
 /**
@@ -18,7 +19,7 @@ public enum MetadataKeyword {
      * @mongodb.server.release 8.2
      * @morphia.experimental
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.HYBRID_SCORING)
     SCORE("score"),
     /**
      * The score details a scoring stage computed when asked to with {@code scoreDetails}
@@ -26,7 +27,7 @@ public enum MetadataKeyword {
      * @mongodb.server.release 8.2
      * @morphia.experimental
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.HYBRID_SCORING)
     SCOREDETAILS("scoreDetails");
 
     private final String keyword;

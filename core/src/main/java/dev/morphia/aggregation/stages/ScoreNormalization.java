@@ -1,5 +1,6 @@
 package dev.morphia.aggregation.stages;
 
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 
 /**
@@ -8,7 +9,7 @@ import dev.morphia.annotations.internal.MorphiaExperimental;
  * @morphia.experimental
  * @since 3.0
  */
-@MorphiaExperimental
+@MorphiaExperimental(Experiment.HYBRID_SCORING)
 public enum ScoreNormalization {
     /**
      * Leaves scores as they are.
