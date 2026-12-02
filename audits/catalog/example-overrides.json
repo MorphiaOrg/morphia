@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "sampleDatasets": {
+    "comments": "sample_mflix",
     "movies": "sample_mflix"
   },
   "unsupportedOperators": [

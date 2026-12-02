@@ -5,7 +5,6 @@ import java.nio.file.Path
 import org.bson.BsonArray
 import org.bson.BsonBoolean
 import org.bson.BsonDocument
-import org.bson.BsonString
 import org.bson.BsonValue
 
 /** An example extraction couldn't write a scenario for, and why. */
@@ -111,30 +110,9 @@ object Extraction {
                                 } catch (failure: IllegalArgumentException) {
                                     return@examples fail(failure.message!!)
                                 }
-                            // An example that seeds nothing and queries a sample collection runs
-                            // against that dataset, which the tests don't load.
-                            val dataset =
-                                overrides.sampleDatasets[documented.collection].takeIf {
-                                    example.blocks.none { it.role == BlockRole.DATA }
-                                }
-                            // An upsert writes what it prints into the empty collection itself, as
-                            // an earlier insert or upsert the scenario runs first may.
-                            val seeds =
-                                documented.writes.orEmpty().any {
-                                    it.getString("kind").value == "insert" ||
-                                        it.getDocument("options", BsonDocument())["upsert"] ==
-                                            BsonBoolean.TRUE
-                                }
-                            if (
-                                dataset == null &&
-                                    !seeds &&
-                                    documented.data.values.all { it.isEmpty() } &&
-                                    documented.printed?.isNotEmpty() == true &&
-                                    documented.options?.get("upsert") != BsonBoolean.TRUE
-                            ) {
-                                return@examples fail(
-                                    "the page prints results for ${documented.collection}, which nothing seeds"
-                                )
+                            val dataset = dataset(overrides, documented, example)
+                            unseeded(documented, dataset)?.let {
+                                return@examples fail(it)
                             }
                             val text =
                                 try {
@@ -212,6 +190,42 @@ object Extraction {
         )
     }
 
+    /**
+     * The sample dataset [example] queries, when it seeds nothing and queries a sample collection:
+     * it runs against that dataset, which the tests don't load.
+     */
+    private fun dataset(
+        overrides: ExampleOverrides,
+        documented: DocumentedScenario,
+        example: DocumentedExample,
+    ): String? =
+        overrides.sampleDatasets[documented.collection].takeIf {
+            example.blocks.none { it.role == BlockRole.DATA }
+        }
+
+    /**
+     * Why [documented]'s printed results can't come from what its scenario runs: nothing seeds the
+     * collection, and it names no sample [dataset]. Null when something does.
+     */
+    private fun unseeded(documented: DocumentedScenario, dataset: String?): String? {
+        // An upsert writes what it prints into the empty collection itself, as an earlier insert
+        // or upsert the scenario runs first may.
+        val seeds =
+            documented.writes.orEmpty().any {
+                it.getString("kind").value == "insert" ||
+                    it.getDocument("options", BsonDocument())["upsert"] == BsonBoolean.TRUE
+            }
+        val unseeded =
+            dataset == null &&
+                !seeds &&
+                documented.data.values.all { it.isEmpty() } &&
+                documented.printed?.isNotEmpty() == true &&
+                documented.options?.get("upsert") != BsonBoolean.TRUE
+        return if (unseeded) {
+            "the page prints results for ${documented.collection}, which nothing seeds"
+        } else null
+    }
+
     /** The fields a refresh takes from the page: everything the page documents. */
     private val DOCUMENTED =
         listOf("source", "dataset", "collections", "indexes", "prelude", "action", "expected")
@@ -286,6 +300,10 @@ object Extraction {
                                 example.blocks,
                                 override?.alternatives == true || example.alternatives,
                             )
+                        val dataset = dataset(overrides, documented, example)
+                        // A refresh to results nothing seeds would fail the test with no hint of
+                        // why, as a new scenario's would.
+                        unseeded(documented, dataset)?.let { throw IllegalArgumentException(it) }
                         val fresh =
                             BsonDocument.parse(
                                 ScenarioWriter.render(
@@ -294,9 +312,7 @@ object Extraction {
                                         owner.substringAfterLast('/'),
                                         example.name ?: example.title,
                                         documented,
-                                        overrides.sampleDatasets[documented.collection].takeIf {
-                                            example.blocks.none { it.role == BlockRole.DATA }
-                                        },
+                                        dataset,
                                         override,
                                         example.afterEarlierWrite,
                                     )
@@ -307,7 +323,7 @@ object Extraction {
                         DOCUMENTED.forEach { field ->
                             fresh[field]?.let { scenario[field] = it } ?: scenario.remove(field)
                         }
-                        published(scenario, fresh)
+                        pageSkips(scenario, fresh)
                         // In the order the writer writes them, so a new field sits in its place.
                         val keys = fresh.keys + (scenario.keys - fresh.keys)
                         val ordered = BsonDocument()
@@ -327,19 +343,29 @@ object Extraction {
     }
 
     /**
-     * Brings [scenario]'s published skip for an example the page runs after an earlier write in
-     * line with [fresh]'s: the page decides that skip, so it follows the page as the documented
-     * fields do. A reviewed published skip stays.
+     * Brings [scenario]'s skips that the page decides in line with [fresh]'s: a sample dataset the
+     * example queries, results it elides, or an earlier write it runs after. They follow the page
+     * as the documented fields do, so a page that moves to a sample dataset skips the checks the
+     * runner can't make without it. A reviewed skip stays.
      */
-    private fun published(scenario: BsonDocument, fresh: BsonDocument) {
-        val reason = BsonString(ScenarioWriter.AFTER_EARLIER_WRITE)
+    private fun pageSkips(scenario: BsonDocument, fresh: BsonDocument) {
         val skipped = scenario.getDocument("skipped", BsonDocument())
-        val wanted = fresh.getDocument("skipped", BsonDocument())["published"] == reason
-        when {
-            wanted && "published" !in skipped -> skipped["published"] = reason
-            !wanted && skipped["published"] == reason -> skipped.remove("published")
-            else -> return
+        val wanted = fresh.getDocument("skipped", BsonDocument())
+        val before = skipped.clone()
+        for (check in listOf("behavior", "published")) {
+            val current = skipped[check]
+            if (current != null && !ScenarioWriter.pageReason(current)) continue
+            // A missing or page-decided skip follows the fresh scenario, whose reasons are the
+            // page's or those of a reviewed override written for this version of the example.
+            val want = wanted[check]
+            if (want == null) skipped.remove(check) else skipped[check] = want
         }
+        // The runner refuses a behavior skip without a published one, so a reviewed behavior skip
+        // keeps the published skip it had when the page no longer wants it.
+        if ("behavior" in skipped && "published" !in skipped) {
+            before["published"]?.let { skipped["published"] = it }
+        }
+        if (skipped == before) return
         if (skipped.isEmpty()) scenario.remove("skipped") else scenario["skipped"] = skipped
     }
 

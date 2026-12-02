@@ -7,6 +7,7 @@ import org.bson.BsonDocument
 import org.bson.BsonInt32
 import org.bson.BsonNull
 import org.bson.BsonString
+import org.bson.BsonValue
 import org.bson.json.JsonMode
 import org.bson.json.JsonWriterSettings
 
@@ -44,6 +45,22 @@ object ScenarioWriter {
      */
     const val AFTER_EARLIER_WRITE =
         "the page runs it after an earlier write, which the scenario doesn't run, so its printed results show that write's effect too"
+
+    /** Why the checks of an example that queries the sample [dataset] are skipped. */
+    fun datasetReason(dataset: String) =
+        "the example queries the $dataset sample dataset, which the tests do not load"
+
+    /** Whether [reason] is a skip the page decides, rather than a reviewed one. */
+    fun pageReason(reason: BsonValue): Boolean {
+        if (reason !is BsonString) return false
+        val (prefix, suffix) = datasetReason("\u0000").split("\u0000")
+        val text = reason.value
+        return text == ELIDED ||
+            text == AFTER_EARLIER_WRITE ||
+            (text.startsWith(prefix) &&
+                text.endsWith(suffix) &&
+                text.length > prefix.length + suffix.length)
+    }
 
     private val settings =
         JsonWriterSettings.builder().outputMode(JsonMode.EXTENDED).indent(true).build()
@@ -133,8 +150,7 @@ object ScenarioWriter {
         }
         val skipped = BsonDocument()
         input.dataset?.let { dataset ->
-            val reason =
-                "the example queries the $dataset sample dataset, which the tests do not load"
+            val reason = datasetReason(dataset)
             skipped["behavior"] = BsonString(reason)
             skipped["published"] = BsonString(reason)
         }

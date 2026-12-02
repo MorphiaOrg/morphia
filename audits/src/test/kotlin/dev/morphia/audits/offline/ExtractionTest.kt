@@ -12,6 +12,7 @@ import dev.morphia.audits.extraction.ExampleOverride
 import dev.morphia.audits.extraction.ExampleOverrides
 import dev.morphia.audits.extraction.ExampleStatus
 import dev.morphia.audits.extraction.Extraction
+import dev.morphia.audits.extraction.ExtractionResult
 import dev.morphia.audits.extraction.FormSource
 import dev.morphia.audits.extraction.MissingFix
 import dev.morphia.audits.extraction.MissingReport
@@ -478,6 +479,149 @@ class ExtractionTest {
                 )
                 .getDocument("skipped"),
         )
+    }
+
+    /**
+     * Commits [inventory]'s scenario as written, then refreshes it to a page whose example queries
+     * a `movies` collection it doesn't seed.
+     */
+    private fun refreshedToUnseeded(
+        overrides: ExampleOverrides,
+        reviewed: BsonDocument? = null,
+    ): ExtractionResult {
+        Files.deleteIfExists(repository.resolve(path))
+        val first = Extraction.extract(repository, inventory(), ExampleOverrides())
+        val written = BsonDocument.parse(first.written.getValue(path))
+        reviewed?.let { written["skipped"] = it }
+        Files.createDirectories(repository.resolve(path).parent)
+        Files.writeString(repository.resolve(path), written.toJson())
+        val committed = first.inventory
+        val page = committed.pages[0]
+        val current =
+            committed.copy(
+                pages =
+                    listOf(page.copy(examples = listOf(page.examples[0].copy(blocks = unseeded))))
+            )
+        return Extraction.refresh(repository, current, committed, overrides)
+    }
+
+    /** An example that queries a `movies` collection it doesn't seed. */
+    private val unseeded =
+        listOf(
+            block(BlockRole.ACTION, "db.movies.find({ year: { \$gt: 2000 } })"),
+            block(BlockRole.EXPECTED, "[ { _id: 1, year: 2001 } ]"),
+        )
+
+    @Test
+    fun aRefreshToASampleDatasetSkipsTheChecksItNeeds() {
+        val overrides = ExampleOverrides(sampleDatasets = mapOf("movies" to "sample_mflix"))
+        val reason = ScenarioWriter.datasetReason("sample_mflix")
+        val refreshed = BsonDocument.parse(refreshedToUnseeded(overrides).written.getValue(path))
+        assertEquals("sample_mflix", refreshed.getString("dataset").value)
+        assertEquals(
+            BsonDocument("behavior", BsonString(reason)).append("published", BsonString(reason)),
+            refreshed.getDocument("skipped"),
+        )
+        // A reviewed skip isn't the page's to replace.
+        val reviewed = BsonDocument("behavior", BsonString("a reviewed reason"))
+        val kept =
+            BsonDocument.parse(refreshedToUnseeded(overrides, reviewed).written.getValue(path))
+        assertEquals(
+            BsonDocument("behavior", BsonString("a reviewed reason"))
+                .append("published", BsonString(reason)),
+            kept.getDocument("skipped"),
+        )
+    }
+
+    @Test
+    fun aReviewedBehaviorSkipKeepsItsPublishedSkip() {
+        // A page that left its sample dataset for seeded data would take the dataset's published
+        // skip with it, but the runner refuses a behavior skip without a published one.
+        val first = Extraction.extract(repository, inventory(), ExampleOverrides())
+        val reviewed =
+            BsonDocument("behavior", BsonString("a reviewed reason"))
+                .append("published", BsonString(ScenarioWriter.datasetReason("sample_mflix")))
+        val written = BsonDocument.parse(first.written.getValue(path)).append("skipped", reviewed)
+        Files.createDirectories(repository.resolve(path).parent)
+        Files.writeString(repository.resolve(path), written.toJson())
+        val committed = first.inventory
+        val page = committed.pages[0]
+        val seeded =
+            listOf(
+                block(BlockRole.DATA, "db.items.insertMany([{ _id: 1, qty: 9 }])"),
+                block(BlockRole.ACTION, "db.items.find({ qty: { \$gt: 8 } })"),
+                block(BlockRole.EXPECTED, "[ { _id: 1, qty: 9 } ]"),
+            )
+        val current =
+            committed.copy(
+                pages = listOf(page.copy(examples = listOf(page.examples[0].copy(blocks = seeded))))
+            )
+        val refreshed =
+            BsonDocument.parse(
+                Extraction.refresh(repository, current, committed, ExampleOverrides())
+                    .written
+                    .getValue(path)
+            )
+        assertEquals(reviewed, refreshed.getDocument("skipped"))
+    }
+
+    @Test
+    fun aNewDatasetSkipTakesAnOverridesReasons() {
+        val page = ScenarioWriter.datasetReason("sample_mflix")
+        fun refreshedWith(skipped: Map<String, String>): BsonDocument {
+            val override =
+                ExampleOverride(
+                    "query/filters/gt",
+                    "Match Greater Quantities",
+                    Overrides.identity(unseeded),
+                    "the page's results are a sample",
+                    skipped = skipped,
+                )
+            val overrides =
+                ExampleOverrides(
+                    sampleDatasets = mapOf("movies" to "sample_mflix"),
+                    overrides = listOf(override),
+                )
+            return BsonDocument.parse(refreshedToUnseeded(overrides).written.getValue(path))
+                .getDocument("skipped")
+        }
+        // The page decides the behavior skip; a reviewed override supplies the published one.
+        assertEquals(
+            BsonDocument("behavior", BsonString(page))
+                .append("published", BsonString("a reviewed reason")),
+            refreshedWith(mapOf("published" to "a reviewed reason")),
+        )
+        // An override that words both keeps both, so the dataset still skips its behavior check.
+        assertEquals(
+            BsonDocument("behavior", BsonString("reviewed behavior"))
+                .append("published", BsonString("reviewed published")),
+            refreshedWith(
+                mapOf("behavior" to "reviewed behavior", "published" to "reviewed published")
+            ),
+        )
+    }
+
+    @Test
+    fun aRefreshToResultsNothingSeedsIsAFailure() {
+        val refreshed = refreshedToUnseeded(ExampleOverrides())
+        assertEquals(emptyMap<String, String>(), refreshed.written)
+        assertEquals(
+            listOf(
+                "its source changed, and the page prints results for movies, which nothing seeds"
+            ),
+            refreshed.failures.map { it.detail },
+        )
+    }
+
+    @Test
+    fun onlyTheWritersOwnReasonsAreThePages() {
+        assertTrue(ScenarioWriter.pageReason(BsonString(ScenarioWriter.ELIDED)))
+        assertTrue(ScenarioWriter.pageReason(BsonString(ScenarioWriter.AFTER_EARLIER_WRITE)))
+        assertTrue(
+            ScenarioWriter.pageReason(BsonString(ScenarioWriter.datasetReason("sample_mflix")))
+        )
+        assertTrue(!ScenarioWriter.pageReason(BsonString(ScenarioWriter.datasetReason(""))))
+        assertTrue(!ScenarioWriter.pageReason(BsonString("a reviewed reason")))
     }
 
     @Test
