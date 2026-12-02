@@ -5,7 +5,7 @@ import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.aggregation.stages.VectorSearch.NestedScoreMode;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
-import dev.morphia.test.TemplatedTestBase;
+import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Book;
 
 import org.bson.BinaryVector;
@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * (mongot), which the regular test servers don't have: {@link dev.morphia.test.atlas.TestAtlasVectorSearch} runs it against Atlas
  * Local.
  */
-public class TestVectorSearch extends TemplatedTestBase {
+public class TestVectorSearch extends TestBase {
     @Test
     public void testEncoding() {
         assertEquals(Document.parse("""
