@@ -36,6 +36,7 @@ import dev.morphia.mapping.codec.references.MorphiaProxy;
 import dev.morphia.mapping.lazy.proxy.ReferenceException;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.MorphiaCursor;
+import dev.morphia.query.Query;
 import dev.morphia.query.Sort;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.test.models.Author;
@@ -262,11 +263,14 @@ public class TestReferences extends ProxyTestBase {
             holder.ref = ref;
             getDs().save(holder);
 
-            // each query binds the filter again: its value must be encoded from the Ref, not from the first query's encoding
             Filter filter = eq("ref", ref);
             Assertions.assertNotNull(getDs().find(RenamedReference.class).filter(filter).first());
-            Assertions.assertNotNull(getDs().find(RenamedReference.class).filter(filter).first(),
-                    "a reference filter reused in a second query should still match");
+            Assertions.assertNotSame(ref, filter.getValue(), "the first query encodes the value");
+
+            // binding the filter to a second query must start again from the Ref, not from the first query's encoding
+            Query<RenamedReference> second = getDs().find(RenamedReference.class).filter(filter);
+            Assertions.assertSame(ref, filter.getValue(), "binding the filter again restores the value as given");
+            Assertions.assertNotNull(second.first(), "a reference filter reused in a second query should still match");
         });
     }
 
