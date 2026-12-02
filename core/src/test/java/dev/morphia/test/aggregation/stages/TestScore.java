@@ -4,7 +4,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
-import dev.morphia.test.TemplatedTestBase;
+import dev.morphia.test.TestBase;
 
 import org.bson.Document;
 import org.bson.codecs.Codec;
@@ -26,7 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * The manual's $score page has no examples, so there is no scenario: these tests check the encoded stage and run it.
  */
-public class TestScore extends TemplatedTestBase {
+public class TestScore extends TestBase {
+    private static final String COLLECTION = "example_test";
+
     @Test
     public void testEncoding() {
         assertEquals(Document.parse("{ $score: { score: '$x' } }"), encode(score("$x")));
@@ -44,11 +46,11 @@ public class TestScore extends TemplatedTestBase {
     @Test
     public void testScore() {
         checkMinServerVersion("8.2.0");
-        getDatabase().getCollection(EXAMPLE_TEST_COLLECTION)
+        getDatabase().getCollection(COLLECTION)
                 .insertMany(List.of(Document.parse("{ _id: 1, x: 1 }"), Document.parse("{ _id: 2, x: 5 }"),
                         Document.parse("{ _id: 3, x: 3 }")));
 
-        List<Document> results = getDs().aggregate(aggregationOptions().collection(EXAMPLE_TEST_COLLECTION))
+        List<Document> results = getDs().aggregate(aggregationOptions().collection(COLLECTION))
                 .pipeline(score(multiply("$x", 2)).normalization(MIN_MAX_SCALER).weight(0.5),
                         project().include("score", meta(SCORE)),
                         sort().ascending("_id"))
