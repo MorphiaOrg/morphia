@@ -1,0 +1,31 @@
+package dev.morphia.annotations.internal;
+
+/**
+ * The experimental features that elements marked with {@link MorphiaExperimental} belong to. A feature graduates as a unit: removing
+ * its constant here makes the compiler flag every element still marked with it.
+ *
+ * @since 3.0
+ */
+public enum Experiment {
+    /**
+     * Array literals in aggregation expressions that accept arbitrary values and resolve them when the expression is encoded:
+     * {@code ArrayExpressions.array(Object...)}.
+     */
+    ARRAY_LITERALS,
+
+    /**
+     * Writing several inserts, updates, replacements and deletes, possibly across collections, in a single bulk write.
+     */
+    BULK_WRITE,
+
+    /**
+     * Creating entities through their constructors, with parameters named by {@code @Name}.
+     */
+    CONSTRUCTOR_MAPPING,
+
+    /**
+     * Queries given as raw query documents, for example copied from the shell or Compass: {@code Datastore.find(Class, Document)} and
+     * its {@code FindOptions} overload.
+     */
+    NATIVE_QUERIES
+}

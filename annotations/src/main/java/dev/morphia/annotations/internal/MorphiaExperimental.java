@@ -12,4 +12,9 @@ import java.lang.annotation.RetentionPolicy;
 @Documented
 @Inherited
 public @interface MorphiaExperimental {
+    /**
+     * @return the experimental feature the element belongs to
+     * @since 3.0
+     */
+    Experiment value();
 }

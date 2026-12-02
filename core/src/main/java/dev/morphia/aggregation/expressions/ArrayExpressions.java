@@ -12,6 +12,7 @@ import dev.morphia.aggregation.expressions.impls.ReduceExpression;
 import dev.morphia.aggregation.expressions.impls.SliceExpression;
 import dev.morphia.aggregation.expressions.impls.SortArrayExpression;
 import dev.morphia.aggregation.expressions.impls.ZipExpression;
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.query.Sort;
 
@@ -37,7 +38,7 @@ public final class ArrayExpressions {
      * @since 2.3
      * @morphia.experimental
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.ARRAY_LITERALS)
     public static Expression array(Object... objects) {
         return new ArrayLiteral(objects);
     }

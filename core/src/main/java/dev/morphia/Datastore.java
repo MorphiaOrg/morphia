@@ -11,6 +11,7 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationOptions;
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.query.FindOptions;
@@ -148,7 +149,7 @@ public interface Datastore {
      * @morphia.experimental
      * @since 2.3
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.NATIVE_QUERIES)
     <T> Query<T> find(Class<T> type, Document nativeQuery);
 
     /**
@@ -163,7 +164,7 @@ public interface Datastore {
      * @morphia.experimental
      * @since 2.3
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.NATIVE_QUERIES)
     <T> Query<T> find(Class<T> type, Document nativeQuery, FindOptions options);
 
     /**
@@ -405,10 +406,8 @@ public interface Datastore {
     /**
      * Shards any collections with sharding definitions.
      *
-     * @morphia.experimental
      * @since 2.3
      */
-    @MorphiaExperimental
     void shardCollections();
 
     /**

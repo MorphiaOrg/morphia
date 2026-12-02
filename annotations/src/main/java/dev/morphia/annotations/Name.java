@@ -5,6 +5,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 
 /**
@@ -14,7 +15,7 @@ import dev.morphia.annotations.internal.MorphiaExperimental;
  */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
-@MorphiaExperimental
+@MorphiaExperimental(Experiment.CONSTRUCTOR_MAPPING)
 public @interface Name {
     /**
      * @return the field name for the parameter
