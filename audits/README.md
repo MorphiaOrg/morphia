@@ -174,7 +174,7 @@ Each runs through the exec plugin from the repository root:
 | `catalog/example-overrides.json` | Reviewed overrides, each keyed by its example's page, title and block digest: exclusions, digest-guarded patches, skips, order and rules. Also the sample datasets an example may query, and `unsupportedOperators`: operator pages Morphia doesn't mean to support, each with a reason, whose examples get no scenario and which aren't reported as missing API or new examples. Also `unreadablePages`: supported operators' pages the reader can't read, each with the page-level problem codes it accepts and a reason naming what covers the operator instead; a problem with any other code still fails, and so does a listed code the page no longer reports. |
 | `catalog/publication-policy.json` | The labels each finding type's issues get. |
 | `catalog/untested-examples.json` | The reviewed baseline of scenarios with no test, each with a reason: `NOT_WRITTEN`, `NO_MORPHIA_API` (with the `operator`, and `option` for an option gap) or `OUT_OF_SCOPE`. |
-| `catalog/example-names.json` | The 93 reviewed names for examples whose page title is generic (`main`) or shared. |
+| `catalog/example-names.json` | The reviewed names for examples whose page title is generic (`main`) or shared. |
 | `catalog/name-backport-review.json` | Reviewed stems for name collisions. |
 | `catalog/name-backport.json` | The ledger that renamed master's `testExampleN` tests and `exampleN` fixtures to descriptive names. |
 
