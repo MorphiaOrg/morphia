@@ -22,6 +22,7 @@ import dev.morphia.aggregation.codecs.stages.GraphLookupCodec;
 import dev.morphia.aggregation.codecs.stages.GroupCodec;
 import dev.morphia.aggregation.codecs.stages.IndexStatsCodec;
 import dev.morphia.aggregation.codecs.stages.LimitCodec;
+import dev.morphia.aggregation.codecs.stages.ListLocalSessionsCodec;
 import dev.morphia.aggregation.codecs.stages.ListSampledQueriesCodec;
 import dev.morphia.aggregation.codecs.stages.LookupCodec;
 import dev.morphia.aggregation.codecs.stages.MatchCodec;
@@ -93,6 +94,7 @@ public class AggregationCodecProvider implements CodecProvider {
                     new MergeCodec(datastore),
                     new PlanCacheStatsCodec(datastore),
                     new LimitCodec(datastore),
+                    new ListLocalSessionsCodec(datastore),
                     new ListSampledQueriesCodec(datastore),
                     new LookupCodec(datastore),
                     new MatchCodec(datastore),
