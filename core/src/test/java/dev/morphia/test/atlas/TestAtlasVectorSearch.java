@@ -1,6 +1,7 @@
 package dev.morphia.test.atlas;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.mongodb.client.model.SearchIndexModel;
 import com.mongodb.client.model.SearchIndexType;
@@ -45,14 +46,14 @@ public class TestAtlasVectorSearch extends AtlasSearchTestBase {
 
     @Test
     public void approximateSearch() {
-        assertTitles(List.of("Toy Story", "Toy Story 3"), vectorSearch("plot_vectors", "plot_embedding", 2)
+        assertTitles(List.of("Toy Story", "Toy Story 3"), () -> vectorSearch("plot_vectors", "plot_embedding", 2)
                 .queryVector(0.9, 0.1, 0.0)
                 .numCandidates(10));
     }
 
     @Test
     public void exactSearch() {
-        assertTitles(List.of("The Matrix"), vectorSearch("plot_vectors", "plot_embedding", 1)
+        assertTitles(List.of("The Matrix"), () -> vectorSearch("plot_vectors", "plot_embedding", 1)
                 .queryVector(0.1, 0.2, 0.3)
                 .exact(true));
     }
@@ -60,17 +61,18 @@ public class TestAtlasVectorSearch extends AtlasSearchTestBase {
     @Test
     public void filtersUseMappedNames() {
         // the entity's "year" is stored and indexed as release_year
-        assertTitles(List.of("Toy Story 3", "The Matrix Reloaded"), vectorSearch("plot_vectors", "plot_embedding", 4)
+        assertTitles(List.of("Toy Story 3", "The Matrix Reloaded"), () -> vectorSearch("plot_vectors", "plot_embedding", 4)
                 .queryVector(0.9, 0.1, 0.0)
                 .numCandidates(10)
                 .filter(gte("year", 2000)));
     }
 
     /**
-     * Waits for the expected titles, in order: mongot indexes asynchronously, so early results can be partial.
+     * Waits for the expected titles, in order: mongot indexes asynchronously, so early results can be partial. Stages are
+     * single-use, so each attempt builds its own.
      */
-    private void assertTitles(List<String> expected, VectorSearch stage) {
-        List<String> titles = awaitResults(() -> getDs().aggregate(Film.class).pipeline(stage).toList()
+    private void assertTitles(List<String> expected, Supplier<VectorSearch> stage) {
+        List<String> titles = awaitResults(() -> getDs().aggregate(Film.class).pipeline(stage.get()).toList()
                 .stream()
                 .map(Film::getTitle)
                 .collect(toList()), expected::equals);
