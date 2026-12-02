@@ -43,6 +43,20 @@ public final class TypeExpressions {
     }
 
     /**
+     * Returns the subtype of a value as an integer. Only binary data has a subtype; any other value is an error, and a null
+     * or missing value yields null.
+     *
+     * @param input the value to check
+     * @return the new expression
+     * @aggregation.expression $subtype
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression subtype(Object input) {
+        return new Expression("$subtype", wrap(input));
+    }
+
+    /**
      * Converts a value to an array. A string must hold a JSON array, and binary data must be a vector (subtype 9), which
      * converts to an array of booleans, integers or doubles. A null or missing value yields null; any other value is an
      * error. This is the shorthand for {@code $convert} with {@code to: "array"}.
