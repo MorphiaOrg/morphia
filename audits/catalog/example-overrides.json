@@ -332,6 +332,13 @@
       }
     },
     {
+      "page": "aggregation/expressions/similarityDotProduct",
+      "title": "main",
+      "blocksSha256": "9456d6e9bb91c99967037e4777df72d9bb664599d13f7a4909b0be64470cbf74",
+      "reason": "$similarityDotProduct is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
       "page": "aggregation/expressions/toArray",
       "title": "Convert String to Array",
       "blocksSha256": "4d50fd80b32065aa90c1695b09f95cda1dc18a59971c527d5c6852dea07b3382",

@@ -291,6 +291,24 @@ public final class MathExpressions {
     }
 
     /**
+     * Returns the dot product of two vectors, a double. Call {@link SimilarityExpression#score(boolean) score(true)} to
+     * get {@code (1 + dotProduct) / 2} instead, which is a score between 0 and 1 when both vectors have unit length.
+     * <p>
+     * Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+     * like {@code "$embedding"}. Both vectors must have the same length.
+     *
+     * @param vector1 the first vector
+     * @param vector2 the second vector
+     * @return the new expression
+     * @aggregation.expression $similarityDotProduct
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static SimilarityExpression similarityDotProduct(Object vector1, Object vector2) {
+        return new SimilarityExpression("$similarityDotProduct", wrap(vector1), wrap(vector2));
+    }
+
+    /**
      * Calculates the square root.
      *
      * @param value the value
