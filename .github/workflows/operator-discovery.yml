@@ -1,16 +1,23 @@
 name: Operator Example Discovery
 
 # Extracts the documented operator examples at the head of mongodb/docs and runs core's operator
-# tests against the result, uploading every report. It never commits. The Publish job then files its
-# findings as issues in this repository: each documented operator with no Morphia factory, each
-# example that appeared upstream, and failing tests. An example with no scenario fails
-# the Discover job, and is listed in its summary rather than filed.
+# tests against the result, uploading every report. The Bump job then opens or updates the docs bump
+# PR (audits/docs-bump): one commit moving the docs pin to that head, with the inventory and scenarios
+# extracted there (audits/bin/bump-pr.sh). Once someone pushes to that branch it's left alone.
+# The Publish job files the rest of the findings as issues in this repository: each documented
+# operator with no Morphia factory and failing tests, plus new examples and extraction failures when
+# the bump PR didn't carry them. An example with no scenario fails the Discover job, and is listed
+# in its summary rather than filed.
 # An issue's marker keeps reruns from filing it twice; a closed issue is not reopened.
 on:
   workflow_dispatch:
     inputs:
       publish:
         description: File the findings as issues (otherwise only report what would be filed)
+        type: boolean
+        default: true
+      bump:
+        description: Open or update the docs bump PR
         type: boolean
         default: true
   schedule:
@@ -70,10 +77,51 @@ jobs:
             ${{ runner.temp }}/discovery/*.diff
             ${{ runner.temp }}/discovery/*.txt
             ${{ runner.temp }}/discovery/*.log
+            ${{ runner.temp }}/discovery/*.patch
+          retention-days: 90
+
+  # Holds the write token, so it runs no build and nothing from the patch: bump-pr.sh only moves
+  # files and calls GitHub.
+  Bump:
+    needs: Discover
+    # Discovery fails on missing scenarios in the normal case; the bundle is what matters.
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.bump) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          # checkout rejects an empty token; without the secret the script stops before any push.
+          token: ${{ secrets.GH_PUSH_TOKEN || github.token }}
+
+      - name: Download reports
+        uses: actions/download-artifact@v8
+        with:
+          name: operator-discovery
+          path: ${{ runner.temp }}/discovery
+
+      - name: Open or update the docs bump PR
+        env:
+          GH_TOKEN: ${{ secrets.GH_PUSH_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: audits/bin/bump-pr.sh "$RUNNER_TEMP/discovery" "$RUNNER_TEMP/bump/published.txt"
+
+      # Even when the job fails, Publish must learn whether the PR carried this run's findings.
+      - name: Upload the bump outcome
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: docs-bump
+          path: ${{ runner.temp }}/bump/published.txt
+          if-no-files-found: ignore
           retention-days: 90
 
   Publish:
-    needs: Discover
+    needs: [Discover, Bump]
     # Discovery's reports are uploaded even when it fails (failing tests, examples with no scenario),
     # and the findings are still filed.
     if: ${{ !cancelled() }}
@@ -99,6 +147,14 @@ jobs:
         with:
           name: operator-discovery
           path: ${{ runner.temp }}/discovery
+
+      # Missing when Bump was skipped or failed early: then nothing was carried, and all is filed.
+      - name: Download the bump outcome
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: docs-bump
+          path: ${{ runner.temp }}/bump
 
       # The journal names each finding's issue, which is read by number. The issue listing can lag
       # a recent write by minutes, so without it a rerun soon after a run could file a finding twice.
@@ -126,6 +182,10 @@ jobs:
         run: |
           set -o pipefail
           flag=$([ "$PUBLISH" = "true" ] && echo --publish || true)
+          # What the bump PR carries is listed there, not filed.
+          if grep -qx 'published=true' "$RUNNER_TEMP/bump/published.txt" 2>/dev/null; then
+            flag="$flag --skip-carried"
+          fi
           ./mvnw -B -ntp -q -Daudits -pl audits compile exec:java \
             -Daudits.mainClass=dev.morphia.audits.publish.PublishMainKt \
             -Dexec.args="publish $RUNNER_TEMP/discovery/findings.json $PWD/audits/catalog/publication-policy.json $RUNNER_TEMP/journal.json $PWD/pom.xml ${{ github.repository }} $flag" \
