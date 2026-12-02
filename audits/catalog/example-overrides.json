@@ -209,6 +209,13 @@
       }
     },
     {
+      "page": "aggregation/expressions/map",
+      "title": "Use $$IDX to Access the Index",
+      "blocksSha256": "013be96e9452e9b08a02401685e92eb5d94793140e7e94e192c9f904ee94839f",
+      "reason": "$$IDX is new in MongoDB 8.3 (the page's versionadded note on the as field), which the example's code doesn't say; an older server rejects it as an undefined variable. Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
       "page": "aggregation/expressions/meta",
       "title": "$meta: \"indexKey\"",
       "blocksSha256": "a98eaea31a4e9131c4d3b9cbbd14642248239fab710529da4a07c033239c8bd9",
@@ -620,6 +627,36 @@
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "$listSampledQueries returns queries sampled for shard key analysis, which needs configureQueryAnalyzer on a replica set or sharded cluster; nothing seeds it. Out of scope for the audit's scenarios; core's TestListSampledQueries covers the operator by hand.",
       "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listSearchIndexes",
+      "title": "Return All Search Indexes",
+      "blocksSha256": "6166993ac71709af285fad2f13f76040fb90c8e9298effb63ee87dfdae924040",
+      "reason": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+      "skipped": {
+        "behavior": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+        "published": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled)."
+      }
+    },
+    {
+      "page": "aggregation/stages/listSearchIndexes",
+      "title": "Return a Single Search Index by Name",
+      "blocksSha256": "bb9294fc5124404403555183210d3ebed07bd726e60b5eb8a977b1c2e43fe1f9",
+      "reason": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+      "skipped": {
+        "behavior": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+        "published": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled)."
+      }
+    },
+    {
+      "page": "aggregation/stages/listSearchIndexes",
+      "title": "Return a Single Search Index by id",
+      "blocksSha256": "b39fef5d7e40fb1f42084b80a3ba78a2efea33794b7b2c49a7f67f8fd409b244",
+      "reason": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+      "skipped": {
+        "behavior": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+        "published": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled)."
+      }
     },
     {
       "page": "aggregation/stages/listSessions",

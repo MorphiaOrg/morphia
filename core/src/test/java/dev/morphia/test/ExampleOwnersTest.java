@@ -14,10 +14,13 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import org.bson.BsonDocument;
+import org.bson.BsonNull;
+import org.bson.BsonValue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Every operator example test owns a fixture, and every scenario has its test:
@@ -99,6 +102,39 @@ public class ExampleOwnersTest {
             }
         }
         assertEquals(Set.of(), problems);
+    }
+
+    /**
+     * A sample-dataset scenario whose behavior skip names its dataset gives the dataset's own reason, which the runner
+     * recognizes to still run Morphia's command against the empty collection. A reworded reason would quietly stop
+     * those runs.
+     */
+    @Test
+    public void everyDatasetSkipIsRecognized() throws IOException {
+        Set<String> problems = new TreeSet<>();
+        int recognized = 0;
+        for (String family : FAMILIES) {
+            Path root = existing(RESOURCES.resolve("dev/morphia/test").resolve(family));
+            try (Stream<Path> files = Files.walk(root)) {
+                for (Path file : files.filter(it -> it.getFileName().toString().equals("scenario.json")).toList()) {
+                    BsonDocument scenario = BsonDocument.parse(Files.readString(file));
+                    if (scenario.get("dataset", BsonNull.VALUE).isNull()) {
+                        continue;
+                    }
+                    if (OperatorCaseRunner.skipsOnlyForItsDataset(scenario)) {
+                        recognized++;
+                        continue;
+                    }
+                    String dataset = scenario.getString("dataset").getValue();
+                    BsonValue behavior = scenario.getDocument("skipped", new BsonDocument()).get("behavior");
+                    if (behavior != null && behavior.isString() && behavior.asString().getValue().contains(dataset)) {
+                        problems.add(root.relativize(file) + ": " + behavior.asString().getValue());
+                    }
+                }
+            }
+        }
+        assertEquals(Set.of(), problems);
+        assertTrue(recognized > 0, "no scenario skips only for its dataset");
     }
 
     private static List<String> owner(String family, Path relative) throws IOException {

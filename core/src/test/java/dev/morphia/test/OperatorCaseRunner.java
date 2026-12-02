@@ -12,6 +12,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import com.mongodb.MongoServerException;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.lang.Nullable;
@@ -373,6 +374,18 @@ public class OperatorCaseRunner {
             }
             // The action is not run (a sample dataset, or results the server can't reproduce); the scenario names why.
             if (skipped.containsKey("behavior")) {
+                if (runnable && skipsOnlyForItsDataset(scenario)) {
+                    // Without its sample dataset the results prove nothing, but Morphia's command still runs, against the
+                    // empty collection: the server parses and checks all of it, and the command goes out the way an
+                    // application's would, where the serialization check reads Morphia's pipeline before it's sent.
+                    // A reviewed behavior skip names something the run would need besides the data, so it runs nothing.
+                    try {
+                        execution.morphia().get();
+                    } catch (MongoServerException e) {
+                        // Only what the server answers; a client-side failure, such as a lost connection, reports as itself.
+                        fail(operatorCase.resource() + ": the server rejects Morphia's command: " + e.getMessage(), e);
+                    }
+                }
                 return;
             }
 
@@ -705,6 +718,21 @@ public class OperatorCaseRunner {
         if (expected.containsKey("none") && !expected.isString("none")) {
             unsupported.add("expected none " + expected.get("none"));
         }
+    }
+
+    /**
+     * Whether the scenario skips its behavior check only because it queries a sample dataset the tests don't load: its
+     * behavior skip is the dataset's own reason, as the audits' extraction writes it, not a reviewed one.
+     */
+    static boolean skipsOnlyForItsDataset(BsonDocument scenario) {
+        BsonValue dataset = scenario.get("dataset");
+        if (dataset == null || dataset.isNull()) {
+            return false;
+        }
+        BsonValue behavior = scenario.getDocument("skipped", new BsonDocument()).get("behavior");
+        String reason = "the example queries the " + dataset.asString().getValue()
+                + " sample dataset, which the tests do not load";
+        return behavior != null && behavior.isString() && behavior.asString().getValue().equals(reason);
     }
 
     /**

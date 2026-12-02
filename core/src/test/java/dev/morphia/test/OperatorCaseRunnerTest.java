@@ -15,6 +15,7 @@ import org.opentest4j.TestAbortedException;
 
 import static dev.morphia.aggregation.expressions.ArrayExpressions.size;
 import static dev.morphia.aggregation.expressions.ComparisonExpressions.gt;
+import static dev.morphia.aggregation.expressions.MathExpressions.add;
 import static dev.morphia.aggregation.expressions.MathExpressions.round;
 import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.query.filters.Filters.expr;
@@ -35,6 +36,13 @@ public class OperatorCaseRunnerTest extends TestBase {
     private static final OperatorCase NEWER_SERVER = OperatorCase.of("/dev/morphia/test/runner/newerServerOnly/scenario.json");
 
     private static final OperatorCase SORTED = OperatorCase.of("/dev/morphia/test/runner/sortedLimitedFind/scenario.json");
+
+    /** A sample-dataset case whose command the server refuses even with no data: it names an undefined variable. */
+    private static final OperatorCase DATASET_UNDEFINED = OperatorCase
+            .of("/dev/morphia/test/runner/datasetUndefinedVariable/scenario.json");
+
+    /** The same case, with a reviewed behavior skip in place of the dataset's own. */
+    private static final OperatorCase DATASET_REVIEWED = OperatorCase.of("/dev/morphia/test/runner/datasetReviewedSkip/scenario.json");
 
     private final OperatorCaseRunner runner = new OperatorCaseRunner(this);
 
@@ -62,6 +70,19 @@ public class OperatorCaseRunnerTest extends TestBase {
         List<String> collections = getDatabase().listCollectionNames().into(new ArrayList<>());
         assertFalse(collections.contains("samples"), "the case was seeded: " + collections);
         assertFalse(collections.contains("preludeTarget"), "the prelude ran: " + collections);
+    }
+
+    @Test
+    public void aSampleDatasetCaseStillRunsMorphiasCommand() {
+        AssertionFailedError failure = assertThrows(AssertionFailedError.class,
+                () -> runner.aggregate(DATASET_UNDEFINED,
+                        (aggregation) -> aggregation.pipeline(project().include("rank", add("$$NOPE", 1)))));
+        assertTrue(failure.getMessage().contains("the server rejects Morphia's command"), failure.getMessage());
+    }
+
+    @Test
+    public void aReviewedBehaviorSkipRunsNothing() {
+        runner.aggregate(DATASET_REVIEWED, (aggregation) -> aggregation.pipeline(project().include("rank", add("$$NOPE", 1))));
     }
 
     @Test
