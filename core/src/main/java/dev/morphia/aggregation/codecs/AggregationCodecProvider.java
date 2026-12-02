@@ -23,6 +23,7 @@ import dev.morphia.aggregation.codecs.stages.GroupCodec;
 import dev.morphia.aggregation.codecs.stages.IndexStatsCodec;
 import dev.morphia.aggregation.codecs.stages.LimitCodec;
 import dev.morphia.aggregation.codecs.stages.ListLocalSessionsCodec;
+import dev.morphia.aggregation.codecs.stages.ListSampledQueriesCodec;
 import dev.morphia.aggregation.codecs.stages.ListSessionsCodec;
 import dev.morphia.aggregation.codecs.stages.LookupCodec;
 import dev.morphia.aggregation.codecs.stages.MatchCodec;
@@ -30,10 +31,14 @@ import dev.morphia.aggregation.codecs.stages.MergeCodec;
 import dev.morphia.aggregation.codecs.stages.OutCodec;
 import dev.morphia.aggregation.codecs.stages.PlanCacheStatsCodec;
 import dev.morphia.aggregation.codecs.stages.ProjectionCodec;
+import dev.morphia.aggregation.codecs.stages.QueryStatsCodec;
+import dev.morphia.aggregation.codecs.stages.RankFusionCodec;
 import dev.morphia.aggregation.codecs.stages.RedactCodec;
 import dev.morphia.aggregation.codecs.stages.ReplaceRootCodec;
 import dev.morphia.aggregation.codecs.stages.ReplaceWithCodec;
 import dev.morphia.aggregation.codecs.stages.SampleCodec;
+import dev.morphia.aggregation.codecs.stages.ScoreCodec;
+import dev.morphia.aggregation.codecs.stages.ScoreFusionCodec;
 import dev.morphia.aggregation.codecs.stages.SetStageCodec;
 import dev.morphia.aggregation.codecs.stages.SetWindowFieldsCodec;
 import dev.morphia.aggregation.codecs.stages.SkipCodec;
@@ -91,15 +96,20 @@ public class AggregationCodecProvider implements CodecProvider {
                     new PlanCacheStatsCodec(datastore),
                     new LimitCodec(datastore),
                     new ListLocalSessionsCodec(datastore),
+                    new ListSampledQueriesCodec(datastore),
                     new ListSessionsCodec(datastore),
                     new LookupCodec(datastore),
                     new MatchCodec(datastore),
                     new OutCodec(datastore),
                     new ProjectionCodec(datastore),
+                    new QueryStatsCodec(datastore),
+                    new RankFusionCodec(datastore),
                     new RedactCodec(datastore),
                     new ReplaceRootCodec(datastore),
                     new ReplaceWithCodec(datastore),
                     new SampleCodec(datastore),
+                    new ScoreCodec(datastore),
+                    new ScoreFusionCodec(datastore),
                     new SetStageCodec(datastore),
                     new SetWindowFieldsCodec(datastore),
                     new SkipCodec(datastore),
