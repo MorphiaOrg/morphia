@@ -52,6 +52,7 @@ public class ExampleOwnersTest {
             Map.entry("TestChangeStream#testChangeStreamOptions", "checks the $changeStream options' encoding"),
             Map.entry("TestCreateObjectId#testCreateIdentifiersForAView",
                     "builds the page's views and runs $createObjectId, which the scenario can't (it keeps only the final $graphLookup)"),
+            Map.entry("TestListSearchIndexes#testConflictingOptions", "checks Morphia rejects setting both id and name"),
             Map.entry("TestLookup#testLookup", "aggregates a mapped entity, not a documented example"),
             Map.entry("TestMerge#keepExisting", "checks the server accepts whenMatched: keepExisting as Morphia writes it"),
             Map.entry("TestPercentile#testUsePercentileInASetWindowFieldStagePlaceholder",

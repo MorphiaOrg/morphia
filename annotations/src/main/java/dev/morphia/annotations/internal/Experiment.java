@@ -14,6 +14,12 @@ public enum Experiment {
     ARRAY_LITERALS,
 
     /**
+     * Aggregation stages that need MongoDB Search, on Atlas or on self-managed search nodes, such as {@code $vectorSearch} and
+     * {@code $listSearchIndexes}.
+     */
+    ATLAS_SEARCH,
+
+    /**
      * Writing several inserts, updates, replacements and deletes, possibly across collections, in a single bulk write.
      */
     BULK_WRITE,
