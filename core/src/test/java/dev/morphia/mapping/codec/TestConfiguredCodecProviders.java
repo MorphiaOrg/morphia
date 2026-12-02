@@ -23,12 +23,15 @@ import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * The providers listed in {@link MorphiaConfig#codecProviders()} are loaded in order and consulted ahead of Morphia's own.
  */
+// rejectsTheOldKeyAsASystemProperty sets the renamed key JVM-wide, which fails every MorphiaConfig load in test classes run concurrently
+@Isolated
 public class TestConfiguredCodecProviders {
     @Test
     void loadsTheProvidersFromTheConfigFile() {
