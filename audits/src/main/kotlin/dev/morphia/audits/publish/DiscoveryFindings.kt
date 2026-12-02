@@ -38,6 +38,15 @@ object DiscoveryFindings {
             "its source changed" to "refresh",
         )
 
+    /**
+     * Whether a weekly docs bump PR carries [finding] instead of an issue: upstream drift fixed by
+     * editing that PR, namely a new example and extraction's own failures. Missing API and failing
+     * operator tests are Morphia work, and stay issues.
+     */
+    fun carriedByBump(finding: Finding): Boolean =
+        finding.type == FindingType.NEW_EXAMPLE ||
+            finding.key.startsWith("${FindingType.FAILING_AUDIT}:extraction:")
+
     /** Each family's directory under the manual's `reference/operator/`. */
     private val manualDirectories =
         mapOf(
