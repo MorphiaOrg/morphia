@@ -56,7 +56,8 @@ where it lives, so it works from any directory; relative arguments are relative 
 | `bin/checkout-docs.sh [--update] <docs-dir> [<revision>]` | A shallow, blobless, sparse checkout of the source bundle's roots at the revision (the pin by default). `--update` moves an existing checkout to the revision instead of cloning again. |
 | `bin/extract.sh <docs-checkout> <out-dir>` | Bundles and parses the checkout's operator pages, then runs extraction with `--refresh` in this repository: the inventory, new scenarios, and refreshed scenarios whose example changed. |
 | `bin/fingerprint.sh [--docs <docs-checkout>] [--value <text>]… [<pathspec>…]` | One hash over the docs checkout's commit, the values, and the content of every file the git pathspecs match: what `extract` and `report` compare to skip a run. |
-| `bin/discover.sh <docs-checkout> <out-dir> [--test]` | `bin/extract.sh` in a throwaway worktree, then the findings the weekly Publish job files. |
+| `bin/discover.sh <docs-checkout> <out-dir> [--test]` | `bin/extract.sh` in a throwaway worktree, then the findings the weekly Publish job files, and the docs bump bundle: `bump.patch`, `bump-body.md` and `bump.json` (written last). |
+| `bin/bump-pr.sh <discovery-dir> <out-file>` | Opens or updates the docs bump PR from that bundle; see Weekly discovery. Env: `GH_TOKEN`, `GITHUB_REPOSITORY`, `DEFAULT_BRANCH`. |
 
 ## The audit
 
@@ -82,25 +83,42 @@ failing.
   tagged: its test can be written now. An entry that names an operator and an option stays until a
   test proves the option, since a tag says nothing about options.
 
-A docs bump: pin the new commit in `config/manual-baseline-sources.json`, run `make extract` (it
-moves the existing checkout to the new pin), then review the scenario, inventory and baseline
-diffs. After a change to the reader, `make extract` is also what makes the change show up in the
+A docs bump normally arrives as the weekly docs bump PR (see Weekly discovery). By hand: pin the
+new commit in `config/manual-baseline-sources.json`, run `make extract` (it moves the existing
+checkout to the new pin), then review the scenario, inventory and baseline diffs.
+`ScenarioCoverageTest.theInventoryIsAtThePin` fails while the pin and the inventory's commit
+differ. After a change to the reader, `make extract` is also what makes the change show up in the
 inventory and the missing-scenario report.
 
 ## Weekly discovery
 
 `.github/workflows/operator-discovery.yml` runs `audits/bin/discover.sh` every Monday against the
 head of mongodb/docs. In a throwaway worktree, it bundles and parses the pages, runs extraction, and
-runs core's operator tests against the result. The Publish job then files the
-findings as issues, each keyed so that a rerun updates its issue instead of filing it again. An
-in-scope example with no scenario or exclusion fails the run instead: it is listed in the run's
-summary and `missing-scenarios.txt`, and is not filed.
+runs core's operator tests against the result. The Bump job then opens or updates the **docs bump
+PR**, and the Publish job files the findings as issues, each keyed so that a rerun updates its
+issue instead of filing it again. An in-scope example with no scenario or exclusion fails the run
+instead: it is listed in the run's summary and `missing-scenarios.txt`, and is not filed.
+
+The docs bump PR (`audits/bin/bump-pr.sh`, branch `audits/docs-bump`) is one commit moving the pin
+to the docs head discovery ran against, with the inventory and scenarios extracted there. Its
+description lists what needs attention at the new head: extraction failures (such as an override
+whose example changed upstream), missing-scenario entries that are new or changed, and new
+examples. Fix those in the PR: refresh an override's `blocksSha256`, exclude an example, or write
+a scenario's test. Each Monday the bot regenerates the branch from the default branch, until
+someone pushes to it (or amends its commit): then it leaves the branch alone and comments once per
+docs head instead. Merge the PR, or close it and delete the branch, and the next run opens a fresh
+one. The bump waits a week when the default branch moved while discovery ran, and the job pushes
+with `GH_PUSH_TOKEN` (without it, nothing is published). The bot treats the patch as data: it may
+only touch the pin, the inventory and `scenario.json` files.
+
+When the bump PR carried a run's findings, `NEW_EXAMPLE` findings and extraction failures aren't
+filed as issues (`publish --skip-carried`); otherwise they are.
 
 | Finding | Filed for |
 |---|---|
 | `MISSING_API` | A documented operator with no tagged Morphia factory, linking its manual page and listing the scenarios it blocks. |
 | `NEW_EXAMPLE` | An example the docs gained since the committed inventory, with no scenario, linking its manual page. |
-| `FAILING_AUDIT` | Operator tests failing against the current docs' scenarios. |
+| `FAILING_AUDIT` | Operator tests failing against the current docs' scenarios, and extraction's own failures (stale or unapplied overrides, failed refreshes). |
 
 Run it locally with `make discover` (or `make discover-test`), then, from the repository root,
 see what the Publish job would file:
