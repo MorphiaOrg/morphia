@@ -1,0 +1,112 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/sampleRate/countARandomSample",
+  "title": "Count a Random Sample",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/sampleRate.txt",
+    "blob": "1552ca05a657fdbc54b08376a599a87a75d792c8"
+  },
+  "dataset": null,
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "collection",
+    "pipeline": [
+      {
+        "$match": {
+          "$sampleRate": {
+            "$numberDouble": "0.33"
+          }
+        }
+      },
+      {
+        "$count": "numMatches"
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "numMatches",
+            "value": {
+              "whole": {
+                "$numberInt": "38"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "numMatches",
+            "value": {
+              "whole": {
+                "$numberInt": "36"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "numMatches",
+            "value": {
+              "whole": {
+                "$numberInt": "29"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "numMatches",
+            "value": {
+              "whole": {
+                "$numberInt": "29"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "numMatches",
+            "value": {
+              "whole": {
+                "$numberInt": "28"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null,
+    "acceptOnly": true
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "$sampleRate picks documents at random, so two runs can't be compared",
+    "published": "$sampleRate picks documents at random, so the page's counts can't be reproduced"
+  }
+}

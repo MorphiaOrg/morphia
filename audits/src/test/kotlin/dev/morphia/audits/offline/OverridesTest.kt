@@ -8,6 +8,8 @@ import dev.morphia.audits.extraction.Overrides
 import dev.morphia.audits.extraction.ScenarioPatch
 import dev.morphia.audits.extraction.ScenarioWriter
 import dev.morphia.audits.extraction.SourceBlock
+import dev.morphia.audits.extraction.SourceEdit
+import dev.morphia.audits.extraction.SourcePatch
 import dev.morphia.audits.extraction.UnreadablePage
 import dev.morphia.audits.extraction.UnsupportedOperator
 import org.bson.BsonDocument
@@ -82,6 +84,85 @@ class OverridesTest {
                 )
             }
         assertTrue(failure.message!!.contains("names no value"), failure.message)
+    }
+
+    private fun sourcePatch(
+        edits: List<SourceEdit> = listOf(SourceEdit("\" }\n", "\" },\n")),
+        ignore: Boolean = false,
+        page: String = "aggregation/expressions/indexOfCP",
+    ) = SourcePatch(page, "d".repeat(64), "the page's documents lack commas", edits, ignore)
+
+    @Test
+    fun aSourcePatchMakesEveryEditOrLeavesTheBlockOut() {
+        assertEquals(
+            "[\n{ a: \"x\" },\n{ a: \"y\" },\n{ a: 1 }\n]",
+            sourcePatch().apply("[\n{ a: \"x\" }\n{ a: \"y\" }\n{ a: 1 }\n]"),
+        )
+        assertEquals(null, sourcePatch(edits = emptyList(), ignore = true).apply("anything"))
+        val failure = assertThrows<IllegalArgumentException> { sourcePatch().apply("[ { a: 1 } ]") }
+        assertTrue(failure.message!!.contains("finds no"), failure.message)
+    }
+
+    @Test
+    fun aSourcePatchEditsOrIgnoresWithAReason() {
+        val label = "aggregation/expressions/indexOfCP block ${"d".repeat(64)}"
+        assertEquals(
+            listOf(
+                "$label: a source patch either edits the block or ignores it",
+                "$label: a source patch either edits the block or ignores it",
+                "$label: a source edit finds nothing, or changes nothing",
+            ),
+            listOf(
+                    sourcePatch(edits = emptyList()),
+                    sourcePatch(ignore = true),
+                    sourcePatch(edits = listOf(SourceEdit("a", "a"))),
+                )
+                .flatMap { Overrides.problems(ExampleOverrides(sourcePatches = listOf(it))) },
+        )
+        assertEquals(
+            listOf("$label has more than one source patch"),
+            Overrides.problems(
+                ExampleOverrides(sourcePatches = listOf(sourcePatch(), sourcePatch()))
+            ),
+        )
+        assertEquals(
+            listOf(
+                "query/updates/x block ${"d".repeat(64)}: query/updates/x is unsupported, so it needs no source patch"
+            ),
+            Overrides.problems(
+                ExampleOverrides(
+                    unsupportedOperators = listOf(UnsupportedOperator("query/updates/x", "r")),
+                    sourcePatches = listOf(sourcePatch(page = "query/updates/x")),
+                )
+            ),
+        )
+    }
+
+    @Test
+    fun anAcceptOnlyOverrideSkipsTheChecksThatCompareResults() {
+        fun problems(skipped: Map<String, String>) =
+            Overrides.problems(
+                ExampleOverrides(
+                    overrides =
+                        listOf(
+                            ExampleOverride(
+                                "aggregation/expressions/sampleRate",
+                                "main",
+                                "0".repeat(64),
+                                "random",
+                                skipped = skipped,
+                                acceptOnly = true,
+                            )
+                        )
+                )
+            )
+        assertEquals(
+            listOf(
+                "aggregation/expressions/sampleRate \"main\" only checks that the server accepts its command, so it must skip behavior and published"
+            ),
+            problems(mapOf("published" to "random")),
+        )
+        assertEquals(emptyList<String>(), problems(mapOf("behavior" to "r", "published" to "r")))
     }
 
     @Test

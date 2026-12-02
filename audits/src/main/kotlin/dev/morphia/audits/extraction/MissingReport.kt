@@ -138,25 +138,30 @@ object MissingReport {
                 MissingCategory(
                     MissingFix.READER,
                     "A setup block in the section loads data the grammar can't read, so the " +
-                        "actions after it would run without that data.",
+                        "actions after it would run without that data. The entry shows the block " +
+                        "first, and its detail is what the grammar rejected in it.",
                     listOf(
                         "$SRC/scenarios/SectionPrograms.kt (`Kind.Skip(\"UNSUPPORTED_SETUP\")`)",
                         "$SRC/shell/ShellPrograms.kt",
                     ),
-                    "Find the setup block that doesn't normalize, and fix whatever the grammar " +
-                        "rejects in it.",
+                    "Fix whatever the grammar rejects in the block. When the page's code is " +
+                        "wrong but its intent plain, correct it with a source patch in " +
+                        "${Overrides.PATH} instead: the block's SHA-256, a reason, and its edits.",
                 ),
             "UNSUPPORTED_SHARED_SETUP" to
                 MissingCategory(
                     MissingFix.READER,
                     "The setup the page shares between sections loads data the grammar can't " +
-                        "read, so every section that depends on it is skipped.",
+                        "read, so every section that depends on it is skipped. Where the reader " +
+                        "found the block, the entry shows it first, and its detail is what the " +
+                        "grammar rejected in it.",
                     listOf(
                         "$SRC/scenarios/SectionPrograms.kt",
                         "$SRC/scenarios/ScenarioExtraction.kt",
                     ),
-                    "Find the shared setup block that doesn't normalize, and fix whatever the " +
-                        "grammar rejects in it.",
+                    "Fix whatever the grammar rejects in the shared setup block. When the page's " +
+                        "code is wrong but its intent plain, correct it with a source patch in " +
+                        "${Overrides.PATH} instead.",
                 ),
             "UNSUPPORTED_AST" to
                 MissingCategory(
@@ -221,6 +226,16 @@ object MissingReport {
                     "Remove the code from the page's `unreadablePages` entry, or the whole entry " +
                         "when none is left, then rerun the report and review the page's examples.",
                 ),
+            SOURCE_PATCH_UNUSED to
+                MissingCategory(
+                    MissingFix.REVIEW,
+                    "A source patch in `sourcePatches` names a block that isn't on its page, " +
+                        "usually because the page's code changed upstream, so the page is read " +
+                        "as written. The detail is the block's SHA-256.",
+                    listOf(Overrides.PATH),
+                    "Rerun the report without the patch: if the page now reads, remove it; " +
+                        "otherwise point it at the block's new SHA-256 and check its edits.",
+                ),
             "SCENARIO_FILE_MISSING" to
                 MissingCategory(
                     MissingFix.REVIEW,
@@ -230,6 +245,13 @@ object MissingReport {
                     "Restore the scenario, or rerun extraction to write it again.",
                 ),
         )
+
+    /** The page problem of a source patch that applies to no block. */
+    const val SOURCE_PATCH_UNUSED = "SOURCE_PATCH_UNUSED"
+
+    /** Page-level categories a review resolves, which keep their own guidance. */
+    private val REVIEWED_PAGE_CATEGORIES =
+        setOf(Coverage.STALE_UNREADABLE_PAGE, SOURCE_PATCH_UNUSED)
 
     /** The guidance for a page the reader couldn't read, whatever the code. */
     val PAGE =
@@ -275,7 +297,7 @@ object MissingReport {
             .map { (group, entries) ->
                 val (scope, category) = group
                 val guidance =
-                    if (category == Coverage.STALE_UNREADABLE_PAGE) CATEGORIES[category]
+                    if (category in REVIEWED_PAGE_CATEGORIES) CATEGORIES[category]
                     else if (scope == "PAGE") PAGE else CATEGORIES[category]
                 MissingReportGroup(
                     category,

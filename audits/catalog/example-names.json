@@ -800,6 +800,20 @@
       "reason": "the section shows several examples under one title"
     },
     {
+      "page": "query/filters/type",
+      "title": "Querying by MinKey and MaxKey",
+      "actionSha256": "ad2fbd24776a00fe6316b69abb84debc80b4e11c2eebe409d66394ca78c3b9fa",
+      "name": "Match Grades of MinKey",
+      "reason": "the section shows several examples under one title"
+    },
+    {
+      "page": "query/filters/type",
+      "title": "Querying by MinKey and MaxKey",
+      "actionSha256": "dc2adb0f41361b9315cb7d4d20e54a093742970c6773f5153720ed75350b1e26",
+      "name": "Match Grades of MaxKey",
+      "reason": "the section shows several examples under one title"
+    },
+    {
       "page": "query/updates/max",
       "title": "Use $max to Compare Numbers",
       "actionSha256": "0c7b37132b9dac64b84d81d732302588ebf944d37a22203646403acfd04e2a2d",

@@ -51,6 +51,15 @@
     },
     {
       "page": "aggregation/expressions/dateDiff",
+      "title": "Result Precision",
+      "blocksSha256": "0112dbc2fbac94949ddb7f9282ce655fd47695fba2cf398e6ebd16acd6cc2676",
+      "reason": "Morphia's project() writes _id first; the page writes it last, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/dateDiff",
       "title": "Year Boundary Crossing",
       "blocksSha256": "1aa8b1396d7623cf1751e18b7a5d01d6423cea39fe82077b215e00a6f8901e05",
       "reason": "$dateDiff returns a long, which mongosh prints as Long('1'); the page prints 1, which only an Int32 or a Double prints as. Serialization and behavior pass.",
@@ -191,6 +200,15 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/indexOfCP",
+      "title": "main",
+      "blocksSha256": "6922a102fbeaa417ac7c7ff1f04cd2a7d50d3bba27dd5060b9e4d2d2f048134f",
+      "reason": "The page prints each code point index as a string (cpLocation: \"0\"); $indexOfCP returns an int, which the server returns and Morphia matches. Serialization and behavior pass; the page is wrong.",
+      "skipped": {
+        "published": "a page error: the page prints each index as a string, where $indexOfCP returns an int; serialization and behavior pass"
+      }
+    },
+    {
       "page": "aggregation/expressions/isNumber",
       "title": "Conditionally Modify Fields using $isNumber",
       "blocksSha256": "5ac8f474e075d5d76525209ac369c88cba0be027c24c78db6052a874c196901c",
@@ -300,6 +318,17 @@
       "blocksSha256": "eea261045fb0d9201af68851dc4ed6149114823d2b48d880963ca7ed8f7af75c",
       "reason": "The page prints the third product's match as \"Many spaces before line\", with one space; its description, and the match the server returns, has five. Serialization and behavior pass; the page is wrong.",
       "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/sampleRate",
+      "title": "main",
+      "blocksSha256": "eb192647973dbc486427121bbdc7ccdd876f78289a12d0aca6e70107a85e64ea",
+      "reason": "$sampleRate picks each document at random, so the page's counts can't be reproduced, and its source patch leaves out the loop that loads the data. The scenario checks Morphia's serialization against the page's pipeline, and that the server accepts Morphia's pipeline.",
+      "skipped": {
+        "behavior": "$sampleRate picks documents at random, so two runs can't be compared",
+        "published": "$sampleRate picks documents at random, so the page's counts can't be reproduced"
+      },
+      "acceptOnly": true
     },
     {
       "page": "aggregation/expressions/setIntersection",
@@ -978,6 +1007,73 @@
         "UNRESOLVED_LANGUAGE"
       ],
       "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP, UNRESOLVED_LANGUAGE), so it has no scenarios; core's TestScoreFusion covers the operator by hand. Remove this entry once the reader can read the page."
+    }
+  ],
+  "sourcePatches": [
+    {
+      "page": "aggregation/expressions/dateDiff",
+      "blockSha256": "de64160235d00b985fc9d1b1bc69894972d1a8ef9d33178d54b0ec71502edf92",
+      "reason": "The page ends a subscription on 2011-06-31, a date that doesn't exist, which the grammar can't turn into an instant. mongosh rolls it over to 2011-07-01, the end date the page's results table shows, so the patch writes that.",
+      "edits": [
+        {
+          "find": "ISODate(\"2011-06-31\")",
+          "replace": "ISODate(\"2011-07-01\")"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/indexOfCP",
+      "blockSha256": "b28db7a25933188f54eca38f35c83bcb0fd9c80c2f917a1ab5c432a6401e3a53",
+      "reason": "The page's insertMany leaves out the commas between its documents, so the array isn't valid JavaScript; the patch adds them.",
+      "edits": [
+        {
+          "find": "\" }\n   {",
+          "replace": "\" },\n   {"
+        },
+        {
+          "find": "null }\n   {",
+          "replace": "null },\n   {"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/mod",
+      "blockSha256": "23e844956f9add1e293ced4bc196a572ca0fc7c4a8f5e917a7a5468abb9110fc",
+      "reason": "The page passes an array of documents to insertOne, which takes one document; insertMany inserts the array as the page means.",
+      "edits": [
+        {
+          "find": "insertOne(",
+          "replace": "insertMany("
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/sampleRate",
+      "blockSha256": "49e2c2b8a6da0ddd3b66973c14c86ee152e6acbdc5fd6d7682b830cb8c0ae6eb",
+      "reason": "The page loads its 100 documents with a JavaScript loop over a bulk operation, which isn't data the grammar reads. $sampleRate picks documents at random, so no result can be compared: the example only checks that the server accepts Morphia's pipeline, which needs no data.",
+      "ignore": true
+    },
+    {
+      "page": "query/filters/all",
+      "blockSha256": "01a9c070aae1d17385f1865643c1fd11d78323593a400b2bb4419be00340c700",
+      "reason": "The page's shared insertMany leaves out the commas between its documents, so the array isn't valid JavaScript; the patch adds them.",
+      "edits": [
+        {
+          "find": "   }\n\n   {",
+          "replace": "   },\n\n   {"
+        }
+      ]
+    },
+    {
+      "page": "query/updates/positional",
+      "blockSha256": "999dccb664b0718b982edb54cd9add300eed31f6f07d8861379ff4852e24e5e5",
+      "reason": "The page passes an array of documents to insertOne, which takes one document; insertMany inserts the array as the page means.",
+      "edits": [
+        {
+          "find": "insertOne(",
+          "replace": "insertMany("
+        }
+      ]
     }
   ]
 }

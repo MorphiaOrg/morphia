@@ -24,7 +24,8 @@ fun main(args: Array<String>) {
                 Files.readString(repository.resolve("audits/catalog/scenario-plan.json"))
             )
         val overrides = AuditJson.overrides(Files.readString(repository.resolve(Overrides.PATH)))
-        val inventory = DocumentedExamples.capture(repository, bundle, document, plan)
+        val inventory =
+            DocumentedExamples.capture(repository, bundle, document, plan, overrides.sourcePatches)
         val result = Extraction.extract(repository, inventory, overrides)
         // With --refresh, an owned example whose source changed since the committed inventory is
         // re-extracted too.

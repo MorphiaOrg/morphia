@@ -676,7 +676,8 @@ object ShellPrograms {
                             ProgramDeclaration.ASSIGNMENT,
                             expression,
                         )
-                    } else add(command(expression, linkedSetOf()), expression)
+                    } else if (!dropsUnusedCollection(expression))
+                        add(command(expression, linkedSetOf()), expression)
                 }
                 else ->
                     stop(
@@ -685,6 +686,28 @@ object ShellPrograms {
                         node,
                     )
             }
+        }
+
+        /**
+         * Whether [expression] drops a collection nothing has used yet: a page drops a collection
+         * before seeding it so the example starts empty, and a program's collections start empty,
+         * so that drop does nothing. A drop after the program uses the collection would empty it,
+         * which the grammar doesn't model; so would one after any aggregation, which can fill
+         * another collection with `${'$'}out` or `${'$'}merge`.
+         */
+        fun dropsUnusedCollection(expression: AstNode): Boolean {
+            val call = expression as? FunctionCall ?: return false
+            val target = call.target as? PropertyGet ?: return false
+            if (target.property.identifier != "drop") return false
+            val namespace = collection(target.target, linkedSetOf()) ?: return false
+            arity(call, 0, 0)
+            if (commands.any { it.namespace == namespace || it.operation is AggregateOperation })
+                stop(
+                    "COMMAND_METHOD",
+                    "Dropping a collection the program already uses is unsupported",
+                    call,
+                )
+            return true
         }
 
         fun bind(
@@ -1200,6 +1223,8 @@ object ShellPrograms {
             "UUID",
             "RegExp",
             "BSONRegExp",
+            "MinKey",
+            "MaxKey",
         )
     // The database methods that name a collection: mongosh's getCollection, and the Node.js
     // driver's

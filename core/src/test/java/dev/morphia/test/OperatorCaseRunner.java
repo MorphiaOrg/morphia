@@ -58,7 +58,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Arrays named in {@code comparison.unorderedArrays}, by pointer within each result, are compared as multisets in the
  * behavior and published checks. Fields named in {@code comparison.ignore} are removed from both results before the
  * published comparison only. On a server older than {@code requirements.minimumServer} only serialization is checked,
- * and the case is then skipped. A check the scenario lists under {@code skipped}, with its reason, is not run. This runner supports
+ * and the case is then skipped. A check the scenario lists under {@code skipped}, with its reason, is not run. With
+ * {@code comparison.acceptOnly}, for results the server can't reproduce, its behavior and published checks are skipped,
+ * and Morphia's command still runs against its data: the server must accept it. This runner supports
  * aggregations with exact or printed expected results
  * and no tolerances, and a dataset only when the scenario skips its behavior check; a scenario that needs either fails rather
  * than being checked loosely. Documented indexes are created on both databases after they are seeded. A write (an
@@ -374,11 +376,13 @@ public class OperatorCaseRunner {
             }
             // The action is not run (a sample dataset, or results the server can't reproduce); the scenario names why.
             if (skipped.containsKey("behavior")) {
-                if (runnable && skipsOnlyForItsDataset(scenario)) {
+                if (runnable && (skipsOnlyForItsDataset(scenario) || acceptsOnly(scenario))) {
                     // Without its sample dataset the results prove nothing, but Morphia's command still runs, against the
                     // empty collection: the server parses and checks all of it, and the command goes out the way an
                     // application's would, where the serialization check reads Morphia's pipeline before it's sent.
-                    // A reviewed behavior skip names something the run would need besides the data, so it runs nothing.
+                    // A scenario that only asks the server to accept the command runs it the same way, against whatever
+                    // data it seeds, which may be none. Any other reviewed behavior skip names something the run would need
+                    // besides the data, so it runs nothing.
                     try {
                         execution.morphia().get();
                     } catch (MongoServerException e) {
@@ -484,8 +488,11 @@ public class OperatorCaseRunner {
                 unsupported.add("unordered array " + path);
             }
         }
-        if (!Set.of("order", "rules", "ignore", "unorderedArrays", "tolerance").containsAll(comparison.keySet())) {
+        if (!Set.of("order", "rules", "ignore", "unorderedArrays", "tolerance", "acceptOnly").containsAll(comparison.keySet())) {
             unsupported.add("comparison fields " + comparison.keySet());
+        }
+        if (comparison.containsKey("acceptOnly") && !comparison.get("acceptOnly").equals(BsonBoolean.TRUE)) {
+            unsupported.add("acceptOnly " + comparison.get("acceptOnly"));
         }
         Set<String> keys = Set.of("schemaVersion", "name", "title", "context", "source", "dataset", "collections", "indexes",
                 "prelude", "action", "expected", "comparison", "requirements", "skipped");
@@ -496,6 +503,10 @@ public class OperatorCaseRunner {
         // Without the behavior run there are no results to compare with the published ones.
         if (skipped.containsKey("behavior") && !skipped.containsKey("published")) {
             unsupported.add("skipped behavior without skipping published");
+        }
+        // A scenario that compares results has nothing for the server only to accept.
+        if (scenario.getDocument("comparison").containsKey("acceptOnly") && !skipped.containsKey("behavior")) {
+            unsupported.add("acceptOnly without skipping behavior");
         }
         if (!Set.of("serialization", "behavior", "published").containsAll(skipped.keySet())
                 || skipped.values().stream().anyMatch(reason -> !reason.isString() || reason.asString().getValue().isBlank())) {
@@ -733,6 +744,16 @@ public class OperatorCaseRunner {
         String reason = "the example queries the " + dataset.asString().getValue()
                 + " sample dataset, which the tests do not load";
         return behavior != null && behavior.isString() && behavior.asString().getValue().equals(reason);
+    }
+
+    /**
+     * Whether the scenario compares no results, and only asks the server to accept Morphia's command: its results are
+     * ones the server can't reproduce, such as a random sample's. Its behavior and published checks are skipped, with
+     * their reasons.
+     */
+    static boolean acceptsOnly(BsonDocument scenario) {
+        return BsonBoolean.TRUE.equals(scenario.getDocument("comparison").get("acceptOnly"))
+                && scenario.getDocument("skipped", new BsonDocument()).containsKey("behavior");
     }
 
     /**

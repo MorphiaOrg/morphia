@@ -287,6 +287,14 @@ internal object ShellLiteralConstructors {
                     ShellRegularExpressions.javascript(pattern, flags, span, fromString = true)
                 else BsonRegularExpression(pattern, flags)
             }
+            "MinKey" -> {
+                arity(0)
+                BsonMinKey()
+            }
+            "MaxKey" -> {
+                arity(0)
+                BsonMaxKey()
+            }
             else -> unsupported("UNKNOWN_CONSTRUCTOR", "Unrecognized BSON constructor: $name")
         }
     }

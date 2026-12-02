@@ -118,7 +118,7 @@ class ShellProgramsTest {
     fun unsupportedProgramsKeepEveryValidatedSourceBlock() {
         val blocks =
             listOf(
-                ProgramBlock("unsupported", "db.items.drop();", ProgramRole.ACTION),
+                ProgramBlock("unsupported", "db.items.deleteMany({});", ProgramRole.ACTION),
                 ProgramBlock("later", "db.items.find({});", ProgramRole.ACTION),
             )
         val result =
@@ -342,6 +342,24 @@ class ShellProgramsTest {
     }
 
     @Test
+    fun droppingAnUnusedCollectionDoesNothing() {
+        val result = ok("db.items.drop(); db.items.insertMany([{a:1}]); db.items.find({});")
+        assertEquals(
+            listOf(ShellOperationKind.INSERT, ShellOperationKind.FIND),
+            result.commands.map { it.operation.kind },
+        )
+        // Dropping another collection than the one used leaves it untouched.
+        ok("db.items.insertOne({a:1}); db.other.drop(); db.items.find({});")
+        blocked("db.items.find({}); db.items.drop();", "COMMAND_METHOD")
+        // An aggregation can fill the dropped collection through ${'$'}out or ${'$'}merge.
+        for (stage in listOf("{${'$'}out:'dst'}", "{${'$'}merge:{into:'dst'}}")) blocked(
+            "db.src.aggregate([$stage]).toArray(); db.dst.drop(); db.dst.find({});",
+            "COMMAND_METHOD",
+        )
+        blocked("db.items.drop(true);", "CALL_FORM")
+    }
+
+    @Test
     fun unknownCommandsMutationsAndConstructorsCannotPublishPartialPlans() {
         for (code in
             listOf(
@@ -471,7 +489,10 @@ class ShellProgramsTest {
         val unsafe =
             ShellPrograms.inspect(
                 request.copy(
-                    blocks = listOf(ProgramBlock("unsafe", "db.items.drop();", ProgramRole.ACTION))
+                    blocks =
+                        listOf(
+                            ProgramBlock("unsafe", "db.items.deleteMany({});", ProgramRole.ACTION)
+                        )
                 )
             )
         assertEquals(ShellLiteralState.UNSUPPORTED, unsafe.state)

@@ -51,4 +51,13 @@ public class TestPull extends TemplatedTestBase {
     public void testRemoveItemsUsingElemMatch() {
         testUpdate((query) -> query.filter(), pull("results", elemMatch(eq("score", 8), eq("item", "B"))));
     }
+
+    /**
+     * test data: dev/morphia/test/query/updates/pull/removeDocumentsFromNestedArrays
+     */
+    @Test
+    @DisplayName("Remove Documents from Nested Arrays")
+    public void testRemoveDocumentsFromNestedArrays() {
+        testUpdate((query) -> query.filter(), pull("results", elemMatch("answers", eq("q", 2), gte("a", 8))));
+    }
 }

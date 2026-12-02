@@ -111,7 +111,7 @@ object Extraction {
                                     return@examples fail(failure.message!!)
                                 }
                             val dataset = dataset(overrides, documented, example)
-                            unseeded(documented, dataset)?.let {
+                            unseeded(documented, dataset, override)?.let {
                                 return@examples fail(it)
                             }
                             val text =
@@ -174,6 +174,19 @@ object Extraction {
         (overrides.unsupportedPages - documented).forEach {
             failures += ExtractionFailure(it, "", "the unsupported operator has no page")
         }
+        // A patch on a page with examples that doesn't apply is that page's problem; one whose page
+        // has none, or is gone, has nowhere else to say so.
+        val withExamples = inventory.pages.map { it.id }.toSet()
+        overrides.sourcePatches
+            .filter { it.page !in withExamples }
+            .forEach {
+                failures +=
+                    ExtractionFailure(
+                        it.page,
+                        "",
+                        "the source patch of block ${it.blockSha256} names a page with no examples",
+                    )
+            }
         return ExtractionResult(
             written,
             failures.sortedWith(compareBy({ it.page }, { it.title })),
@@ -209,9 +222,15 @@ object Extraction {
 
     /**
      * Why [documented]'s printed results can't come from what its scenario runs: nothing seeds the
-     * collection, and it names no sample [dataset]. Null when something does.
+     * collection, and it names no sample [dataset]. Null when something does, or when its
+     * [override] compares no results.
      */
-    private fun unseeded(documented: DocumentedScenario, dataset: String?): String? {
+    private fun unseeded(
+        documented: DocumentedScenario,
+        dataset: String?,
+        override: ExampleOverride?,
+    ): String? {
+        if (override?.acceptOnly == true) return null
         // An upsert writes what it prints into the empty collection itself, as an earlier insert
         // or upsert the scenario runs first may.
         val seeds =
@@ -311,7 +330,9 @@ object Extraction {
                         val dataset = dataset(overrides, documented, example)
                         // A refresh to results nothing seeds would fail the test with no hint of
                         // why, as a new scenario's would.
-                        unseeded(documented, dataset)?.let { throw IllegalArgumentException(it) }
+                        unseeded(documented, dataset, override)?.let {
+                            throw IllegalArgumentException(it)
+                        }
                         val fresh =
                             BsonDocument.parse(
                                 ScenarioWriter.render(

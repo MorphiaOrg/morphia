@@ -34,4 +34,22 @@ public class TestAll extends TemplatedTestBase {
                 List.of(elemMatch(eq("size", "M"), gt("num", 50)), elemMatch(eq("num", 100), eq("color", "green"))))));
     }
 
+    /**
+     * test data: dev/morphia/test/query/filters/all/matchAnEmbeddedValueWithAll
+     */
+    @Test
+    @DisplayName("Match an Embedded Value with $all")
+    public void testMatchAnEmbeddedValueWithAll() {
+        testQuery((query) -> query.filter(all("qty.num", List.of(50))));
+    }
+
+    /**
+     * test data: dev/morphia/test/query/filters/all/matchAnEmbeddedValueByEquality
+     */
+    @Test
+    @DisplayName("Match an Embedded Value by Equality")
+    public void testMatchAnEmbeddedValueByEquality() {
+        testQuery((query) -> query.filter(eq("qty.num", 50)));
+    }
+
 }

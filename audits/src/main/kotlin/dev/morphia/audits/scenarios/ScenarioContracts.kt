@@ -123,6 +123,11 @@ data class ExtractedScenario(
      * scenario's setup and its action reproduces what the page ran; empty otherwise.
      */
     val prelude: List<ScenarioCode> = emptyList(),
+    /**
+     * The shared setup, the page's or its section's, that the grammar couldn't read, when that left
+     * the scenario without its data.
+     */
+    val unreadSharedSetup: List<SkippedCode> = emptyList(),
 )
 
 /**

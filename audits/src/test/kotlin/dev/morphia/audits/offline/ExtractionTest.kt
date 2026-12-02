@@ -12,6 +12,7 @@ import dev.morphia.audits.extraction.ExampleOverride
 import dev.morphia.audits.extraction.ExampleOverrides
 import dev.morphia.audits.extraction.ExampleStatus
 import dev.morphia.audits.extraction.Extraction
+import dev.morphia.audits.extraction.ExtractionFailure
 import dev.morphia.audits.extraction.ExtractionResult
 import dev.morphia.audits.extraction.FormSource
 import dev.morphia.audits.extraction.MissingFix
@@ -20,10 +21,13 @@ import dev.morphia.audits.extraction.Overrides
 import dev.morphia.audits.extraction.ScenarioPatch
 import dev.morphia.audits.extraction.ScenarioWriter
 import dev.morphia.audits.extraction.SourceBlock
+import dev.morphia.audits.extraction.SourceEdit
+import dev.morphia.audits.extraction.SourcePatch
 import dev.morphia.audits.extraction.UnreadablePage
 import dev.morphia.audits.extraction.UnsupportedOperator
 import java.nio.file.Files
 import java.nio.file.Path
+import org.bson.BsonBoolean
 import org.bson.BsonDocument
 import org.bson.BsonString
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -199,6 +203,74 @@ class ExtractionTest {
         val scenario = BsonDocument.parse(result.written.getValue(path))
         assertEquals("ORDERED", scenario.getDocument("comparison").getString("order").value)
         assertEquals("7.0.0", scenario.getDocument("requirements").getString("minimumServer").value)
+    }
+
+    @Test
+    fun anAcceptOnlyExampleNeedsNoDataAndComparesNoResults() {
+        val unseeded = blocks.drop(1)
+        val skipped = mapOf("behavior" to "random", "published" to "random")
+        fun extracted(acceptOnly: Boolean) =
+            Extraction.extract(
+                repository,
+                inventory().let { inventory ->
+                    inventory.copy(
+                        pages =
+                            inventory.pages.map { page ->
+                                page.copy(
+                                    examples = page.examples.map { it.copy(blocks = unseeded) }
+                                )
+                            }
+                    )
+                },
+                ExampleOverrides(
+                    overrides =
+                        listOf(
+                            ExampleOverride(
+                                "query/filters/gt",
+                                "Match Greater Quantities",
+                                Overrides.identity(unseeded),
+                                "the results are random",
+                                skipped = skipped,
+                                acceptOnly = acceptOnly,
+                            )
+                        )
+                ),
+            )
+        assertEquals(
+            listOf("the page prints results for items, which nothing seeds"),
+            extracted(false).failures.map { it.detail },
+        )
+        val result = extracted(true)
+        assertEquals(emptyList<Any>(), result.failures)
+        val scenario = BsonDocument.parse(result.written.getValue(path))
+        assertEquals(BsonBoolean.TRUE, scenario.getDocument("comparison")["acceptOnly"])
+        assertEquals(BsonDocument(), scenario.getDocument("collections"))
+    }
+
+    @Test
+    fun aSourcePatchForAPageWithNoExamplesIsAFailure() {
+        val patch =
+            SourcePatch(
+                "query/filters/lt",
+                "c".repeat(64),
+                "the page's documents lack commas",
+                edits = listOf(SourceEdit("}", "},")),
+            )
+        assertEquals(
+            listOf(
+                ExtractionFailure(
+                    "query/filters/lt",
+                    "",
+                    "the source patch of block ${"c".repeat(64)} names a page with no examples",
+                )
+            ),
+            Extraction.extract(
+                    repository,
+                    inventory(),
+                    ExampleOverrides(sourcePatches = listOf(patch)),
+                )
+                .failures,
+        )
     }
 
     @Test
