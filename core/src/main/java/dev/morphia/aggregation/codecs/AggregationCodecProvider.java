@@ -35,6 +35,7 @@ import dev.morphia.aggregation.codecs.stages.ReplaceRootCodec;
 import dev.morphia.aggregation.codecs.stages.ReplaceWithCodec;
 import dev.morphia.aggregation.codecs.stages.SampleCodec;
 import dev.morphia.aggregation.codecs.stages.ScoreCodec;
+import dev.morphia.aggregation.codecs.stages.ScoreFusionCodec;
 import dev.morphia.aggregation.codecs.stages.SetStageCodec;
 import dev.morphia.aggregation.codecs.stages.SetWindowFieldsCodec;
 import dev.morphia.aggregation.codecs.stages.SkipCodec;
@@ -102,6 +103,7 @@ public class AggregationCodecProvider implements CodecProvider {
                     new ReplaceWithCodec(datastore),
                     new SampleCodec(datastore),
                     new ScoreCodec(datastore),
+                    new ScoreFusionCodec(datastore),
                     new SetStageCodec(datastore),
                     new SetWindowFieldsCodec(datastore),
                     new SkipCodec(datastore),
