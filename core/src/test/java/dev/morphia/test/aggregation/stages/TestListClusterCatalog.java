@@ -51,6 +51,8 @@ public class TestListClusterCatalog extends TestBase {
     public void testBalancingConfiguration() {
         // The balancing fields appear only on sharded collections, so this runs against a sharded cluster.
         withSharding(() -> {
+            // against -Dmongodb=local this is the shared default database, which nothing cleans up between runs
+            getDatabase().getCollection("movies").drop();
             getDatabase().createCollection("movies");
             getMapper().map(Movie.class);
             getDs().shardCollections();
