@@ -10,11 +10,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/createObjectId/generateIdentifiersInAView",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$createObjectId"
-    },
-    {
       "scenario": "aggregation/expressions/dateDiff/weeksPerMonth",
       "reason": "NOT_WRITTEN"
     },

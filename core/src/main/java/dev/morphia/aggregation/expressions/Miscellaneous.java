@@ -21,6 +21,19 @@ public final class Miscellaneous {
     }
 
     /**
+     * Generates a new random ObjectId each time it is evaluated, for example to give documents in a view a unique
+     * {@code _id}. To convert an existing value to an ObjectId, use {@link TypeExpressions#toObjectId(Object)}.
+     *
+     * @return the new expression
+     * @aggregation.expression $createObjectId
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression createObjectId() {
+        return new Expression("$createObjectId", new DocumentExpression());
+    }
+
+    /**
      * Returns the value of a specified field from a document. If you don't specify an object, $getField returns the value of the field
      * from $$CURRENT.
      *
