@@ -50,6 +50,7 @@ public class ExampleOwnersTest {
             Map.entry("TestBucketAuto#testWithoutGranularity", "aggregates a mapped entity, not a documented example"),
             Map.entry("TestChangeStream#testChangeStream", "watches a change stream fed from inline documents"),
             Map.entry("TestChangeStream#testChangeStreamOptions", "checks the $changeStream options' encoding"),
+            Map.entry("TestListSearchIndexes#testConflictingOptions", "checks Morphia rejects setting both id and name"),
             Map.entry("TestLookup#testLookup", "aggregates a mapped entity, not a documented example"),
             Map.entry("TestMerge#keepExisting", "checks the server accepts whenMatched: keepExisting as Morphia writes it"),
             Map.entry("TestPercentile#testUsePercentileInASetWindowFieldStagePlaceholder",
