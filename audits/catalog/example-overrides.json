@@ -466,6 +466,13 @@
     },
     {
       "page": "aggregation/stages/collStats",
+      "title": "storageStats",
+      "blocksSha256": "ddc3fccd50e781827230d5a37357fc90d026d216357bafa51bf5a91c29a2705a",
+      "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/collStats",
       "title": "storageStats on Time Series Collections",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",

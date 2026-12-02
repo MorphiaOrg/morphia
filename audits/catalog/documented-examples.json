@@ -10061,9 +10061,9 @@
         "text" : "  {\n    localTime : 2020-03-06T01:44:57.437Z,\n    storageStats: {\n    size: 608500363,\n    count: 1104369,\n    avgObjSize: 550,\n    storageSize: 4096,\n    freeStorageSize: 2490380,\n    capped: false,\n    wiredTiger : {\n      ...\n    },\n    nindexes : 2,\n    indexDetails : {\n      ...\n    },\n    indexBuilds: [\n      _id_1_abc_1\n    ],\n    totalIndexSize: 260337664,\n    indexSizes: {\n    _id_ : 9891840,\n    _id_1_abc_1 : 250445824\n    },\n    totalSize: 613216256,\n    scaleFactor : 1\n  },\n  host : 'mongo.example.net:27017',\n  ns : 'test.matrices'\n}"
       } ],
       "detail" : null,
-      "owner" : "aggregation/stages/collStats/storageStats",
-      "status" : "OWNED",
-      "stem" : null,
+      "owner" : null,
+      "status" : "UNOWNED",
+      "stem" : "storageStats",
       "title" : "storageStats"
     }, {
       "blocks" : [ ],
@@ -17694,9 +17694,9 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 574,
+    "examples.owned" : 573,
     "examples.unnamed" : 6,
-    "examples.unowned" : 44,
+    "examples.unowned" : 45,
     "examples.unsupported" : 67,
     "pages" : 290,
     "pages.skipped" : 10,
