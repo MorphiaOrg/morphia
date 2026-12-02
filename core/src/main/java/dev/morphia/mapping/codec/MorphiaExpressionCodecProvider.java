@@ -43,6 +43,7 @@ import dev.morphia.mapping.codec.expressions.MathExpressionCodec;
 import dev.morphia.mapping.codec.expressions.MedianExpressionCodec;
 import dev.morphia.mapping.codec.expressions.MergeObjectsCodec;
 import dev.morphia.mapping.codec.expressions.MetaExpressionCodec;
+import dev.morphia.mapping.codec.expressions.MinMaxScalerExpressionCodec;
 import dev.morphia.mapping.codec.expressions.NRankedResultsExpressionCodec;
 import dev.morphia.mapping.codec.expressions.PercentileExpressionCodec;
 import dev.morphia.mapping.codec.expressions.PushCodec;
@@ -111,6 +112,7 @@ public class MorphiaExpressionCodecProvider implements CodecProvider {
         addCodec(new MathExpressionCodec(datastore));
         addCodec(new MedianExpressionCodec(datastore));
         addCodec(new MergeObjectsCodec(datastore));
+        addCodec(new MinMaxScalerExpressionCodec(datastore));
         addCodec(new MetaExpressionCodec(datastore));
         addCodec(new NRankedResultsExpressionCodec(datastore));
         addCodec(new PercentileExpressionCodec(datastore));
