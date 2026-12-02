@@ -9,7 +9,9 @@
 # Publish job files (missing Morphia API, new examples, failing tests), and fails while any in-scope
 # example has no scenario or exclusion; those are listed in missing-scenarios.txt, not filed.
 # Everything lands in <out-dir>, with summary.md on top; nothing in this checkout changes and
-# nothing is published. Requires a JDK 17 toolchain, uv and Python 3.12 for the pinned parser, and,
+# nothing is published. It also writes the docs bump bundle the Bump job publishes as a PR:
+# bump.patch (the pin moved to the docs head, with the inventory and scenarios extracted there),
+# bump-body.md, and bump.json, written last so its presence means every step before it finished. Requires a JDK 17 toolchain, uv and Python 3.12 for the pinned parser, and,
 # for --test, Docker.
 set -euo pipefail
 
@@ -22,6 +24,8 @@ mkdir -p "$2"
 out=$(cd "$2" && pwd)
 test=${3:-}
 tree="$out/tree"
+# A bundle left from an earlier run must not pass for this one's.
+rm -f "$out/bump.patch" "$out/bump-body.md" "$out/bump.json" "$out/before-missing.json"
 
 git -C "$repository" worktree add --detach "$tree" HEAD >/dev/null
 trap 'git -C "$repository" worktree remove --force "$tree"' EXIT
@@ -32,12 +36,26 @@ audit() { mvn -Daudits -pl :morphia-audits exec:java -Daudits.mainClass="$1" -De
 export MAVEN_OPTS=-Xmx8g
 
 mvn install -pl :morphia-core -am -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true
+# What's missing before extraction, so the bump PR lists only what the new docs head changed.
+mvn -Daudits -pl :morphia-audits compile
+base=$(git rev-parse HEAD)
+pin=audits/config/manual-baseline-sources.json
+previous=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$pin")
+audit dev.morphia.audits.publish.PublishMainKt "missing $tree" > "$out/before-missing.json"
 # This checkout's extract.sh, run against the worktree: the worktree holds only committed files.
 AUDITS_LABEL=weekly AUDITS_REPOSITORY="$tree" "$here/extract.sh" "$docs" "$out" > /dev/null
 cp audits/catalog/documented-examples.json "$out/documented-examples.json"
 git add -A -N
 git diff -- audits/catalog/documented-examples.json > "$out/inventory.diff"
 git diff -- core/src/test/resources > "$out/scenarios.diff"
+# The bump: the pin moved to the docs head, with what extraction wrote there. Only these paths are
+# staged, so a stray build file can't ride along; the Bump job refuses anything else.
+head=$(git -C "$docs" rev-parse HEAD)
+sed -i -E "s/(\"revision\"[[:space:]]*:[[:space:]]*\")[0-9a-f]{40}(\")/\1$head\2/" "$pin"
+grep -q "\"revision\": *\"$head\"" "$pin" || { echo "couldn't move the pin in $pin" >&2; exit 2; }
+bumped=("$pin" audits/catalog/documented-examples.json core/src/test/resources/dev/morphia/test)
+git add -- "${bumped[@]}"
+git diff --cached --binary HEAD -- "${bumped[@]}" > "$out/bump.patch"
 
 log=-
 if [ "$test" = "--test" ]; then
@@ -85,6 +103,11 @@ if os.path.exists(status):
 open(os.path.join(out, "summary.md"), "w").write("\n".join(lines) + "\n")
 EOF
 cat "$out/summary.md"
+tests=not-run
+if [ -f "$out/test-status.txt" ]; then tests=failed; elif [ "$test" = "--test" ]; then tests=passed; fi
+empty=$([ -s "$out/bump.patch" ] && echo false || echo true)
+run=${GITHUB_RUN_ID:+$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID}
+audit dev.morphia.audits.publish.PublishMainKt "bump $tree $out/before-missing.json $out/findings.json $out/extraction.txt $tests $previous $base $empty $tree/pom.xml $out $run"
 # The run fails while any in-scope example has no scenario or exclusion; the Publish job still
 # files the other findings.
 missing=$(grep -c . "$out/missing-scenarios.txt" || true)
