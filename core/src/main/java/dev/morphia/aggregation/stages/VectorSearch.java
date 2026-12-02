@@ -2,6 +2,7 @@ package dev.morphia.aggregation.stages;
 
 import com.mongodb.lang.Nullable;
 
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.query.filters.Filter;
@@ -22,7 +23,7 @@ import org.bson.BinaryVector;
  * @morphia.experimental
  * @since 3.0
  */
-@MorphiaExperimental
+@MorphiaExperimental(Experiment.ATLAS_SEARCH)
 public class VectorSearch extends Stage {
     private final String index;
     private final String path;
@@ -368,7 +369,7 @@ public class VectorSearch extends Stage {
      * @morphia.experimental
      * @since 3.0
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.ATLAS_SEARCH)
     public enum NestedScoreMode {
         /**
          * The highest score of the nested elements
