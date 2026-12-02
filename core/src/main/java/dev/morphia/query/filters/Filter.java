@@ -25,6 +25,9 @@ public class Filter {
     private final String name;
     @Nullable
     private String field;
+    /** The value as given; {@link #value} holds it encoded for the bound entity once {@link #getValue(MorphiaDatastore)} runs. */
+    @Nullable
+    private Object given;
     @Nullable
     private Object value;
     private boolean not;
@@ -49,6 +52,7 @@ public class Filter {
     protected Filter(String name, @Nullable String field, @Nullable Object value) {
         this.name = name;
         this.field = field != null ? field : "";
+        this.given = value;
         this.value = value;
     }
 
@@ -73,6 +77,10 @@ public class Filter {
      */
     @MorphiaInternal
     public Filter entityType(Class<?> type) {
+        if (type != entityClass) {
+            // a filter reused with another entity maps its field and value again, for that entity
+            unmap();
+        }
         this.entityClass = type;
         return this;
     }
@@ -128,7 +136,9 @@ public class Filter {
      */
     @MorphiaInternal
     protected void setValue(Object value) {
+        this.given = value;
         this.value = value;
+        mapped = false;
     }
 
     /**
@@ -142,9 +152,17 @@ public class Filter {
     @MorphiaInternal
     public Filter isValidating(boolean validate) {
         this.validate = validate;
+        unmap();
+        return this;
+    }
+
+    /**
+     * Drops the cached field mapping and encoded value, so the next encoding maps them again from the field and value as given.
+     */
+    private void unmap() {
         pathTarget = null;
         mapped = false;
-        return this;
+        value = given;
     }
 
     /**
@@ -160,7 +178,7 @@ public class Filter {
             PropertyModel property = pathTarget(datastore.getMapper()).target();
             // encode directly: the property may be stored under a different name than the field this filter names
             if (property != null && datastore.getPropertyCodec(property) instanceof PropertyHandler handler) {
-                this.value = handler.encode(value);
+                this.value = handler.encode(given);
             }
             mapped = true;
         }

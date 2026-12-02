@@ -37,6 +37,7 @@ import dev.morphia.mapping.lazy.proxy.ReferenceException;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.Sort;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.test.models.Author;
 import dev.morphia.test.models.Book;
 import dev.morphia.test.models.FacebookUser;
@@ -249,6 +250,23 @@ public class TestReferences extends ProxyTestBase {
             Assertions.assertNotNull(getDs().find(RenamedReference.class)
                     .filter(eq("ref", ref))
                     .first(), "a filter on a reference stored under @Reference(\"r\") should match");
+        });
+    }
+
+    @Test
+    public void testReferenceFilterReusedAcrossQueries() {
+        withConfig(buildConfig(RenamedReference.class, Ref.class), () -> {
+            final Ref ref = new Ref("reused");
+            getDs().save(ref);
+            final RenamedReference holder = new RenamedReference();
+            holder.ref = ref;
+            getDs().save(holder);
+
+            // each query binds the filter again: its value must be encoded from the Ref, not from the first query's encoding
+            Filter filter = eq("ref", ref);
+            Assertions.assertNotNull(getDs().find(RenamedReference.class).filter(filter).first());
+            Assertions.assertNotNull(getDs().find(RenamedReference.class).filter(filter).first(),
+                    "a reference filter reused in a second query should still match");
         });
     }
 
