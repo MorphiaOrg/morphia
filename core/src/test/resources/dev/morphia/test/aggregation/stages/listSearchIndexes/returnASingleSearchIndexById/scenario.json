@@ -565,7 +565,7 @@
     "topology": "STANDALONE"
   },
   "skipped": {
-    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
-    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+    "behavior": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+    "published": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled)."
   }
 }
