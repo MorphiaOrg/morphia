@@ -8,8 +8,6 @@ import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Book;
 
-import org.bson.BinaryVector;
-import org.bson.BsonBinary;
 import org.bson.Document;
 import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
@@ -56,11 +54,14 @@ public class TestVectorSearch extends TestBase {
                         .query("time travel")
                         .model("voyage-4")
                         .numCandidates(100)));
+    }
 
-        BinaryVector vector = BinaryVector.floatVector(new float[] { 0.5f, 1.0f });
-        Document binary = encode(vectorSearch("vector_index", "plot_embedding", 10).queryVector(vector)).get("$vectorSearch",
-                Document.class);
-        assertEquals(new BsonBinary(vector), binary.get("queryVector"));
+    @Test
+    public void testBinaryQueryVector() {
+        // BinaryVector is new in driver 5.3, and the driver matrix runs older ones: only BinaryVectors refers to it, so this
+        // class still loads there
+        checkMinDriverVersion("5.3.0");
+        BinaryVectors.assertEncoded(this);
     }
 
     @Test
@@ -83,5 +84,14 @@ public class TestVectorSearch extends TestBase {
         DocumentWriter writer = new DocumentWriter(getMapper().getConfig());
         codec.encode(writer, stage, EncoderContext.builder().build());
         return writer.getDocument();
+    }
+
+    private static final class BinaryVectors {
+        static void assertEncoded(TestVectorSearch test) {
+            org.bson.BinaryVector vector = org.bson.BinaryVector.floatVector(new float[] { 0.5f, 1.0f });
+            Document binary = test.encode(vectorSearch("vector_index", "plot_embedding", 10).queryVector(vector))
+                    .get("$vectorSearch", Document.class);
+            assertEquals(new org.bson.BsonBinary(vector), binary.get("queryVector"));
+        }
     }
 }

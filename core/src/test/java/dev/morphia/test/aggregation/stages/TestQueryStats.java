@@ -12,6 +12,7 @@ import dev.morphia.test.TestBase;
 
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
+import org.semver4j.Semver;
 
 import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.QueryStats.queryStats;
@@ -53,20 +54,31 @@ public class TestQueryStats extends TestBase {
 
     /**
      * The server records query statistics only once {@code internalQueryStatsRateLimit} allows it, which self-managed deployments
-     * leave at 0, so this lifts the limit, runs a query to record, runs the pipeline and then restores the limit.
+     * leave at 0, and from 9.0 it also samples only {@code internalQueryStatsSampleRate} of the queries (1% by default). So this
+     * lifts the limit and records every query, runs a query to record, runs the pipeline and then restores both settings.
      */
     private List<Document> withQueryStats(List<Document> pipeline) {
         checkMinServerVersion("7.1.0");
         MongoDatabase admin = getDatabase("admin");
-        Object rateLimit = admin.runCommand(new Document("getParameter", 1).append("internalQueryStatsRateLimit", 1))
-                .get("internalQueryStatsRateLimit");
-        admin.runCommand(new Document("setParameter", 1).append("internalQueryStatsRateLimit", -1));
+        Object rateLimit = setParameter(admin, "internalQueryStatsRateLimit", -1);
+        Object sampleRate = serverIsAtLeastVersion(Semver.parse("9.0.0")) ? setParameter(admin, "internalQueryStatsSampleRate", 1.0)
+                : null;
         try {
             getDatabase().getCollection(COLLECTION).find(new Document("item", "abc")).into(new ArrayList<>());
             return admin.aggregate(pipeline).into(new ArrayList<>());
         } finally {
-            admin.runCommand(new Document("setParameter", 1).append("internalQueryStatsRateLimit", rateLimit));
+            setParameter(admin, "internalQueryStatsRateLimit", rateLimit);
+            if (sampleRate != null) {
+                setParameter(admin, "internalQueryStatsSampleRate", sampleRate);
+            }
         }
+    }
+
+    /**
+     * @return the parameter's previous value
+     */
+    private static Object setParameter(MongoDatabase admin, String name, Object value) {
+        return admin.runCommand(new Document("setParameter", 1).append(name, value)).get("was");
     }
 
     private List<Document> pipeline(Stage stage, String expected) {
