@@ -248,7 +248,7 @@ implements dev.morphia.internal.ReadConfigurable&lt;<a href="FindOptions.html" t
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sort(dev.morphia.query.Meta)" class="member-name-link">sort</a><wbr>(<a href="Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Sets to the sort to use</div>
+<div class="block">Sorts by the metadata and adds it to the projection under the same name.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sort(dev.morphia.query.Meta,dev.morphia.query.Sort...)" class="member-name-link">sort</a><wbr>(<a href="Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta,
@@ -650,7 +650,8 @@ implements dev.morphia.internal.ReadConfigurable&lt;<a href="FindOptions.html" t
 <section class="detail" id="sort(dev.morphia.query.Meta)">
 <h3>sort</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></span>&nbsp;<span class="element-name">sort</span><wbr><span class="parameters">(<a href="Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</span></div>
-<div class="block">Sets to the sort to use</div>
+<div class="block">Sorts by the metadata and adds it to the projection under the same name. To sort by metadata without projecting
+ it, or beside other keys in a given order, use <a href="Sort.html#meta(dev.morphia.query.Meta)"><code>Sort.meta(Meta)</code></a> with <a href="#sort(dev.morphia.query.Sort...)"><code>sort(Sort...)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>meta</code> - the meta data to sort by</dd>

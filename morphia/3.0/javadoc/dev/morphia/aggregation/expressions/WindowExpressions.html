@@ -156,6 +156,22 @@ loadScripts(document, 'script');</script>
 <div class="block">Last observation carried forward.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#minMaxScaler(java.lang.Object)" class="member-name-link">minMaxScaler</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Normalizes a numeric expression to the range 0 to 1 across the documents in the $setWindowFields window:
+ <code>(x - min(X)) / (max(X) - min(X))</code>, where <code>min(X)</code> and <code>max(X)</code> are the smallest and largest values
+ in the window.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#minMaxScaler(java.lang.Object,java.lang.Number,java.lang.Number)" class="member-name-link">minMaxScaler</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Number.html" title="class or interface in java.lang" class="external-link">Number</a>&nbsp;min,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Number.html" title="class or interface in java.lang" class="external-link">Number</a>&nbsp;max)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Normalizes a numeric expression to the range <code>min</code> to <code>max</code> across the documents in the $setWindowFields
+ window: <code>(x - min(X)) / (max(X) - min(X)) * (max - min) + min</code>, where <code>min(X)</code> and <code>max(X)</code> are the
+ smallest and largest values in the window.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rank()" class="member-name-link">rank</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the document position (known as the rank) relative to other documents in the $setWindowFields stage partition.</div>
@@ -252,6 +268,62 @@ loadScripts(document, 'script');</script>
 </ul>
 </dd>
 <dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/covarianceSamp'>Aggregration Expression:  $covarianceSamp</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/5.0'>5.0</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="minMaxScaler(java.lang.Object)">
+<h3>minMaxScaler</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">minMaxScaler</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input)</span></div>
+<div class="block">Normalizes a numeric expression to the range 0 to 1 across the documents in the $setWindowFields window:
+ <code>(x - min(X)) / (max(X) - min(X))</code>, where <code>min(X)</code> and <code>max(X)</code> are the smallest and largest values
+ in the window. The window defaults to the whole partition. The server returns an error if the input resolves to a
+ non-numeric value, including null.
+ <p>
+ $minMaxScaler is only available in the $setWindowFields stage.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>input</code> - the numeric value to normalize</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list-long">
+<li><a href="../stages/SetWindowFields.html#setWindowFields()"><code>SetWindowFields.setWindowFields()</code></a></li>
+</ul>
+</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/minMaxScaler'>Aggregration Expression:  $minMaxScaler</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.2'>8.2</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="minMaxScaler(java.lang.Object,java.lang.Number,java.lang.Number)">
+<h3>minMaxScaler</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">minMaxScaler</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Number.html" title="class or interface in java.lang" class="external-link">Number</a>&nbsp;min,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Number.html" title="class or interface in java.lang" class="external-link">Number</a>&nbsp;max)</span></div>
+<div class="block">Normalizes a numeric expression to the range <code>min</code> to <code>max</code> across the documents in the $setWindowFields
+ window: <code>(x - min(X)) / (max(X) - min(X)) * (max - min) + min</code>, where <code>min(X)</code> and <code>max(X)</code> are the
+ smallest and largest values in the window. The window defaults to the whole partition. The server returns an error
+ if the input resolves to a non-numeric value, including null.
+ <p>
+ $minMaxScaler is only available in the $setWindowFields stage.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>input</code> - the numeric value to normalize</dd>
+<dd><code>min</code> - the lower bound of the output range</dd>
+<dd><code>max</code> - the upper bound of the output range</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list-long">
+<li><a href="../stages/SetWindowFields.html#setWindowFields()"><code>SetWindowFields.setWindowFields()</code></a></li>
+</ul>
+</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/minMaxScaler'>Aggregration Expression:  $minMaxScaler</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.2'>8.2</a></dd></dl>
 </section>
 </li>
 <li>

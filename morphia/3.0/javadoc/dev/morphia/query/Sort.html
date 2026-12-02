@@ -109,13 +109,18 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates a descending sort on a field</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Sort.html" title="class in dev.morphia.query">Sort</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#naturalAscending()" class="member-name-link">naturalAscending</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#meta(dev.morphia.query.Meta)" class="member-name-link">meta</a><wbr>(<a href="Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Creates an ascending sort on a field</div>
+<div class="block">Creates a sort by query metadata, such as a <code>$text</code> search's score: <code>{ score: { $meta: "textScore" } }</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Sort.html" title="class in dev.morphia.query">Sort</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#naturalDescending()" class="member-name-link">naturalDescending</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#naturalAscending()" class="member-name-link">naturalAscending</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates an ascending sort on a field</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Sort.html" title="class in dev.morphia.query">Sort</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#naturalDescending()" class="member-name-link">naturalDescending</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Creates a descending natural sort on a field</div>
 </div>
 </div>
@@ -181,6 +186,23 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>the Sort instance</dd>
 <dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/query/natural'>Query Filter:  $natural</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="meta(dev.morphia.query.Meta)">
+<h3>meta</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="Sort.html" title="class in dev.morphia.query">Sort</a></span>&nbsp;<span class="element-name">meta</span><wbr><span class="parameters">(<a href="Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</span></div>
+<div class="block">Creates a sort by query metadata, such as a <code>$text</code> search's score: <code>{ score: { $meta: "textScore" } }</code>.
+ Unlike <a href="FindOptions.html#sort(dev.morphia.query.Meta)"><code>FindOptions.sort(Meta)</code></a>, it doesn't add the metadata to the projection, and it can sit anywhere
+ among the other keys of <a href="FindOptions.html#sort(dev.morphia.query.Sort...)"><code>FindOptions.sort(Sort...)</code></a>. Only a find's sort takes it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>meta</code> - the metadata to sort by, named by its field</dd>
+<dt>Returns:</dt>
+<dd>the new sort</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+</dl>
 </section>
 </li>
 </ul>

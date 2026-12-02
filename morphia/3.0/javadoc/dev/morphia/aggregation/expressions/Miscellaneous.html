@@ -98,32 +98,55 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/GetFieldExpression.html" title="class in dev.morphia.aggregation.expressions.impls">GetFieldExpression</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getField(java.lang.Object)" class="member-name-link">getField</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;field)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#createObjectId()" class="member-name-link">createObjectId</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Returns the value of a specified field from a document.</div>
+<div class="block">Generates a new random ObjectId each time it is evaluated, for example to give documents in a view a unique
+ <code>_id</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/GetFieldExpression.html" title="class in dev.morphia.aggregation.expressions.impls">GetFieldExpression</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getField(java.lang.String)" class="member-name-link">getField</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;field)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getField(java.lang.Object)" class="member-name-link">getField</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;field)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the value of a specified field from a document.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rand()" class="member-name-link">rand</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/GetFieldExpression.html" title="class in dev.morphia.aggregation.expressions.impls">GetFieldExpression</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getField(java.lang.String)" class="member-name-link">getField</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;field)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Returns the value of a specified field from a document.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hash(java.lang.Object,dev.morphia.aggregation.expressions.HashAlgorithm)" class="member-name-link">hash</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input,
+ <a href="HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a>&nbsp;algorithm)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Hashes a string or binary value with the given algorithm and returns the digest as binary data.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hexHash(java.lang.Object,dev.morphia.aggregation.expressions.HashAlgorithm)" class="member-name-link">hexHash</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input,
+ <a href="HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a>&nbsp;algorithm)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Hashes a string or binary value with the given algorithm and returns the digest as an uppercase hexadecimal string.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rand()" class="member-name-link">rand</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns a random float between 0 and 1.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../../query/filters/Filter.html" title="class in dev.morphia.query.filters">Filter</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sampleRate(double)" class="member-name-link">sampleRate</a><wbr>(double&nbsp;rate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../../query/filters/Filter.html" title="class in dev.morphia.query.filters">Filter</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sampleRate(double)" class="member-name-link">sampleRate</a><wbr>(double&nbsp;rate)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Matches a random selection of input documents.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setField(java.lang.Object,java.lang.Object,java.lang.Object)" class="member-name-link">setField</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;field,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setField(java.lang.Object,java.lang.Object,java.lang.Object)" class="member-name-link">setField</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;field,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Adds, updates, or removes a specified field in a document.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#toHashedIndexKey(java.lang.Object)" class="member-name-link">toHashedIndexKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Computes the hash of a value with the hash function MongoDB uses for hashed indexes, returning it as a long.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#unsetField(java.lang.Object,java.lang.Object)" class="member-name-link">unsetField</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;field,
@@ -148,6 +171,20 @@ loadScripts(document, 'script');</script>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="createObjectId()">
+<h3>createObjectId</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">createObjectId</span>()</div>
+<div class="block">Generates a new random ObjectId each time it is evaluated, for example to give documents in a view a unique
+ <code>_id</code>. To convert an existing value to an ObjectId, use <a href="TypeExpressions.html#toObjectId(java.lang.Object)"><code>TypeExpressions.toObjectId(Object)</code></a>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/createObjectId'>Aggregration Expression:  $createObjectId</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.3'>8.3</a></dd></dl>
+</section>
+</li>
 <li>
 <section class="detail" id="getField(java.lang.String)">
 <h3>getField</h3>
@@ -178,6 +215,42 @@ loadScripts(document, 'script');</script>
 <dt>Since:</dt>
 <dd>2.3</dd>
 <dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/getField'>Aggregration Expression:  $getField</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/5.0'>5.0</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="hash(java.lang.Object,dev.morphia.aggregation.expressions.HashAlgorithm)">
+<h3>hash</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">hash</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input,
+ <a href="HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a>&nbsp;algorithm)</span></div>
+<div class="block">Hashes a string or binary value with the given algorithm and returns the digest as binary data. A null or missing
+ input yields null.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>input</code> - the value to hash: any expression that resolves to a UTF-8 string or binary data</dd>
+<dd><code>algorithm</code> - the hash function to apply</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/hash'>Aggregration Expression:  $hash</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.3'>8.3</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="hexHash(java.lang.Object,dev.morphia.aggregation.expressions.HashAlgorithm)">
+<h3>hexHash</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">hexHash</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;input,
+ <a href="HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a>&nbsp;algorithm)</span></div>
+<div class="block">Hashes a string or binary value with the given algorithm and returns the digest as an uppercase hexadecimal string.
+ A null or missing input yields null.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>input</code> - the value to hash: any expression that resolves to a UTF-8 string or binary data</dd>
+<dd><code>algorithm</code> - the hash function to apply</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/hexHash'>Aggregration Expression:  $hexHash</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.3'>8.3</a></dd></dl>
 </section>
 </li>
 <li>
@@ -229,6 +302,22 @@ loadScripts(document, 'script');</script>
 <dt>Since:</dt>
 <dd>2.3</dd>
 <dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/setField'>Aggregration Expression:  $setField</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/5.0'>5.0</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="toHashedIndexKey(java.lang.Object)">
+<h3>toHashedIndexKey</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">toHashedIndexKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="block">Computes the hash of a value with the hash function MongoDB uses for hashed indexes, returning it as a long. Unlike a
+ hashed index, it doesn't account for collation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - the value to hash: any expression</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/toHashedIndexKey'>Aggregration Expression:  $toHashedIndexKey</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/4.2'>4.2</a></dd></dl>
 </section>
 </li>
 <li>

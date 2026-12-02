@@ -88,20 +88,25 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code><a href="../FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Projection.</span><code><a href="../Projection.html#project(dev.morphia.query.Meta)" class="member-name-link">project</a><wbr>(<a href="../Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
+<div class="col-first even-row-color"><code>static <a href="../Sort.html" title="class in dev.morphia.query">Sort</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Sort.</span><code><a href="../Sort.html#meta(dev.morphia.query.Meta)" class="member-name-link">meta</a><wbr>(<a href="../Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Adds a metadata field to a projection.</div>
+<div class="block">Creates a sort by query metadata, such as a <code>$text</code> search's score: <code>{ score: { $meta: "textScore" } }</code>.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="../FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">FindOptions.</span><code><a href="../FindOptions.html#sort(dev.morphia.query.Meta)" class="member-name-link">sort</a><wbr>(<a href="../Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Projection.</span><code><a href="../Projection.html#project(dev.morphia.query.Meta)" class="member-name-link">project</a><wbr>(<a href="../Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
 <div class="col-last odd-row-color">
-<div class="block">Sets to the sort to use</div>
+<div class="block">Adds a metadata field to a projection.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="../FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">FindOptions.</span><code><a href="../FindOptions.html#sort(dev.morphia.query.Meta,dev.morphia.query.Sort...)" class="member-name-link">sort</a><wbr>(<a href="../Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta,
- <a href="../Sort.html" title="class in dev.morphia.query">Sort</a>...&nbsp;sorts)</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">FindOptions.</span><code><a href="../FindOptions.html#sort(dev.morphia.query.Meta)" class="member-name-link">sort</a><wbr>(<a href="../Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Sorts by the metadata and adds it to the projection under the same name.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="../FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">FindOptions.</span><code><a href="../FindOptions.html#sort(dev.morphia.query.Meta,dev.morphia.query.Sort...)" class="member-name-link">sort</a><wbr>(<a href="../Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta,
+ <a href="../Sort.html" title="class in dev.morphia.query">Sort</a>...&nbsp;sorts)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Sets to the sort to use</div>
 </div>
 </div>

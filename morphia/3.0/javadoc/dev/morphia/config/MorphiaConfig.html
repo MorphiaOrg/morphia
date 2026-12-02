@@ -74,16 +74,13 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <hr>
-<div class="type-signature"><span class="annotations">@MorphiaExperimental
-@ConfigMapping(prefix="morphia")
+<div class="type-signature"><span class="annotations">@ConfigMapping(prefix="morphia")
 </span><span class="modifiers">public interface </span><span class="element-name type-name-label">MorphiaConfig</span></div>
-<div class="block">Please note that there is every expectation that this format/naming is stable. However, based on usage feedback prior to 3.0 some
- tweaks might be made to improve the experience. As of 3.0, the experimental label will be dropped and the format fixed for the
- existing configuration values.</div>
+<div class="block">Morphia's configuration. As of 3.0, the format and naming of the existing configuration values are stable.</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>2.4</dd>
-<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.</div> </div></dl>
+</dl>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -128,13 +125,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Updates this configuration with a new value and returns a new instance.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@WithConverter(CodecProviderConverter.class) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#codecProvider()" class="member-name-link">codecProvider</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@WithConverter(CodecProviderListConverter.class) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#codecProviders()" class="member-name-link">codecProviders</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Specifies a <code>CodecProvider</code> to supply user defined codecs that Morphia should use.</div>
+<div class="block">A comma delimited list of <code>CodecProvider</code> classes, each with a public no-argument constructor, that supply user
+ defined codecs for Morphia to use.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#codecProvider(org.bson.codecs.configuration.CodecProvider)" class="member-name-link">codecProvider</a><wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&nbsp;value)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#codecProviders(java.util.List)" class="member-name-link">codecProviders</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;? extends <a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&gt;&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Updates this configuration with a new value and returns a new instance.</div>
 </div>
@@ -212,7 +210,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#ignoreFinals()" class="member-name-link">ignoreFinals</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Instructs Morphia to ignore final fields.</div>
+<div class="block">Instructs Morphia to ignore final fields: they're neither saved nor loaded.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#ignoreFinals(java.lang.Boolean)" class="member-name-link">ignoreFinals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&nbsp;value)</code></div>
@@ -529,16 +527,18 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="codecProvider()">
-<h3>codecProvider</h3>
-<div class="member-signature"><span class="annotations">@WithConverter(CodecProviderConverter.class)
-</span><span class="return-type">@WithConverter(CodecProviderConverter.class) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&gt;</span>&nbsp;<span class="element-name">codecProvider</span>()</div>
-<div class="block">Specifies a <code>CodecProvider</code> to supply user defined codecs that Morphia should use.</div>
+<section class="detail" id="codecProviders()">
+<h3>codecProviders</h3>
+<div class="member-signature"><span class="annotations">@WithConverter(CodecProviderListConverter.class)
+</span><span class="return-type">@WithConverter(CodecProviderListConverter.class) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&gt;&gt;</span>&nbsp;<span class="element-name">codecProviders</span>()</div>
+<div class="block">A comma delimited list of <code>CodecProvider</code> classes, each with a public no-argument constructor, that supply user
+ defined codecs for Morphia to use. The providers are consulted in list order and ahead of Morphia's own providers, so a
+ provider listed earlier takes precedence over a later one and over Morphia's built-in codecs for the same type.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the user configured CodecProvider</dd>
+<dd>the user configured CodecProviders</dd>
 <dt>Since:</dt>
-<dd>2.4</dd>
+<dd>3.0</dd>
 <dt>See Also:</dt>
 <dd>
 <ul class="see-list">
@@ -549,17 +549,23 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="codecProvider(org.bson.codecs.configuration.CodecProvider)">
-<h3>codecProvider</h3>
-<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></span>&nbsp;<span class="element-name">codecProvider</span><wbr><span class="parameters">(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&nbsp;value)</span></div>
+<section class="detail" id="codecProviders(java.util.List)">
+<h3>codecProviders</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></span>&nbsp;<span class="element-name">codecProviders</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;? extends <a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/codecs/configuration/CodecProvider.html" title="class or interface in org.bson.codecs.configuration" class="external-link">CodecProvider</a>&gt;&nbsp;value)</span></div>
 <div class="block">Updates this configuration with a new value and returns a new instance. The original instance is unchanged.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>value</code> - the new value</dd>
+<dd><code>value</code> - the providers, in the order they should be consulted</dd>
 <dt>Returns:</dt>
 <dd>a new instance with the updated configuration</dd>
 <dt>Since:</dt>
 <dd>3.0</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list">
+<li><a href="#codecProviders()"><code>codecProviders()</code></a></li>
+</ul>
+</dd>
 </dl>
 </section>
 </li>
@@ -764,7 +770,7 @@ loadScripts(document, 'script');</script>
 <h3>ignoreFinals</h3>
 <div class="member-signature"><span class="annotations">@WithDefault("false")
 </span><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a></span>&nbsp;<span class="element-name">ignoreFinals</span>()</div>
-<div class="block">Instructs Morphia to ignore final fields.</div>
+<div class="block">Instructs Morphia to ignore final fields: they're neither saved nor loaded.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>true if Morphia should ignore final fields</dd>
@@ -905,7 +911,6 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="propertyAnnotationProviders()">
 <h3>propertyAnnotationProviders</h3>
 <div class="member-signature"><span class="annotations">@MorphiaInternal
-@MorphiaExperimental
 @WithConverter(PropertyAnnotationProviderConverter.class)
 @WithDefault("dev.morphia.config.MorphiaPropertyAnnotationProvider")
 </span><span class="return-type">@WithConverter(PropertyAnnotationProviderConverter.class) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;PropertyAnnotationProvider&lt;?&gt;&gt;</span>&nbsp;<span class="element-name">propertyAnnotationProviders</span>()</div>
@@ -926,14 +931,13 @@ loadScripts(document, 'script');</script>
 <li><code>PropertyAnnotationProvider</code></li>
 </ul>
 </dd>
-<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.</div> </div><div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an internal item.  Its function and presence are subject to change without warning.  Its use is highly discouraged.</div> </div></dl>
+<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an internal item.  Its function and presence are subject to change without warning.  Its use is highly discouraged.</div> </div></dl>
 </section>
 </li>
 <li>
 <section class="detail" id="propertyAnnotationProviders(java.util.List)">
 <h3>propertyAnnotationProviders</h3>
 <div class="member-signature"><span class="annotations">@MorphiaInternal
-@MorphiaExperimental
 </span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></span>&nbsp;<span class="element-name">propertyAnnotationProviders</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;PropertyAnnotationProvider&lt;?&gt;&gt;&nbsp;list)</span></div>
 <div class="block">Updates this configuration to include the new annotation providers for property discovery. If the default morphia provider is not
  included it will be added.</div>
@@ -950,7 +954,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#propertyAnnotationProviders()"><code>propertyAnnotationProviders()</code></a></li>
 </ul>
 </dd>
-<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.</div> </div><div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an internal item.  Its function and presence are subject to change without warning.  Its use is highly discouraged.</div> </div></dl>
+<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an internal item.  Its function and presence are subject to change without warning.  Its use is highly discouraged.</div> </div></dl>
 </section>
 </li>
 <li>

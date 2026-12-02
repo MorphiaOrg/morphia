@@ -160,6 +160,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Defines options to be applied to an aggregation pipeline.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/HashAlgorithm.html#algorithmName()" class="member-name-link">algorithmName()</a> - Method in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/query/filters/Filters.html#all(java.lang.String,java.lang.Object)" class="member-name-link">all(String, Object)</a> - Static method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filters.html" title="class in dev.morphia.query.filters">Filters</a></dt>
 <dd>
 <div class="block">Matches arrays that contain all elements specified in the query.</div>
@@ -185,6 +187,14 @@ loadScripts(document, 'script');</script>
 <div class="block">
  If set to false, $currentOp will only report on operations/idle connections/idle cursors/idle sessions belonging to the user who
  ran the command.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListLocalSessions.html#allUsers(boolean)" class="member-name-link">allUsers(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListLocalSessions.html" title="class in dev.morphia.aggregation.stages">ListLocalSessions</a></dt>
+<dd>
+<div class="block">Lists the sessions of all users.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSessions.html#allUsers(boolean)" class="member-name-link">allUsers(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSessions.html" title="class in dev.morphia.aggregation.stages">ListSessions</a></dt>
+<dd>
+<div class="block">Lists the sessions of all users.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/BooleanExpressions.html#and()" class="member-name-link">and()</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/BooleanExpressions.html" title="class in dev.morphia.aggregation.expressions">BooleanExpressions</a></dt>
 <dd>
@@ -249,6 +259,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/UpdateOptions.html#arrayFilter(dev.morphia.query.filters.Filter)" class="member-name-link">arrayFilter(Filter)</a> - Method in class dev.morphia.<a href="dev/morphia/UpdateOptions.html" title="class in dev.morphia">UpdateOptions</a></dt>
 <dd>
 <div class="block">Adds a new array filter</div>
+</dd>
+<dt><a href="dev/morphia/UpdateOptions.html#arrayFilter(dev.morphia.query.filters.Filter,dev.morphia.query.filters.Filter...)" class="member-name-link">arrayFilter(Filter, Filter...)</a> - Method in class dev.morphia.<a href="dev/morphia/UpdateOptions.html" title="class in dev.morphia">UpdateOptions</a></dt>
+<dd>
+<div class="block">Adds one array filter that holds every condition given.</div>
 </dd>
 <dt><a href="dev/morphia/ModifyOptions.html#arrayFilters(java.util.List)" class="member-name-link">arrayFilters(List&lt;? extends Bson&gt;)</a> - Method in class dev.morphia.<a href="dev/morphia/ModifyOptions.html" title="class in dev.morphia">ModifyOptions</a></dt>
 <dt><a href="dev/morphia/UpdateOptions.html#arrayFilters(java.util.List)" class="member-name-link">arrayFilters(List&lt;? extends Bson&gt;)</a> - Method in class dev.morphia.<a href="dev/morphia/UpdateOptions.html" title="class in dev.morphia">UpdateOptions</a></dt>
@@ -324,9 +338,18 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns an average of numerical values.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html#AVG" class="member-name-link">AVG</a> - Enum constant in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html" title="enum class in dev.morphia.aggregation.stages">VectorSearch.NestedScoreMode</a></dt>
+<dd>
+<div class="block">The average score of the nested elements</div>
+</dd>
 </dl>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
+<dt><a href="dev/morphia/aggregation/stages/ListClusterCatalog.html#balancingConfiguration(boolean)" class="member-name-link">balancingConfiguration(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListClusterCatalog.html" title="class in dev.morphia.aggregation.stages">ListClusterCatalog</a></dt>
+<dd>
+<div class="block">Adds the balancing fields (<code>balancingEnabled</code>, <code>balancingEnabledReason</code>, <code>autoMergingEnabled</code> and
+ <code>chunkSize</code>) to each sharded collection.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/AggregationOptions.html#batchSize(int)" class="member-name-link">batchSize(int)</a> - Method in class dev.morphia.aggregation.<a href="dev/morphia/aggregation/AggregationOptions.html" title="class in dev.morphia.aggregation">AggregationOptions</a></dt>
 <dd>
 <div class="block">Sets the batch size for fetching results.</div>
@@ -501,7 +524,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns a Change Stream cursor on a collection, a database, or an entire cluster.</div>
 </dd>
-<dt><a href="dev/morphia/aggregation/expressions/impls/TrimExpression.html#chars(java.lang.String)" class="member-name-link">chars(String)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/TrimExpression.html" title="class in dev.morphia.aggregation.expressions.impls">TrimExpression</a></dt>
+<dt><a href="dev/morphia/aggregation/stages/ChangeStreamSplitLargeEvent.html#changeStreamSplitLargeEvent()" class="member-name-link">changeStreamSplitLargeEvent()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ChangeStreamSplitLargeEvent.html" title="class in dev.morphia.aggregation.stages">ChangeStreamSplitLargeEvent</a></dt>
+<dd>
+<div class="block">Creates a new stage that splits change events larger than 16 MB into fragments.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ChangeStreamSplitLargeEvent.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ChangeStreamSplitLargeEvent</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Splits change events that exceed 16 MB into fragments small enough to return.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/impls/TrimExpression.html#chars(java.lang.Object)" class="member-name-link">chars(Object)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/TrimExpression.html" title="class in dev.morphia.aggregation.expressions.impls">TrimExpression</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/critter/parser/PropertyFinder.Properties.html#classes()" class="member-name-link">classes()</a> - Method in record class dev.morphia.critter.parser.<a href="dev/morphia/critter/parser/PropertyFinder.Properties.html" title="class in dev.morphia.critter.parser">PropertyFinder.Properties</a></dt>
 <dd>
@@ -524,11 +555,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns 0 if the two values are equivalent, 1 if the first value is greater than the second, and -1 if the first value is less than
  the second.</div>
 </dd>
-<dt><a href="dev/morphia/config/MorphiaConfig.html#codecProvider()" class="member-name-link">codecProvider()</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
+<dt><a href="dev/morphia/config/MorphiaConfig.html#codecProviders()" class="member-name-link">codecProviders()</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
 <dd>
-<div class="block">Specifies a <code>CodecProvider</code> to supply user defined codecs that Morphia should use.</div>
+<div class="block">A comma delimited list of <code>CodecProvider</code> classes, each with a public no-argument constructor, that supply user
+ defined codecs for Morphia to use.</div>
 </dd>
-<dt><a href="dev/morphia/config/MorphiaConfig.html#codecProvider(org.bson.codecs.configuration.CodecProvider)" class="member-name-link">codecProvider(CodecProvider)</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
+<dt><a href="dev/morphia/config/MorphiaConfig.html#codecProviders(java.util.List)" class="member-name-link">codecProviders(List&lt;? extends CodecProvider&gt;)</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
 <dd>
 <div class="block">Updates this configuration with a new value and returns a new instance.</div>
 </dd>
@@ -772,6 +804,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Defines how morphia creates a Map object.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/Miscellaneous.html#createObjectId()" class="member-name-link">createObjectId()</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/Miscellaneous.html" title="class in dev.morphia.aggregation.expressions">Miscellaneous</a></dt>
+<dd>
+<div class="block">Generates a new random ObjectId each time it is evaluated, for example to give documents in a view a unique
+ <code>_id</code>.</div>
+</dd>
 <dt><a href="dev/morphia/query/QueryFactory.html#createQuery(dev.morphia.Datastore,java.lang.Class,dev.morphia.query.FindOptions)" class="member-name-link">createQuery(Datastore, Class&lt;T&gt;, FindOptions)</a> - Method in interface dev.morphia.query.<a href="dev/morphia/query/QueryFactory.html" title="interface in dev.morphia.query">QueryFactory</a></dt>
 <dd>
 <div class="block">Creates a new query for the given type.</div>
@@ -781,12 +818,6 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/QueryFactory.html#createQuery(dev.morphia.Datastore,java.lang.Class,dev.morphia.query.FindOptions,org.bson.Document)" class="member-name-link">createQuery(Datastore, Class&lt;T&gt;, FindOptions, Document)</a> - Method in interface dev.morphia.query.<a href="dev/morphia/query/QueryFactory.html" title="interface in dev.morphia.query">QueryFactory</a></dt>
 <dd>
 <div class="block">Creates and returns a <a href="dev/morphia/query/Query.html" title="interface in dev.morphia.query"><code>Query</code></a> for the given arguments.</div>
-</dd>
-<dt><a href="dev/morphia/query/QueryFactory.html#createQuery(dev.morphia.Datastore,java.lang.String,java.lang.Class)" class="member-name-link">createQuery(Datastore, String, Class&lt;T&gt;)</a> - Method in interface dev.morphia.query.<a href="dev/morphia/query/QueryFactory.html" title="interface in dev.morphia.query">QueryFactory</a></dt>
-<dd>
-<div class="deprecation-block"><span class="deprecated-label">Deprecated.</span>
-<div class="deprecation-comment">use <a href="dev/morphia/query/QueryFactory.html#createQuery(dev.morphia.Datastore,java.lang.Class,dev.morphia.query.FindOptions,org.bson.Document)"><code>QueryFactory.createQuery(Datastore, Class, FindOptions, Document)</code></a></div>
-</div>
 </dd>
 <dt><a href="dev/morphia/ObjectFactory.html#createSet(dev.morphia.mapping.codec.pojo.PropertyModel)" class="member-name-link">createSet(PropertyModel)</a> - Method in interface dev.morphia.<a href="dev/morphia/ObjectFactory.html" title="interface in dev.morphia">ObjectFactory</a></dt>
 <dd>
@@ -1251,6 +1282,27 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Turns on validation (for all calls made after); by default validation is on</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions">EncryptedStringExpressions</a> - Class in <a href="dev/morphia/aggregation/expressions/package-summary.html">dev.morphia.aggregation.expressions</a></dt>
+<dd>
+<div class="block">Defines helper methods for the encrypted string expressions.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html#encStrContains(java.lang.Object,java.lang.Object)" class="member-name-link">encStrContains(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html" title="class in dev.morphia.aggregation.expressions">EncryptedStringExpressions</a></dt>
+<dd>
+<div class="block">Returns true if a subset of characters in the encrypted string matches the given string.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html#encStrEndsWith(java.lang.Object,java.lang.Object)" class="member-name-link">encStrEndsWith(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html" title="class in dev.morphia.aggregation.expressions">EncryptedStringExpressions</a></dt>
+<dd>
+<div class="block">Returns true if the last characters of the encrypted string match the given string.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html#encStrNormalizedEq(java.lang.Object,java.lang.Object)" class="member-name-link">encStrNormalizedEq(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html" title="class in dev.morphia.aggregation.expressions">EncryptedStringExpressions</a></dt>
+<dd>
+<div class="block">Returns true if the normalized form of the encrypted string equals the normalized form of the given string, so precomposed and
+ decomposed spellings of the same characters match.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html#encStrStartsWith(java.lang.Object,java.lang.Object)" class="member-name-link">encStrStartsWith(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html" title="class in dev.morphia.aggregation.expressions">EncryptedStringExpressions</a></dt>
+<dd>
+<div class="block">Returns true if the first characters of the encrypted string match the given string.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/IndexExpression.html#end(int)" class="member-name-link">end(int)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/IndexExpression.html" title="class in dev.morphia.aggregation.expressions.impls">IndexExpression</a></dt>
 <dd>
 <div class="block">Sets the end boundary for searching</div>
@@ -1282,6 +1334,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/BulkWriteFailure.html#error()" class="member-name-link">error()</a> - Method in record class dev.morphia.<a href="dev/morphia/BulkWriteFailure.html" title="class in dev.morphia">BulkWriteFailure</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./dev/morphia/BulkWriteFailure.html#param-error"><code>error</code></a> record component.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#exact(boolean)" class="member-name-link">exact(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets whether to run an exact nearest neighbor (ENN) search instead of an approximate one (ANN).</div>
 </dd>
 <dt><a href="dev/morphia/BulkWriteFailure.html#exception()" class="member-name-link">exception()</a> - Method in record class dev.morphia.<a href="dev/morphia/BulkWriteFailure.html" title="class in dev.morphia">BulkWriteFailure</a></dt>
 <dd>
@@ -1328,6 +1384,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/filters/Filters.html#expr(dev.morphia.aggregation.expressions.impls.Expression)" class="member-name-link">expr(Expression)</a> - Static method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filters.html" title="class in dev.morphia.query.filters">Filters</a></dt>
 <dd>
 <div class="block">Allows use of aggregation expressions within the query language.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreFusion.html#expression(java.lang.Object)" class="member-name-link">expression(Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreFusion.html" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></dt>
+<dd>
+<div class="block">Combines the input scores with an arithmetic expression instead of averaging them.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/Expression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">Expression</a> - Class in <a href="dev/morphia/aggregation/expressions/impls/package-summary.html">dev.morphia.aggregation.expressions.impls</a></dt>
 <dd>
@@ -1423,6 +1483,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Selects a subset of the array to return an array with only the elements that match the filter condition.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#filter(dev.morphia.query.filters.Filter...)" class="member-name-link">filter(Filter...)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets the filters that select the documents to search, on fields the index covers as filter fields.</div>
+</dd>
 <dt><a href="dev/morphia/query/Query.html#filter(dev.morphia.query.filters.Filter...)" class="member-name-link">filter(Filter...)</a> - Method in interface dev.morphia.query.<a href="dev/morphia/query/Query.html" title="interface in dev.morphia.query">Query</a></dt>
 <dd>
 <div class="block">Adds filters to this query.</div>
@@ -1431,7 +1495,7 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/query/filters/Filter.html" class="type-name-link" title="class in dev.morphia.query.filters">Filter</a> - Class in <a href="dev/morphia/query/filters/package-summary.html">dev.morphia.query.filters</a></dt>
 <dd>
-<div class="block">Base class for query filters</div>
+<div class="block">Base class for query filters.</div>
 </dd>
 <dt><a href="dev/morphia/query/filters/Filter.html#%3Cinit%3E(java.lang.String)" class="member-name-link">Filter(String)</a> - Constructor for class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filter.html" title="class in dev.morphia.query.filters">Filter</a></dt>
 <dd>&nbsp;</dd>
@@ -1678,6 +1742,14 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
+<dt><a href="dev/morphia/aggregation/expressions/Miscellaneous.html#hash(java.lang.Object,dev.morphia.aggregation.expressions.HashAlgorithm)" class="member-name-link">hash(Object, HashAlgorithm)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/Miscellaneous.html" title="class in dev.morphia.aggregation.expressions">Miscellaneous</a></dt>
+<dd>
+<div class="block">Hashes a string or binary value with the given algorithm and returns the digest as binary data.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" class="type-name-link" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a> - Enum Class in <a href="dev/morphia/aggregation/expressions/package-summary.html">dev.morphia.aggregation.expressions</a></dt>
+<dd>
+<div class="block">The hash functions <code>$hash</code> and <code>$hexHash</code> can apply.</div>
+</dd>
 <dt><a href="dev/morphia/BulkWriteFailure.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class dev.morphia.<a href="dev/morphia/BulkWriteFailure.html" title="class in dev.morphia">BulkWriteFailure</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
@@ -1688,6 +1760,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/query/MorphiaCursor.html#hasNext()" class="member-name-link">hasNext()</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/MorphiaCursor.html" title="class in dev.morphia.query">MorphiaCursor</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="dev/morphia/aggregation/expressions/Miscellaneous.html#hexHash(java.lang.Object,dev.morphia.aggregation.expressions.HashAlgorithm)" class="member-name-link">hexHash(Object, HashAlgorithm)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/Miscellaneous.html" title="class in dev.morphia.aggregation.expressions">Miscellaneous</a></dt>
+<dd>
+<div class="block">Hashes a string or binary value with the given algorithm and returns the digest as an uppercase hexadecimal string.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/AggregationOptions.html#hint(java.lang.String)" class="member-name-link">hint(String)</a> - Method in class dev.morphia.aggregation.<a href="dev/morphia/aggregation/AggregationOptions.html" title="class in dev.morphia.aggregation">AggregationOptions</a></dt>
 <dd>
 <div class="block">Sets the hint for which index to use.</div>
@@ -1767,6 +1843,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates a named group ID</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSearchIndexes.html#id(java.lang.String)" class="member-name-link">id(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSearchIndexes.html" title="class in dev.morphia.aggregation.stages">ListSearchIndexes</a></dt>
+<dd>
+<div class="block">Lists only the index with this id.</div>
+</dd>
 <dt><a href="dev/morphia/mapping/NamingStrategy.html#identity()" class="member-name-link">identity()</a> - Static method in class dev.morphia.mapping.<a href="dev/morphia/mapping/NamingStrategy.html" title="class in dev.morphia.mapping">NamingStrategy</a></dt>
 <dd>
 <div class="block">Defines a naming strategy that returns the value passed</div>
@@ -1793,7 +1873,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/config/MorphiaConfig.html#ignoreFinals()" class="member-name-link">ignoreFinals()</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
 <dd>
-<div class="block">Instructs Morphia to ignore final fields.</div>
+<div class="block">Instructs Morphia to ignore final fields: they're neither saved nor loaded.</div>
 </dd>
 <dt><a href="dev/morphia/config/MorphiaConfig.html#ignoreFinals(java.lang.Boolean)" class="member-name-link">ignoreFinals(Boolean)</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
 <dd>
@@ -2098,6 +2178,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Fills null and missing fields in a window using linear interpolation based on surrounding field values.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/ListClusterCatalog.html#listClusterCatalog()" class="member-name-link">listClusterCatalog()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListClusterCatalog.html" title="class in dev.morphia.aggregation.stages">ListClusterCatalog</a></dt>
+<dd>
+<div class="block">Creates a new stage</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListClusterCatalog.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListClusterCatalog</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Lists the collections and views of a cluster, with their options, indexes and sharding details.</div>
+</dd>
 <dt><a href="dev/morphia/config/MorphiaConfig.html#listeners()" class="member-name-link">listeners()</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
 <dd>
 <div class="block">A comma delimited list of global entity listener classes, each with a public no-argument constructor.</div>
@@ -2105,6 +2193,38 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/config/MorphiaConfig.html#listeners(java.util.List)" class="member-name-link">listeners(List&lt;? extends EntityListener&lt;?&gt;&gt;)</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
 <dd>
 <div class="block">Updates this configuration with a new value and returns a new instance.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListLocalSessions.html#listLocalSessions()" class="member-name-link">listLocalSessions()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListLocalSessions.html" title="class in dev.morphia.aggregation.stages">ListLocalSessions</a></dt>
+<dd>
+<div class="block">Creates a new stage.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListLocalSessions.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListLocalSessions</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Lists the sessions cached in memory by the mongod or mongos instance the aggregation runs on.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSampledQueries.html#listSampledQueries()" class="member-name-link">listSampledQueries()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSampledQueries.html" title="class in dev.morphia.aggregation.stages">ListSampledQueries</a></dt>
+<dd>
+<div class="block">Creates a new stage.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSampledQueries.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSampledQueries</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Lists the queries sampled for shard key analysis (see the <code>configureQueryAnalyzer</code> command).</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSearchIndexes.html#listSearchIndexes()" class="member-name-link">listSearchIndexes()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSearchIndexes.html" title="class in dev.morphia.aggregation.stages">ListSearchIndexes</a></dt>
+<dd>
+<div class="block">Creates a new stage.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSearchIndexes.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSearchIndexes</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Lists the Atlas Search and Atlas Vector Search indexes of the collection the aggregation runs against.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSessions.html#listSessions()" class="member-name-link">listSessions()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSessions.html" title="class in dev.morphia.aggregation.stages">ListSessions</a></dt>
+<dd>
+<div class="block">Creates a new stage.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSessions.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSessions</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Lists the sessions stored in the <code>system.sessions</code> collection of the <code>config</code> database.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/Expressions.html#literal(java.lang.Object)" class="member-name-link">literal(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/Expressions.html" title="class in dev.morphia.aggregation.expressions">Expressions</a></dt>
 <dd>
@@ -2271,7 +2391,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/aggregation/stages/Match.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Match</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
 <dd>
-<div class="block">Limits the number of documents passed to the next stage in the pipeline.</div>
+<div class="block">Passes only the documents that match the given filters to the next stage in the pipeline.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions">MathExpressions</a> - Class in <a href="dev/morphia/aggregation/expressions/package-summary.html">dev.morphia.aggregation.expressions</a></dt>
 <dd>
@@ -2296,6 +2416,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/FindOptions.html#max(org.bson.Document)" class="member-name-link">max(Document)</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/FindOptions.html" title="class in dev.morphia.query">FindOptions</a></dt>
 <dd>
 <div class="block">Sets the max index value</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html#MAX" class="member-name-link">MAX</a> - Enum constant in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html" title="enum class in dev.morphia.aggregation.stages">VectorSearch.NestedScoreMode</a></dt>
+<dd>
+<div class="block">The highest score of the nested elements</div>
 </dd>
 <dt><a href="dev/morphia/query/Type.html#MAX_KEY" class="member-name-link">MAX_KEY</a> - Enum constant in enum class dev.morphia.query.<a href="dev/morphia/query/Type.html" title="enum class in dev.morphia.query">Type</a></dt>
 <dd>
@@ -2346,6 +2470,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Specifies a time limit in milliseconds for processing operations on a cursor.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/HashAlgorithm.html#MD5" class="member-name-link">MD5</a> - Enum constant in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a></dt>
+<dd>
+<div class="block">MD5.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html#median(java.lang.Object)" class="member-name-link">median(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MathExpressions.html" title="class in dev.morphia.aggregation.expressions">MathExpressions</a></dt>
 <dd>
 <div class="block">Returns an approximation of the median, the 50th percentile, as a scalar value.</div>
@@ -2389,6 +2517,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/aggregation/expressions/Expressions.html#meta(dev.morphia.aggregation.expressions.MetadataKeyword)" class="member-name-link">meta(MetadataKeyword)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/Expressions.html" title="class in dev.morphia.aggregation.expressions">Expressions</a></dt>
 <dd>
 <div class="block">Returns the metadata associated with a document in a pipeline operations, e.g.</div>
+</dd>
+<dt><a href="dev/morphia/query/Sort.html#meta(dev.morphia.query.Meta)" class="member-name-link">meta(Meta)</a> - Static method in class dev.morphia.query.<a href="dev/morphia/query/Sort.html" title="class in dev.morphia.query">Sort</a></dt>
+<dd>
+<div class="block">Creates a sort by query metadata, such as a <code>$text</code> search's score: <code>{ score: { $meta: "textScore" } }</code>.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/stages/Sort.html#meta(java.lang.String)" class="member-name-link">meta(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Sort.html" title="class in dev.morphia.aggregation.stages">Sort</a></dt>
 <dd>
@@ -2447,6 +2579,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">minKey</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreNormalization.html#MIN_MAX_SCALER" class="member-name-link">MIN_MAX_SCALER</a> - Enum constant in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreNormalization.html" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a></dt>
+<dd>
+<div class="block">Scales each score to the range [0, 1] with <code>(s - min) / (max - min)</code> over the scores of all documents.</div>
+</dd>
 <dt><a href="dev/morphia/query/filters/NearFilter.html#minDistance(java.lang.Double)" class="member-name-link">minDistance(Double)</a> - Method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/NearFilter.html" title="class in dev.morphia.query.filters">NearFilter</a></dt>
 <dd>
 <div class="block">Sets the min distance to consider</div>
@@ -2458,6 +2594,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/filters/Filters.html#minDistance(java.lang.String,java.lang.Object)" class="member-name-link">minDistance(String, Object)</a> - Static method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filters.html" title="class in dev.morphia.query.filters">Filters</a></dt>
 <dd>
 <div class="block">Specifies a minimum distance to limit the results of $near and $nearSphere queries.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/WindowExpressions.html#minMaxScaler(java.lang.Object)" class="member-name-link">minMaxScaler(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/WindowExpressions.html" title="class in dev.morphia.aggregation.expressions">WindowExpressions</a></dt>
+<dd>
+<div class="block">Normalizes a numeric expression to the range 0 to 1 across the documents in the $setWindowFields window:
+ <code>(x - min(X)) / (max(X) - min(X))</code>, where <code>min(X)</code> and <code>max(X)</code> are the smallest and largest values
+ in the window.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/WindowExpressions.html#minMaxScaler(java.lang.Object,java.lang.Number,java.lang.Number)" class="member-name-link">minMaxScaler(Object, Number, Number)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/WindowExpressions.html" title="class in dev.morphia.aggregation.expressions">WindowExpressions</a></dt>
+<dd>
+<div class="block">Normalizes a numeric expression to the range <code>min</code> to <code>max</code> across the documents in the $setWindowFields
+ window: <code>(x - min(X)) / (max(X) - min(X)) * (max - min) + min</code>, where <code>min(X)</code> and <code>max(X)</code> are the
+ smallest and largest values in the window.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/AccumulatorExpressions.html#minN(java.lang.Object,java.lang.Object)" class="member-name-link">minN(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/AccumulatorExpressions.html" title="class in dev.morphia.aggregation.expressions">AccumulatorExpressions</a></dt>
 <dd>
@@ -2494,6 +2642,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/filters/Filters.html#mod(java.lang.String,long,long)" class="member-name-link">mod(String, long, long)</a> - Static method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filters.html" title="class in dev.morphia.query.filters">Filters</a></dt>
 <dd>
 <div class="block">Performs a modulo operation on the value of a field and selects documents with a specified result.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#model(java.lang.String)" class="member-name-link">model(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets the embedding model for a <a href="dev/morphia/aggregation/stages/VectorSearch.html#query(java.lang.String)"><code>text query</code></a>.</div>
 </dd>
 <dt><a href="dev/morphia/critter/parser/PropertyFinder.Properties.html#models()" class="member-name-link">models()</a> - Method in record class dev.morphia.critter.parser.<a href="dev/morphia/critter/parser/PropertyFinder.Properties.html" title="class in dev.morphia.critter.parser">PropertyFinder.Properties</a></dt>
 <dd>
@@ -2536,7 +2688,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/config/MorphiaConfig.html" class="type-name-link" title="interface in dev.morphia.config">MorphiaConfig</a> - Interface in <a href="dev/morphia/config/package-summary.html">dev.morphia.config</a></dt>
 <dd>
-<div class="block">Please note that there is every expectation that this format/naming is stable.</div>
+<div class="block">Morphia's configuration.</div>
 </dd>
 <dt><a href="dev/morphia/query/MorphiaCursor.html" class="type-name-link" title="class in dev.morphia.query">MorphiaCursor</a>&lt;<a href="dev/morphia/query/MorphiaCursor.html" title="type parameter in MorphiaCursor">T</a>&gt; - Class in <a href="dev/morphia/query/package-summary.html">dev.morphia.query</a></dt>
 <dd>&nbsp;</dd>
@@ -2574,6 +2726,14 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
+<dt><a href="dev/morphia/aggregation/stages/ListSearchIndexes.html#name(java.lang.String)" class="member-name-link">name(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSearchIndexes.html" title="class in dev.morphia.aggregation.stages">ListSearchIndexes</a></dt>
+<dd>
+<div class="block">Lists only the index with this name.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSampledQueries.html#namespace(java.lang.String)" class="member-name-link">namespace(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSampledQueries.html" title="class in dev.morphia.aggregation.stages">ListSampledQueries</a></dt>
+<dd>
+<div class="block">Lists only the sampled queries of one collection.</div>
+</dd>
 <dt><a href="dev/morphia/mapping/NamingStrategy.html" class="type-name-link" title="class in dev.morphia.mapping">NamingStrategy</a> - Class in <a href="dev/morphia/mapping/package-summary.html">dev.morphia.mapping</a></dt>
 <dd>
 <div class="block">Defines a naming strategy for use, e.g., in naming collections and fields</div>
@@ -2608,6 +2768,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns geospatial objects in proximity to a point on a sphere.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#nestedScoreMode(dev.morphia.aggregation.stages.VectorSearch.NestedScoreMode)" class="member-name-link">nestedScoreMode(VectorSearch.NestedScoreMode)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets how documents whose nested arrays hold several matching vectors are scored.</div>
+</dd>
 <dt><a href="dev/morphia/query/MorphiaCursor.html#next()" class="member-name-link">next()</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/MorphiaCursor.html" title="class in dev.morphia.query">MorphiaCursor</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/query/filters/Filters.html#nin(java.lang.String,java.lang.Object)" class="member-name-link">nin(String, Object)</a> - Static method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filters.html" title="class in dev.morphia.query.filters">Filters</a></dt>
@@ -2622,9 +2786,17 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Sets whether to disable cursor time out</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreNormalization.html#NONE" class="member-name-link">NONE</a> - Enum constant in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreNormalization.html" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a></dt>
+<dd>
+<div class="block">Leaves scores as they are.</div>
+</dd>
 <dt><a href="dev/morphia/query/filters/Filters.html#nor(dev.morphia.query.filters.Filter...)" class="member-name-link">nor(Filter...)</a> - Static method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filters.html" title="class in dev.morphia.query.filters">Filters</a></dt>
 <dd>
 <div class="block">Applies $nor to a set of filters</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/Score.html#normalization(dev.morphia.aggregation.stages.ScoreNormalization)" class="member-name-link">normalization(ScoreNormalization)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Score.html" title="class in dev.morphia.aggregation.stages">Score</a></dt>
+<dd>
+<div class="block">Sets how the score is normalized before the weight is applied.</div>
 </dd>
 <dt><a href="dev/morphia/query/filters/Filter.html#not()" class="member-name-link">not()</a> - Method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filter.html" title="class in dev.morphia.query.filters">Filter</a></dt>
 <dd>
@@ -2646,6 +2818,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/Type.html#NULL" class="member-name-link">NULL</a> - Enum constant in enum class dev.morphia.query.<a href="dev/morphia/query/Type.html" title="enum class in dev.morphia.query">Type</a></dt>
 <dd>
 <div class="block">null</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#numCandidates(int)" class="member-name-link">numCandidates(int)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets the number of nearest neighbors to consider in an approximate search.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:O">O</h2>
@@ -2773,6 +2949,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Updates this configuration with a new value and returns a new instance.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#parentFilter(dev.morphia.query.filters.Filter...)" class="member-name-link">parentFilter(Filter...)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets the filters on top level fields when the index searches nested documents (<code>nestedRoot</code>).</div>
+</dd>
 <dt><a href="dev/morphia/query/FindOptions.html#partial(boolean)" class="member-name-link">partial(boolean)</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/FindOptions.html" title="class in dev.morphia.query">FindOptions</a></dt>
 <dd>
 <div class="block">Get partial results from a sharded cluster if one or more shards are unreachable (instead of throwing an error).</div>
@@ -2821,6 +3001,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/aggregation/stages/Lookup.html#pipeline(dev.morphia.aggregation.stages.Stage...)" class="member-name-link">pipeline(Stage...)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Lookup.html" title="class in dev.morphia.aggregation.stages">Lookup</a></dt>
 <dd>
 <div class="block">Specifies the pipeline to run on the joined collection.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/RankFusion.html#pipeline(java.lang.String,dev.morphia.aggregation.stages.Stage...)" class="member-name-link">pipeline(String, Stage...)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/RankFusion.html" title="class in dev.morphia.aggregation.stages">RankFusion</a></dt>
+<dd>
+<div class="block">Adds a named input pipeline, replacing any earlier one of the same name.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreFusion.html#pipeline(java.lang.String,dev.morphia.aggregation.stages.Stage...)" class="member-name-link">pipeline(String, Stage...)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreFusion.html" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></dt>
+<dd>
+<div class="block">Adds a named input pipeline, replacing any earlier one of the same name.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/Aggregation.html#pipeline(java.util.List)" class="member-name-link">pipeline(List&lt;Stage&gt;)</a> - Method in interface dev.morphia.aggregation.<a href="dev/morphia/aggregation/Aggregation.html" title="interface in dev.morphia.aggregation">Aggregation</a></dt>
 <dd>
@@ -3028,6 +3216,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Optional.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#query(java.lang.String)" class="member-name-link">query(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets the query as text, for a field whose index embeds its values automatically.</div>
+</dd>
 <dt><a href="dev/morphia/query/Query.html" class="type-name-link" title="interface in dev.morphia.query">Query</a>&lt;<a href="dev/morphia/query/Query.html" title="type parameter in Query">T</a>&gt; - Interface in <a href="dev/morphia/query/package-summary.html">dev.morphia.query</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/Datastore.html#queryByExample(T)" class="member-name-link">queryByExample(T)</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
@@ -3057,6 +3249,30 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/QueryFactory.html" class="type-name-link" title="interface in dev.morphia.query">QueryFactory</a> - Interface in <a href="dev/morphia/query/package-summary.html">dev.morphia.query</a></dt>
 <dd>
 <div class="block">A factory for queries.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/QuerySettings.html#querySettings()" class="member-name-link">querySettings()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/QuerySettings.html" title="class in dev.morphia.aggregation.stages">QuerySettings</a></dt>
+<dd>
+<div class="block">Creates a new stage that returns the query settings of the deployment.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/QuerySettings.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">QuerySettings</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Returns the query settings added with the <code>setQuerySettings</code> command.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/QueryStats.html#queryStats()" class="member-name-link">queryStats()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/QueryStats.html" title="class in dev.morphia.aggregation.stages">QueryStats</a></dt>
+<dd>
+<div class="block">Creates a new stage that returns the recorded query statistics without transforming their identifiers.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/QueryStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">QueryStats</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Returns runtime statistics for the query shapes the deployment has recorded.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#queryVector(double...)" class="member-name-link">queryVector(double...)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets the query vector as an array of numbers.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#queryVector(org.bson.BinaryVector)" class="member-name-link">queryVector(BinaryVector)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets the query vector as a BSON binary vector (<code>float32</code>, <code>int8</code> or <code>packed_bit</code>).</div>
 </dd>
 </dl>
 <h2 class="title" id="I:R">R</h2>
@@ -3094,6 +3310,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/aggregation/expressions/WindowExpressions.html#rank()" class="member-name-link">rank()</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/WindowExpressions.html" title="class in dev.morphia.aggregation.expressions">WindowExpressions</a></dt>
 <dd>
 <div class="block">Returns the document position (known as the rank) relative to other documents in the $setWindowFields stage partition.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/RankFusion.html#rankFusion()" class="member-name-link">rankFusion()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/RankFusion.html" title="class in dev.morphia.aggregation.stages">RankFusion</a></dt>
+<dd>
+<div class="block">Creates a new $rankFusion stage.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/RankFusion.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">RankFusion</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Runs several named input pipelines against the collection and combines their ranked results with reciprocal rank fusion.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/AggregationOptions.html#readConcern(com.mongodb.ReadConcern)" class="member-name-link">readConcern(ReadConcern)</a> - Method in class dev.morphia.aggregation.<a href="dev/morphia/aggregation/AggregationOptions.html" title="class in dev.morphia.aggregation">AggregationOptions</a></dt>
 <dd>
@@ -3256,6 +3480,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Sets if only the key value should be returned</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#returnStoredSource(boolean)" class="member-name-link">returnStoredSource(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Sets whether to return only the fields the index stores, without looking up the full documents.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/ArrayExpressions.html#reverseArray(java.lang.Object)" class="member-name-link">reverseArray(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/ArrayExpressions.html" title="class in dev.morphia.aggregation.expressions">ArrayExpressions</a></dt>
 <dd>
 <div class="block">Returns an array with the elements in reverse order.</div>
@@ -3311,8 +3539,56 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Specify the scale factor (i.e. storageStats: { scale: &lt;number&gt; }) to use the specified scale factor for the various size data.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/impls/SimilarityExpression.html#score(boolean)" class="member-name-link">score(boolean)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/SimilarityExpression.html" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></dt>
+<dd>
+<div class="block">Sets whether the server normalizes the raw similarity to a score.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/Score.html#score(java.lang.Object)" class="member-name-link">score(Object)</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Score.html" title="class in dev.morphia.aggregation.stages">Score</a></dt>
+<dd>
+<div class="block">Creates a stage that scores each document with the given expression.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/Score.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Score</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Computes a score for each document from an expression and stores it in the document's <code>score</code> metadata.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/MetadataKeyword.html#SCORE" class="member-name-link">SCORE</a> - Enum constant in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MetadataKeyword.html" title="enum class in dev.morphia.aggregation.expressions">MetadataKeyword</a></dt>
+<dd>
+<div class="block">The score a <code>$score</code>, <code>$rankFusion</code> or <code>$scoreFusion</code> stage computed</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/RankFusion.html#scoreDetails(boolean)" class="member-name-link">scoreDetails(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/RankFusion.html" title="class in dev.morphia.aggregation.stages">RankFusion</a></dt>
+<dd>
+<div class="block">Sets whether the stage computes the <code>scoreDetails</code> metadata for each document.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/Score.html#scoreDetails(boolean)" class="member-name-link">scoreDetails(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Score.html" title="class in dev.morphia.aggregation.stages">Score</a></dt>
+<dd>
+<div class="block">Sets whether the stage computes the <code>scoreDetails</code> metadata for each document.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreFusion.html#scoreDetails(boolean)" class="member-name-link">scoreDetails(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreFusion.html" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></dt>
+<dd>
+<div class="block">Sets whether the stage computes the <code>scoreDetails</code> metadata for each document.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/MetadataKeyword.html#SCOREDETAILS" class="member-name-link">SCOREDETAILS</a> - Enum constant in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MetadataKeyword.html" title="enum class in dev.morphia.aggregation.expressions">MetadataKeyword</a></dt>
+<dd>
+<div class="block">The score details a scoring stage computed when asked to with <code>scoreDetails</code></div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreFusion.html#scoreFusion(dev.morphia.aggregation.stages.ScoreNormalization)" class="member-name-link">scoreFusion(ScoreNormalization)</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreFusion.html" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></dt>
+<dd>
+<div class="block">Creates a new $scoreFusion stage.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreFusion.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ScoreFusion</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Runs several named input pipelines against the collection and combines the scores they give each document.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreNormalization.html" class="type-name-link" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a> - Enum Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">How <code>$score</code> and <code>$scoreFusion</code> normalize scores before weighting or combining them.</div>
+</dd>
 <dt><a href="dev/morphia/query/Meta.html#searchHighlights(java.lang.String)" class="member-name-link">searchHighlights(String)</a> - Static method in class dev.morphia.query.<a href="dev/morphia/query/Meta.html" title="class in dev.morphia.query">Meta</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#searchNodePreference(java.lang.String)" class="member-name-link">searchNodePreference(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Routes the query to the same search node as other queries with the same key.</div>
+</dd>
 <dt><a href="dev/morphia/query/Meta.html#searchScore(java.lang.String)" class="member-name-link">searchScore(String)</a> - Static method in class dev.morphia.query.<a href="dev/morphia/query/Meta.html" title="class in dev.morphia.query">Meta</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/DateExpressions.html#second(java.lang.Object)" class="member-name-link">second(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/DateExpressions.html" title="class in dev.morphia.aggregation.expressions">DateExpressions</a></dt>
@@ -3395,9 +3671,25 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Specifies the window boundaries and parameters.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/HashAlgorithm.html#SHA256" class="member-name-link">SHA256</a> - Enum constant in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a></dt>
+<dd>
+<div class="block">SHA-256</div>
+</dd>
 <dt><a href="dev/morphia/Datastore.html#shardCollections()" class="member-name-link">shardCollections()</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
 <dd>
 <div class="block">Shards any collections with sharding definitions.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ShardedDataDistribution.html#shardedDataDistribution()" class="member-name-link">shardedDataDistribution()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ShardedDataDistribution.html" title="class in dev.morphia.aggregation.stages">ShardedDataDistribution</a></dt>
+<dd>
+<div class="block">Creates a new stage that returns the data distribution of the cluster's sharded collections.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ShardedDataDistribution.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ShardedDataDistribution</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Returns the size of the data, and the number of owned and orphaned documents, that each shard holds for each sharded collection.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListClusterCatalog.html#shards(boolean)" class="member-name-link">shards(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListClusterCatalog.html" title="class in dev.morphia.aggregation.stages">ListClusterCatalog</a></dt>
+<dd>
+<div class="block">Adds a <code>shards</code> field listing the shards each collection's data lives on.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/WindowExpressions.html#shift(java.lang.Object,long)" class="member-name-link">shift(Object, long)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/WindowExpressions.html" title="class in dev.morphia.aggregation.expressions">WindowExpressions</a></dt>
 <dd>
@@ -3409,9 +3701,39 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the value from an expression applied to a document in a specified position relative to the current document in the
  $setWindowFields stage partition.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/QuerySettings.html#showDebugQueryShape(boolean)" class="member-name-link">showDebugQueryShape(boolean)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/QuerySettings.html" title="class in dev.morphia.aggregation.stages">QuerySettings</a></dt>
+<dd>
+<div class="block">Sets whether each returned document includes a <code>debugQueryShape</code> document describing the query shape the settings apply
+ to.</div>
+</dd>
 <dt><a href="dev/morphia/query/FindOptions.html#showRecordId(boolean)" class="member-name-link">showRecordId(boolean)</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/FindOptions.html" title="class in dev.morphia.query">FindOptions</a></dt>
 <dd>
 <div class="block">Sets if the record ID should be returned</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html#sigmoid(java.lang.Object)" class="member-name-link">sigmoid(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MathExpressions.html" title="class in dev.morphia.aggregation.expressions">MathExpressions</a></dt>
+<dd>
+<div class="block">Applies the sigmoid (logistic) function, <code>1 / (1 + e^-x)</code>, to a number, scaling it into the range 0 to 1.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreNormalization.html#SIGMOID" class="member-name-link">SIGMOID</a> - Enum constant in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreNormalization.html" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a></dt>
+<dd>
+<div class="block">Applies the sigmoid function, <code>1 / (1 + e^-x)</code>, to each score.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html#similarityCosine(java.lang.Object,java.lang.Object)" class="member-name-link">similarityCosine(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MathExpressions.html" title="class in dev.morphia.aggregation.expressions">MathExpressions</a></dt>
+<dd>
+<div class="block">Returns the cosine similarity of two vectors, a double between -1 and 1.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html#similarityDotProduct(java.lang.Object,java.lang.Object)" class="member-name-link">similarityDotProduct(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MathExpressions.html" title="class in dev.morphia.aggregation.expressions">MathExpressions</a></dt>
+<dd>
+<div class="block">Returns the dot product of two vectors, a double.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html#similarityEuclidean(java.lang.Object,java.lang.Object)" class="member-name-link">similarityEuclidean(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MathExpressions.html" title="class in dev.morphia.aggregation.expressions">MathExpressions</a></dt>
+<dd>
+<div class="block">Returns the Euclidean distance between two vectors, a double of 0 or more, where 0 means the vectors are identical.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/impls/SimilarityExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a> - Class in <a href="dev/morphia/aggregation/expressions/impls/package-summary.html">dev.morphia.aggregation.expressions.impls</a></dt>
+<dd>
+<div class="block">Computes a similarity measure between two vectors: <code>$similarityCosine</code>, <code>$similarityDotProduct</code> or
+ <code>$similarityEuclidean</code>.</div>
 </dd>
 <dt><a href="dev/morphia/mapping/DiscriminatorFunction.html#simpleName()" class="member-name-link">simpleName()</a> - Static method in class dev.morphia.mapping.<a href="dev/morphia/mapping/DiscriminatorFunction.html" title="class in dev.morphia.mapping">DiscriminatorFunction</a></dt>
 <dd>
@@ -3491,7 +3813,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/query/FindOptions.html#sort(dev.morphia.query.Meta)" class="member-name-link">sort(Meta)</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/FindOptions.html" title="class in dev.morphia.query">FindOptions</a></dt>
 <dd>
-<div class="block">Sets to the sort to use</div>
+<div class="block">Sorts by the metadata and adds it to the projection under the same name.</div>
 </dd>
 <dt><a href="dev/morphia/query/FindOptions.html#sort(dev.morphia.query.Meta,dev.morphia.query.Sort...)" class="member-name-link">sort(Meta, Sort...)</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/FindOptions.html" title="class in dev.morphia.query">FindOptions</a></dt>
 <dd>
@@ -3683,6 +4005,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the result of subtracting the second value from the first.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/TypeExpressions.html#subtype(java.lang.Object)" class="member-name-link">subtype(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TypeExpressions.html" title="class in dev.morphia.aggregation.expressions">TypeExpressions</a></dt>
+<dd>
+<div class="block">Returns the subtype of a value as an integer.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/AccumulatorExpressions.html#sum(java.lang.Object,java.lang.Object...)" class="member-name-link">sum(Object, Object...)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/AccumulatorExpressions.html" title="class in dev.morphia.aggregation.expressions">AccumulatorExpressions</a></dt>
 <dd>
 <div class="block">Calculates and returns the sum of numeric values.</div>
@@ -3792,6 +4118,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/DateToString.html#timeZone(java.lang.Object)" class="member-name-link">timeZone(Object)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/DateToString.html" title="class in dev.morphia.aggregation.expressions.impls">DateToString</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="dev/morphia/aggregation/expressions/TypeExpressions.html#toArray(java.lang.Object)" class="member-name-link">toArray(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TypeExpressions.html" title="class in dev.morphia.aggregation.expressions">TypeExpressions</a></dt>
+<dd>
+<div class="block">Converts a value to an array.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/TypeExpressions.html#toBool(java.lang.Object)" class="member-name-link">toBool(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TypeExpressions.html" title="class in dev.morphia.aggregation.expressions">TypeExpressions</a></dt>
 <dd>
 <div class="block">Converts value to a boolean.</div>
@@ -3816,6 +4146,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Converts value to a double.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/Miscellaneous.html#toHashedIndexKey(java.lang.Object)" class="member-name-link">toHashedIndexKey(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/Miscellaneous.html" title="class in dev.morphia.aggregation.expressions">Miscellaneous</a></dt>
+<dd>
+<div class="block">Computes the hash of a value with the hash function MongoDB uses for hashed indexes, returning it as a long.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/TypeExpressions.html#toInt(java.lang.Object)" class="member-name-link">toInt(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TypeExpressions.html" title="class in dev.morphia.aggregation.expressions">TypeExpressions</a></dt>
 <dd>
 <div class="block">Converts value to an integer.</div>
@@ -3835,6 +4169,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/aggregation/expressions/StringExpressions.html#toLower(java.lang.Object)" class="member-name-link">toLower(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/StringExpressions.html" title="class in dev.morphia.aggregation.expressions">StringExpressions</a></dt>
 <dd>
 <div class="block">Converts a string to lowercase.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/TypeExpressions.html#toObject(java.lang.Object)" class="member-name-link">toObject(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TypeExpressions.html" title="class in dev.morphia.aggregation.expressions">TypeExpressions</a></dt>
+<dd>
+<div class="block">Converts a string holding a JSON object to a document.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/TypeExpressions.html#toObjectId(java.lang.Object)" class="member-name-link">toObjectId(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TypeExpressions.html" title="class in dev.morphia.aggregation.expressions">TypeExpressions</a></dt>
 <dd>
@@ -3875,6 +4213,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/aggregation/expressions/TypeExpressions.html#toUuid(java.lang.Object)" class="member-name-link">toUuid(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TypeExpressions.html" title="class in dev.morphia.aggregation.expressions">TypeExpressions</a></dt>
 <dd>
 <div class="block">Converts a value to a UUID.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/QueryStats.html#transformIdentifiers(java.lang.String,byte%5B%5D)" class="member-name-link">transformIdentifiers(String, byte[])</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/QueryStats.html" title="class in dev.morphia.aggregation.stages">QueryStats</a></dt>
+<dd>
+<div class="block">Hashes the field names, collection names and other identifiers in the returned query shapes.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/TrigonometryExpressions.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions">TrigonometryExpressions</a> - Class in <a href="dev/morphia/aggregation/expressions/package-summary.html">dev.morphia.aggregation.expressions</a></dt>
 <dd>
@@ -4056,6 +4398,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Specifies whether the length of the longest array determines the number of arrays in the output array.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/ListLocalSessions.html#user(java.lang.String,java.lang.String)" class="member-name-link">user(String, String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListLocalSessions.html" title="class in dev.morphia.aggregation.stages">ListLocalSessions</a></dt>
+<dd>
+<div class="block">Adds a user whose sessions to list.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ListSessions.html#user(java.lang.String,java.lang.String)" class="member-name-link">user(String, String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSessions.html" title="class in dev.morphia.aggregation.stages">ListSessions</a></dt>
+<dd>
+<div class="block">Adds a user whose sessions to list.</div>
+</dd>
 <dt><a href="dev/morphia/mapping/DateStorage.html#UTC" class="member-name-link">UTC</a> - Enum constant in enum class dev.morphia.mapping.<a href="dev/morphia/mapping/DateStorage.html" title="enum class in dev.morphia.mapping">DateStorage</a></dt>
 <dd>
 <div class="block">the UTC format</div>
@@ -4079,6 +4429,12 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/MergeObjects.html#value()" class="member-name-link">value()</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/MergeObjects.html" title="class in dev.morphia.aggregation.expressions.impls">MergeObjects</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreNormalization.html#value()" class="member-name-link">value()</a> - Method in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreNormalization.html" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="dev/morphia/aggregation/expressions/HashAlgorithm.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/ConvertType.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/ConvertType.html" title="enum class in dev.morphia.aggregation.expressions.impls">ConvertType</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -4095,7 +4451,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreNormalization.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreNormalization.html" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/stages/Sort.Direction.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Sort.Direction.html" title="enum class in dev.morphia.aggregation.stages">Sort.Direction</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html" title="enum class in dev.morphia.aggregation.stages">VectorSearch.NestedScoreMode</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
@@ -4120,6 +4484,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/expressions/HashAlgorithm.html#values()" class="member-name-link">values()</a> - Static method in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/ConvertType.html#values()" class="member-name-link">values()</a> - Static method in enum class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/ConvertType.html" title="enum class in dev.morphia.aggregation.expressions.impls">ConvertType</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
@@ -4140,7 +4509,17 @@ the order they are declared.</div>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreNormalization.html#values()" class="member-name-link">values()</a> - Static method in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreNormalization.html" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/stages/Sort.Direction.html#values()" class="member-name-link">values()</a> - Static method in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Sort.Direction.html" title="enum class in dev.morphia.aggregation.stages">Sort.Direction</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html#values()" class="member-name-link">values()</a> - Static method in enum class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html" title="enum class in dev.morphia.aggregation.stages">VectorSearch.NestedScoreMode</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
@@ -4179,6 +4558,18 @@ the order they are declared.</div>
 <dd>
 <div class="block">Defines helper methods for the variable expressions</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html#vectorSearch(java.lang.String,java.lang.String,int)" class="member-name-link">vectorSearch(String, String, int)</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></dt>
+<dd>
+<div class="block">Creates a vector search stage.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">VectorSearch</a> - Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">Performs an approximate (ANN) or exact (ENN) nearest neighbor search on a vector field covered by a MongoDB Vector Search index.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html" class="type-name-link" title="enum class in dev.morphia.aggregation.stages">VectorSearch.NestedScoreMode</a> - Enum Class in <a href="dev/morphia/aggregation/stages/package-summary.html">dev.morphia.aggregation.stages</a></dt>
+<dd>
+<div class="block">How a document whose nested arrays hold several matching vectors is scored.</div>
+</dd>
 <dt><a href="dev/morphia/VersionMismatchException.html" class="type-name-link" title="class in dev.morphia">VersionMismatchException</a> - Exception in <a href="dev/morphia/package-summary.html">dev.morphia</a></dt>
 <dd>
 <div class="block">This exception is thrown when a version field does not match the expected state in the database.</div>
@@ -4198,6 +4589,18 @@ the order they are declared.</div>
 <dt><a href="dev/morphia/aggregation/expressions/TimeUnit.html#WEEK" class="member-name-link">WEEK</a> - Enum constant in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TimeUnit.html" title="enum class in dev.morphia.aggregation.expressions">TimeUnit</a></dt>
 <dd>
 <div class="block">week</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/Score.html#weight(double)" class="member-name-link">weight(double)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Score.html" title="class in dev.morphia.aggregation.stages">Score</a></dt>
+<dd>
+<div class="block">Sets the weight the score is multiplied by after normalization.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/RankFusion.html#weight(java.lang.String,double)" class="member-name-link">weight(String, double)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/RankFusion.html" title="class in dev.morphia.aggregation.stages">RankFusion</a></dt>
+<dd>
+<div class="block">Sets the weight of a named input pipeline's ranks.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ScoreFusion.html#weight(java.lang.String,double)" class="member-name-link">weight(String, double)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreFusion.html" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></dt>
+<dd>
+<div class="block">Sets the weight of a named input pipeline's scores when they are averaged.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/stages/Merge.html#whenMatched(com.mongodb.client.model.MergeOptions.WhenMatched)" class="member-name-link">whenMatched(MergeOptions.WhenMatched)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Merge.html" title="class in dev.morphia.aggregation.stages">Merge</a></dt>
 <dd>
@@ -4271,6 +4674,10 @@ the order they are declared.</div>
 <dt><a href="dev/morphia/query/updates/UpdateOperators.html#xor(java.lang.String,int)" class="member-name-link">xor(String, int)</a> - Static method in class dev.morphia.query.updates.<a href="dev/morphia/query/updates/UpdateOperators.html" title="class in dev.morphia.query.updates">UpdateOperators</a></dt>
 <dd>
 <div class="block">The $bit operator performs a bitwise update of a field.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/expressions/HashAlgorithm.html#XXH64" class="member-name-link">XXH64</a> - Enum constant in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a></dt>
+<dd>
+<div class="block">xxHash64, a fast, non-cryptographic hash</div>
 </dd>
 </dl>
 <h2 class="title" id="I:Y">Y</h2>

@@ -129,65 +129,95 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns a Change Stream cursor on a collection, a database, or an entire cluster.</div>
 </div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../CollectionStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">CollectionStats</a></code></div>
+<div class="col-second even-row-color"><code><a href="../ChangeStreamSplitLargeEvent.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ChangeStreamSplitLargeEvent</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Returns statistics regarding a collection or view.</div>
+<div class="block">Splits change events that exceed 16 MB into fragments small enough to return.</div>
 </div>
 <div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Count.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Count</a></code></div>
+<div class="col-second odd-row-color"><code><a href="../CollectionStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">CollectionStats</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Passes a document to the next stage that contains a count of the number of documents input to the stage.</div>
+<div class="block">Returns statistics regarding a collection or view.</div>
 </div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../CurrentOp.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">CurrentOp</a></code></div>
+<div class="col-second even-row-color"><code><a href="../Count.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Count</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Passes a document to the next stage that contains a count of the number of documents input to the stage.</div>
+</div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../CurrentOp.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">CurrentOp</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Returns a stream of documents containing information on active and/or dormant operations as well as inactive sessions that are
  holding locks as part of a transaction.</div>
 </div>
-<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Densify.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Densify</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../Densify.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Densify</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Creates new documents in a sequence of documents where certain values in a field are missing.</div>
 </div>
-<div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../Documents.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Documents</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../Documents.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Documents</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Returns literal documents from input values.</div>
 </div>
-<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Facet.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Facet</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../Facet.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Facet</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Processes multiple aggregation pipelines within a single stage on the same set of input documents.</div>
 </div>
-<div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../Fill.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Fill</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../Fill.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Fill</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Populates null and missing field values within documents.</div>
 </div>
-<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../GeoNear.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">GeoNear</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../GeoNear.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">GeoNear</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Outputs documents in order of nearest to farthest from a specified point.</div>
 </div>
-<div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../GraphLookup.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">GraphLookup</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../GraphLookup.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">GraphLookup</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Performs a recursive search on a collection, with options for restricting the search by recursion depth and query filter.</div>
 </div>
-<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Group.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Group</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../Group.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Group</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Groups input documents by the specified _id expression and for each distinct grouping, outputs a document.</div>
 </div>
-<div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../IndexStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">IndexStats</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../IndexStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">IndexStats</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Returns statistics regarding the use of each index for the collection.</div>
 </div>
-<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Limit.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Limit</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../Limit.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Limit</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Limits the number of documents passed to the next stage in the pipeline.</div>
+</div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../ListClusterCatalog.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListClusterCatalog</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Lists the collections and views of a cluster, with their options, indexes and sharding details.</div>
+</div>
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../ListLocalSessions.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListLocalSessions</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Lists the sessions cached in memory by the mongod or mongos instance the aggregation runs on.</div>
+</div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../ListSampledQueries.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSampledQueries</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Lists the queries sampled for shard key analysis (see the <code>configureQueryAnalyzer</code> command).</div>
+</div>
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../ListSearchIndexes.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSearchIndexes</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Lists the Atlas Search and Atlas Vector Search indexes of the collection the aggregation runs against.</div>
+</div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../ListSessions.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSessions</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Lists the sessions stored in the <code>system.sessions</code> collection of the <code>config</code> database.</div>
 </div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="../Lookup.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Lookup</a></code></div>
@@ -198,7 +228,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code>class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="../Match.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Match</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Limits the number of documents passed to the next stage in the pipeline.</div>
+<div class="block">Passes only the documents that match the given filters to the next stage in the pipeline.</div>
 </div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="../Merge.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Merge</a>&lt;M&gt;</code></div>
@@ -221,35 +251,65 @@ loadScripts(document, 'script');</script>
 <div class="block">Passes along the documents with the requested fields to the next stage in the pipeline.</div>
 </div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../Redact.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Redact</a></code></div>
+<div class="col-second even-row-color"><code><a href="../QuerySettings.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">QuerySettings</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Returns the query settings added with the <code>setQuerySettings</code> command.</div>
+</div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../QueryStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">QueryStats</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Returns runtime statistics for the query shapes the deployment has recorded.</div>
+</div>
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../RankFusion.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">RankFusion</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Runs several named input pipelines against the collection and combines their ranked results with reciprocal rank fusion.</div>
+</div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../Redact.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Redact</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Restricts the contents of the documents based on information stored in the documents themselves.</div>
 </div>
-<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../ReplaceRoot.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ReplaceRoot</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">Replaces the input document with the specified document.</div>
-</div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../ReplaceWith.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ReplaceWith</a></code></div>
+<div class="col-second even-row-color"><code><a href="../ReplaceRoot.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ReplaceRoot</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">Replaces the input document with the specified document.</div>
 </div>
 <div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Sample.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Sample</a></code></div>
+<div class="col-second odd-row-color"><code><a href="../ReplaceWith.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ReplaceWith</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Replaces the input document with the specified document.</div>
+</div>
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../Sample.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Sample</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Randomly selects the specified number of documents from its input.</div>
 </div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../Score.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Score</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Computes a score for each document from an expression and stores it in the document's <code>score</code> metadata.</div>
+</div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../Set.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Set</a></code></div>
+<div class="col-second even-row-color"><code><a href="../ScoreFusion.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Adds new fields to documents.</div>
+<div class="block">Runs several named input pipelines against the collection and combines the scores they give each document.</div>
 </div>
 <div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../SetWindowFields.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">SetWindowFields</a></code></div>
+<div class="col-second odd-row-color"><code><a href="../Set.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Set</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Adds new fields to documents.</div>
+</div>
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../SetWindowFields.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">SetWindowFields</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Performs operations on a specified span of documents in a collection, known as a window, and returns the results based on the chosen
  window operator.</div>
+</div>
+<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../ShardedDataDistribution.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ShardedDataDistribution</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Returns the size of the data, and the number of owned and orphaned documents, that each shard holds for each sharded collection.</div>
 </div>
 <div class="col-first even-row-color"><code>class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="../Skip.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Skip</a></code></div>
@@ -280,6 +340,11 @@ loadScripts(document, 'script');</script>
 <div class="col-second odd-row-color"><code><a href="../Unwind.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Unwind</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block">Deconstructs an array field from the input documents to output a document for each element.</div>
+</div>
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../VectorSearch.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">VectorSearch</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Performs an approximate (ANN) or exact (ENN) nearest neighbor search on a vector field covered by a MongoDB Vector Search index.</div>
 </div>
 </div>
 <div class="caption"><span>Methods in <a href="../package-summary.html">dev.morphia.aggregation.stages</a> that return <a href="../Stage.html" title="class in dev.morphia.aggregation.stages">Stage</a></span></div>
@@ -320,6 +385,18 @@ loadScripts(document, 'script');</script>
 <div class="col-second odd-row-color"><span class="type-name-label">Lookup.</span><code><a href="../Lookup.html#pipeline(dev.morphia.aggregation.stages.Stage...)" class="member-name-link">pipeline</a><wbr>(<a href="../Stage.html" title="class in dev.morphia.aggregation.stages">Stage</a>...&nbsp;stages)</code></div>
 <div class="col-last odd-row-color">
 <div class="block">Specifies the pipeline to run on the joined collection.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="../RankFusion.html" title="class in dev.morphia.aggregation.stages">RankFusion</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">RankFusion.</span><code><a href="../RankFusion.html#pipeline(java.lang.String,dev.morphia.aggregation.stages.Stage...)" class="member-name-link">pipeline</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="../Stage.html" title="class in dev.morphia.aggregation.stages">Stage</a>...&nbsp;stages)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Adds a named input pipeline, replacing any earlier one of the same name.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="../ScoreFusion.html" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">ScoreFusion.</span><code><a href="../ScoreFusion.html#pipeline(java.lang.String,dev.morphia.aggregation.stages.Stage...)" class="member-name-link">pipeline</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="../Stage.html" title="class in dev.morphia.aggregation.stages">Stage</a>...&nbsp;stages)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Adds a named input pipeline, replacing any earlier one of the same name.</div>
 </div>
 <div class="col-first even-row-color"><code>static <a href="../Stage.html" title="class in dev.morphia.aggregation.stages">Stage</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">UnionWith.</span><code><a href="../UnionWith.html#unionWith(dev.morphia.aggregation.stages.Stage...)" class="member-name-link">unionWith</a><wbr>(<a href="../Stage.html" title="class in dev.morphia.aggregation.stages">Stage</a>...&nbsp;stages)</code></div>

@@ -96,6 +96,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Densify.Range.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Densify.Range</a></li>
 <li class="circle">dev.morphia.mapping.<a href="dev/morphia/mapping/DiscriminatorFunction.html" class="type-name-link" title="class in dev.morphia.mapping">DiscriminatorFunction</a></li>
+<li class="circle">dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/EncryptedStringExpressions.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions">EncryptedStringExpressions</a></li>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/Expression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">Expression</a>
 <ul>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/AccumulatorExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">AccumulatorExpression</a></li>
@@ -122,6 +123,7 @@ loadScripts(document, 'script');</script>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/Push.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">Push</a> (implements dev.morphia.aggregation.expressions.impls.FieldHolder&lt;T&gt;)</li>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/RangeExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">RangeExpression</a></li>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/RegexExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">RegexExpression</a></li>
+<li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/SimilarityExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></li>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/SliceExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">SliceExpression</a></li>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/SwitchExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">SwitchExpression</a></li>
 <li class="circle">dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/TrimExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">TrimExpression</a></li>
@@ -183,6 +185,7 @@ loadScripts(document, 'script');</script>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/AutoBucket.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">AutoBucket</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Bucket.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Bucket</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ChangeStream.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ChangeStream</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ChangeStreamSplitLargeEvent.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ChangeStreamSplitLargeEvent</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/CollectionStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">CollectionStats</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Count.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Count</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/CurrentOp.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">CurrentOp</a></li>
@@ -195,24 +198,36 @@ loadScripts(document, 'script');</script>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Group.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Group</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/IndexStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">IndexStats</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Limit.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Limit</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListClusterCatalog.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListClusterCatalog</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListLocalSessions.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListLocalSessions</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSampledQueries.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSampledQueries</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSearchIndexes.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSearchIndexes</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSessions.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ListSessions</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Lookup.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Lookup</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Match.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Match</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Merge.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Merge</a>&lt;M&gt;</li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Out.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Out</a>&lt;O&gt;</li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/PlanCacheStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">PlanCacheStats</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Projection.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Projection</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/QuerySettings.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">QuerySettings</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/QueryStats.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">QueryStats</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/RankFusion.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">RankFusion</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Redact.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Redact</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ReplaceRoot.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ReplaceRoot</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ReplaceWith.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ReplaceWith</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Sample.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Sample</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Score.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Score</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreFusion.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ScoreFusion</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Set.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Set</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/SetWindowFields.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">SetWindowFields</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ShardedDataDistribution.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">ShardedDataDistribution</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Skip.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Skip</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Sort.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Sort</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/SortByCount.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">SortByCount</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/UnionWith.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">UnionWith</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Unset.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Unset</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Unwind.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">Unwind</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.html" class="type-name-link" title="class in dev.morphia.aggregation.stages">VectorSearch</a></li>
 </ul>
 </li>
 <li class="circle">dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/StringExpressions.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions">StringExpressions</a></li>
@@ -338,12 +353,15 @@ loadScripts(document, 'script');</script>
 <li class="circle">dev.morphia.query.updates.<a href="dev/morphia/query/updates/CurrentDateOperator.TypeSpecification.html" class="type-name-link" title="enum class in dev.morphia.query.updates">CurrentDateOperator.TypeSpecification</a></li>
 <li class="circle">dev.morphia.mapping.<a href="dev/morphia/mapping/DateStorage.html" class="type-name-link" title="enum class in dev.morphia.mapping">DateStorage</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Fill.Method.html" class="type-name-link" title="enum class in dev.morphia.aggregation.stages">Fill.Method</a></li>
+<li class="circle">dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/HashAlgorithm.html" class="type-name-link" title="enum class in dev.morphia.aggregation.expressions">HashAlgorithm</a></li>
 <li class="circle">dev.morphia.mapping.<a href="dev/morphia/mapping/MapperType.html" class="type-name-link" title="enum class in dev.morphia.mapping">MapperType</a></li>
 <li class="circle">dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MetadataKeyword.html" class="type-name-link" title="enum class in dev.morphia.aggregation.expressions">MetadataKeyword</a></li>
 <li class="circle">dev.morphia.mapping.<a href="dev/morphia/mapping/PropertyDiscovery.html" class="type-name-link" title="enum class in dev.morphia.mapping">PropertyDiscovery</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ScoreNormalization.html" class="type-name-link" title="enum class in dev.morphia.aggregation.stages">ScoreNormalization</a></li>
 <li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Sort.Direction.html" class="type-name-link" title="enum class in dev.morphia.aggregation.stages">Sort.Direction</a></li>
 <li class="circle">dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TimeUnit.html" class="type-name-link" title="enum class in dev.morphia.aggregation.expressions">TimeUnit</a></li>
 <li class="circle">dev.morphia.query.<a href="dev/morphia/query/Type.html" class="type-name-link" title="enum class in dev.morphia.query">Type</a></li>
+<li class="circle">dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/VectorSearch.NestedScoreMode.html" class="type-name-link" title="enum class in dev.morphia.aggregation.stages">VectorSearch.NestedScoreMode</a></li>
 </ul>
 </li>
 </ul>

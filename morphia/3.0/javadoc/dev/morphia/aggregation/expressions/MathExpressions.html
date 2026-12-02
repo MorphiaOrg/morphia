@@ -211,6 +211,29 @@ loadScripts(document, 'script');</script>
 <div class="block">Rounds a number to a whole integer or to a specified decimal place.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sigmoid(java.lang.Object)" class="member-name-link">sigmoid</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Applies the sigmoid (logistic) function, <code>1 / (1 + e^-x)</code>, to a number, scaling it into the range 0 to 1.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/SimilarityExpression.html" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#similarityCosine(java.lang.Object,java.lang.Object)" class="member-name-link">similarityCosine</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector1,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector2)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Returns the cosine similarity of two vectors, a double between -1 and 1.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/SimilarityExpression.html" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#similarityDotProduct(java.lang.Object,java.lang.Object)" class="member-name-link">similarityDotProduct</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector1,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector2)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Returns the dot product of two vectors, a double.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/SimilarityExpression.html" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#similarityEuclidean(java.lang.Object,java.lang.Object)" class="member-name-link">similarityEuclidean</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector1,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector2)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Returns the Euclidean distance between two vectors, a double of 0 or more, where 0 means the vectors are identical.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sqrt(java.lang.Object)" class="member-name-link">sqrt</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Calculates the square root.</div>
@@ -546,6 +569,87 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>the new expression</dd>
 <dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/round'>Aggregration Expression:  $round</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/4.2'>4.2</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="sigmoid(java.lang.Object)">
+<h3>sigmoid</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">sigmoid</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="block">Applies the sigmoid (logistic) function, <code>1 / (1 + e^-x)</code>, to a number, scaling it into the range 0 to 1.
+ Resolves to <code>null</code> when the value is null or missing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - the numeric value to scale</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/sigmoid'>Aggregration Expression:  $sigmoid</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.2'>8.2</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="similarityCosine(java.lang.Object,java.lang.Object)">
+<h3>similarityCosine</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/SimilarityExpression.html" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></span>&nbsp;<span class="element-name">similarityCosine</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector1,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector2)</span></div>
+<div class="block">Returns the cosine similarity of two vectors, a double between -1 and 1. Call
+ <a href="impls/SimilarityExpression.html#score(boolean)"><code>score(true)</code></a> to get <code>(1 + cosine) / 2</code> instead, a score between 0
+ and 1.
+ <p>
+ Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+ like <code>"$embedding"</code>. Both vectors must have the same length.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>vector1</code> - the first vector</dd>
+<dd><code>vector2</code> - the second vector</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/similarityCosine'>Aggregration Expression:  $similarityCosine</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.3'>8.3</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="similarityDotProduct(java.lang.Object,java.lang.Object)">
+<h3>similarityDotProduct</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/SimilarityExpression.html" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></span>&nbsp;<span class="element-name">similarityDotProduct</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector1,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector2)</span></div>
+<div class="block">Returns the dot product of two vectors, a double. Call <a href="impls/SimilarityExpression.html#score(boolean)"><code>score(true)</code></a> to
+ get <code>(1 + dotProduct) / 2</code> instead, which is a score between 0 and 1 when both vectors have unit length.
+ <p>
+ Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+ like <code>"$embedding"</code>. Both vectors must have the same length.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>vector1</code> - the first vector</dd>
+<dd><code>vector2</code> - the second vector</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/similarityDotProduct'>Aggregration Expression:  $similarityDotProduct</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.3'>8.3</a></dd></dl>
+</section>
+</li>
+<li>
+<section class="detail" id="similarityEuclidean(java.lang.Object,java.lang.Object)">
+<h3>similarityEuclidean</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/SimilarityExpression.html" title="class in dev.morphia.aggregation.expressions.impls">SimilarityExpression</a></span>&nbsp;<span class="element-name">similarityEuclidean</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector1,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;vector2)</span></div>
+<div class="block">Returns the Euclidean distance between two vectors, a double of 0 or more, where 0 means the vectors are identical.
+ Call <a href="impls/SimilarityExpression.html#score(boolean)"><code>score(true)</code></a> to get <code>1 / (1 + distance)</code> instead, a score
+ greater than 0 and at most 1, where 1 means the vectors are identical.
+ <p>
+ Each vector is an expression that resolves to an array of numbers or to a BinData vector, such as a field path
+ like <code>"$embedding"</code>. Both vectors must have the same length.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>vector1</code> - the first vector</dd>
+<dd><code>vector2</code> - the second vector</dd>
+<dt>Returns:</dt>
+<dd>the new expression</dd>
+<dt>Since:</dt>
+<dd>3.0</dd>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/aggregation/similarityEuclidean'>Aggregration Expression:  $similarityEuclidean</a></dd><dl><dt><span class="strong">Since server release</span></dt><dd><a href='http://docs.mongodb.org/manual/release-notes/8.3'>8.3</a></dd></dl>
 </section>
 </li>
 <li>

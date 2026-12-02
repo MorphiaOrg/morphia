@@ -95,6 +95,12 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">Adds a new array filter</div>
 </div>
+<div class="col-first odd-row-color"><code><a href="../../../UpdateOptions.html" title="class in dev.morphia">UpdateOptions</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">UpdateOptions.</span><code><a href="../../../UpdateOptions.html#arrayFilter(dev.morphia.query.filters.Filter,dev.morphia.query.filters.Filter...)" class="member-name-link">arrayFilter</a><wbr>(<a href="../Filter.html" title="class in dev.morphia.query.filters">Filter</a>&nbsp;first,
+ <a href="../Filter.html" title="class in dev.morphia.query.filters">Filter</a>...&nbsp;more)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Adds one array filter that holds every condition given.</div>
+</div>
 </div>
 </section>
 </li>
@@ -122,10 +128,20 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static <a href="../../../aggregation/stages/Match.html" title="class in dev.morphia.aggregation.stages">Match</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Match.</span><code><a href="../../../aggregation/stages/Match.html#match(dev.morphia.query.filters.Filter...)" class="member-name-link">match</a><wbr>(<a href="../Filter.html" title="class in dev.morphia.query.filters">Filter</a>...&nbsp;filters)</code></div>
+<div class="col-first even-row-color"><code><a href="../../../aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">VectorSearch.</span><code><a href="../../../aggregation/stages/VectorSearch.html#filter(dev.morphia.query.filters.Filter...)" class="member-name-link">filter</a><wbr>(<a href="../Filter.html" title="class in dev.morphia.query.filters">Filter</a>...&nbsp;filters)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Sets the filters that select the documents to search, on fields the index covers as filter fields.</div>
+</div>
+<div class="col-first odd-row-color"><code>static <a href="../../../aggregation/stages/Match.html" title="class in dev.morphia.aggregation.stages">Match</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Match.</span><code><a href="../../../aggregation/stages/Match.html#match(dev.morphia.query.filters.Filter...)" class="member-name-link">match</a><wbr>(<a href="../Filter.html" title="class in dev.morphia.query.filters">Filter</a>...&nbsp;filters)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates the new stage using the filters for matching</div>
+</div>
+<div class="col-first even-row-color"><code><a href="../../../aggregation/stages/VectorSearch.html" title="class in dev.morphia.aggregation.stages">VectorSearch</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">VectorSearch.</span><code><a href="../../../aggregation/stages/VectorSearch.html#parentFilter(dev.morphia.query.filters.Filter...)" class="member-name-link">parentFilter</a><wbr>(<a href="../Filter.html" title="class in dev.morphia.query.filters">Filter</a>...&nbsp;filters)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Sets the filters on top level fields when the index searches nested documents (<code>nestedRoot</code>).</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="../../../aggregation/stages/GeoNear.html" title="class in dev.morphia.aggregation.stages">GeoNear</a></code></div>
 <div class="col-second odd-row-color"><span class="type-name-label">GeoNear.</span><code><a href="../../../aggregation/stages/GeoNear.html#query(dev.morphia.query.filters.Filter...)" class="member-name-link">query</a><wbr>(<a href="../Filter.html" title="class in dev.morphia.query.filters">Filter</a>...&nbsp;filters)</code></div>

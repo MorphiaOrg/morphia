@@ -458,7 +458,7 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <li>
 <section class="detail" id="find(java.lang.Class,org.bson.Document)">
 <h3>find</h3>
-<div class="member-signature"><span class="annotations">@MorphiaExperimental
+<div class="member-signature"><span class="annotations">@MorphiaExperimental(NATIVE_QUERIES)
 </span><span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="query/Query.html" title="interface in dev.morphia.query">Query</a>&lt;T&gt;</span>&nbsp;<span class="element-name">find</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;type,
  <a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/Document.html" title="class or interface in org.bson" class="external-link">Document</a>&nbsp;nativeQuery)</span></div>
 <div class="block">Find instances of a type using a native query. This method is intended as an aid when copying queries from external sources such
@@ -473,13 +473,13 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dd>the query</dd>
 <dt>Since:</dt>
 <dd>2.3</dd>
-<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.</div> </div></dl>
+<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.  Experimental feature: <code>NATIVE_QUERIES</code>.</div> </div></dl>
 </section>
 </li>
 <li>
 <section class="detail" id="find(java.lang.Class,org.bson.Document,dev.morphia.query.FindOptions)">
 <h3>find</h3>
-<div class="member-signature"><span class="annotations">@MorphiaExperimental
+<div class="member-signature"><span class="annotations">@MorphiaExperimental(NATIVE_QUERIES)
 </span><span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="query/Query.html" title="interface in dev.morphia.query">Query</a>&lt;T&gt;</span>&nbsp;<span class="element-name">find</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;type,
  <a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/Document.html" title="class or interface in org.bson" class="external-link">Document</a>&nbsp;nativeQuery,
  <a href="query/FindOptions.html" title="class in dev.morphia.query">FindOptions</a>&nbsp;options)</span></div>
@@ -496,7 +496,7 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dd>the query</dd>
 <dt>Since:</dt>
 <dd>2.3</dd>
-<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.</div> </div></dl>
+<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.  Experimental feature: <code>NATIVE_QUERIES</code>.</div> </div></dl>
 </section>
 </li>
 <li>
@@ -594,7 +594,8 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dt>Parameters:</dt>
 <dd><code>entity</code> - the entity to merge back in to the database</dd>
 <dt>Returns:</dt>
-<dd>the new merged entity. NOTE: this is a database fetch.</dd>
+<dd>the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
+         returned.</dd>
 </dl>
 </section>
 </li>
@@ -611,7 +612,8 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dd><code>entity</code> - the entity to merge back in to the database</dd>
 <dd><code>options</code> - the options to apply</dd>
 <dt>Returns:</dt>
-<dd>the new merged entity. NOTE: this is a database fetch.</dd>
+<dd>the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
+         returned.</dd>
 <dt>Since:</dt>
 <dd>2.0</dd>
 </dl>
@@ -825,13 +827,12 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <li>
 <section class="detail" id="shardCollections()">
 <h3>shardCollections</h3>
-<div class="member-signature"><span class="annotations">@MorphiaExperimental
-</span><span class="return-type">void</span>&nbsp;<span class="element-name">shardCollections</span>()</div>
+<div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">shardCollections</span>()</div>
 <div class="block">Shards any collections with sharding definitions.</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>2.3</dd>
-<div class="deprecationBlock"><span class="deprecatedLabel">Developer note.</span> <div class="deprecationComment">This is an experimental item.  Its function and presence are subject to change.  Feedback on features and usability extremely welcome.</div> </div></dl>
+</dl>
 </section>
 </li>
 <li>

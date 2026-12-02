@@ -79,7 +79,10 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">Filters</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Defines helper methods to generate filter operations for queries.</div>
+<div class="block">Defines helper methods to generate filter operations for queries.
+ <p>
+ Each method returns a new filter. Filters are single-use: pass each one to exactly one query or aggregation stage (see
+ <a href="Filter.html" title="class in dev.morphia.query.filters"><code>Filter</code></a>).</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>2.0</dd>

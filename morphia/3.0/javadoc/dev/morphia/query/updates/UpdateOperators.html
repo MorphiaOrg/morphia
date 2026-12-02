@@ -79,7 +79,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">UpdateOperators</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Defines helper methods for specifying operations for updates or findAndModify</div>
+<div class="block">Defines helper methods for specifying operations for updates or findAndModify
+ <p>
+ A field path given to any of these operators can use the positional operators: <code>$</code> updates the first array element the
+ query matched, <code>$[]</code> updates every element, and <code>$[&lt;identifier&gt;]</code> updates the elements an array filter matches (see
+ <a href="../../UpdateOptions.html#arrayFilters(java.util.List)"><code>UpdateOptions.arrayFilters(java.util.List)</code></a>).</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>2.0</dd>
@@ -90,7 +94,7 @@ loadScripts(document, 'script');</script>
 <li><a href="../Query.html#modify(dev.morphia.query.updates.UpdateOperator,dev.morphia.query.updates.UpdateOperator...)"><code>Query.modify(UpdateOperator, UpdateOperator...)</code></a></li>
 </ul>
 </dd>
-</dl>
+<dl><dt><span class="strong">MongoDB documentation</span></dt><dd><a href='http://docs.mongodb.org/manual/reference/operator/update/positional'>Update Operator:  $</a></dd><dd><a href='http://docs.mongodb.org/manual/reference/operator/update/positional-all'>Update Operator:  $[]</a></dd><dd><a href='http://docs.mongodb.org/manual/reference/operator/update/positional-filtered'>Update Operator:  $[&lt;identifier&gt;]</a></dd></dl>
 </section>
 <section class="summary">
 <ul class="summary-list">
