@@ -118,6 +118,8 @@ jobs:
           name: docs-bump
           path: ${{ runner.temp }}/bump/published.txt
           if-no-files-found: ignore
+          # A rerun of this job replaces the first attempt's outcome instead of failing on it.
+          overwrite: true
           retention-days: 90
 
   Publish:

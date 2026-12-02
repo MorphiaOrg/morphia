@@ -385,8 +385,54 @@ class BumpScriptTest {
         val result = bump(bundle(b, empty = true))
         assertEquals(0, result.exit, result.output)
         assertEquals(null, remoteTip())
-        // The fake gh fails a close while the branch still exists.
+        // The fake gh fails a close while the branch still exists. GitHub closes a PR whose branch
+        // is deleted, so the explanation is a comment of its own, made after the delete.
+        val lines = log().lines()
+        val delete = lines.indexOfFirst { it.startsWith("git push") }
+        val comment = lines.indexOfFirst { "pr comment 5" in it }
+        assertTrue(delete in 0 until comment, log())
         assertTrue(log().contains("gh pr close 5"), log())
+    }
+
+    @Test
+    fun aRenameFromOutsideTheAllowlistIsRefused() {
+        val renamed =
+            bundle(a, name = "rename-in") {
+                Files.move(
+                    it.resolve("pom.xml"),
+                    it.resolve(scenario.replace("/b/", "/c/")).also { target ->
+                        Files.createDirectories(target.parent)
+                    },
+                )
+            }
+        assertTrue(Files.readString(renamed.resolve("bump.patch")).contains("rename from pom.xml"))
+        assertNotEquals(0, bump(renamed).exit)
+        assertEquals(null, remoteTip())
+    }
+
+    @Test
+    fun aTabInAPathIsRefused() {
+        val tabbed = bundle(a, name = "tab") { write(it.resolve("$scenario\tunexpected"), "{}\n") }
+        assertNotEquals(0, bump(tabbed).exit)
+        assertEquals(null, remoteTip())
+    }
+
+    @Test
+    fun aModeChangeInALargePatchIsRefused() {
+        // Enough files that the summary outgrows a pipe's buffer.
+        (1..1500).forEach { write(seed.resolve(scenario.replace("/b/", "/m$it/")), "{}\n") }
+        git(seed, "add", "-A")
+        git(seed, "commit", "-q", "-m", "many")
+        git(seed, "push", "-q", "origin", "HEAD:master")
+        base = git(seed, "rev-parse", "HEAD")
+        val modes =
+            bundle(a, name = "modes") { tree ->
+                (1..1500).forEach {
+                    tree.resolve(scenario.replace("/b/", "/m$it/")).toFile().setExecutable(true)
+                }
+            }
+        assertNotEquals(0, bump(modes).exit)
+        assertEquals(null, remoteTip())
     }
 
     @Test

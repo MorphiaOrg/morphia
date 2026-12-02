@@ -53,27 +53,45 @@ patch=$dir/bump.patch
 body=$dir/bump-body.md
 [ -f "$body" ] || die "$body is missing"
 if [ "$empty" = false ]; then
-    # Every path the patch names, a rename's both sides included, must be one the bump may touch.
-    git apply --numstat -z "$patch" | python3 -I -c '
+    # Every path the patch names must be one the bump may touch: numstat gives each file's path
+    # (a rename's destination only), the summary gives a rename's source, modes and copies. Both are
+    # read whole into files, so no early-exiting reader can cut a check short.
+    listing=$(mktemp -d)
+    git apply --numstat -z "$patch" > "$listing/numstat"
+    git apply --summary "$patch" > "$listing/summary"
+    python3 -I - "$listing/numstat" "$listing/summary" <<'PY'
 import re, sys
-data = sys.stdin.buffer.read().decode().split("\0")
-paths, i = [], 0
-while i < len(data) and data[i]:
-    fields = data[i].split("\t")
-    if fields[2]:
-        paths.append(fields[2]); i += 1
+numstat, summary = (open(path, "rb").read().decode() for path in sys.argv[1:])
+paths, problems = [], []
+for record in filter(None, numstat.split("\0")):
+    fields = record.split("\t", 2)  # added, deleted, path: a path may itself hold a tab
+    if len(fields) != 3 or not fields[2]:
+        problems.append("an unreadable numstat record")
     else:
-        paths += [data[i + 1], data[i + 2]]; i += 3
+        paths.append(fields[2])
+for line in filter(None, summary.splitlines()):
+    rename = re.fullmatch(r" rename (.*) \(\d+%\)", line)
+    if re.fullmatch(r" (create|delete) mode 100644 .*", line):
+        paths.append(line.split(" ", 4)[4])
+    elif rename:
+        text = rename.group(1)
+        braces = re.fullmatch(r"(.*)\{(.*) => (.*)\}(.*)", text)
+        if braces:
+            pre, old, new, post = braces.groups()
+            paths += [re.sub("//+", "/", pre + old + post), re.sub("//+", "/", pre + new + post)]
+        else:
+            paths += text.split(" => ", 1)
+    else:
+        problems.append("a mode change or copy: " + line.strip())
 allowed = re.compile(r"audits/config/manual-baseline-sources\.json|audits/catalog/documented-examples\.json"
-                     r"|core/src/test/resources/dev/morphia/test/.+/scenario\.json")
-bad = [p for p in paths if not allowed.fullmatch(p)]
-if not paths or bad:
-    sys.exit("the bump patch touches paths it may not: " + ", ".join(bad or ["(none)"]))
-'
-    # New files are plain files; nothing changes a mode or copies.
-    if git apply --summary "$patch" | grep -Ev '^ (create|delete) mode 100644 |^ rename ' | grep -q .; then
-        die "the bump patch changes a file mode or copies a file"
-    fi
+                     r"|core/src/test/resources/dev/morphia/test/[^\t\n\"]+/scenario\.json")
+problems += ["a path it may not touch: " + path for path in paths if not allowed.fullmatch(path)]
+if not paths:
+    problems.append("no paths")
+if problems:
+    sys.exit("the bump patch is refused: " + "; ".join(sorted(set(problems))))
+PY
+    rm -rf "$listing"
 fi
 
 # 2. The patch is against the default branch as discovery saw it; anything newer may have changed
@@ -137,7 +155,9 @@ if [ "$empty" = true ]; then
     # Nothing to bump. The branch goes first, so a push made meanwhile keeps its PR open.
     if [ -n "$tip" ]; then git push -q "$(lease "$tip")" origin ":refs/heads/$branch"; fi
     if [ -n "$pr" ]; then
-        gh pr close "$pr" --repo "$repo" --comment "The docs pin is already at the docs head; nothing to bump."
+        # Deleting the branch already closed the PR on GitHub, so the reason is its own comment.
+        gh pr comment "$pr" --repo "$repo" --body "The docs pin is already at the docs head; nothing to bump."
+        gh pr close "$pr" --repo "$repo" > /dev/null 2>&1 || true
     fi
     exit 0
 fi
