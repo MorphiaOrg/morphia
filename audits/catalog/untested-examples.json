@@ -71,11 +71,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/sigmoid/scaleScoresWithASigmoid",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$sigmoid"
-    },
-    {
       "scenario": "aggregation/expressions/sortArray/sortOnMixedTypeFields",
       "reason": "NOT_WRITTEN"
     },
