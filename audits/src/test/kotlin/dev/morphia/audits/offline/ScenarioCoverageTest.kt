@@ -1,5 +1,6 @@
 package dev.morphia.audits.offline
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import dev.morphia.audits.coverage.AuditJson
 import dev.morphia.audits.extraction.Coverage
 import dev.morphia.audits.extraction.DocumentedExamples
@@ -24,6 +25,28 @@ class ScenarioCoverageTest {
     @Test
     fun overridesAreReviewable() {
         assertEquals(emptyList<String>(), Overrides.problems(overrides))
+    }
+
+    /**
+     * The committed inventory is extraction's output at the pinned docs commit. A pin moved without
+     * re-extracting, or an inventory extracted elsewhere, would leave overrides and scenarios
+     * checked against a revision nobody named.
+     */
+    @Test
+    fun theInventoryIsAtThePin() {
+        val pin =
+            ObjectMapper()
+                .readTree(root.resolve("audits/config/manual-baseline-sources.json").toFile())
+                .path("revision")
+                .asText()
+        val inventory =
+            AuditJson.exampleInventory(Files.readString(root.resolve(DocumentedExamples.PATH)))
+        assertEquals(
+            pin,
+            inventory.commit,
+            "The docs pin is $pin but ${DocumentedExamples.PATH} was extracted at " +
+                "${inventory.commit}; run `make -C audits extract` after moving the pin.",
+        )
     }
 
     @Test

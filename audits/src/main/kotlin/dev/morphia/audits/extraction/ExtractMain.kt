@@ -42,16 +42,18 @@ fun main(args: Array<String>) {
             Files.createDirectories(file.parent)
             Files.writeString(file, text)
         }
+        // A failed refresh keeps its committed entry in the refreshed inventory, so it's retried.
+        val extracted = refreshed?.inventory ?: result.inventory
         Files.writeString(
             repository.resolve(DocumentedExamples.PATH),
-            AuditJson.write(result.inventory) + "\n",
+            AuditJson.write(extracted) + "\n",
         )
         println("Wrote ${result.written.size} scenarios")
         refreshed?.let { println("Refreshed ${it.written.size} scenarios whose source changed") }
         (result.failures + refreshed?.failures.orEmpty()).forEach {
             println("NOT EXTRACTED ${it.page} \"${it.title}\": ${it.detail}")
         }
-        val missing = Coverage.missingScenarios(repository, result.inventory, overrides)
+        val missing = Coverage.missingScenarios(repository, extracted, overrides)
         println("${missing.size} documented examples have no scenario or exclusion")
         if (
             result.failures.isNotEmpty() ||
