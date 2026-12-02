@@ -23,16 +23,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/encStrContains/matchASubstringOfAnEncryptedField",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrContains"
-    },
-    {
-      "scenario": "aggregation/expressions/encStrContains/matchSubstringsOfSeveralEncryptedFields",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrContains"
-    },
-    {
       "scenario": "aggregation/expressions/encStrEndsWith/matchTheEndOfAnEncryptedField",
       "reason": "NO_MORPHIA_API",
       "operator": "$encStrEndsWith"
