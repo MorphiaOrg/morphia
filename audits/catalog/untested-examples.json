@@ -105,16 +105,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/toArray/convertBinDataToArray",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$toArray"
-    },
-    {
-      "scenario": "aggregation/expressions/toArray/convertStringToArray",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$toArray"
-    },
-    {
       "scenario": "aggregation/expressions/toObject/convertStringToObject",
       "reason": "NO_MORPHIA_API",
       "operator": "$toObject"
