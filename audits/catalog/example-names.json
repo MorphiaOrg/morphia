@@ -26,8 +26,8 @@
       "page": "aggregation/expressions/avg",
       "title": "main",
       "actionSha256": "1ca31958e35d14bdb2429981dd493d53d84784b53c323b3efbd84914dfe0fc9f",
-      "name": "Average Sales by Item",
-      "reason": "the page gives its example no title; the name says what the example does"
+      "owner": "aggregation/expressions/avg/useInGroupStage",
+      "reason": "The page retitled this example since useInGroupStage was written; its action is unchanged, so that scenario and its test keep it."
     },
     {
       "page": "aggregation/expressions/cond",
@@ -299,8 +299,8 @@
       "page": "aggregation/expressions/round",
       "title": "main",
       "actionSha256": "94901350f470f92dce353f71ea6dc647945790c4c26019acd0fcb3338d2b3326",
-      "name": "Round to One Decimal Place",
-      "reason": "the page gives its example no title; the name says what the example does"
+      "owner": "aggregation/expressions/round/roundExpressionOperator",
+      "reason": "The page gives this example the generic title main, which roundExpressionOperator kept; its action is unchanged, so that scenario and its test keep it."
     },
     {
       "page": "aggregation/expressions/rtrim",
@@ -418,8 +418,8 @@
       "page": "aggregation/expressions/trunc",
       "title": "main",
       "actionSha256": "2ded03ddd39154ebcfb4fc2ef2fe6ebfde81101a7feef07b016af9d3c570ede2",
-      "name": "Truncate to One Decimal Place",
-      "reason": "the page gives its example no title; the name says what the example does"
+      "owner": "aggregation/expressions/trunc/truncExpressionOperator",
+      "reason": "The page gives this example the generic title main, which truncExpressionOperator kept; its action is unchanged, so that scenario and its test keep it."
     },
     {
       "page": "aggregation/stages/addFields",
@@ -628,8 +628,8 @@
       "page": "query/filters/and",
       "title": "main",
       "actionSha256": "062fa8ddbdefee03e93c498dbd076de1916d2b0f286b07fedc16353e0aee81ec",
-      "name": "Combine $ne and $exists on One Field",
-      "reason": "the page gives its example no title; the name says what the example does"
+      "owner": "query/filters/and/andQueriesWithMultipleExpressionsSpecifyingTheSameField",
+      "reason": "The page retitled this example since andQueriesWithMultipleExpressionsSpecifyingTheSameField was written; its action is unchanged, so that scenario and its test keep it."
     },
     {
       "page": "query/filters/centerSphere",
