@@ -322,6 +322,20 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/toArray",
+      "title": "Convert String to Array",
+      "blocksSha256": "4d50fd80b32065aa90c1695b09f95cda1dc18a59971c527d5c6852dea07b3382",
+      "reason": "$toArray is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/toArray",
+      "title": "Convert binData to Array",
+      "blocksSha256": "6bd595c08b14b697fcc0f651dbb8efe6259972eef70490e35d3eb52889844e0b",
+      "reason": "$toArray is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
       "page": "aggregation/expressions/tsIncrement",
       "title": "Use $tsIncrement in a Change Stream Cursor to Monitor Collection Changes",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
