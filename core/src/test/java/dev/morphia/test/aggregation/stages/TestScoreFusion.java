@@ -4,7 +4,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
-import dev.morphia.test.TemplatedTestBase;
+import dev.morphia.test.TestBase;
 
 import org.bson.Document;
 import org.bson.codecs.Codec;
@@ -32,7 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * The manual's $scoreFusion example needs Atlas Search ($search and $vectorSearch) and a sample dataset, so there is no scenario: these
  * tests check the encoded stage and run it with input pipelines a plain server can score.
  */
-public class TestScoreFusion extends TemplatedTestBase {
+public class TestScoreFusion extends TestBase {
+    private static final String COLLECTION = "example_test";
+
     @Test
     public void testEncoding() {
         assertEquals(Document.parse("""
@@ -67,12 +69,12 @@ public class TestScoreFusion extends TemplatedTestBase {
     public void testScoreFusion() {
         // the manual says 8.3, but 8.2 servers run $scoreFusion
         checkMinServerVersion("8.2.0");
-        getDatabase().getCollection(EXAMPLE_TEST_COLLECTION)
+        getDatabase().getCollection(COLLECTION)
                 .insertMany(List.of(Document.parse("{ _id: 1, x: 1 }"), Document.parse("{ _id: 2, x: 5 }"),
                         Document.parse("{ _id: 3, x: 3 }")));
 
         // document 1 isn't in pipeline b, so its b score is 0
-        List<Document> results = getDs().aggregate(aggregationOptions().collection(EXAMPLE_TEST_COLLECTION))
+        List<Document> results = getDs().aggregate(aggregationOptions().collection(COLLECTION))
                 .pipeline(scoreFusion(NONE)
                         .pipeline("a", match(gte("x", 1)), score("$x"))
                         .pipeline("b", match(gt("x", 1)), score(multiply("$x", 2)))
