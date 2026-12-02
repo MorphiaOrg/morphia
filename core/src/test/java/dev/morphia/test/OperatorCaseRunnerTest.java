@@ -1,5 +1,8 @@
 package dev.morphia.test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import dev.morphia.UpdateOptions;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Sort;
@@ -8,6 +11,7 @@ import dev.morphia.query.filters.Filters;
 import org.bson.BsonDocument;
 import org.junit.jupiter.api.Test;
 import org.opentest4j.AssertionFailedError;
+import org.opentest4j.TestAbortedException;
 
 import static dev.morphia.aggregation.expressions.ArrayExpressions.size;
 import static dev.morphia.aggregation.expressions.ComparisonExpressions.gt;
@@ -27,6 +31,9 @@ public class OperatorCaseRunnerTest extends TestBase {
     private static final OperatorCase ROUND = OperatorCase
             .of("/dev/morphia/test/runner/roundExpressionOperator/scenario.json");
 
+    /** The $round example with a minimum server no test server meets, and a prelude that would leave a collection behind. */
+    private static final OperatorCase NEWER_SERVER = OperatorCase.of("/dev/morphia/test/runner/newerServerOnly/scenario.json");
+
     private static final OperatorCase SORTED = OperatorCase.of("/dev/morphia/test/runner/sortedLimitedFind/scenario.json");
 
     private final OperatorCaseRunner runner = new OperatorCaseRunner(this);
@@ -37,6 +44,24 @@ public class OperatorCaseRunnerTest extends TestBase {
                 () -> runner.aggregate(ROUND, (aggregation) -> aggregation.pipeline(project().include("roundedValue",
                         round("$value", 2)))));
         assertTrue(failure.getMessage().contains("serialization differs"), failure.getMessage());
+    }
+
+    @Test
+    public void anOlderServerStillChecksSerialization() {
+        AssertionFailedError failure = assertThrows(AssertionFailedError.class,
+                () -> runner.aggregate(NEWER_SERVER, (aggregation) -> aggregation.pipeline(project().include("roundedValue",
+                        round("$value", 2)))));
+        assertTrue(failure.getMessage().contains("serialization differs"), failure.getMessage());
+    }
+
+    @Test
+    public void anOlderServerSkipsTheRunOnceSerializationPasses() {
+        assertThrows(TestAbortedException.class,
+                () -> runner.aggregate(NEWER_SERVER, (aggregation) -> aggregation.pipeline(project().include("roundedValue",
+                        round("$value", 1)))));
+        List<String> collections = getDatabase().listCollectionNames().into(new ArrayList<>());
+        assertFalse(collections.contains("samples"), "the case was seeded: " + collections);
+        assertFalse(collections.contains("preludeTarget"), "the prelude ran: " + collections);
     }
 
     @Test
