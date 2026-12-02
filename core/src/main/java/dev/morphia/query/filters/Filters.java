@@ -17,6 +17,9 @@ import static java.util.Arrays.asList;
 
 /**
  * Defines helper methods to generate filter operations for queries.
+ * <p>
+ * Each method returns a new filter. Filters are single-use: pass each one to exactly one query or aggregation stage (see
+ * {@link Filter}).
  *
  * @since 2.0
  */

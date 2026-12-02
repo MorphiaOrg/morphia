@@ -4,7 +4,7 @@ import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.query.filters.Filter;
 
 /**
- * Limits the number of documents passed to the next stage in the pipeline.
+ * Passes only the documents that match the given filters to the next stage in the pipeline.
  *
  * @aggregation.stage $match
  */
