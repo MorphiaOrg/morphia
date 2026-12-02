@@ -156,6 +156,21 @@ class BumpReportTest {
     }
 
     @Test
+    fun aMultilineExtractionErrorKeepsItsDetail() {
+        val extraction =
+            "Wrote 2 scenarios\nNOT EXTRACTED q/f/gt \"A\": first line\n  second line\n" +
+                "NOT EXTRACTED q/f/gt \"B\": one line\nRefreshed 1 scenarios whose source changed\n" +
+                "5 documented examples have no scenario or exclusion"
+        assertEquals(
+            listOf(
+                "NOT EXTRACTED q/f/gt \"A\": first line second line",
+                "NOT EXTRACTED q/f/gt \"B\": one line",
+            ),
+            BumpReport.needsAttention(emptyList(), emptyList(), extraction),
+        )
+    }
+
+    @Test
     fun theBodyLinksTheCompareView() {
         val markdown = body()
         assertTrue(

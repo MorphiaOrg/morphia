@@ -51,7 +51,9 @@ git diff -- audits/catalog/documented-examples.json > "$out/inventory.diff"
 git diff -- core/src/test/resources > "$out/scenarios.diff"
 # The bump: the pin moved to the docs head, with what extraction wrote there. Only these paths are
 # staged, so a stray build file can't ride along; the Bump job refuses anything else.
-head=$(git -C "$docs" rev-parse HEAD)
+# The commit extraction actually read, as its inventory records it: the checkout isn't read twice.
+head=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' \
+    audits/catalog/documented-examples.json)
 sed -i -E "s/(\"revision\"[[:space:]]*:[[:space:]]*\")[0-9a-f]{40}(\")/\1$head\2/" "$pin"
 grep -q "\"revision\": *\"$head\"" "$pin" || { echo "couldn't move the pin in $pin" >&2; exit 2; }
 bumped=("$pin" audits/catalog/documented-examples.json core/src/test/resources/dev/morphia/test)

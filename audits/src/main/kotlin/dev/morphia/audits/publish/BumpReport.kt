@@ -30,6 +30,29 @@ object BumpReport {
      */
     private val counts =
         Regex("""^(Wrote \d+ scenarios|Refreshed \d+ scenarios whose source changed)$""")
+    /** Extraction's last line, which ends a failure's record like any other of its own lines. */
+    private val tally = Regex("""^\d+ documented examples have no scenario or exclusion$""")
+
+    /**
+     * Each `NOT EXTRACTED` record of [extraction], whole: a failure's detail can run over several
+     * lines, which continue it until extraction's next line of its own.
+     */
+    private fun failures(extraction: String): List<String> {
+        val records = mutableListOf<MutableList<String>>()
+        var current: MutableList<String>? = null
+        extraction
+            .lines()
+            .map { it.trim() }
+            .forEach { line ->
+                when {
+                    unextracted.matches(line) ->
+                        current = mutableListOf(line).also { records += it }
+                    counts.matches(line) || tally.matches(line) -> current = null
+                    line.isNotEmpty() -> current?.add(line)
+                }
+            }
+        return records.map { it.joinToString(" ") }
+    }
 
     fun missingReport(missing: List<MissingScenario>) = MissingScenarioReport(missing = missing)
 
@@ -44,8 +67,7 @@ object BumpReport {
         extraction: String,
     ): List<String> {
         val was = before.associate { it.key to it.line }
-        return (extraction.lines().map { it.trim() }.filter { unextracted.matches(it) } +
-                after.filter { was[it.key] != it.line }.map { it.line })
+        return (failures(extraction) + after.filter { was[it.key] != it.line }.map { it.line })
             .distinct()
     }
 
