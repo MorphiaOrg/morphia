@@ -64,6 +64,21 @@ public final class Miscellaneous {
     }
 
     /**
+     * Hashes a string or binary value with the given algorithm and returns the digest as an uppercase hexadecimal string.
+     * A null or missing input yields null.
+     *
+     * @param input     the value to hash: any expression that resolves to a UTF-8 string or binary data
+     * @param algorithm the hash function to apply
+     * @return the new expression
+     * @aggregation.expression $hexHash
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression hexHash(Object input, HashAlgorithm algorithm) {
+        return new HashExpression("$hexHash", wrap(input), algorithm);
+    }
+
+    /**
      * Returns a random float between 0 and 1.
      *
      * @return the filter
