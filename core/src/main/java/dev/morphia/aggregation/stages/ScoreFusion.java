@@ -7,6 +7,7 @@ import java.util.Map;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.expressions.impls.Expression;
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 
@@ -25,7 +26,7 @@ import static dev.morphia.aggregation.expressions.Expressions.wrap;
  * @morphia.experimental
  * @since 3.0
  */
-@MorphiaExperimental
+@MorphiaExperimental(Experiment.HYBRID_SCORING)
 public class ScoreFusion extends Stage {
     private final ScoreNormalization normalization;
     private final Map<String, List<Stage>> pipelines = new LinkedHashMap<>();
