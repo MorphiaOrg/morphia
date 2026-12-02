@@ -38,6 +38,7 @@ import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.json.JsonMode;
 import org.bson.json.JsonWriterSettings;
 import org.bson.types.ObjectId;
+import org.semver4j.Semver;
 
 import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -55,9 +56,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Serialization is compared after the scenario's declared form rules ({@link FormRules}) are applied to both sides.
  * Arrays named in {@code comparison.unorderedArrays}, by pointer within each result, are compared as multisets in the
  * behavior and published checks. Fields named in {@code comparison.ignore} are removed from both results before the
- * published comparison only, a
- * {@code requirements.minimumServer} skips the case on an older server, and a check the scenario lists under
- * {@code skipped}, with its reason, is not run. This runner supports aggregations with exact or printed expected results
+ * published comparison only. On a server older than {@code requirements.minimumServer} only serialization is checked,
+ * and the case is then skipped. A check the scenario lists under {@code skipped}, with its reason, is not run. This runner supports
+ * aggregations with exact or printed expected results
  * and no tolerances, and a dataset only when the scenario skips its behavior check; a scenario that needs either fails rather
  * than being checked loosely. Documented indexes are created on both databases after they are seeded. A write (an
  * update, or a pipeline that writes with {@code $merge} or {@code $out}) can carry {@code action.read}, the find the
@@ -297,9 +298,9 @@ public class OperatorCaseRunner {
         String collection = action.getString("collection").getValue();
         boolean ordered = scenario.getDocument("comparison").getString("order").getValue().equals("ORDERED");
         BsonValue minimumServer = scenario.getDocument("requirements").get("minimumServer");
-        if (!minimumServer.isNull()) {
-            test.checkMinServerVersion(minimumServer.asString().getValue());
-        }
+        // An older server can't run the case, but what Morphia emits doesn't depend on the server, so it is still checked.
+        boolean runnable = minimumServer.isNull()
+                || test.serverIsAtLeastVersion(Semver.parse(minimumServer.asString().getValue()));
         BsonDocument skipped = scenario.getDocument("skipped", new BsonDocument());
         Set<String> ignore = new TreeSet<>();
         scenario.getDocument("comparison").getArray("ignore").forEach(field -> ignore.add(field.asString().getValue()));
@@ -313,16 +314,18 @@ public class OperatorCaseRunner {
         try {
             // Ids the documented data leaves to the server are assigned once, so both databases hold the same
             // documents and the parity checks stay strict.
-            BsonDocument seeded = withIds(scenario.getDocument("collections"));
-            seed(morphia, seeded);
-            seed(reference, seeded);
-            index(morphia, scenario.getArray("indexes"));
-            index(reference, scenario.getArray("indexes"));
-            BsonArray prelude = scenario.getArray("prelude", new BsonArray());
-            if (!prelude.isEmpty()) {
-                // Run once and copied, so the ids and values a write generates are the same on both sides.
-                prelude(morphia, prelude);
-                copy(morphia, reference);
+            if (runnable) {
+                BsonDocument seeded = withIds(scenario.getDocument("collections"));
+                seed(morphia, seeded);
+                seed(reference, seeded);
+                index(morphia, scenario.getArray("indexes"));
+                index(reference, scenario.getArray("indexes"));
+                BsonArray prelude = scenario.getArray("prelude", new BsonArray());
+                if (!prelude.isEmpty()) {
+                    // Run once and copied, so the ids and values a write generates are the same on both sides.
+                    prelude(morphia, prelude);
+                    copy(morphia, reference);
+                }
             }
 
             Execution execution = plan.apply(action, collection);
@@ -360,6 +363,10 @@ public class OperatorCaseRunner {
                     FormRules.options(execution.options(), rules))) {
                 fail(operatorCase.resource() + ": options differ\ndocumented: " + json(List.of(documentedOptions))
                         + "\nmorphia:    " + json(List.of(execution.options())));
+            }
+            if (!runnable) {
+                // Serialization passed; the run needs a newer server, so the case stops here as skipped.
+                test.checkMinServerVersion(minimumServer.asString().getValue());
             }
             if (matched != null && matched != action) {
                 execution = plan.apply(matched, collection);
