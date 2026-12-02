@@ -218,7 +218,10 @@
     "tolerance": null
   },
   "requirements": {
-    "minimumServer": null,
+    "minimumServer": "8.3.0",
     "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "a page error: the page prints document 2's normalized similarity as 0.8571428571428571, one unit in the last place from the 0.8571428571428572 the server returns; serialization and behavior pass"
   }
 }
