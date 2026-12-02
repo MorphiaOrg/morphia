@@ -9,6 +9,7 @@ import dev.morphia.aggregation.expressions.impls.DocumentNumberExpression;
 import dev.morphia.aggregation.expressions.impls.ExpMovingAvg;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.MathExpression;
+import dev.morphia.aggregation.expressions.impls.MinMaxScalerExpression;
 import dev.morphia.aggregation.expressions.impls.RankExpression;
 import dev.morphia.aggregation.expressions.impls.ShiftExpression;
 import dev.morphia.aggregation.stages.SetWindowFields;
@@ -56,6 +57,46 @@ public final class WindowExpressions {
      */
     public static Expression covarianceSamp(Object first, Object second) {
         return new MathExpression("$covarianceSamp", wrap(List.of(first, second)));
+    }
+
+    /**
+     * Normalizes a numeric expression to the range 0 to 1 across the documents in the $setWindowFields window:
+     * {@code (x - min(X)) / (max(X) - min(X))}, where {@code min(X)} and {@code max(X)} are the smallest and largest values
+     * in the window. The window defaults to the whole partition. The server returns an error if the input resolves to a
+     * non-numeric value, including null.
+     * <p>
+     * $minMaxScaler is only available in the $setWindowFields stage.
+     *
+     * @param input the numeric value to normalize
+     * @return the new expression
+     * @aggregation.expression $minMaxScaler
+     * @mongodb.server.release 8.2
+     * @see SetWindowFields#setWindowFields()
+     * @since 3.0
+     */
+    public static Expression minMaxScaler(Object input) {
+        return new MinMaxScalerExpression(wrap(input), null, null);
+    }
+
+    /**
+     * Normalizes a numeric expression to the range {@code min} to {@code max} across the documents in the $setWindowFields
+     * window: {@code (x - min(X)) / (max(X) - min(X)) * (max - min) + min}, where {@code min(X)} and {@code max(X)} are the
+     * smallest and largest values in the window. The window defaults to the whole partition. The server returns an error
+     * if the input resolves to a non-numeric value, including null.
+     * <p>
+     * $minMaxScaler is only available in the $setWindowFields stage.
+     *
+     * @param input the numeric value to normalize
+     * @param min   the lower bound of the output range
+     * @param max   the upper bound of the output range
+     * @return the new expression
+     * @aggregation.expression $minMaxScaler
+     * @mongodb.server.release 8.2
+     * @see SetWindowFields#setWindowFields()
+     * @since 3.0
+     */
+    public static Expression minMaxScaler(Object input, Number min, Number max) {
+        return new MinMaxScalerExpression(wrap(input), wrap(min), wrap(max));
     }
 
     /**

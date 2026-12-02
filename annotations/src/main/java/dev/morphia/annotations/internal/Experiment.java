@@ -14,6 +14,12 @@ public enum Experiment {
     ARRAY_LITERALS,
 
     /**
+     * Aggregation stages that need MongoDB Search, on Atlas or on self-managed search nodes, such as {@code $vectorSearch} and
+     * {@code $listSearchIndexes}.
+     */
+    ATLAS_SEARCH,
+
+    /**
      * Writing several inserts, updates, replacements and deletes, possibly across collections, in a single bulk write.
      */
     BULK_WRITE,
@@ -22,6 +28,12 @@ public enum Experiment {
      * Creating entities through their constructors, with parameters named by {@code @Name}.
      */
     CONSTRUCTOR_MAPPING,
+
+    /**
+     * Scoring documents and combining the results of several pipelines: {@code $score}, {@code $scoreFusion} and {@code $rankFusion},
+     * with their score normalization and score metadata.
+     */
+    HYBRID_SCORING,
 
     /**
      * Queries given as raw query documents, for example copied from the shell or Compass: {@code Datastore.find(Class, Document)} and
