@@ -100,8 +100,9 @@ elif [ $found -ne 2 ]; then
     die "couldn't look up $branch"
 fi
 
-# 4. Its open PR.
-pr=$(gh pr list --repo "$repo" --head "$branch" --state open --json number | jq -r '.[0].number // empty')
+# 4. Its open PR: this repository's own, since a fork's PR can use the same branch name.
+pr=$(gh pr list --repo "$repo" --head "$branch" --state open --json number,isCrossRepository \
+    | jq -r '[.[] | select(.isCrossRepository | not)][0].number // empty')
 
 # 5. Whose branch it is.
 bots() {
@@ -126,7 +127,10 @@ if [ -n "$tip" ] && ! bots "$tip"; then
         notice "$branch carries someone's commits, so it wasn't regenerated."
         exit 0
     fi
-    if git merge-base --is-ancestor "$tip" "origin/$default"; then
+    # A squash or rebase merge leaves the tip outside the default branch, but its merged PR names it.
+    merged=$(gh pr list --repo "$repo" --head "$branch" --state merged --json headRefOid,isCrossRepository \
+        | jq -r --arg tip "$tip" '[.[] | select((.isCrossRepository | not) and .headRefOid == $tip)] | length')
+    if git merge-base --is-ancestor "$tip" "origin/$default" || [ "$merged" -gt 0 ]; then
         # Merged, or never ahead of the default branch: nothing on it is lost by starting over.
         git push -q "$(lease "$tip")" origin ":refs/heads/$branch"
         tip=

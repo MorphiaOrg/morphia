@@ -41,19 +41,25 @@ class BumpScriptTest {
     private data class Run(val exit: Int, val output: String)
 
     private fun run(dir: Path, vararg command: String, env: Map<String, String> = emptyMap()): Run {
+        // Output goes to a file, so the timeout holds even if a child keeps its stdout open.
+        val output = Files.createTempFile(temp, "run", ".log")
         val process =
             ProcessBuilder(*command)
                 .directory(dir.toFile())
                 .redirectErrorStream(true)
+                .redirectOutput(output.toFile())
                 .also { builder ->
                     builder.environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
                     builder.environment()["GIT_CONFIG_NOSYSTEM"] = "1"
                     builder.environment().putAll(env)
                 }
                 .start()
-        val output = process.inputStream.bufferedReader().readText()
-        assertTrue(process.waitFor(120, TimeUnit.SECONDS), "timed out: ${command.toList()}")
-        return Run(process.exitValue(), output)
+        if (!process.waitFor(120, TimeUnit.SECONDS)) {
+            process.descendants().forEach { it.destroyForcibly() }
+            process.destroyForcibly().waitFor()
+            throw AssertionError("timed out: ${command.toList()}\n${Files.readString(output)}")
+        }
+        return Run(process.exitValue(), Files.readString(output))
     }
 
     private fun git(dir: Path, vararg args: String): String {
@@ -101,6 +107,7 @@ class BumpScriptTest {
         state = temp.resolve("state")
         Files.createDirectories(state)
         write(state.resolve("prs.json"), "[]")
+        write(state.resolve("merged.json"), "[]")
         write(state.resolve("comments.json"), "[]")
         write(state.resolve("milestones.json"), "[]")
         events = temp.resolve("events.log")
@@ -123,7 +130,11 @@ class BumpScriptTest {
             state="$state"
             case "${'$'}1 ${'$'}2" in
               "api user") echo bot ;;
-              "pr list") cat "${'$'}state/prs.json" ;;
+              "pr list")
+                case "${'$'}*" in
+                  *"--state merged"*) cat "${'$'}state/merged.json" ;;
+                  *) cat "${'$'}state/prs.json" ;;
+                esac ;;
               "pr create") echo '[{"number":99}]' > "${'$'}state/prs.json"; echo https://example.com/pull/99 ;;
               "pr edit") [ "${'$'}FAKE_GH_FAIL" = pr-edit ] && exit 1; true ;;
               "pr comment") true ;;
@@ -489,6 +500,30 @@ class BumpScriptTest {
         assertNotEquals(0, result.exit, result.output)
         assertEquals(mine, remoteTip())
         assertEquals("published=false", lastPublished)
+    }
+
+    @Test
+    fun aForksPrOnTheSameBranchNameIsIgnored() {
+        write(state.resolve("prs.json"), """[{"number":8,"isCrossRepository":true}]""")
+        val result = bump(bundle(a))
+        assertEquals(0, result.exit, result.output)
+        assertTrue(log().contains("pr create"), log())
+        assertFalse(log().contains("pr edit 8") || log().contains("pr comment 8"), log())
+    }
+
+    @Test
+    fun aSquashMergedHumanBranchIsCleanedUp() {
+        val mine = humanPush(botBranch())
+        // Its PR was squash-merged and the branch kept: the tip isn't in master, but it was merged.
+        write(state.resolve("prs.json"), "[]")
+        write(
+            state.resolve("merged.json"),
+            """[{"number":5,"headRefOid":"$mine","isCrossRepository":false}]""",
+        )
+        val result = bump(bundle(b))
+        assertEquals(0, result.exit, result.output)
+        assertEquals(b, trailer(remoteTip()!!, "Docs-Bump"))
+        assertEquals("published=true", lastPublished)
     }
 
     @Test
