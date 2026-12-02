@@ -7,39 +7,31 @@
   "context": "EXPRESSION",
   "source": {
     "repository": "mongodb/docs",
-    "commit": "b2d4041710ee0667261f8f5e2e40390265df85fd",
-    "path": "source/reference/operator/aggregation/dateToString.txt",
-    "blob": "3c53000302392ff1f16165d9e7c932f102f719f0"
+    "commit": "cbe5295b3178c14891c269d15e7854e7f430dc1f",
+    "path": "content/manual/manual/source/reference/operator/aggregation/dateToString.txt",
+    "blob": "e0ac7c1438502fac716744018d8772899d16dbc9"
   },
-  "dataset": null,
-  "collections": {
-    "sales": [
-      {
-        "_id": {
-          "$numberInt": "1"
-        },
-        "item": "abc",
-        "price": {
-          "$numberInt": "10"
-        },
-        "quantity": {
-          "$numberInt": "2"
-        },
-        "date": {
-          "$date": {
-            "$numberLong": "1388564139736"
-          }
-        }
-      }
-    ]
-  },
+  "dataset": "sample_mflix",
+  "collections": {},
   "indexes": [],
   "action": {
     "kind": "aggregate",
-    "collection": "sales",
+    "collection": "comments",
     "pipeline": [
       {
+        "$match": {
+          "date": {
+            "$date": {
+              "$numberLong": "159496282000"
+            }
+          }
+        }
+      },
+      {
         "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
           "yearMonthDayUTC": {
             "$dateToString": {
               "format": "%Y-%m-%d",
@@ -97,29 +89,21 @@
       {
         "document": [
           {
-            "name": "_id",
-            "value": {
-              "whole": {
-                "$numberInt": "1"
-              }
-            }
-          },
-          {
             "name": "yearMonthDayUTC",
             "value": {
-              "text": "2014-01-01"
+              "text": "1975-01-21"
             }
           },
           {
             "name": "timewithOffsetNY",
             "value": {
-              "text": "03:15:39:736-0500"
+              "text": "19:31:22:000-0500"
             }
           },
           {
             "name": "timewithOffset430",
             "value": {
-              "text": "12:45:39:736+0430"
+              "text": "05:01:22:000+0430"
             }
           },
           {
@@ -161,5 +145,9 @@
   "requirements": {
     "minimumServer": "7.0.0",
     "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
   }
 }
