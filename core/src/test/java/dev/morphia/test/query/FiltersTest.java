@@ -8,10 +8,8 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.result.InsertManyResult;
 
-import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.expressions.ComparisonExpressions;
 import dev.morphia.aggregation.stages.Count;
-import dev.morphia.aggregation.stages.Match;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.query.FindOptions;
@@ -19,7 +17,6 @@ import dev.morphia.query.Meta;
 import dev.morphia.query.Query;
 import dev.morphia.query.Type;
 import dev.morphia.test.TemplatedTestBase;
-import dev.morphia.test.models.Book;
 import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
 
@@ -31,7 +28,6 @@ import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.Miscellaneous.rand;
 import static dev.morphia.aggregation.expressions.Miscellaneous.sampleRate;
 import static dev.morphia.aggregation.stages.Match.match;
-import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.jsonSchema;
@@ -247,20 +243,5 @@ public class FiltersTest extends TemplatedTestBase {
         String name;
         String username;
         String first_login;
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
-    public void testFilterReusedWithAnotherEntity() {
-        Match match = match(eq("title", "Emma"));
-
-        // first encoded with no entity, so nothing maps "title"
-        List<Document> untyped = ((AggregationImpl<Document>) getDs().aggregate(aggregationOptions().collection("books"))
-                .pipeline(match)).pipeline();
-        Assertions.assertEquals(parse("{ $match: { title: 'Emma' } }"), untyped.get(0));
-
-        // reused with Book, whose title is stored as name
-        List<Document> typed = ((AggregationImpl<Book>) getDs().aggregate(Book.class).pipeline(match)).pipeline();
-        Assertions.assertEquals(parse("{ $match: { name: 'Emma' } }"), typed.get(0));
     }
 }

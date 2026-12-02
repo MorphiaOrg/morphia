@@ -16,7 +16,12 @@ import org.bson.codecs.EncoderContext;
 import static java.lang.String.format;
 
 /**
- * Base class for query filters
+ * Base class for query filters.
+ * <p>
+ * A filter is single-use and not thread-safe: pass each filter to exactly one query or aggregation stage, and build a new one,
+ * with {@link Filters}, for each use. Morphia maps a filter's field name and value for the entity of the query it is added to
+ * and keeps that mapping on the filter, so a filter shared between queries or threads can be encoded with another query's
+ * mapping. For a filter you use often, write a method that returns a new one rather than keeping one in a field.
  *
  * @since 2.0
  */
@@ -25,9 +30,6 @@ public class Filter {
     private final String name;
     @Nullable
     private String field;
-    /** The value as given; {@link #value} holds it encoded for the bound entity once {@link #getValue(MorphiaDatastore)} runs. */
-    @Nullable
-    private Object given;
     @Nullable
     private Object value;
     private boolean not;
@@ -52,7 +54,6 @@ public class Filter {
     protected Filter(String name, @Nullable String field, @Nullable Object value) {
         this.name = name;
         this.field = field != null ? field : "";
-        this.given = value;
         this.value = value;
     }
 
@@ -77,10 +78,6 @@ public class Filter {
      */
     @MorphiaInternal
     public Filter entityType(Class<?> type) {
-        if (type != entityClass) {
-            // a filter reused with another entity maps its field and value again, for that entity
-            unmap();
-        }
         this.entityClass = type;
         return this;
     }
@@ -136,9 +133,7 @@ public class Filter {
      */
     @MorphiaInternal
     protected void setValue(Object value) {
-        this.given = value;
         this.value = value;
-        mapped = false;
     }
 
     /**
@@ -152,17 +147,9 @@ public class Filter {
     @MorphiaInternal
     public Filter isValidating(boolean validate) {
         this.validate = validate;
-        unmap();
-        return this;
-    }
-
-    /**
-     * Drops the cached field mapping and encoded value, so the next encoding maps them again from the field and value as given.
-     */
-    private void unmap() {
         pathTarget = null;
         mapped = false;
-        value = given;
+        return this;
     }
 
     /**
@@ -178,7 +165,7 @@ public class Filter {
             PropertyModel property = pathTarget(datastore.getMapper()).target();
             // encode directly: the property may be stored under a different name than the field this filter names
             if (property != null && datastore.getPropertyCodec(property) instanceof PropertyHandler handler) {
-                this.value = handler.encode(given);
+                this.value = handler.encode(value);
             }
             mapped = true;
         }
