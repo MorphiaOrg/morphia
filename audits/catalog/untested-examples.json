@@ -23,38 +23,8 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/encStrContains/matchASubstringOfAnEncryptedField",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrContains"
-    },
-    {
-      "scenario": "aggregation/expressions/encStrContains/matchSubstringsOfSeveralEncryptedFields",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrContains"
-    },
-    {
-      "scenario": "aggregation/expressions/encStrEndsWith/matchTheEndOfAnEncryptedField",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrEndsWith"
-    },
-    {
-      "scenario": "aggregation/expressions/encStrNormalizedEq/matchAnEncryptedFieldIgnoringCaseAndDiacritics",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrNormalizedEq"
-    },
-    {
-      "scenario": "aggregation/expressions/encStrStartsWith/matchTheStartOfAnEncryptedField",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$encStrStartsWith"
-    },
-    {
       "scenario": "aggregation/expressions/filter/accessTheIndexOfEachItemInAnArray",
       "reason": "NOT_WRITTEN"
-    },
-    {
-      "scenario": "aggregation/expressions/hexHash/hashAFieldValue",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$hexHash"
     },
     {
       "scenario": "aggregation/expressions/map/accessTheIndexOfEachItemInAnArray",
@@ -118,16 +88,6 @@
     {
       "scenario": "aggregation/expressions/sortArray/sortOnMixedTypeFields",
       "reason": "NOT_WRITTEN"
-    },
-    {
-      "scenario": "aggregation/expressions/toArray/convertBinDataToArray",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$toArray"
-    },
-    {
-      "scenario": "aggregation/expressions/toArray/convertStringToArray",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$toArray"
     },
     {
       "scenario": "aggregation/expressions/toObject/convertStringToObject",
