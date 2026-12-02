@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.mongodb.lang.Nullable;
 
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 
@@ -25,7 +26,7 @@ import dev.morphia.annotations.internal.MorphiaInternal;
  * @morphia.experimental
  * @since 3.0
  */
-@MorphiaExperimental
+@MorphiaExperimental(Experiment.HYBRID_SCORING)
 public class RankFusion extends Stage {
     private final Map<String, List<Stage>> pipelines = new LinkedHashMap<>();
     private final Map<String, Double> weights = new LinkedHashMap<>();
