@@ -27,5 +27,10 @@ public enum Experiment {
      * Queries given as raw query documents, for example copied from the shell or Compass: {@code Datastore.find(Class, Document)} and
      * its {@code FindOptions} overload.
      */
-    NATIVE_QUERIES
+    NATIVE_QUERIES,
+
+    /**
+     * Options for creating time series collections: {@code @TimeSeriesOptions}.
+     */
+    TIME_SERIES
 }
