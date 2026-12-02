@@ -3,6 +3,7 @@ package dev.morphia.aggregation.expressions;
 import dev.morphia.aggregation.expressions.impls.DocumentExpression;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.GetFieldExpression;
+import dev.morphia.aggregation.expressions.impls.HashExpression;
 import dev.morphia.aggregation.expressions.impls.SetFieldExpression;
 import dev.morphia.aggregation.expressions.impls.UnsetFieldExpression;
 import dev.morphia.aggregation.expressions.impls.ValueExpression;
@@ -45,6 +46,36 @@ public final class Miscellaneous {
      */
     public static GetFieldExpression getField(Object field) {
         return new GetFieldExpression(wrap(field));
+    }
+
+    /**
+     * Hashes a string or binary value with the given algorithm and returns the digest as binary data. A null or missing
+     * input yields null.
+     *
+     * @param input     the value to hash: any expression that resolves to a UTF-8 string or binary data
+     * @param algorithm the hash function to apply
+     * @return the new expression
+     * @aggregation.expression $hash
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression hash(Object input, HashAlgorithm algorithm) {
+        return new HashExpression("$hash", wrap(input), algorithm);
+    }
+
+    /**
+     * Hashes a string or binary value with the given algorithm and returns the digest as an uppercase hexadecimal string.
+     * A null or missing input yields null.
+     *
+     * @param input     the value to hash: any expression that resolves to a UTF-8 string or binary data
+     * @param algorithm the hash function to apply
+     * @return the new expression
+     * @aggregation.expression $hexHash
+     * @mongodb.server.release 8.3
+     * @since 3.0
+     */
+    public static Expression hexHash(Object input, HashAlgorithm algorithm) {
+        return new HashExpression("$hexHash", wrap(input), algorithm);
     }
 
     /**
