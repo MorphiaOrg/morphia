@@ -23,6 +23,13 @@
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
+      "page": "aggregation/expressions/avg",
+      "title": "main",
+      "actionSha256": "1ca31958e35d14bdb2429981dd493d53d84784b53c323b3efbd84914dfe0fc9f",
+      "name": "Average Sales by Item",
+      "reason": "the page gives its example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/cond",
       "title": "main",
       "actionSha256": "8fff4fb0364f1f3c8237436072c06206d4f193845c70109dd5b850d4e4f7d0e6",
@@ -289,6 +296,13 @@
       "reason": "the section shows several examples under one title"
     },
     {
+      "page": "aggregation/expressions/round",
+      "title": "main",
+      "actionSha256": "94901350f470f92dce353f71ea6dc647945790c4c26019acd0fcb3338d2b3326",
+      "name": "Round to One Decimal Place",
+      "reason": "the page gives its example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/rtrim",
       "title": "main",
       "actionSha256": "1ab8ee6b5ac5c6da2e6f6565971f2ddb539b9a760bbb396ac683a25ec3c54d70",
@@ -399,6 +413,13 @@
       "actionSha256": "dd795ae32c1afe8dfa1213eb899da281c63541ef88308249a20aabfce8931fa1",
       "name": "Truncate to a Whole Number",
       "reason": "the section shows several examples under one title"
+    },
+    {
+      "page": "aggregation/expressions/trunc",
+      "title": "main",
+      "actionSha256": "2ded03ddd39154ebcfb4fc2ef2fe6ebfde81101a7feef07b016af9d3c570ede2",
+      "name": "Truncate to One Decimal Place",
+      "reason": "the page gives its example no title; the name says what the example does"
     },
     {
       "page": "aggregation/stages/addFields",
@@ -527,6 +548,13 @@
       "reason": "the section shows several examples under one title"
     },
     {
+      "page": "aggregation/stages/replaceWith",
+      "title": "main",
+      "actionSha256": "c542d065b32cfccde948d0f306d27f4ef67b1c0392c341c049b838495a9205ef",
+      "owner": "aggregation/stages/replaceWith/replaceWithANewlyCreatedDocument",
+      "reason": "The page retitled this example since replaceWithANewlyCreatedDocument was written; its action is unchanged, so that scenario and its test keep it."
+    },
+    {
       "page": "aggregation/stages/set",
       "title": "Overwriting an Existing Field",
       "actionSha256": "ffddecb23c7932269af3123afdf3e49be017872d2348b1da41ab36e25484bd27",
@@ -595,6 +623,13 @@
       "actionSha256": "d8d657b3619f44da4b125870bb74e8a29c2af06aa1da887a4f42ab3f4619fa53",
       "name": "Require Both Values with $all",
       "reason": "the section shows several examples under one title"
+    },
+    {
+      "page": "query/filters/and",
+      "title": "main",
+      "actionSha256": "062fa8ddbdefee03e93c498dbd076de1916d2b0f286b07fedc16353e0aee81ec",
+      "name": "Combine $ne and $exists on One Field",
+      "reason": "the page gives its example no title; the name says what the example does"
     },
     {
       "page": "query/filters/centerSphere",
