@@ -11,6 +11,7 @@ import java.nio.file.Path
 private const val USAGE =
     """Usage: PublishMainKt findings <tree> <committed-inventory.json> <audit.log|-> <extraction.txt|->
        PublishMainKt missing <tree>
+       PublishMainKt bump <tree> <before-missing.json> <findings.json> <extraction.txt> <passed|failed|not-run> <previous> <base> <true|false> <pom.xml> <out-dir> [<run-url>]
        PublishMainKt publish <findings.json> <policy.json> <journal.json> <pom.xml> <OWNER/REPO> [--publish] [--skip-carried]"""
 
 /**
@@ -38,6 +39,8 @@ data class PublishOptions(val paths: List<String>, val publish: Boolean, val ski
  *   that tree, or `-` when they weren't run.
  * - `missing` prints the in-scope examples of [tree] with no scenario or exclusion, each with its
  *   key, so a run can compare them before and after extraction.
+ * - `bump` writes the docs bump PR's description (`bump-body.md`) and then its record (`bump.json`)
+ *   into the out directory, from [tree] after extraction and the run's reports.
  * - `publish` files them as issues in OWNER/REPO, in the milestone of the release `pom.xml` is
  *   building. The journal names each finding's issue, so a rerun updates rather than refiles.
  *   Without `--publish` it only reports what it would do. `AUDITS_GITHUB_TOKEN`, when set, is the
@@ -80,7 +83,44 @@ fun main(args: Array<String>) {
             val tree = Path.of(args[1]).toRealPath()
             val current = AuditJson.exampleInventory(read(tree.resolve(DocumentedExamples.PATH)))
             val overrides = AuditJson.overrides(read(tree.resolve(Overrides.PATH)))
-            println(AuditJson.write(Coverage.missing(tree, current, overrides)))
+            println(
+                AuditJson.write(
+                    BumpReport.missingReport(Coverage.missing(tree, current, overrides))
+                )
+            )
+        }
+        "bump" -> {
+            require(args.size == 11 || args.size == 12) { USAGE }
+            val tree = Path.of(args[1]).toRealPath()
+            val current = AuditJson.exampleInventory(read(tree.resolve(DocumentedExamples.PATH)))
+            val overrides = AuditJson.overrides(read(tree.resolve(Overrides.PATH)))
+            require(args[5] in setOf("passed", "failed", "not-run")) { USAGE }
+            require(args[8] in setOf("true", "false")) { USAGE }
+            val record =
+                BumpRecord(
+                    docs = current.commit,
+                    previous = args[6],
+                    base = args[7],
+                    empty = args[8] == "true",
+                    tests = args[5],
+                    milestone = ProjectMilestone.of(Path.of(args[9])),
+                )
+            val extraction = read(Path.of(args[4]))
+            val body =
+                BumpReport.body(
+                    record,
+                    current.summary,
+                    extraction,
+                    AuditJson.missingScenarios(read(Path.of(args[2]))),
+                    Coverage.missing(tree, current, overrides),
+                    AuditJson.findings(read(Path.of(args[3]))),
+                    args.getOrNull(11),
+                )
+            val out = Path.of(args[10])
+            Files.createDirectories(out)
+            Files.writeString(out.resolve("bump-body.md"), body)
+            // Last: its presence tells the bump job that discovery finished.
+            Files.writeString(out.resolve("bump.json"), AuditJson.write(record))
         }
         "publish" -> {
             val options = PublishOptions.parse(args.drop(1))
