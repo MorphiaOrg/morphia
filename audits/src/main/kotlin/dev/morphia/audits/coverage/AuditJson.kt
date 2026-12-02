@@ -13,13 +13,16 @@ import com.fasterxml.jackson.module.kotlin.KotlinModule
 import dev.morphia.audits.documents.DocumentReport
 import dev.morphia.audits.extraction.ExampleInventory
 import dev.morphia.audits.extraction.ExampleOverrides
+import dev.morphia.audits.extraction.MissingScenario
 import dev.morphia.audits.extraction.ReviewedExamples
 import dev.morphia.audits.extraction.UntestedExamples
 import dev.morphia.audits.naming.ExampleNameRegistry
 import dev.morphia.audits.naming.NameProposal
 import dev.morphia.audits.naming.NamingRequest
+import dev.morphia.audits.publish.BumpRecord
 import dev.morphia.audits.publish.Finding
 import dev.morphia.audits.publish.FindingsReport
+import dev.morphia.audits.publish.MissingScenarioReport
 import dev.morphia.audits.publish.PublicationJournal
 import dev.morphia.audits.publish.PublicationPolicy
 import dev.morphia.audits.scenarios.ScenarioExtractionPlan
@@ -156,6 +159,11 @@ object AuditJson {
         read(json, PublicationPolicy::class.java)
 
     fun findings(json: String): List<Finding> = read(json, FindingsReport::class.java).findings
+
+    fun missingScenarios(json: String): List<MissingScenario> =
+        read(json, MissingScenarioReport::class.java).missing
+
+    fun bumpRecord(json: String): BumpRecord = read(json, BumpRecord::class.java)
 
     /** Canonical JSON attribute strings stay typed at the adapter boundary. */
     fun textValue(json: String): String = requireNotNull(mapper.readValue(json, String::class.java))

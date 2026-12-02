@@ -175,6 +175,37 @@ class DiscoveryFindingsTest {
     }
 
     @Test
+    fun aBumpCarriesNewExamplesAndExtractionFailures() {
+        val extraction =
+            "NOT EXTRACTED query/filters/gt \"Match Quantities\": the override matches no example on the page"
+        val found =
+            findings(
+                inventory(owned),
+                inventory(owned, added),
+                listOf(MissingApi("query/filters", "\$gte", "query/filters/gte", emptyList())),
+                log,
+                extraction,
+            )
+        val carried = found.filter(DiscoveryFindings::carriedByBump).map { it.key }.toSet()
+        val kept = found.filterNot(DiscoveryFindings::carriedByBump).map { it.key }.toSet()
+        assertEquals(
+            setOf(
+                "NEW_EXAMPLE:query/filters/gt/Match Prices",
+                "FAILING_AUDIT:extraction:stale-override:query/filters/gt \"Match Quantities\"",
+            ),
+            carried,
+        )
+        assertEquals(
+            setOf(
+                "MISSING_API:query/filters/\$gte",
+                "FAILING_AUDIT:dev.morphia.test.query.filters.TestGt.testMatchQuantities",
+                "FAILING_AUDIT:dev.morphia.test.query.filters.TestGt.testMatchPrices",
+            ),
+            kept,
+        )
+    }
+
+    @Test
     fun missingApiHasAStableKey() {
         val found =
             findings(
