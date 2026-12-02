@@ -488,6 +488,7 @@ class ExtractionTest {
     private fun refreshedToUnseeded(
         overrides: ExampleOverrides,
         reviewed: BsonDocument? = null,
+        blocks: List<SourceBlock> = unseeded,
     ): ExtractionResult {
         Files.deleteIfExists(repository.resolve(path))
         val first = Extraction.extract(repository, inventory(), ExampleOverrides())
@@ -499,10 +500,31 @@ class ExtractionTest {
         val page = committed.pages[0]
         val current =
             committed.copy(
-                pages =
-                    listOf(page.copy(examples = listOf(page.examples[0].copy(blocks = unseeded))))
+                pages = listOf(page.copy(examples = listOf(page.examples[0].copy(blocks = blocks))))
             )
         return Extraction.refresh(repository, current, committed, overrides)
+    }
+
+    @Test
+    fun aFailedRefreshKeepsTheCommittedEntry() {
+        val result = refreshedToUnseeded(ExampleOverrides())
+        assertEquals(1, result.failures.size, result.failures.toString())
+        assertTrue(result.written.isEmpty())
+        // The inventory still holds the committed blocks, so the next run sees the change again.
+        assertEquals(
+            inventory().pages[0].examples[0].blocks,
+            result.inventory.pages[0].examples[0].blocks,
+        )
+    }
+
+    @Test
+    fun aRefreshThatLosesTheCodeKeepsTheCommittedEntry() {
+        val result = refreshedToUnseeded(ExampleOverrides(), blocks = emptyList())
+        assertEquals(1, result.failures.size, result.failures.toString())
+        assertEquals(
+            inventory().pages[0].examples[0].blocks,
+            result.inventory.pages[0].examples[0].blocks,
+        )
     }
 
     /** An example that queries a `movies` collection it doesn't seed. */

@@ -174,19 +174,23 @@ object Extraction {
         (overrides.unsupportedPages - documented).forEach {
             failures += ExtractionFailure(it, "", "the unsupported operator has no page")
         }
-        val examples = pages.flatMap { it.examples }
         return ExtractionResult(
             written,
             failures.sortedWith(compareBy({ it.page }, { it.title })),
-            inventory.copy(
-                pages = pages,
-                summary =
-                    inventory.summary +
-                        ExampleStatus.entries.associate { status ->
-                            "examples.${status.name.lowercase()}" to
-                                examples.count { it.status == status }
-                        },
-            ),
+            withCounts(inventory.copy(pages = pages)),
+        )
+    }
+
+    /** [inventory] with its `examples.<status>` summary counts brought up to date. */
+    private fun withCounts(inventory: ExampleInventory): ExampleInventory {
+        val examples = inventory.pages.flatMap { it.examples }
+        return inventory.copy(
+            summary =
+                inventory.summary +
+                    ExampleStatus.entries.associate { status ->
+                        "examples.${status.name.lowercase()}" to
+                            examples.count { it.status == status }
+                    }
         )
     }
 
@@ -252,6 +256,9 @@ object Extraction {
             pairs.mapNotNull { (example, _) -> example.owner?.let { it to example } }.toMap()
         val written = sortedMapOf<String, String>()
         val failures = mutableListOf<ExtractionFailure>()
+        // An example whose refresh failed keeps its committed entry, so the next run sees its
+        // change again and retries it instead of taking the stale scenario as current.
+        val restored = mutableMapOf<String, DocumentedExample>()
         current.pages
             .filter { it.context in FAMILIES && it.id !in overrides.unsupportedPages }
             .forEach { page ->
@@ -274,6 +281,7 @@ object Extraction {
                                 label,
                                 "its source changed, and the reader no longer finds the example's code",
                             )
+                        restored[key] = was!!
                         return@forEach
                     }
                     if (
@@ -336,10 +344,24 @@ object Extraction {
                                 label,
                                 "its source changed, and ${failure.message}",
                             )
+                        restored[key] = was
                     }
                 }
             }
-        return ExtractionResult(written, failures, current)
+        val inventory =
+            current.copy(
+                pages =
+                    current.pages.map { page ->
+                        page.copy(
+                            examples =
+                                page.examples.zip(Coverage.exampleKeys(page)).map { (example, key)
+                                    ->
+                                    restored[key] ?: example
+                                }
+                        )
+                    }
+            )
+        return ExtractionResult(written, failures, withCounts(inventory))
     }
 
     /**
