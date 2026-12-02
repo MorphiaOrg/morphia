@@ -123,6 +123,20 @@ public final class Miscellaneous {
     }
 
     /**
+     * Computes the hash of a value with the hash function MongoDB uses for hashed indexes, returning it as a long. Unlike a
+     * hashed index, it doesn't account for collation.
+     *
+     * @param value the value to hash: any expression
+     * @return the new expression
+     * @aggregation.expression $toHashedIndexKey
+     * @mongodb.server.release 4.2
+     * @since 3.0
+     */
+    public static Expression toHashedIndexKey(Object value) {
+        return new Expression("$toHashedIndexKey", wrap(value));
+    }
+
+    /**
      * Removes a specified field in a document.
      *
      * @param field the expression yielding the field name
