@@ -60,4 +60,18 @@ public final class EncryptedStringExpressions {
     public static Expression encStrNormalizedEq(Object input, Object string) {
         return new Expression("$encStrNormalizedEq", document("input", input).field("string", string));
     }
+
+    /**
+     * Returns true if the first characters of the encrypted string match the given string. The field must have prefix queries enabled.
+     *
+     * @param input  the encrypted field to search, e.g. {@code "$lastName"}
+     * @param prefix the string the field must start with
+     * @return the new expression
+     * @aggregation.expression $encStrStartsWith
+     * @mongodb.server.release 8.2
+     * @since 3.0
+     */
+    public static Expression encStrStartsWith(Object input, Object prefix) {
+        return new Expression("$encStrStartsWith", document("input", input).field("prefix", prefix));
+    }
 }
