@@ -75,11 +75,6 @@
       "reason": "NOT_WRITTEN"
     },
     {
-      "scenario": "aggregation/expressions/toObject/convertStringToObject",
-      "reason": "NO_MORPHIA_API",
-      "operator": "$toObject"
-    },
-    {
       "scenario": "aggregation/stages/bucket/bucketByYearAndFilterByBucketResults",
       "reason": "NOT_WRITTEN"
     },
