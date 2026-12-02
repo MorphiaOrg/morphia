@@ -75,7 +75,7 @@
     "tolerance": null
   },
   "requirements": {
-    "minimumServer": null,
+    "minimumServer": "8.3.0",
     "topology": "STANDALONE"
   }
 }
