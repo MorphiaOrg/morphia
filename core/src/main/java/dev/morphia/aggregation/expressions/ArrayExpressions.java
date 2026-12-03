@@ -56,6 +56,10 @@ public final class ArrayExpressions {
 
     /**
      * Concatenates arrays to return the concatenated array.
+     * <p>
+     * As a {@code $group} field or a {@code $setWindowFields} output, {@code $concatArrays} concatenates one array expression across
+     * documents, and a single argument is written as that expression ({@code { $concatArrays: "$genres" }}). A {@code $group}
+     * rejects an array as that expression: pass a constant array through {@link Expressions#literal(Object)}.
      *
      * @param array      the array to use
      * @param additional any additional arrays to concatenate

@@ -16,13 +16,6 @@
       "option": "the array expression form"
     },
     {
-      "scenario": "aggregation/expressions/concatArraysWindow/concatenateTheGenresSeenSoFarInEachYear",
-      "reason": "NO_MORPHIA_API",
-      "detail": "The page uses $concatArrays as a window function on one array expression; Morphia's concatArrays() always writes its arguments as an array, which as a window function concatenates arrays of the arrays.",
-      "operator": "$concatArrays",
-      "option": "the window-function form"
-    },
-    {
       "scenario": "aggregation/expressions/convert/baseConversionExample",
       "reason": "NOT_WRITTEN"
     },
@@ -85,13 +78,6 @@
     {
       "scenario": "aggregation/expressions/round/roundToTheNearestTen",
       "reason": "NOT_WRITTEN"
-    },
-    {
-      "scenario": "aggregation/expressions/setUnionWindow/unionTheGenresOfADirectorSMoviesSoFar",
-      "reason": "NO_MORPHIA_API",
-      "detail": "The page uses $setUnion as a window function on one array expression; Morphia's setUnion() always writes its arguments as an array, which as a window function unions arrays of the arrays.",
-      "operator": "$setUnion",
-      "option": "the window-function form"
     },
     {
       "scenario": "aggregation/expressions/sortArray/sortOnMixedTypeFields",

@@ -4,6 +4,7 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.AggregationException;
 import dev.morphia.aggregation.expressions.Expressions;
+import dev.morphia.aggregation.expressions.impls.AccumulatorForm;
 import dev.morphia.aggregation.expressions.impls.DocumentExpression;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.Fields;
@@ -106,7 +107,7 @@ public class Group extends Stage {
         if (fields == null) {
             fields = Fields.on(this);
         }
-        fields.add(name, expression);
+        fields.add(name, AccumulatorForm.of(expression));
         return this;
     }
 
