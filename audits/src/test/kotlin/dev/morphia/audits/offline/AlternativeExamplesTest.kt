@@ -115,4 +115,36 @@ class AlternativeExamplesTest {
         assertEquals(ExampleStatus.UNNAMED, examples.single().status)
         assertTrue(used.isEmpty())
     }
+
+    @Test
+    fun onlyAnUnsupportedExampleShowsTheSetupTheGrammarCouldNotRead() {
+        val unread = block(BlockRole.DATA, "db.movies.insertOne([ { p: 1 } ])")
+        val example =
+            Unrunnable(
+                listOf(block(BlockRole.ACTION, objectForm)),
+                "UNSUPPORTED_SETUP: INSERT_DOCUMENTS: Insert requires one document",
+                unread = listOf(unread),
+            )
+        val unsupported =
+            DocumentedExamples.examples(
+                    listOf("Pick One" to example),
+                    emptyList(),
+                    emptyList(),
+                    mutableSetOf(),
+                )
+                .single()
+        assertEquals(ExampleStatus.UNSUPPORTED, unsupported.status)
+        assertEquals(unread, unsupported.blocks.first())
+        // An owned example's identity is its own blocks, whatever its setup.
+        val owned =
+            DocumentedExamples.examples(
+                    listOf("Pick One" to example),
+                    listOf(Owned("$page/pickOne", "Pick One")),
+                    emptyList(),
+                    mutableSetOf(),
+                )
+                .single()
+        assertEquals(ExampleStatus.OWNED, owned.status)
+        assertEquals(example.blocks, owned.blocks)
+    }
 }

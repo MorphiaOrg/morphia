@@ -41,6 +41,12 @@ data class ExampleOverride(
     @get:JsonInclude(JsonInclude.Include.NON_EMPTY) val unorderedArrays: List<String> = emptyList(),
     /** The oldest server release that runs the example, such as `7.0.0`. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val minimumServer: String? = null,
+    /**
+     * The scenario's results aren't compared: Morphia's command runs against its data, and the
+     * server must accept it. For an example whose results the server can't reproduce, such as a
+     * random sample; it skips the behavior and published checks, with their reasons.
+     */
+    @get:JsonInclude(JsonInclude.Include.NON_DEFAULT) val acceptOnly: Boolean = false,
 ) {
     /** The page and title, for messages. */
     val label: String
@@ -54,6 +60,40 @@ data class ExampleOverride(
  * ([Overrides.digest]), so a page fixed upstream fails extraction instead of being overwritten.
  */
 data class ScenarioPatch(val pointer: String, val fromSha256: String, val value: JsonNode)
+
+/**
+ * A reviewed correction to one code block on a [page] (`<context>/<operator>`), made before the
+ * shell grammar reads it: for page code the grammar rejects but whose intent is plain, such as
+ * documents missing the commas between them. [blockSha256] is the digest of the block's text on the
+ * page, so a block changed upstream is read as written again, and the patch, unused, fails the
+ * audit until it is updated or removed. Either [edits] rewrite the block, or [ignore] leaves it out
+ * of every example, as for a block that loads data the example's check doesn't need.
+ */
+data class SourcePatch(
+    val page: String,
+    val blockSha256: String,
+    val reason: String,
+    @get:JsonInclude(JsonInclude.Include.NON_EMPTY) val edits: List<SourceEdit> = emptyList(),
+    @get:JsonInclude(JsonInclude.Include.NON_DEFAULT) val ignore: Boolean = false,
+) {
+    /**
+     * [source] with every edit made in order, or null when the patch leaves the block out.
+     *
+     * @throws IllegalArgumentException when an edit's [SourceEdit.find] isn't in the block
+     */
+    fun apply(source: String): String? {
+        if (ignore) return null
+        return edits.fold(source) { text, edit ->
+            require(edit.find in text) {
+                "$page: the source patch of block $blockSha256 finds no \"${edit.find}\""
+            }
+            text.replace(edit.find, edit.replace)
+        }
+    }
+}
+
+/** Replaces every occurrence of [find] in a block with [replace]. */
+data class SourceEdit(val find: String, val replace: String)
 
 /**
  * An operator Morphia doesn't mean to support, by its [page] (`<context>/<operator>`), with the
@@ -84,6 +124,8 @@ data class ExampleOverrides(
     val overrides: List<ExampleOverride> = emptyList(),
     @get:JsonInclude(JsonInclude.Include.NON_EMPTY)
     val unreadablePages: List<UnreadablePage> = emptyList(),
+    @get:JsonInclude(JsonInclude.Include.NON_EMPTY)
+    val sourcePatches: List<SourcePatch> = emptyList(),
 ) {
     /** The pages of [unsupportedOperators]. */
     val unsupportedPages: Set<String>
@@ -170,6 +212,28 @@ object Overrides {
             if (page.page in overrides.unsupportedPages)
                 problems += "${page.page} is unsupported, so it needs no unreadable entry"
         }
+        overrides.sourcePatches
+            .groupingBy { it.page to it.blockSha256 }
+            .eachCount()
+            .filterValues { it > 1 }
+            .keys
+            .forEach { (page, sha) ->
+                problems += "$page block $sha has more than one source patch"
+            }
+        overrides.sourcePatches.forEach { patch ->
+            val label = "${patch.page} block ${patch.blockSha256}"
+            if (patch.reason.isBlank()) problems += "$label: a source patch has no reason"
+            if (patch.ignore == patch.edits.isNotEmpty())
+                problems += "$label: a source patch either edits the block or ignores it"
+            if (patch.edits.any { it.find.isEmpty() || it.find == it.replace })
+                problems += "$label: a source edit finds nothing, or changes nothing"
+            if (!Regex("[0-9a-f]{64}").matches(patch.blockSha256))
+                problems += "$label: the block digest is not a SHA-256"
+            if (Extraction.FAMILIES.none { patch.page.startsWith("$it/") })
+                problems += "$label: ${patch.page} is not an operator page of a covered family"
+            if (patch.page in overrides.unsupportedPages)
+                problems += "$label: ${patch.page} is unsupported, so it needs no source patch"
+        }
         overrides.overrides
             .filter { it.page in overrides.unsupportedPages }
             .forEach {
@@ -202,6 +266,13 @@ object Overrides {
             }
             if (override.skipped.values.any { it.isBlank() }) {
                 problems += "${override.label} skips a check without a reason"
+            }
+            if (
+                override.acceptOnly &&
+                    ("behavior" !in override.skipped || "published" !in override.skipped)
+            ) {
+                problems +=
+                    "${override.label} only checks that the server accepts its command, so it must skip behavior and published"
             }
             if ("behavior" in override.skipped && "published" !in override.skipped) {
                 problems += "${override.label} skips behavior, so it must skip published too"

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/dateDiff/resultPrecision",
+  "title": "Result Precision",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/dateDiff.txt",
+    "blob": "1a62ae52cf0eb1d1064e30f41ba80ac7f0b1830a"
+  },
+  "dataset": null,
+  "collections": {
+    "subscriptions": [
+      {
+        "custId": {
+          "$numberInt": "456"
+        },
+        "start": {
+          "$date": {
+            "$numberLong": "1262304000000"
+          }
+        },
+        "end": {
+          "$date": {
+            "$numberLong": "1293840000000"
+          }
+        }
+      },
+      {
+        "custId": {
+          "$numberInt": "457"
+        },
+        "start": {
+          "$date": {
+            "$numberLong": "1262304000000"
+          }
+        },
+        "end": {
+          "$date": {
+            "$numberLong": "1309478400000"
+          }
+        }
+      },
+      {
+        "custId": {
+          "$numberInt": "458"
+        },
+        "start": {
+          "$date": {
+            "$numberLong": "1267401600000"
+          }
+        },
+        "end": {
+          "$date": {
+            "$numberLong": "1272585600000"
+          }
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "subscriptions",
+    "pipeline": [
+      {
+        "$project": {
+          "Start": "$start",
+          "End": "$end",
+          "years": {
+            "$dateDiff": {
+              "startDate": "$start",
+              "endDate": "$end",
+              "unit": "year"
+            }
+          },
+          "months": {
+            "$dateDiff": {
+              "startDate": "$start",
+              "endDate": "$end",
+              "unit": "month"
+            }
+          },
+          "days": {
+            "$dateDiff": {
+              "startDate": "$start",
+              "endDate": "$end",
+              "unit": "day"
+            }
+          },
+          "_id": {
+            "$numberInt": "0"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [
+      "PROJECT_ID_FIRST"
+    ],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

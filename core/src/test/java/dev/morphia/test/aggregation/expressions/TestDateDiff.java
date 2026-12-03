@@ -36,4 +36,20 @@ public class TestDateDiff extends TemplatedTestBase {
         ));
     }
 
+    /**
+     * test data: dev/morphia/test/aggregation/expressions/dateDiff/resultPrecision
+     *
+     */
+    @Test
+    @DisplayName("Result Precision")
+    public void testResultPrecision() {
+        testPipeline((aggregation) -> aggregation.pipeline(project()
+                .include("Start", "$start")
+                .include("End", "$end")
+                .include("years", dateDiff("$start", "$end", TimeUnit.YEAR))
+                .include("months", dateDiff("$start", "$end", TimeUnit.MONTH))
+                .include("days", dateDiff("$start", "$end", TimeUnit.DAY))
+                .suppressId()));
+    }
+
 }

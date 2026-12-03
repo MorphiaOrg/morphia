@@ -255,6 +255,13 @@ class ShellLiteralsTest {
     }
 
     @Test
+    fun minKeyAndMaxKeyAreTheirBsonTypes() {
+        assertEquals(BsonMinKey(), value("MinKey()"))
+        assertEquals(BsonMaxKey(), value("MaxKey()"))
+        unsupported("MinKey(1)", "CONSTRUCTOR_ARITY")
+    }
+
+    @Test
     fun truncatedAndPlaceholderSyntaxIsNeverNormalized() {
         listOf("", "{a:", "[1,", "{<operator>:1}", "{a:1};db.items.drop()", "db.items.find({a:1})")
             .forEach { unsupported(it) }

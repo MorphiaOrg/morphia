@@ -1,0 +1,187 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/filters/type/matchGradesOfMaxKey",
+  "title": "Match Grades of MaxKey",
+  "context": "FILTER",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/query/type.txt",
+    "blob": "5e1ef813ce1eaebe5960bb664c50bdc7000b8a94"
+  },
+  "dataset": null,
+  "collections": {
+    "restaurants": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "address": {
+          "building": "230",
+          "coord": [
+            {
+              "$numberDouble": "-73.996089"
+            },
+            {
+              "$numberDouble": "40.675018"
+            }
+          ],
+          "street": "Huntington St",
+          "zipcode": "11231"
+        },
+        "borough": "Brooklyn",
+        "cuisine": "Bakery",
+        "grades": [
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1393804800000"
+              }
+            },
+            "grade": "C",
+            "score": {
+              "$numberInt": "15"
+            }
+          },
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1378857600000"
+              }
+            },
+            "grade": "C",
+            "score": {
+              "$numberInt": "16"
+            }
+          },
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1358985600000"
+              }
+            },
+            "grade": {
+              "$minKey": 1
+            },
+            "score": {
+              "$numberInt": "30"
+            }
+          },
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1322006400000"
+              }
+            },
+            "grade": "C",
+            "score": {
+              "$numberInt": "15"
+            }
+          }
+        ],
+        "name": "Dan's Donuts",
+        "restaurant_id": "30075445"
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "address": {
+          "building": "1166",
+          "coord": [
+            {
+              "$numberDouble": "-73.955184"
+            },
+            {
+              "$numberDouble": "40.738589"
+            }
+          ],
+          "street": "Manhattan Ave",
+          "zipcode": "11222"
+        },
+        "borough": "Brooklyn",
+        "cuisine": "Bakery",
+        "grades": [
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1393804800000"
+              }
+            },
+            "grade": {
+              "$maxKey": 1
+            },
+            "score": {
+              "$numberInt": "2"
+            }
+          },
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1378857600000"
+              }
+            },
+            "grade": "B",
+            "score": {
+              "$numberInt": "6"
+            }
+          },
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1358985600000"
+              }
+            },
+            "grade": {
+              "$maxKey": 1
+            },
+            "score": {
+              "$numberInt": "3"
+            }
+          },
+          {
+            "date": {
+              "$date": {
+                "$numberLong": "1322006400000"
+              }
+            },
+            "grade": "B",
+            "score": {
+              "$numberInt": "5"
+            }
+          }
+        ],
+        "name": "Dainty Daisey's Donuts",
+        "restaurant_id": "30075449"
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "find",
+    "collection": "restaurants",
+    "filter": {
+      "grades.grade": {
+        "$type": "maxKey"
+      }
+    }
+  },
+  "expected": {
+    "none": "the page elides its printed results with ..., so they prove only part of them"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "the page elides its printed results with ..., so they prove only part of them"
+  }
+}

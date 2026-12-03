@@ -1,0 +1,336 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/updates/pull/removeDocumentsFromNestedArrays",
+  "title": "Remove Documents from Nested Arrays",
+  "context": "UPDATE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/update/pull.txt",
+    "blob": "e768b818fcdeafd3e08da18a1e1bf4d97c51cb14"
+  },
+  "dataset": null,
+  "collections": {
+    "survey": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "results": [
+          {
+            "item": "A",
+            "score": {
+              "$numberInt": "5"
+            },
+            "answers": [
+              {
+                "q": {
+                  "$numberInt": "1"
+                },
+                "a": {
+                  "$numberInt": "4"
+                }
+              },
+              {
+                "q": {
+                  "$numberInt": "2"
+                },
+                "a": {
+                  "$numberInt": "6"
+                }
+              }
+            ]
+          },
+          {
+            "item": "B",
+            "score": {
+              "$numberInt": "8"
+            },
+            "answers": [
+              {
+                "q": {
+                  "$numberInt": "1"
+                },
+                "a": {
+                  "$numberInt": "8"
+                }
+              },
+              {
+                "q": {
+                  "$numberInt": "2"
+                },
+                "a": {
+                  "$numberInt": "9"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "results": [
+          {
+            "item": "C",
+            "score": {
+              "$numberInt": "8"
+            },
+            "answers": [
+              {
+                "q": {
+                  "$numberInt": "1"
+                },
+                "a": {
+                  "$numberInt": "8"
+                }
+              },
+              {
+                "q": {
+                  "$numberInt": "2"
+                },
+                "a": {
+                  "$numberInt": "7"
+                }
+              }
+            ]
+          },
+          {
+            "item": "B",
+            "score": {
+              "$numberInt": "4"
+            },
+            "answers": [
+              {
+                "q": {
+                  "$numberInt": "1"
+                },
+                "a": {
+                  "$numberInt": "0"
+                }
+              },
+              {
+                "q": {
+                  "$numberInt": "2"
+                },
+                "a": {
+                  "$numberInt": "8"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "update",
+    "collection": "survey",
+    "filter": {},
+    "update": {
+      "$pull": {
+        "results": {
+          "answers": {
+            "$elemMatch": {
+              "q": {
+                "$numberInt": "2"
+              },
+              "a": {
+                "$gte": {
+                  "$numberInt": "8"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "multi": true
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "results",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "item",
+                      "value": {
+                        "text": "A"
+                      }
+                    },
+                    {
+                      "name": "score",
+                      "value": {
+                        "whole": {
+                          "$numberInt": "5"
+                        }
+                      }
+                    },
+                    {
+                      "name": "answers",
+                      "value": {
+                        "array": [
+                          {
+                            "document": [
+                              {
+                                "name": "q",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "1"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "a",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "4"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "document": [
+                              {
+                                "name": "q",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "2"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "a",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "6"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          },
+          {
+            "name": "results",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "item",
+                      "value": {
+                        "text": "C"
+                      }
+                    },
+                    {
+                      "name": "score",
+                      "value": {
+                        "whole": {
+                          "$numberInt": "8"
+                        }
+                      }
+                    },
+                    {
+                      "name": "answers",
+                      "value": {
+                        "array": [
+                          {
+                            "document": [
+                              {
+                                "name": "q",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "1"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "a",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "8"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "document": [
+                              {
+                                "name": "q",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "2"
+                                  }
+                                }
+                              },
+                              {
+                                "name": "a",
+                                "value": {
+                                  "whole": {
+                                    "$numberInt": "7"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

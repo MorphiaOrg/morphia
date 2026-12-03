@@ -14,6 +14,24 @@ import static dev.morphia.query.filters.Filters.type;
 public class TestType extends TemplatedTestBase {
 
     /**
+     * test data: dev/morphia/test/query/filters/type/matchGradesOfMinKey
+     */
+    @Test
+    @DisplayName("Match Grades of MinKey")
+    public void testMatchGradesOfMinKey() {
+        testQuery((query) -> query.filter(type("grades.grade", Type.MIN_KEY)));
+    }
+
+    /**
+     * test data: dev/morphia/test/query/filters/type/matchGradesOfMaxKey
+     */
+    @Test
+    @DisplayName("Match Grades of MaxKey")
+    public void testMatchGradesOfMaxKey() {
+        testQuery((query) -> query.filter(type("grades.grade", Type.MAX_KEY)));
+    }
+
+    /**
      * test data: dev/morphia/test/query/filters/type/queryingByMultipleDataTypes
      */
     @Test

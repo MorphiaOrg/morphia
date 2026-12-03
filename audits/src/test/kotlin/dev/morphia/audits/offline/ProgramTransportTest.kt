@@ -108,7 +108,8 @@ class ProgramTransportTest {
         input.writeText(
             AuditJson.write(
                 request.copy(
-                    blocks = listOf(request.blocks.single().copy(source = "db.items.drop();"))
+                    blocks =
+                        listOf(request.blocks.single().copy(source = "db.items.deleteMany({});"))
                 )
             )
         )

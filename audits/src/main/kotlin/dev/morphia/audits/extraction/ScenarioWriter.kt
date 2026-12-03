@@ -231,7 +231,12 @@ object ScenarioWriter {
                                         BsonArray(paths.map { BsonString(it) })
                                 }
                         }
-                        .append("tolerance", BsonNull.VALUE),
+                        .append("tolerance", BsonNull.VALUE)
+                        .also { comparison ->
+                            // The server only has to accept Morphia's command.
+                            if (override?.acceptOnly == true)
+                                comparison["acceptOnly"] = BsonBoolean.TRUE
+                        },
                 )
                 .append(
                     "requirements",

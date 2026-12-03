@@ -149,14 +149,16 @@ object DocumentedExamples {
     internal data class Owned(val fixture: String, val title: String?)
 
     /**
-     * Extracts every operator page [plan] names from the parsed [document] of [bundle], and matches
-     * each example with the scenarios committed in [repository].
+     * Extracts every operator page [plan] names from the parsed [document] of [bundle], with the
+     * reviewed [sourcePatches] made to its code, and matches each example with the scenarios
+     * committed in [repository]. A patch whose block isn't on its page is a problem of the page.
      */
     fun capture(
         repository: Path,
         bundle: VerifiedSourceBundle,
         document: DocumentReport,
         plan: ScenarioExtractionPlan,
+        sourcePatches: List<SourcePatch> = emptyList(),
     ): ExampleInventory {
         val root = repository.toRealPath()
         val owned = owned(root).groupBy { it.fixture.substringBeforeLast('/') }
@@ -178,11 +180,27 @@ object DocumentedExamples {
         val manifest = bundle.manifest
         val commit = manifest.request.revision
         val blobs = manifest.resources.associate { it.path to it.gitObject }
-        val report = ScenarioExtraction.extract(bundle, document, plan)
+        val operators = ScenarioPlans.operatorPages(document)
+        // A patch applies to its own page's block only, though another page shows the same code.
+        val operatorOf = operators.associate { it.page.id to it.id }
+        val patches = sourcePatches.groupBy { it.blockSha256 }
+        val patched = mutableSetOf<SourcePatch>()
+        val report =
+            ScenarioExtraction.extract(
+                bundle,
+                document,
+                plan,
+                sources = { page, sha256, source ->
+                    val patch =
+                        patches[sha256]?.firstOrNull { it.page == operatorOf[page] }
+                            ?: return@extract source
+                    patched += patch
+                    patch.apply(source)
+                },
+            )
         val rules = plan.pages.associateBy { it.id }
         val used = mutableSetOf<ReviewedExample>()
         val documented = mutableListOf<DocumentedPage>()
-        val operators = ScenarioPlans.operatorPages(document)
         val skipped =
             document.pages
                 .filter { page -> operators.none { it.page.id == page.id } }
@@ -227,9 +245,12 @@ object DocumentedExamples {
                         reviewed.filter { it.page == operator.id },
                         used,
                     ),
-                    report.problems
-                        .filter { it.rule == rule.id }
-                        .map { "${it.code}: ${it.message}" }
+                    (report.problems
+                            .filter { it.rule == rule.id }
+                            .map { "${it.code}: ${it.message}" } +
+                            (sourcePatches - patched)
+                                .filter { it.page == operator.id }
+                                .map { "${MissingReport.SOURCE_PATCH_UNUSED}: ${it.blockSha256}" })
                         .distinct(),
                 )
         }
@@ -285,13 +306,29 @@ object DocumentedExamples {
      * they serve.
      */
     private fun blocks(scenario: ExtractedScenario): Unrunnable {
+        // Setup the grammar couldn't read, the section's own before its action or the shared setup
+        // it inherits: what it rejected there, and the block itself, say what to fix, where the
+        // bare code doesn't.
+        val actionAt = scenario.blocks.firstOrNull { it.role == ProgramRole.ACTION }?.locator
+        val unreadSetup =
+            when (scenario.normalizationProblem) {
+                "UNSUPPORTED_SETUP" ->
+                    scenario.skipped.filter {
+                        it.reason == "UNSUPPORTED_SETUP" &&
+                            (actionAt == null || compareLocators(it.code.locator, actionAt) < 0)
+                    }
+                "UNSUPPORTED_SHARED_SETUP" -> scenario.unreadSharedSetup
+                else -> emptyList()
+            }
         val problem =
             // A section with no action because the grammar couldn't read a block: what it
             // rejected there says what to fix, where "no action" doesn't.
             SectionPrograms.unreadAction(scenario.skipped).takeIf {
                 scenario.normalizationProblem == "MISSING_COMMAND_OR_RESULT"
             }
-                ?: scenario.normalizationProblem
+                ?: scenario.normalizationProblem?.let { code ->
+                    unreadSetup.firstNotNullOfOrNull { it.problem }?.let { "$code: $it" } ?: code
+                }
                 ?: scenario.program
                     ?.takeIf { it.state != ShellLiteralState.NORMALIZED }
                     ?.let { program -> program.problems.joinToString { it.code } }
@@ -345,10 +382,19 @@ object DocumentedExamples {
                 SourceBlock(BlockRole.WRITE, it.source, Documented.sha256(it.source.toByteArray()))
             }
         val at = blocks.indexOfFirst { it.role == BlockRole.ACTION }.takeIf { it >= 0 } ?: 0
+        val unread =
+            unreadSetup.map {
+                SourceBlock(
+                    BlockRole.DATA,
+                    it.code.source,
+                    Documented.sha256(it.code.source.toByteArray()),
+                )
+            }
         return Unrunnable(
             blocks.take(at) + writes + blocks.drop(at) + listOfNotNull(printed),
             problem ?: "no program".takeIf { scenario.program == null },
             scenario.afterEarlierWrite,
+            unread,
         )
     }
 
@@ -360,6 +406,11 @@ object DocumentedExamples {
         val blocks: List<SourceBlock>,
         val problem: String?,
         val afterEarlierWrite: Boolean = false,
+        /**
+         * The setup blocks the grammar couldn't read. An unsupported example shows them first, for
+         * whoever fixes it; they aren't part of the identity of an example a scenario owns.
+         */
+        val unread: List<SourceBlock> = emptyList(),
     )
 
     /** Where a scenario's action sits on its page, so examples keep the page's order. */
@@ -524,7 +575,7 @@ object DocumentedExamples {
                             ExampleStatus.UNSUPPORTED,
                             stem,
                             detail = example.problem,
-                            blocks = blocks,
+                            blocks = example.unread + blocks,
                             name = name,
                         )
                     shared ->

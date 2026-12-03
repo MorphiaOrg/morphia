@@ -74,6 +74,7 @@ object ScenarioExtraction {
         document: DocumentReport,
         plan: ScenarioExtractionPlan,
         limits: ScenarioExtractionLimits = ScenarioExtractionLimits(),
+        sources: SourcePatcher = SourcePatcher.NONE,
     ): ScenarioExtractionReport {
         validate(plan)
         require(document.sourceSha256 == bundle.manifest.contentSha256)
@@ -125,7 +126,7 @@ object ScenarioExtraction {
                             )
                         }
             )
-        return Run(bundle, document, canonical, limits).run()
+        return Run(bundle, document, canonical, limits, sources).run()
     }
 
     /** Refuse partial-scope reconciliation: it could retire names for unextracted examples. */
@@ -265,6 +266,7 @@ object ScenarioExtraction {
         val document: DocumentReport,
         val plan: ScenarioExtractionPlan,
         val limits: ScenarioExtractionLimits,
+        val sources: SourcePatcher,
     ) {
         val problems = mutableListOf<ScenarioExtractionProblem>()
         val scenarios = mutableListOf<ExtractedScenario>()
@@ -648,12 +650,15 @@ object ScenarioExtraction {
             locator: List<Int>,
             context: List<ScenarioContainer>,
             page: DocumentPage,
-        ): ScenarioCode {
-            val source = requireNotNull(node.text) { "Code node lacks raw text" }
-            characters += source.length
+        ): ScenarioCode? {
+            val raw = requireNotNull(node.text) { "Code node lacks raw text" }
+            characters += raw.length
             require(characters <= limits.maximumCodeCharacters) {
                 "Selected code exceeds character budget"
             }
+            // A reviewed patch corrects the page's code, or leaves the block out, before anything
+            // reads it.
+            val source = sources.patch(page.id, sha(raw), raw) ?: return null
             val roles =
                 context
                     .mapNotNull {
@@ -717,6 +722,10 @@ object ScenarioExtraction {
             val ioSections = mutableSetOf<List<ScenarioSection>>()
             val sectionSetup = mutableMapOf<List<ScenarioSection>, List<ScenarioCode>>()
             val sectionSetupProblem = mutableMapOf<List<ScenarioSection>, String>()
+            // The setup the grammar couldn't read, of the page's declared shared setup and of each
+            // such section: what a scenario that loses it shows.
+            var unreadShared = emptyList<SkippedCode>()
+            val sectionUnread = mutableMapOf<List<ScenarioSection>, List<SkippedCode>>()
             var sharedSetup = emptyList<ScenarioCode>()
             var sharedSetupSkipped = emptyList<SkippedCode>()
             var setupProblem: String? = null
@@ -788,20 +797,23 @@ object ScenarioExtraction {
                                         // Setup of its own the grammar can't read leaves the
                                         // group without its data.
                                         setupProblem ?: sectionSetupProblem[nextSections],
+                                        if (setupProblem != null) unreadShared
+                                        else sectionUnread[nextSections].orEmpty(),
                                     )
                                 }
                                 .also { ioSections += nextSections }
                     return
                 }
                 if (node.kind == "code" && selected(rule, nextSections)) {
-                    val raw = code(node, locator, nextContainers, page)
-                    if (rule.sectionAssembly != null) {
-                        owners
-                            .getOrPut(nextOwner) {
-                                Owner(nextSections, nextContainers, node.origin)
-                            }
-                            .blocks += raw
-                    } else unassigned += raw
+                    code(node, locator, nextContainers, page)?.let { raw ->
+                        if (rule.sectionAssembly != null) {
+                            owners
+                                .getOrPut(nextOwner) {
+                                    Owner(nextSections, nextContainers, node.origin)
+                                }
+                                .blocks += raw
+                        } else unassigned += raw
+                    }
                 }
                 var precedingLabels = emptyList<String>()
                 node.children.forEachIndexed { index, child ->
@@ -859,6 +871,7 @@ object ScenarioExtraction {
                 if (rawSetup.isNotEmpty()) {
                     val assignment = SectionPrograms.shared(rawSetup, rule.dialect)
                     sharedSetupSkipped = assignment.skipped
+                    unreadShared = assignment.skipped.filter { it.reason == "UNSUPPORTED_SETUP" }
                     // Sample documents that seed data are data, whatever their highlighting.
                     val knownReference =
                         assignment.blocks
@@ -900,6 +913,8 @@ object ScenarioExtraction {
                             val local = SectionPrograms.shared(owner.blocks, rule.dialect)
                             sectionSetup[owner.sections] = local.blocks
                             local.problem?.let { sectionSetupProblem[owner.sections] = it }
+                            sectionUnread[owner.sections] =
+                                local.skipped.filter { it.reason == "UNSUPPORTED_SETUP" }
                             sharedSetupSkipped = sharedSetupSkipped + local.skipped
                             // Its inserts still reach the sections after it.
                             setupSources += owner.blocks
@@ -946,6 +961,8 @@ object ScenarioExtraction {
                                 sectionOwned = true,
                                 sharedSetupBlocks = setup.size,
                                 skipped = assignment.skipped,
+                                unreadSharedSetup =
+                                    if (setupProblem != null) unreadShared else emptyList(),
                             )
                         }
                     }
@@ -1027,6 +1044,7 @@ object ScenarioExtraction {
             attachedLabels: List<String>,
             sharedSetup: List<ScenarioCode> = emptyList(),
             setupProblem: String? = null,
+            unreadSharedSetup: List<SkippedCode> = emptyList(),
         ) {
             val blocks = sharedSetup.toMutableList()
             var nested = false
@@ -1042,7 +1060,7 @@ object ScenarioExtraction {
                     if (current !== node && current.kind !in setOf("root", "section", "code"))
                         context + container(current)
                     else context
-                if (current.kind == "code") blocks += code(current, path, next, page)
+                if (current.kind == "code") code(current, path, next, page)?.let { blocks += it }
                 current.children.forEachIndexed { i, child -> collect(child, path + i, next) }
                 current.arguments.forEachIndexed { i, child ->
                     collect(child, path + -(i + 1), next)
@@ -1060,6 +1078,7 @@ object ScenarioExtraction {
                 nested,
                 setupProblem,
                 sharedSetupBlocks = sharedSetup.size,
+                unreadSharedSetup = unreadSharedSetup,
             )
         }
 
@@ -1446,6 +1465,7 @@ object ScenarioExtraction {
             sectionOwned: Boolean = false,
             sharedSetupBlocks: Int = 0,
             skipped: List<SkippedCode> = emptyList(),
+            unreadSharedSetup: List<SkippedCode> = emptyList(),
         ) {
             val scenarioTabs =
                 containers.filter {
@@ -1627,6 +1647,7 @@ object ScenarioExtraction {
                         else null,
                     naming,
                     skippedCode,
+                    unreadSharedSetup = unreadSharedSetup,
                 )
         }
 

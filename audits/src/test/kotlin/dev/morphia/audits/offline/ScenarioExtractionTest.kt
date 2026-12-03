@@ -1141,6 +1141,42 @@ class ScenarioExtractionTest {
     }
 
     @Test
+    fun aSourcePatchCorrectsOrLeavesOutABlockBeforeTheGrammarReadsIt() {
+        val broken = "db.items.insertOne([{v:1}]);"
+        val loop = "for (i = 0; i < 2; i++) db.items.insertOne({v:i});"
+        val query = "db.items.find({});"
+        val tree = root(standalone("Read All Items", "read-all", broken, loop, query, "{v:1}"))
+        assertEquals(
+            "UNSUPPORTED_SETUP",
+            extract(tree, assembledRule()).scenarios.single().normalizationProblem,
+        )
+        val (bundle, report) = fixture(tree)
+        val seen = mutableListOf<String>()
+        val patched =
+            ScenarioExtraction.extract(
+                bundle,
+                report,
+                plan(assembledRule()),
+                sources = { page, sha256, source ->
+                    seen += page
+                    when (sha256) {
+                        sha(broken.toByteArray()) -> source.replace("insertOne(", "insertMany(")
+                        sha(loop.toByteArray()) -> null
+                        else -> source
+                    }
+                },
+            )
+        assertEquals(setOf("index.txt"), seen.toSet())
+        val scenario = patched.scenarios.single()
+        assertNull(scenario.normalizationProblem)
+        assertEquals(
+            listOf("db.items.insertMany([{v:1}]);", query, "{v:1}"),
+            scenario.blocks.map { it.source },
+        )
+        assertEquals(ShellLiteralState.NORMALIZED, scenario.program!!.state)
+    }
+
+    @Test
     fun genericExampleUsesAuthoredPageTitleAndDoesNotDependOnSiblingOrder() {
         val example = section("Example", "example", code("db.items.find({});"), code("[]"))
         val other = standalone("Find Positive Values", "positive", "db.items.find({v:1});", "[]")
@@ -2146,6 +2182,11 @@ class ScenarioExtractionTest {
         assertEquals(
             listOf("db.items.insertOne({v:n});" to "UNSUPPORTED_SETUP"),
             reversed.pages.single().sharedSetupSkipped.map { it.code.source to it.reason },
+        )
+        // The scenario that loses the setup carries it, for the report.
+        assertEquals(
+            listOf("db.items.insertOne({v:n});"),
+            reversed.scenarios.single().unreadSharedSetup.map { it.code.source },
         )
     }
 

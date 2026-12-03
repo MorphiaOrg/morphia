@@ -1904,9 +1904,9 @@
         "sha256" : "ef96bde70cbf469acd97f2adddbf9977245fc0e13068b99c7aeef2d1af550a96",
         "text" : "[\n   { _id: 'xyz', avgAmount: 37.5, avgQuantity: 7.5 },\n   { _id: 'abc', avgAmount: 60, avgQuantity: 6 },\n   { _id: 'jkl', avgAmount: 20, avgQuantity: 1 }\n]"
       } ],
-      "detail" : "a generic title needs a reviewed name",
-      "owner" : null,
-      "status" : "UNNAMED",
+      "detail" : "reviewed owner: The page retitled this example since useInGroupStage was written; its action is unchanged, so that scenario and its test keep it.",
+      "owner" : "aggregation/expressions/avg/useInGroupStage",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     } ],
@@ -2846,14 +2846,18 @@
       "title" : "Elapsed Time"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "956eebfb25990756c5f31fa571a03ccb01c93ed7d51794e7ed516ed6c17d2aaa",
+        "text" : "db.subscriptions.insertMany(\n   [\n      {\n         custId: 456,\n         start: ISODate(\"2010-01-01\"),\n         end: ISODate(\"2011-01-01\")\n      },\n      {\n         custId: 457,\n         start: ISODate(\"2010-01-01\"),\n         end: ISODate(\"2011-07-01\")\n      },\n      {\n         custId: 458,\n         start: ISODate(\"2010-03-01\"),\n         end: ISODate(\"2010-04-30\")\n      }\n   ]\n)"
+      }, {
         "role" : "ACTION",
         "sha256" : "c9a1f56a4168365a56bf4ba6ee044eaa2f21ab4d2d9714908f3035c694ea3f4b",
         "text" : "db.subscriptions.aggregate(\n   [\n      {\n         $project:\n            {\n               Start: \"$start\",\n               End: \"$end\",\n               years:\n                  {\n                     $dateDiff:\n                        {\n                           startDate: \"$start\",\n                           endDate: \"$end\",\n                           unit: \"year\"\n                        }\n                  },\n               months:\n                  {\n                     $dateDiff:\n                        {\n                           startDate: \"$start\",\n                           endDate: \"$end\",\n                           unit: \"month\"\n                        }\n                  },\n               days:\n                  {\n                     $dateDiff:\n                        {\n                           startDate: \"$start\",\n                           endDate: \"$end\",\n                           unit: \"day\"\n                        }\n                  },\n               _id: 0\n            }\n       }\n   ]\n )"
       } ],
-      "detail" : "UNSUPPORTED_SETUP",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "resultPrecision",
+      "detail" : null,
+      "owner" : "aggregation/expressions/dateDiff/resultPrecision",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Result Precision"
     }, {
       "blocks" : [ {
@@ -4575,6 +4579,10 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "4eded75528a9a21af66ddd60a32e9bcce9fd987df85aaa272c69fe38d5a62a89",
+        "text" : "db.inventory.insertMany( [\n   { _id: 1, item: \"foo\" },\n   { _id: 2, item: \"fóofoo\" },\n   { _id: 3, item: \"the foo bar\" },\n   { _id: 4, item: \"hello world fóo\" },\n   { _id: 5, item: null },\n   { _id: 6, amount: 3 }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "26abb3b56b8f489bcbc5c690066ffb31daee26b701dd4c5cda812edfac805970",
         "text" : "db.inventory.aggregate(\n   [\n     {\n       $project:\n          {\n            cpLocation: { $indexOfCP: [ \"$item\", \"foo\" ] },\n          }\n      }\n   ]\n)"
@@ -4583,11 +4591,11 @@
         "sha256" : "6f011b98850b56c89cb0541ff4a707617735e6186f9e9c57704535202a7736ce",
         "text" : "{ _id: 1, cpLocation: \"0\" }\n{ _id: 2, cpLocation: \"3\" }\n{ _id: 3, cpLocation: \"4\" }\n{ _id: 4, cpLocation: \"-1\" }\n{ _id: 5, cpLocation: null }\n{ _id: 6, cpLocation: null }"
       } ],
-      "detail" : "UNSUPPORTED_SETUP",
+      "detail" : null,
       "name" : "Find a Substring's Code Point Index",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "findASubstringSCodePointIndex",
+      "owner" : "aggregation/expressions/indexOfCP/findASubstringSCodePointIndex",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "main"
     } ],
     "includes" : [ ],
@@ -5866,6 +5874,10 @@
         "sha256" : "cf5ea91d06a8fcc8de16ca452a75b171ad234f6f53871b9aec04240c4753bf56",
         "text" : "db.conferencePlanning.insertMany( [\n   { \"_id\" : 1, \"city\" : \"New York\", \"hours\" : 80, \"tasks\" : 7 },\n   { \"_id\" : 2, \"city\" : \"Singapore\", \"hours\" : 40, \"tasks\" : 4 }\n] )"
       }, {
+        "role" : "DATA",
+        "sha256" : "fbf4510a33a6a6db9f8ac9fdeba6e1427ac3e51c322e2f3e8ed4f789986d84fd",
+        "text" : "db.modExample.insertMany( [\n   { \"_id\" : 1, \"dividend\": -13, \"divisor\": 9 }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "e6871ee2ce3351002366fcd32709840f387c20b0b11928181276205686dcb320",
         "text" : "db.modExample.aggregate( [\n  { $project: { remainder: { $mod: [ \"$dividend\", \"$divisor\" ] } } }\n] )"
@@ -5874,10 +5886,10 @@
         "sha256" : "9b4e17ce7a23fa46d0d2b347586205e2d49549326efaa03145947a0f3f724657",
         "text" : "[ { '_id' : 1, 'remainder' : -4 } ]"
       } ],
-      "detail" : "UNSUPPORTED_SETUP",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "negativeDividend",
+      "detail" : null,
+      "owner" : "aggregation/expressions/mod/negativeDividend",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Negative Dividend"
     } ],
     "includes" : [ ],
@@ -7160,9 +7172,9 @@
         "sha256" : "48c07c34cbda6864a4d74d02b1ce8657748182a492d496e37ceebccfe60a833a",
         "text" : "{ \"_id\" : 1, \"roundedValue\" : 19.2 }\n{ \"_id\" : 2, \"roundedValue\" : 28.7 }\n{ \"_id\" : 3, \"roundedValue\" : 34.3 }\n{ \"_id\" : 4, \"roundedValue\" : -45.4 }"
       } ],
-      "detail" : "a generic title needs a reviewed name",
-      "owner" : null,
-      "status" : "UNNAMED",
+      "detail" : "reviewed owner: The page gives this example the generic title main, which roundExpressionOperator kept; its action is unchanged, so that scenario and its test keep it.",
+      "owner" : "aggregation/expressions/round/roundExpressionOperator",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     }, {
@@ -7255,11 +7267,11 @@
         "sha256" : "85c1370e91daec71182498fb8b9240c7896fe20b5f824af8abb6467e05a8ab40",
         "text" : "{ \"numMatches\" : 38 }\n{ \"numMatches\" : 36 }\n{ \"numMatches\" : 29 }\n{ \"numMatches\" : 29 }\n{ \"numMatches\" : 28 }"
       } ],
-      "detail" : "UNSUPPORTED_SETUP",
+      "detail" : null,
       "name" : "Count a Random Sample",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "countARandomSample",
+      "owner" : "aggregation/expressions/sampleRate/countARandomSample",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "main"
     } ],
     "includes" : [ ],
@@ -9346,9 +9358,9 @@
         "sha256" : "03ddfb9854df6e0b7a3d1558ea2771b85f555179a0a3cd3ebbf02bd39f3098f9",
         "text" : "{ \"_id\" : 1, \"truncatedValue\" : 19.2 }\n{ \"_id\" : 2, \"truncatedValue\" : 28.7 }\n{ \"_id\" : 3, \"truncatedValue\" : 34.3 }\n{ \"_id\" : 4, \"truncatedValue\" : -45.3 }"
       } ],
-      "detail" : "a generic title needs a reviewed name",
-      "owner" : null,
-      "status" : "UNNAMED",
+      "detail" : "reviewed owner: The page gives this example the generic title main, which truncExpressionOperator kept; its action is unchanged, so that scenario and its test keep it.",
+      "owner" : "aggregation/expressions/trunc/truncExpressionOperator",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     }, {
@@ -12466,9 +12478,9 @@
         "sha256" : "2872b52fac7341b20670068dbd237b00bcf962964ab67fc59c8949f5b9162fcf",
         "text" : "[\n  { _id: 1, item: 'butter', amount: 20, status: 'Complete', asofDate: '...' },\n  { _id: 3, item: 'jam', amount: 50, status: 'Complete', asofDate: '...' },\n  { _id: 4, item: 'muffins', amount: 50, status: 'Complete', asofDate: '...' }\n]\n"
       } ],
-      "detail" : "a generic title needs a reviewed name",
-      "owner" : null,
-      "status" : "UNNAMED",
+      "detail" : "reviewed owner: The page retitled this example since replaceWithANewlyCreatedDocument was written; its action is unchanged, so that scenario and its test keep it.",
+      "owner" : "aggregation/stages/replaceWith/replaceWithANewlyCreatedDocument",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     }, {
@@ -13503,6 +13515,10 @@
     "context" : "query/filters",
     "examples" : [ {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "a3da951130ae960325388c0b6d0472787e5bb6e63e90c74518d1612667d502b8",
+        "text" : "db.inventory.insertMany ( [\n   {\n      _id: ObjectId(\"5234cc89687ea597eabee675\"),\n      code: \"xyz\",\n      tags: [ \"school\", \"book\", \"bag\", \"headphone\", \"appliance\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 45, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234cc8a687ea597eabee676\"),\n      code: \"abc\",\n      tags: [ \"appliance\", \"school\", \"book\" ],\n      qty: [\n            { size: \"6\", num: 100, color: \"green\" },\n            { size: \"6\", num: 50, color: \"blue\" },\n            { size: \"8\", num: 100, color: \"brown\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234ccb7687ea597eabee677\"),\n      code: \"efg\",\n      tags: [ \"school\", \"book\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 100, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"52350353b2eff1353b349de9\"),\n      code: \"ijk\",\n      tags: [ \"electronics\", \"school\" ],\n      qty: [\n            { size: \"M\", num: 100, color: \"green\" }\n         ]\n   }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "b3fce6f6b35f7eb4f9fd91510d9fa72092b3a7ada1ddfa663e46a7eb9c8a5b9e",
         "text" : "db.inventory.find( { tags: { $all: [ \"appliance\", \"school\", \"book\" ] } } )"
@@ -13518,6 +13534,10 @@
       "title" : "Use $all to Match Values"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "a3da951130ae960325388c0b6d0472787e5bb6e63e90c74518d1612667d502b8",
+        "text" : "db.inventory.insertMany ( [\n   {\n      _id: ObjectId(\"5234cc89687ea597eabee675\"),\n      code: \"xyz\",\n      tags: [ \"school\", \"book\", \"bag\", \"headphone\", \"appliance\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 45, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234cc8a687ea597eabee676\"),\n      code: \"abc\",\n      tags: [ \"appliance\", \"school\", \"book\" ],\n      qty: [\n            { size: \"6\", num: 100, color: \"green\" },\n            { size: \"6\", num: 50, color: \"blue\" },\n            { size: \"8\", num: 100, color: \"brown\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234ccb7687ea597eabee677\"),\n      code: \"efg\",\n      tags: [ \"school\", \"book\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 100, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"52350353b2eff1353b349de9\"),\n      code: \"ijk\",\n      tags: [ \"electronics\", \"school\" ],\n      qty: [\n            { size: \"M\", num: 100, color: \"green\" }\n         ]\n   }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "f26a44be9aa4105e60520122ea59c9865c3f4fad6b4d0c198f21ba9847421914",
         "text" : "db.inventory.find( {\n                     qty: { $all: [\n                                    { \"$elemMatch\" : { size: \"M\", num: { $gt: 50} } },\n                                    { \"$elemMatch\" : { num : 100, color: \"green\" } }\n                                  ] }\n                   } )"
@@ -13533,33 +13553,40 @@
       "title" : "Use $all with $elemMatch"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "a3da951130ae960325388c0b6d0472787e5bb6e63e90c74518d1612667d502b8",
+        "text" : "db.inventory.insertMany ( [\n   {\n      _id: ObjectId(\"5234cc89687ea597eabee675\"),\n      code: \"xyz\",\n      tags: [ \"school\", \"book\", \"bag\", \"headphone\", \"appliance\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 45, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234cc8a687ea597eabee676\"),\n      code: \"abc\",\n      tags: [ \"appliance\", \"school\", \"book\" ],\n      qty: [\n            { size: \"6\", num: 100, color: \"green\" },\n            { size: \"6\", num: 50, color: \"blue\" },\n            { size: \"8\", num: 100, color: \"brown\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234ccb7687ea597eabee677\"),\n      code: \"efg\",\n      tags: [ \"school\", \"book\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 100, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"52350353b2eff1353b349de9\"),\n      code: \"ijk\",\n      tags: [ \"electronics\", \"school\" ],\n      qty: [\n            { size: \"M\", num: 100, color: \"green\" }\n         ]\n   }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "9df4c250c25187aa89ed3bc35a07830b6b2270c5145c56113b22a02d72913ec8",
         "text" : "db.inventory.find( { \"qty.num\": { $all: [ 50 ] } } )"
       } ],
-      "detail" : "UNSUPPORTED_SHARED_SETUP",
+      "detail" : null,
       "name" : "Match an Embedded Value with $all",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "matchAnEmbeddedValueWithAll",
+      "owner" : "query/filters/all/matchAnEmbeddedValueWithAll",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Use $all with $elemMatch"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "a3da951130ae960325388c0b6d0472787e5bb6e63e90c74518d1612667d502b8",
+        "text" : "db.inventory.insertMany ( [\n   {\n      _id: ObjectId(\"5234cc89687ea597eabee675\"),\n      code: \"xyz\",\n      tags: [ \"school\", \"book\", \"bag\", \"headphone\", \"appliance\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 45, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234cc8a687ea597eabee676\"),\n      code: \"abc\",\n      tags: [ \"appliance\", \"school\", \"book\" ],\n      qty: [\n            { size: \"6\", num: 100, color: \"green\" },\n            { size: \"6\", num: 50, color: \"blue\" },\n            { size: \"8\", num: 100, color: \"brown\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"5234ccb7687ea597eabee677\"),\n      code: \"efg\",\n      tags: [ \"school\", \"book\" ],\n      qty: [\n            { size: \"S\", num: 10, color: \"blue\" },\n            { size: \"M\", num: 100, color: \"blue\" },\n            { size: \"L\", num: 100, color: \"green\" }\n         ]\n   },\n\n   {\n      _id: ObjectId(\"52350353b2eff1353b349de9\"),\n      code: \"ijk\",\n      tags: [ \"electronics\", \"school\" ],\n      qty: [\n            { size: \"M\", num: 100, color: \"green\" }\n         ]\n   }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "db71c785bd9d2b8cc50cfeaa1354b9a5cc0c115cd28b3f187c33c55d4f01f023",
         "text" : "db.inventory.find( { \"qty.num\" : 50 } )"
       } ],
-      "detail" : "UNSUPPORTED_SHARED_SETUP",
+      "detail" : null,
       "name" : "Match an Embedded Value by Equality",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "matchAnEmbeddedValueByEquality",
+      "owner" : "query/filters/all/matchAnEmbeddedValueByEquality",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Use $all with $elemMatch"
     } ],
     "includes" : [ ],
     "operator" : "all",
     "pageBlob" : "06c88ad754b8abef8f6c48849daf6168d2bbb64f",
-    "problems" : [ "UNASSIGNED_CODE: 1 selected reference/unknown blocks have no explicit io owner; declare grouping/setup before promotion", "UNSUPPORTED_SHARED_SETUP: Declared shared setup is not a closed setup-only program" ],
     "source" : {
       "commit" : "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
       "path" : "content/manual/manual/source/reference/operator/query/all.txt"
@@ -13572,9 +13599,9 @@
         "sha256" : "062fa8ddbdefee03e93c498dbd076de1916d2b0f286b07fedc16353e0aee81ec",
         "text" : "db.inventory.find( { $and: [ { price: { $ne: 1.99 } }, { price: { $exists: true } } ] } )"
       } ],
-      "detail" : "a generic title needs a reviewed name",
-      "owner" : null,
-      "status" : "UNNAMED",
+      "detail" : "reviewed owner: The page retitled this example since andQueriesWithMultipleExpressionsSpecifyingTheSameField was written; its action is unchanged, so that scenario and its test keep it.",
+      "owner" : "query/filters/and/andQueriesWithMultipleExpressionsSpecifyingTheSameField",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     }, {
@@ -16066,6 +16093,14 @@
       "title" : "Querying by Array Type"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "f5077a2b6f0aef48e00ffe51254b87ec18eb1971d21b94d953ff3b33bc58d010",
+        "text" : "db.restaurants.insertOne( {\n   _id: 1,\n   address: {\n      building: \"230\",\n      coord: [ -73.996089, 40.675018 ],\n      street: \"Huntington St\",\n      zipcode: \"11231\"\n   },\n   borough: \"Brooklyn\",\n   cuisine: \"Bakery\",\n   grades: [\n      { date : new Date(1393804800000), grade : \"C\", score : 15 },\n      { date : new Date(1378857600000), grade : \"C\", score : 16 },\n      { date : new Date(1358985600000), grade : MinKey(), score : 30 },\n      { date : new Date(1322006400000), grade : \"C\", score : 15 }\n   ],\n   name : \"Dan's Donuts\",\n   restaurant_id : \"30075445\"\n} )\n"
+      }, {
+        "role" : "DATA",
+        "sha256" : "73e85a7a5fa8aa3397f1f586ac39e8b9dfdabfe6409b4e604d990d8eb6da4237",
+        "text" : "db.restaurants.insertOne( {\n   _id : 2,\n   address : {\n      building : \"1166\",\n      coord : [ -73.955184, 40.738589 ],\n      street : \"Manhattan Ave\",\n      zipcode : \"11222\"\n   },\n   borough: \"Brooklyn\",\n   cuisine: \"Bakery\",\n   grades: [\n      { date : new Date(1393804800000), grade : MaxKey(), score : 2 },\n      { date : new Date(1378857600000), grade : \"B\", score : 6 },\n      { date : new Date(1358985600000), grade : MaxKey(), score : 3 },\n      { date : new Date(1322006400000), grade : \"B\", score : 5 }\n   ],\n   name : \"Dainty Daisey's Donuts\",\n   restaurant_id : \"30075449\"\n} )\n"
+      }, {
         "role" : "ACTION",
         "sha256" : "ad2fbd24776a00fe6316b69abb84debc80b4e11c2eebe409d66394ca78c3b9fa",
         "text" : "db.restaurants.find(\n   { \"grades.grade\" : { $type : \"minKey\" } }\n)\n"
@@ -16074,13 +16109,22 @@
         "sha256" : "98bf556e31a95904a6fa3ac4fadb99699fdcfd42c5d97449aa194c68fe38254d",
         "text" : "[\n  {\n    _id: 1,\n    address: {\n      building: '230',\n      coord: [\n        -73.996089,\n        40.675018\n      ],\n      street: 'Huntington St',\n      zipcode: '11231'\n    },\n    borough: 'Brooklyn',\n    cuisine: 'Bakery',\n    grades: [\n      {\n        date: ISODate('2014-03-03T00:00:00.000Z'),\n        grade: 'C',\n        score: 15\n      },\n      {\n        date: ISODate('2013-09-11T00:00:00.000Z'),\n        grade: 'C',\n        score: 16\n      },\n      {\n        date: ISODate('2013-01-24T00:00:00.000Z'),\n        grade: MinKey(),\n        score: 30\n      },\n      {\n        date: ISODate('2011-11-23T00:00:00.000Z'),\n        grade: 'C',\n        score: 15\n      }\n    ],\n    name: ...,\n    restaurant_id: '30075445'\n  }\n]\n"
       } ],
-      "detail" : "UNSUPPORTED_SHARED_SETUP",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "queryingByMinKeyAndMaxKey",
+      "detail" : null,
+      "name" : "Match Grades of MinKey",
+      "owner" : "query/filters/type/matchGradesOfMinKey",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Querying by MinKey and MaxKey"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "f5077a2b6f0aef48e00ffe51254b87ec18eb1971d21b94d953ff3b33bc58d010",
+        "text" : "db.restaurants.insertOne( {\n   _id: 1,\n   address: {\n      building: \"230\",\n      coord: [ -73.996089, 40.675018 ],\n      street: \"Huntington St\",\n      zipcode: \"11231\"\n   },\n   borough: \"Brooklyn\",\n   cuisine: \"Bakery\",\n   grades: [\n      { date : new Date(1393804800000), grade : \"C\", score : 15 },\n      { date : new Date(1378857600000), grade : \"C\", score : 16 },\n      { date : new Date(1358985600000), grade : MinKey(), score : 30 },\n      { date : new Date(1322006400000), grade : \"C\", score : 15 }\n   ],\n   name : \"Dan's Donuts\",\n   restaurant_id : \"30075445\"\n} )\n"
+      }, {
+        "role" : "DATA",
+        "sha256" : "73e85a7a5fa8aa3397f1f586ac39e8b9dfdabfe6409b4e604d990d8eb6da4237",
+        "text" : "db.restaurants.insertOne( {\n   _id : 2,\n   address : {\n      building : \"1166\",\n      coord : [ -73.955184, 40.738589 ],\n      street : \"Manhattan Ave\",\n      zipcode : \"11222\"\n   },\n   borough: \"Brooklyn\",\n   cuisine: \"Bakery\",\n   grades: [\n      { date : new Date(1393804800000), grade : MaxKey(), score : 2 },\n      { date : new Date(1378857600000), grade : \"B\", score : 6 },\n      { date : new Date(1358985600000), grade : MaxKey(), score : 3 },\n      { date : new Date(1322006400000), grade : \"B\", score : 5 }\n   ],\n   name : \"Dainty Daisey's Donuts\",\n   restaurant_id : \"30075449\"\n} )\n"
+      }, {
         "role" : "ACTION",
         "sha256" : "dc2adb0f41361b9315cb7d4d20e54a093742970c6773f5153720ed75350b1e26",
         "text" : "db.restaurants.find(\n   { \"grades.grade\" : { $type : \"maxKey\" } }\n)\n"
@@ -16089,10 +16133,11 @@
         "sha256" : "6a6d45f53683177004af2aedac30f06aaadf0bfcf9389eebd689e2b4bcb3662a",
         "text" : "[\n  {\n    _id: 2,\n    address: {\n      building: '1166',\n      coord: [\n        -73.955184,\n        40.738589\n      ],\n      street: 'Manhattan Ave',\n      zipcode: '11222'\n    },\n    borough: 'Brooklyn',\n    cuisine: 'Bakery',\n    grades: [\n      {\n        date: ISODate('2014-03-03T00:00:00.000Z'),\n        grade: MaxKey(),\n        score: 2\n      },\n      {\n        date: ISODate('2013-09-11T00:00:00.000Z'),\n        grade: 'B',\n        score: 6\n      },\n      {\n        date: ISODate('2013-01-24T00:00:00.000Z'),\n        grade: MaxKey(),\n        score: 3\n      },\n      {\n        date: ISODate('2011-11-23T00:00:00.000Z'),\n        grade: 'B',\n        score: 5\n      }\n    ],\n    name: ...,\n    restaurant_id: '30075449'\n  }\n]\n"
       } ],
-      "detail" : "UNSUPPORTED_SHARED_SETUP",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "queryingByMinKeyAndMaxKey",
+      "detail" : null,
+      "name" : "Match Grades of MaxKey",
+      "owner" : "query/filters/type/matchGradesOfMaxKey",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Querying by MinKey and MaxKey"
     } ],
     "includes" : [ {
@@ -16776,6 +16821,10 @@
       "title" : "Update Values in an Array"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "c5aac338b5383bd271df68e376f62bcfab732a26da08a8ab71efd6d9544c0122",
+        "text" : "db.students.insertMany( [\n   {\n      _id: 4,\n      grades: [\n         { grade: 80, mean: 75, std: 8 },\n         { grade: 85, mean: 90, std: 5 },\n         { grade: 85, mean: 85, std: 8 }\n      ]\n   }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "ef48065db8cea750320f633da2ab133bfd319217dc5f60b29ea55798af5e1068",
         "text" : "db.students.updateOne(\n   { _id: 4, \"grades.grade\": 85 },\n   { $set: { \"grades.$.std\" : 6 } }\n)"
@@ -16784,10 +16833,10 @@
         "sha256" : "dc05295ed53e244520fb65fa0e22abfdd5a639ac485520f15c5e372170faa50b",
         "text" : "{\n   \"_id\" : 4,\n   \"grades\" : [\n      { \"grade\" : 80, \"mean\" : 75, \"std\" : 8 },\n      { \"grade\" : 85, \"mean\" : 90, \"std\" : 6 },\n      { \"grade\" : 85, \"mean\" : 85, \"std\" : 8 }\n   ]\n}"
       } ],
-      "detail" : "UNSUPPORTED_SETUP",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "updateDocumentsInAnArray",
+      "detail" : null,
+      "owner" : "query/updates/positional/updateDocumentsInAnArray",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Update Documents in an Array"
     }, {
       "blocks" : [ {
@@ -17145,6 +17194,10 @@
       "title" : "Remove Items from an Array of Documents"
     }, {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "298195a125ae6958fc3d59aecedd21259778b399962c693b7771228af9853458",
+        "text" : "db.survey.drop()\n\ndb.survey.insertMany( [\n   {\n      _id: 1,\n      results: [\n         {\n            item: \"A\",\n            score: 5,\n            answers: [ { q: 1, a: 4 }, { q: 2, a: 6 } ]\n         },\n         {\n            item: \"B\",\n            score: 8,\n            answers: [ { q: 1, a: 8 }, { q: 2, a: 9 } ]\n         }\n      ]\n   },\n   {\n      _id: 2,\n      results: [\n         {\n            item: \"C\",\n            score: 8,\n            answers: [ { q: 1, a: 8 }, { q: 2, a: 7 } ]\n         },\n         {\n            item: \"B\",\n            score: 4,\n            answers: [ { q: 1, a: 0 }, { q: 2, a: 8 } ]\n         }\n      ]\n   }\n] )"
+      }, {
         "role" : "ACTION",
         "sha256" : "051fc64bb46e93d64f5ede63059167fe4fd1e845a9c14a1881942f2e6a466c62",
         "text" : "db.survey.updateMany(\n  { },\n  {\n     $pull:\n        {\n           results:\n              {\n                 answers: { $elemMatch: { q: 2, a: { $gte: 8 } } }\n              }\n        }\n  }\n)"
@@ -17153,10 +17206,10 @@
         "sha256" : "90bd5de7962edb31d00ffac81bcc73a9926442927084d6c6c555e88e182e9b67",
         "text" : "{\n  _id: 1,\n  results: [\n    {\n      item: 'A',\n      score: 5,\n      answers: [ { q: 1, a: 4 }, { q: 2, a: 6 } ]\n    }\n  ]\n},\n{\n  _id: 2,\n  results: [\n    {\n      item: 'C',\n      score: 8,\n      answers: [ { q: 1, a: 8 }, { q: 2, a: 7 } ]\n    }\n  ]\n}"
       } ],
-      "detail" : "UNSUPPORTED_SETUP",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "removeDocumentsFromNestedArrays",
+      "detail" : null,
+      "owner" : "query/updates/pull/removeDocumentsFromNestedArrays",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Remove Documents from Nested Arrays"
     } ],
     "includes" : [ ],
@@ -17694,10 +17747,10 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 573,
-    "examples.unnamed" : 6,
+    "examples.owned" : 588,
+    "examples.unnamed" : 1,
     "examples.unowned" : 45,
-    "examples.unsupported" : 67,
+    "examples.unsupported" : 57,
     "pages" : 290,
     "pages.skipped" : 10,
     "reviews.stale" : 0

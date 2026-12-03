@@ -1,0 +1,199 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/indexOfCP/findASubstringSCodePointIndex",
+  "title": "Find a Substring's Code Point Index",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/indexOfCP.txt",
+    "blob": "c435f12075a50647cb007e6fc9b1d159f404bc3b"
+  },
+  "dataset": null,
+  "collections": {
+    "inventory": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "item": "foo"
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "item": "fóofoo"
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "item": "the foo bar"
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "item": "hello world fóo"
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "item": null
+      },
+      {
+        "_id": {
+          "$numberInt": "6"
+        },
+        "amount": {
+          "$numberInt": "3"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "inventory",
+    "pipeline": [
+      {
+        "$project": {
+          "cpLocation": {
+            "$indexOfCP": [
+              "$item",
+              "foo"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "cpLocation",
+            "value": {
+              "text": "0"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          },
+          {
+            "name": "cpLocation",
+            "value": {
+              "text": "3"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "3"
+              }
+            }
+          },
+          {
+            "name": "cpLocation",
+            "value": {
+              "text": "4"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "4"
+              }
+            }
+          },
+          {
+            "name": "cpLocation",
+            "value": {
+              "text": "-1"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "5"
+              }
+            }
+          },
+          {
+            "name": "cpLocation",
+            "value": {
+              "exact": null
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "6"
+              }
+            }
+          },
+          {
+            "name": "cpLocation",
+            "value": {
+              "exact": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "published": "a page error: the page prints each index as a string, where $indexOfCP returns an int; serialization and behavior pass"
+  }
+}
