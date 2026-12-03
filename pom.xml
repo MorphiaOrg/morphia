@@ -71,7 +71,7 @@
         <roaster.version>2.29.0.Final</roaster.version>
         <slf4j.version>2.0.20</slf4j.version>
         <sofia.version>0.25</sofia.version>
-        <surefire.version>3.1.0</surefire.version>
+        <surefire.version>3.5.5</surefire.version>
         <junit.version>6.1.3</junit.version>
         <zt.exec.version>1.13.0</zt.exec.version>
 
@@ -152,6 +152,17 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${surefire.version}</version>
+                    <!-- Surefire otherwise resolves its JUnit provider only when tests run, so a `-DskipTests` build
+                    never downloads it and every CI test leg fetches it from Central on its own. Declaring it here
+                    makes any build that loads the plugin resolve it. -->
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.maven.surefire</groupId>
+                            <artifactId>surefire-junit-platform</artifactId>
+                            <version>${surefire.version}</version>
+                        </dependency>
+                    </dependencies>
                     <configuration>
                         <useModulePath>false</useModulePath>
                         <forkCount>1</forkCount>
@@ -432,6 +443,13 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-params</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Surefire resolves a launcher at test time when the classpath lacks one; declaring it keeps it in the
+        resolution that builds without tests do. -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
