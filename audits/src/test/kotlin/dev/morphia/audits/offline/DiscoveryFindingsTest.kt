@@ -245,6 +245,62 @@ class DiscoveryFindingsTest {
     }
 
     @Test
+    fun aPageLinksToWhereTheManualKeepsIt() {
+        // A window function's page lives apart from the operator pages, under a name of its own.
+        val window =
+            inventory().let { inventory ->
+                inventory.copy(
+                    pages =
+                        listOf(
+                            inventory.pages
+                                .single()
+                                .copy(
+                                    context = "aggregation/expressions",
+                                    operator = "avg-window",
+                                    source =
+                                        FormSource(
+                                            "c".repeat(40),
+                                            "content/manual/manual/source/reference/mql/window-functions/avg.txt",
+                                        ),
+                                )
+                        )
+                )
+            }
+        assertEquals(
+            "https://www.mongodb.com/docs/manual/reference/mql/window-functions/avg/",
+            DiscoveryFindings.manual("aggregation/expressions/avg-window", window),
+        )
+        // An older inventory names the source root alone.
+        assertEquals(
+            "https://www.mongodb.com/docs/manual/reference/operator/query/gt/",
+            DiscoveryFindings.manual(
+                "query/filters/gt",
+                inventory().let { inventory ->
+                    inventory.copy(
+                        pages =
+                            listOf(
+                                inventory.pages
+                                    .single()
+                                    .copy(
+                                        source =
+                                            FormSource(
+                                                "c".repeat(40),
+                                                "source/reference/operator/query/gt.txt",
+                                            )
+                                    )
+                            )
+                    )
+                },
+            ),
+        )
+        // A page the inventory doesn't hold is linked by its family's directory.
+        assertEquals(
+            "https://www.mongodb.com/docs/manual/reference/operator/query/lt/",
+            DiscoveryFindings.manual("query/filters/lt", window),
+        )
+    }
+
+    @Test
     fun manualLinksAreLowercasedPerFamily() {
         assertEquals(
             listOf(

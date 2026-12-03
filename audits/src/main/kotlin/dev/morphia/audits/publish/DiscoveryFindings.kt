@@ -57,8 +57,27 @@ object DiscoveryFindings {
         )
 
     /**
-     * The manual's page for an operator page (`<context>/<operator>`): the site serves its pages at
-     * lowercased paths, and redirects the source's camel case there.
+     * The manual's page for an operator page (`<context>/<operator>`) of [inventory]: the site
+     * serves each page at its source path, lowercased. A page the inventory doesn't hold is linked
+     * by its operator family's directory, where the site serves it or redirects a moved one.
+     */
+    fun manual(page: String, inventory: ExampleInventory): String {
+        val path =
+            inventory.pages.firstOrNull { it.id == page }?.source?.path ?: return manual(page)
+        return "https://www.mongodb.com/docs/manual/" +
+            path.replace(SOURCE_ROOT, "").removeSuffix(".txt").lowercase() +
+            "/"
+    }
+
+    /**
+     * The manual's source root, as a page's path names it: `content/manual/manual/source/` or
+     * `source/`.
+     */
+    private val SOURCE_ROOT = Regex("^(?:.*?/)?source/")
+
+    /**
+     * The manual's page for an operator page (`<context>/<operator>`) by its family's directory:
+     * the site serves its pages at lowercased paths, and redirects the source's camel case there.
      */
     fun manual(page: String): String {
         val context = page.substringBeforeLast('/')
@@ -88,7 +107,7 @@ object DiscoveryFindings {
             FindingType.MISSING_API,
             "Add support for ${missing.operator} (${missing.context})",
             "mongodb/docs `${current.commit.take(10)}` documents " +
-                "[`${missing.operator}`](${manual(missing.page)}) in the " +
+                "[`${missing.operator}`](${manual(missing.page, current)}) in the " +
                 "${missing.context} family (`${missing.page}`), and no Morphia factory is tagged " +
                 "`${missing.operator}`. If a factory exists, tag it; otherwise the API comes first." +
                 if (missing.blocks.isEmpty()) ""
@@ -128,7 +147,7 @@ object DiscoveryFindings {
                             FindingType.NEW_EXAMPLE,
                             "Cover the documented ${page.operator} example \"$label\"",
                             "mongodb/docs `${current.commit.take(10)}` documents this new ${page.context} " +
-                                "example on the [${page.operator} page](${manual(page.id)}) " +
+                                "example on the [${page.operator} page](${manual(page.id, current)}) " +
                                 "(`${page.source.path}`).\n\n$state",
                         )
                     }
