@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
 import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.ArrayExpressions.array;
 import static dev.morphia.aggregation.expressions.ArrayExpressions.concatArrays;
+import static dev.morphia.aggregation.expressions.Expressions.literal;
 import static dev.morphia.aggregation.expressions.SetExpressions.setUnion;
+import static dev.morphia.aggregation.stages.AutoBucket.autoBucket;
 import static dev.morphia.aggregation.stages.Group.group;
 import static dev.morphia.aggregation.stages.Group.id;
 import static dev.morphia.aggregation.stages.Projection.project;
@@ -23,8 +25,9 @@ import static dev.morphia.query.Sort.ascending;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * {@code concatArrays()} and {@code setUnion()} given one array expression: as a window function or a {@code $group} accumulator
- * the server reads an array of it as an array of arrays, so Morphia writes it as itself (#4750).
+ * {@code concatArrays()} and {@code setUnion()} given one operand: as a window function or a {@code $group} accumulator the server
+ * reads an array of it as an array of arrays, so Morphia writes it as itself there (#4750); as an expression it stays one array
+ * among the arrays.
  */
 public class TestSingleArrayOperands extends TestBase {
     @BeforeEach
@@ -55,6 +58,31 @@ public class TestSingleArrayOperands extends TestBase {
                 .toList().get(0);
         assertEquals(Set.of("a", "b", "c"), new HashSet<>(grouped.getList("union", String.class)));
         assertEquals(4, grouped.getList("concatenated", String.class).size());
+    }
+
+    @Test
+    public void bucketOutputsCombineTheArraysThemselves() {
+        checkMinServerVersion("8.1.0");
+        Document bucket = getDs().aggregate(aggregationOptions().collection("genres"))
+                .pipeline(autoBucket().groupBy("$year").buckets(1).outputField("union", setUnion("$g")))
+                .toList().get(0);
+        assertEquals(Set.of("a", "b", "c"), new HashSet<>(bucket.getList("union", String.class)));
+    }
+
+    @Test
+    public void anArrayLiteralIsTheArrayAccumulated() {
+        checkMinServerVersion("8.1.0");
+        List<Document> windowed = getDs().aggregate(aggregationOptions().collection("genres"))
+                .pipeline(setWindowFields().sortBy(ascending("_id"))
+                        .output(output("concatenated").operator(concatArrays(array("x", "y"))).window().documents("unbounded",
+                                "current")))
+                .toList();
+        assertEquals(List.of("x", "y", "x", "y"), windowed.get(1).getList("concatenated", String.class));
+        // A $group accumulator rejects an array operand; a constant array goes through $literal.
+        Document grouped = getDs().aggregate(aggregationOptions().collection("genres"))
+                .pipeline(group(id("$year")).field("union", setUnion(literal(List.of("x", "y")))))
+                .toList().get(0);
+        assertEquals(Set.of("x", "y"), new HashSet<>(grouped.getList("union", String.class)));
     }
 
     @Test

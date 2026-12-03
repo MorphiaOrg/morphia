@@ -57,11 +57,9 @@ public final class ArrayExpressions {
     /**
      * Concatenates arrays to return the concatenated array.
      * <p>
-     * Given a single array expression, such as a field path, it is written as itself ({@code { $concatArrays: "$genres" }}): the
-     * form {@code $concatArrays} takes as a {@code $setWindowFields} window function and a {@code $group} accumulator, which read
-     * an array of it as an array of arrays. As an expression the two forms are alike. A single array value, an
-     * {@link #array(Object...) array literal} or a Java array or iterable, is still written as one array among the arrays to
-     * concatenate.
+     * As a {@code $group} field or a {@code $setWindowFields} output, {@code $concatArrays} concatenates one array expression across
+     * documents, and a single argument is written as that expression ({@code { $concatArrays: "$genres" }}). A {@code $group}
+     * rejects an array as that expression: pass a constant array through {@link Expressions#literal(Object)}.
      *
      * @param array      the array to use
      * @param additional any additional arrays to concatenate
@@ -69,9 +67,6 @@ public final class ArrayExpressions {
      * @aggregation.expression $concatArrays
      */
     public static Expression concatArrays(Object array, Object... additional) {
-        if (additional.length == 0 && !Expressions.arrayValued(array)) {
-            return new Expression("$concatArrays", wrap(array));
-        }
         return new Expression("$concatArrays", wrap(array, additional));
     }
 

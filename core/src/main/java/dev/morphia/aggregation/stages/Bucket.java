@@ -3,6 +3,7 @@ package dev.morphia.aggregation.stages;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.expressions.Expressions;
+import dev.morphia.aggregation.expressions.impls.AccumulatorForm;
 import dev.morphia.aggregation.expressions.impls.DocumentExpression;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.ExpressionList;
@@ -145,7 +146,7 @@ public class Bucket extends Stage {
         if (output == null) {
             output = Expressions.document();
         }
-        output.field(name, value);
+        output.field(name, AccumulatorForm.of(value));
         return this;
     }
 }
