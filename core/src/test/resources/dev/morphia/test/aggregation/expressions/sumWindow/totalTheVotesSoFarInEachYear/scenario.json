@@ -1,0 +1,904 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/sumWindow/totalTheVotesSoFarInEachYear",
+  "title": "Total the Votes So Far in Each Year",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/sum.txt",
+    "blob": "6413bd456f52b39d9b5b9d870bac3a47c2a97b5a"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "genres": "Musical",
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "2009"
+              },
+              {
+                "$numberInt": "2010"
+              }
+            ]
+          },
+          "imdb.rating": {
+            "$type": "double"
+          },
+          "imdb.votes": {
+            "$gt": {
+              "$numberInt": "0"
+            }
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "sortBy": {
+            "title": {
+              "$numberInt": "1"
+            }
+          },
+          "output": {
+            "cumulativeVotesInYear": {
+              "$sum": "$imdb.votes",
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "current"
+                ]
+              }
+            },
+            "rankInYear": {
+              "$documentNumber": {}
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.votes": {
+            "$numberInt": "1"
+          },
+          "cumulativeVotesInYear": {
+            "$numberInt": "1"
+          },
+          "rankInYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "year": {
+            "$numberInt": "1"
+          },
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Bran Nue Dae"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "1327"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "1327"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Face"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "595"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "1922"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Fame"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "13364"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "15286"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "3"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Guy and Madeline on a Park Bench"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "356"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "15642"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "4"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Lo"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "2027"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "17669"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "5"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Nine"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "35900"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "53569"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "6"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Oxygen"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "493"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "54062"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Ricky Rapper and the Bicycle Thief"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "149"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "54211"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "8"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Stingray Sam"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2009"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "619"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "54830"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Anjaana Anjaani"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "3576"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "3576"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Basilicata Coast to Coast"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "1245"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "4821"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Camp Rock 2: The Final Jam"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "8984"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "13805"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "3"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Pure Country 2: The Gift"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "524"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "14329"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "4"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Score: A Hockey Musical"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "415"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "14744"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "5"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "StarStruck"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "6331"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "21075"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "6"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Ugly Duckling"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "159"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeVotesInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "21234"
+              }
+            }
+          },
+          {
+            "name": "rankInYear",
+            "value": {
+              "whole": {
+                "$numberInt": "7"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

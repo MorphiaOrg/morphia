@@ -1,0 +1,97 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/pushWindow/pushThePrimaryGenresSeenSoFar",
+  "title": "Push the Primary Genres Seen So Far",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/push.txt",
+    "blob": "ca564a018d5504f7ffd01bd246a611d2e514b53f"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$numberInt": "2002"
+          },
+          "genres": {
+            "$exists": true,
+            "$ne": []
+          }
+        }
+      },
+      {
+        "$addFields": {
+          "primaryGenre": {
+            "$first": "$genres"
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "sortBy": {
+            "title": {
+              "$numberInt": "1"
+            }
+          },
+          "output": {
+            "genresSeenSoFar": {
+              "$push": "$primaryGenre",
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "current"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "genresSeenSoFar": "$genresSeenSoFar",
+          "year": "$year",
+          "title": "$title",
+          "genre": "$primaryGenre",
+          "totalGenreCount": {
+            "$size": "$genresSeenSoFar"
+          }
+        }
+      },
+      {
+        "$limit": {
+          "$numberInt": "8"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "none": "the page elides its printed results with ..., so they prove only part of them"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

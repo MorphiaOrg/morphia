@@ -9,6 +9,13 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/addToSet-window",
+      "title": "main",
+      "actionSha256": "62085359179104d6cf0c6c16054ab175386bb36b9c22aca9fcc1f936af59ca50",
+      "name": "Collect the Genres Seen So Far",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/allElementsTrue",
       "title": "main",
       "actionSha256": "d854e31b8c480746f81651ea0db98b83585c1c74bbdf058cf20c45dc33a96d1a",
@@ -28,6 +35,20 @@
       "actionSha256": "1ca31958e35d14bdb2429981dd493d53d84784b53c323b3efbd84914dfe0fc9f",
       "owner": "aggregation/expressions/avg/useInGroupStage",
       "reason": "The page retitled this example since useInGroupStage was written; its action is unchanged, so that scenario and its test keep it."
+    },
+    {
+      "page": "aggregation/expressions/avg-window",
+      "title": "main",
+      "actionSha256": "bd7c4b4ad7415c14ba33776d8dbec902b4e29414b70da7d33bc0cbf24a2614a0",
+      "name": "Average the Quantity Sold So Far in Each State",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/concatArrays-window",
+      "title": "main",
+      "actionSha256": "548317432a9f74218cf0b00017af91641f7cf6593f98713b272b8be15027dfeb",
+      "name": "Concatenate the Genres Seen So Far in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
       "page": "aggregation/expressions/cond",
@@ -121,6 +142,20 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/first-window",
+      "title": "main",
+      "actionSha256": "064bb364840a90d010716837d3bcbe4072f6b41d4df140716072a41f370e92eb",
+      "name": "Find the Top-Rated Movie in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/firstN-window",
+      "title": "main",
+      "actionSha256": "84540b96336a2da5dc202f62430c4261d4dfd45c96597a61eb445c336d2ad267",
+      "name": "Find the Three Top-Rated Movies in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/function",
       "title": "Example 2: Alternative to $where",
       "actionSha256": "d066439a61c89cd5b16d3da3760f06b96328b2c22a31330bdf2313c862e0a452",
@@ -156,10 +191,31 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/last-window",
+      "title": "main",
+      "actionSha256": "4b283295dfb21a7dae4f4f4365944c5d3f0f6cef11576ebcab2b222c650814ad",
+      "name": "Find the Lowest-Rated Movie in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/lastN-window",
+      "title": "main",
+      "actionSha256": "ad71ea448327f0c6cdeeb39a67eba19909d487bcf46524434a75389aa147498d",
+      "name": "Find the Three Lowest-Rated Movies in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/ltrim",
       "title": "main",
       "actionSha256": "461e55ebeebca43925fb687cd5b71690c26bcf8372ae42f1401cef167b4b040b",
       "name": "Trim Leading Whitespace",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/max-window",
+      "title": "main",
+      "actionSha256": "83b8ab6350a02fe1d855591fca0f762b9b4e9c5af24ec732b29cbe2132b9f022",
+      "name": "Find the Highest Rating in Each Year",
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
@@ -170,6 +226,13 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/maxN-window",
+      "title": "main",
+      "actionSha256": "6420c9e225c804400c7478bb8ec4f9020bc933d17bac9dd09ef8475f2c0c50f7",
+      "name": "Find the Three Highest Ratings in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/median",
       "title": "main",
       "actionSha256": "188ea803f7e116fa0d014b50c932d5ee561af4fbd905d8af7acab77b7068a2c8",
@@ -177,11 +240,25 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/median-window",
+      "title": "main",
+      "actionSha256": "52aa8176ad7b820a4c6df3bc128ede6c11009a8c08a6831c79fc7677f8049f3f",
+      "name": "Compute the Median Rating Over Neighboring Years",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/mergeObjects",
       "title": "main",
       "actionSha256": "877dcd95130975d42cd33a17a3903417d91bc5f3d4cc13411330aa26ab47cc4e",
       "name": "Merge the Ratings of Each Movie",
       "reason": "the page gives its only example no title; the name says what the pipeline does"
+    },
+    {
+      "page": "aggregation/expressions/mergeObjects-window",
+      "title": "main",
+      "actionSha256": "dbbd14d99dbefdf25e46e3fb6bd8b85d1a2a03317c00c7a38032ae6789d11251",
+      "name": "Merge Each Product's Specifications So Far",
+      "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
       "page": "aggregation/expressions/meta",
@@ -219,11 +296,39 @@
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
+      "page": "aggregation/expressions/min-window",
+      "title": "main",
+      "actionSha256": "133ec9f1c021dd7b29beb4a112e17f288ff00a5a340fde6edab6e8681660dcfe",
+      "name": "Find the Lowest Rating in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/minN-window",
+      "title": "main",
+      "actionSha256": "1914a26e74f476b2890a8c41f5404db56309dc1a712615c5c561f9fbb2fc4ef4",
+      "name": "Find the Two Lowest Ratings in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/percentile-window",
+      "title": "main",
+      "actionSha256": "2a1fdbe729627eb7924f1eed611b5d9e4b73f14c268c5d3b9c5f9485219cc7c1",
+      "name": "Find the Top Ten Percent of Ratings in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/push",
       "title": "main",
       "actionSha256": "08d0e38c94df21c3d78edc77666013e7d4e056c46fb3582cd939e798856ad3b2",
       "name": "Collect the First Genre of Each Director's Movies",
       "reason": "the page gives its only example no title; the name says what the pipeline does"
+    },
+    {
+      "page": "aggregation/expressions/push-window",
+      "title": "main",
+      "actionSha256": "e60f3f2a342d5699ac0a8200c9e033c4c423f55d86b1909179d89c92049a5c4a",
+      "name": "Push the Primary Genres Seen So Far",
+      "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
       "page": "aggregation/expressions/rand",
@@ -338,6 +443,13 @@
       "reason": "the section shows several examples under one title"
     },
     {
+      "page": "aggregation/expressions/setUnion-window",
+      "title": "main",
+      "actionSha256": "dcf56ffb8836a794e57e9a59fdc7d5f264b3887e2b96ab3dd2c28a0bc9925162",
+      "name": "Union the Genres of a Director's Movies So Far",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/sigmoid",
       "title": "main",
       "actionSha256": "fc237c4d2252310228970e1c493c3dd128a2730f29c7b8901d1534ec0b538f20",
@@ -373,11 +485,25 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/stdDevPop-window",
+      "title": "main",
+      "actionSha256": "38cb3a185b4d9160f16bee3c7efe2126d7194fcec1848e2b8060a2f9a011cf44",
+      "name": "Compute the Population Standard Deviation of Ratings So Far",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/stdDevSamp",
       "title": "main",
       "actionSha256": "4b5801d1d06f8a15b1728cc4d91f204188c911ae13fb157f6119e05f2f2e2b1e",
       "name": "Find the Directors with the Most Varied Sampled Ratings",
       "reason": "the page gives its only example no title; the name says what the pipeline does"
+    },
+    {
+      "page": "aggregation/expressions/stdDevSamp-window",
+      "title": "main",
+      "actionSha256": "19fdaed9abe140bfa887f1b74521c6c78cc1bace64bb1f08bd9acefa0d22a28f",
+      "name": "Compute the Sample Standard Deviation of Ratings So Far",
+      "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
       "page": "aggregation/expressions/substr",
@@ -392,6 +518,13 @@
       "actionSha256": "8ab0a79d619ee161ed1fc77568652b6cc43b36183c23e55e80efafb2e4ebb0f8",
       "name": "Total the Votes by Rating",
       "reason": "the page gives its only example no title; the name says what the pipeline does"
+    },
+    {
+      "page": "aggregation/expressions/sum-window",
+      "title": "main",
+      "actionSha256": "65787f2b064ca41419bc7e374fa338aa7d3c4685afc3fea6aaf46a336f18c4db",
+      "name": "Total the Votes So Far in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
       "page": "aggregation/expressions/trim",

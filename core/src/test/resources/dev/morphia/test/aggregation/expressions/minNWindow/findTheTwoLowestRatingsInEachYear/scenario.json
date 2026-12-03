@@ -1,0 +1,513 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/minNWindow/findTheTwoLowestRatingsInEachYear",
+  "title": "Find the Two Lowest Ratings in Each Year",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/minN.txt",
+    "blob": "ee92abf37b4e4048604cd60380aa0f098f8b003e"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "1999"
+              },
+              {
+                "$numberInt": "2001"
+              }
+            ]
+          },
+          "imdb.rating": {
+            "$lte": {
+              "$numberDouble": "3.8"
+            },
+            "$gt": {
+              "$numberInt": "0"
+            }
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "output": {
+            "lowestTwoRatingsInYear": {
+              "$minN": {
+                "input": "$imdb.rating",
+                "n": {
+                  "$numberInt": "2"
+                }
+              },
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          },
+          "lowestTwoRatingsInYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Underground Comedy Movie"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "2.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.5"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "3.4"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Item"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.5"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "3.4"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "2.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Glitter"
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.1"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "2.7"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Gaul"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "2.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.1"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "2.7"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Ticker"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.1"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "2.7"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Wishmaster 3: Beyond the Gates of Hell"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.1"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "2.7"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Hexer"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.1"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "2.7"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Perfume"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestTwoRatingsInYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "2.1"
+                  }
+                },
+                {
+                  "exact": {
+                    "$numberDouble": "2.7"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

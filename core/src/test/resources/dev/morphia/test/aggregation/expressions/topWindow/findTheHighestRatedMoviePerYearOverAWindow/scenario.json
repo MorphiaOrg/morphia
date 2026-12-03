@@ -1,0 +1,582 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/topWindow/findTheHighestRatedMoviePerYearOverAWindow",
+  "title": "Find the Highest-Rated Movie Per Year Over a Window",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/top.txt",
+    "blob": "7e1e8bdf6c5f1a1e7e4eaa8220a485d433132591"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "1980"
+              },
+              {
+                "$numberInt": "1981"
+              },
+              {
+                "$numberInt": "1982"
+              }
+            ]
+          },
+          "imdb.rating": {
+            "$exists": true,
+            "$ne": null
+          },
+          "genres": "Family",
+          "rated": "PG"
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "output": {
+            "highestRatedInYear": {
+              "$top": {
+                "output": {
+                  "title": "$title",
+                  "rating": "$imdb.rating"
+                },
+                "sortBy": {
+                  "imdb.rating": {
+                    "$numberInt": "-1"
+                  }
+                }
+              },
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "rating": "$imdb.rating",
+          "highestRatedInYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$limit": {
+          "$numberInt": "10"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "My Bodyguard"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1980"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "My Bodyguard"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "whole": {
+                "$numberInt": "7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Popeye"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1980"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "My Bodyguard"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "5.2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Watcher in the Woods"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1980"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "My Bodyguard"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.5"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Clash of the Titans"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1981"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Clash of the Titans"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Going Ape!"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1981"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Clash of the Titans"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "3.6"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Night Crossing"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "E.T. the Extra-Terrestrial"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.4"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Annie"
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "E.T. the Extra-Terrestrial"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.5"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Author! Author!"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "E.T. the Extra-Terrestrial"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Crystal"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "E.T. the Extra-Terrestrial"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "E.T. the Extra-Terrestrial"
+            }
+          },
+          {
+            "name": "highestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "E.T. the Extra-Terrestrial"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.9"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

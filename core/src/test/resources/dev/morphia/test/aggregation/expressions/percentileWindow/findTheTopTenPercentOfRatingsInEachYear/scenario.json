@@ -1,0 +1,740 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/percentileWindow/findTheTopTenPercentOfRatingsInEachYear",
+  "title": "Find the Top Ten Percent of Ratings in Each Year",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/percentile.txt",
+    "blob": "da8286a098249626045d2604307e5a8ff0dbe140"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "2002"
+              },
+              {
+                "$numberInt": "2003"
+              },
+              {
+                "$numberInt": "2004"
+              }
+            ]
+          },
+          "genres": "Action",
+          "imdb.votes": {
+            "$gte": {
+              "$numberInt": "5000"
+            }
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "output": {
+            "top10PctRatingForYear": {
+              "$percentile": {
+                "input": "$imdb.rating",
+                "p": [
+                  {
+                    "$numberDouble": "0.9"
+                  }
+                ],
+                "method": "approximate"
+              },
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$match": {
+          "$expr": {
+            "$gte": [
+              "$imdb.rating",
+              {
+                "$arrayElemAt": [
+                  "$top10PctRatingForYear",
+                  {
+                    "$numberInt": "0"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb_rating": "$imdb.rating",
+          "top10PctRatingForYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb_rating": {
+            "$numberInt": "-1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Company"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.5"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "8.1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Hero"
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.5"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Bourne Identity"
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.5"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Minority Report"
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.5"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Equilibrium"
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.5"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.5"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Battlestar Galactica"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.6"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "8.7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Pirates of the Caribbean: The Curse of the Black Pearl"
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.6"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "8.1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Kill Bill: Vol. 1"
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.6"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "8.1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Last Samurai"
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.6"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Blind Swordsman: Zatoichi"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.6"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.6"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Tae Guk Gi: The Brotherhood of War"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2004"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "8.2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Farscape: The Peacekeeper Wars"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2004"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "8.2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Kill Bill: Vol. 2"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2004"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "whole": {
+                "$numberInt": "8"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Incredibles"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2004"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "whole": {
+                "$numberInt": "8"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Kung Fu Hustle"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2004"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.8"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Bourne Supremacy"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2004"
+              }
+            }
+          },
+          {
+            "name": "top10PctRatingForYear",
+            "value": {
+              "array": [
+                {
+                  "exact": {
+                    "$numberDouble": "7.8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "imdb_rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.8"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

@@ -1,0 +1,969 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/topNWindow/findTheThreeHighestRatedMoviesInAWindow",
+  "title": "Find the Three Highest Rated Movies in a Window",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/topN.txt",
+    "blob": "9a777bc8375548060a5ab64ae61a8cbadc0b0717"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "1999"
+              },
+              {
+                "$numberInt": "2001"
+              }
+            ]
+          },
+          "imdb.rating": {
+            "$gte": {
+              "$numberDouble": "8.5"
+            }
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "output": {
+            "topThreeRatedInYear": {
+              "$topN": {
+                "sortBy": {
+                  "imdb.rating": {
+                    "$numberInt": "-1"
+                  },
+                  "title": {
+                    "$numberInt": "1"
+                  }
+                },
+                "output": {
+                  "rating": "$imdb.rating",
+                  "title": "$title"
+                },
+                "n": {
+                  "$numberInt": "3"
+                }
+              },
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          },
+          "topThreeRatedInYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "-1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Fight Club"
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.9"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Fight Club"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Eddie Izzard: Dress to Kill"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Matrix"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Matrix"
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.9"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Fight Club"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Eddie Izzard: Dress to Kill"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Matrix"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Eddie Izzard: Dress to Kill"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.9"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Fight Club"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Eddie Izzard: Dress to Kill"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Matrix"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Green Mile"
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.9"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Fight Club"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Eddie Izzard: Dress to Kill"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.7"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Matrix"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Band of Brothers"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "9.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.6"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Band of Brothers"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.2"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Blue Planet"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.8"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Lord of the Rings: The Fellowship of the Ring"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Blue Planet"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "9.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.6"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Band of Brothers"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.2"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Blue Planet"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.8"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Lord of the Rings: The Fellowship of the Ring"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.8"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Lord of the Rings: The Fellowship of the Ring"
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.6"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Band of Brothers"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.2"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Blue Planet"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.8"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Lord of the Rings: The Fellowship of the Ring"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Spirited Away"
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.6"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Band of Brothers"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.2"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Blue Planet"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.8"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Lord of the Rings: The Fellowship of the Ring"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Promises"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topThreeRatedInYear",
+            "value": {
+              "array": [
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.6"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "Band of Brothers"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "9.2"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Blue Planet"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "document": [
+                    {
+                      "name": "rating",
+                      "value": {
+                        "exact": {
+                          "$numberDouble": "8.8"
+                        }
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "value": {
+                        "text": "The Lord of the Rings: The Fellowship of the Ring"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [
+      "NAMED_ARGUMENTS"
+    ],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}
