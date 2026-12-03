@@ -852,6 +852,223 @@
       "exclude": true
     },
     {
+      "page": "aggregation/stages/skip",
+      "title": "main",
+      "blocksSha256": "303479983b1b6d72b3ca7c98993f5815e645581ff195512b886d6a29c8914d40",
+      "reason": "The page runs $skip on an article collection it never shows, so the scenario seeds seven articles and keeps the last two.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "article": [
+              {
+                "_id": 1,
+                "author": "dave",
+                "score": 80,
+                "views": 100
+              },
+              {
+                "_id": 2,
+                "author": "dave",
+                "score": 85,
+                "views": 521
+              },
+              {
+                "_id": 3,
+                "author": "ahn",
+                "score": 60,
+                "views": 1000
+              },
+              {
+                "_id": 4,
+                "author": "li",
+                "score": 55,
+                "views": 5000
+              },
+              {
+                "_id": 5,
+                "author": "annT",
+                "score": 60,
+                "views": 50
+              },
+              {
+                "_id": 6,
+                "author": "li",
+                "score": 94,
+                "views": 999
+              },
+              {
+                "_id": 7,
+                "author": "ty",
+                "score": 95,
+                "views": 1000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/and",
+      "title": "main",
+      "blocksSha256": "68e4e0982129d24425ad4d9cade349821723fd4c77ad86572cac79c2447cb032",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/box",
+      "title": "main",
+      "blocksSha256": "c38de95bc18cdbc35ab2c0f28a8e0ba99f19f4c7e9ddbb5e32013c0377d4afff",
+      "reason": "The page queries legacy coordinate pairs it never shows, so the scenario seeds points inside and outside the shape.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": [
+                  5.0,
+                  5.0
+                ]
+              },
+              {
+                "_id": 2,
+                "name": "upper corner",
+                "loc": [
+                  50.0,
+                  95.0
+                ]
+              },
+              {
+                "_id": 3,
+                "name": "east",
+                "loc": [
+                  150.0,
+                  20.0
+                ]
+              },
+              {
+                "_id": 4,
+                "name": "west",
+                "loc": [
+                  -10.0,
+                  10.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/center",
+      "title": "main",
+      "blocksSha256": "5de56b9387cd54094484cac4fa9422f755529455ad19ec504a93b4987bcd9a73",
+      "reason": "The page queries legacy coordinate pairs it never shows, so the scenario seeds points inside and outside the shape.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "nearby",
+                "loc": [
+                  -73.97,
+                  40.77
+                ]
+              },
+              {
+                "_id": 2,
+                "name": "within ten",
+                "loc": [
+                  -80.0,
+                  45.0
+                ]
+              },
+              {
+                "_id": 3,
+                "name": "too far",
+                "loc": [
+                  -60.0,
+                  40.0
+                ]
+              },
+              {
+                "_id": 4,
+                "name": "origin",
+                "loc": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "page": "query/filters/centerSphere",
       "title": "main",
       "blocksSha256": "cf7476f24ee9ca940fda0e46187327fb86bdac74f0bfc330981776ad775e18c6",
@@ -895,6 +1112,290 @@
       ]
     },
     {
+      "page": "query/filters/geoIntersects",
+      "title": "Intersects a Polygon",
+      "blocksSha256": "b0cb8aad0538ce1a89c37407a01f08198737955f7629eb055aa61dea0326111a",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the polygon.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    3.0,
+                    2.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "near the base",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    2.0,
+                    1.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "above",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    5.0,
+                    5.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "far",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    10.0,
+                    10.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/geoIntersects",
+      "title": "Intersects a \"Big\" Polygon",
+      "blocksSha256": "6ca3e0cd1869800346c1adb8f1b4416ee13a05bcac12d125f819525375d3183b",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the big polygon. Its edges are geodesics, so [0, 80] falls inside.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "origin",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "east",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    60.0,
+                    20.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "west",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -80.0,
+                    -30.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "north, inside the bulging edge",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    80.0
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    170.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "central pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -150.0,
+                    0.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/geoWithin",
+      "title": "Within a Polygon",
+      "blocksSha256": "a6c356e4e4a17e147645699b2d83932029a7c5d9a6558951c19c69b18d85b2bb",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the polygon.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    3.0,
+                    2.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "near the base",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    2.0,
+                    1.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "above",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    5.0,
+                    5.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "far",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    10.0,
+                    10.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/geoWithin",
+      "title": "Within a \"Big\" Polygon",
+      "blocksSha256": "a9ca1a234ac8ced6378b2fef741ded7743bd277e2a84e165ea52e966ed77d2ed",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the big polygon. Its edges are geodesics, so [0, 80] falls inside.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "origin",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "east",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    60.0,
+                    20.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "west",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -80.0,
+                    -30.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "north, inside the bulging edge",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    80.0
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    170.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "central pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -150.0,
+                    0.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "page": "query/filters/in",
       "title": "Use $in with a Regular Expression",
       "blocksSha256": "ad27556eee16f9b2526f604c7fbc452e1bdb794cfc3f14d2397222abbb3575d9",
@@ -923,6 +1424,431 @@
       "blocksSha256": "2a39a413023ee42ee709466004bd57174687db86036170013fc138f429fa52ad",
       "reason": "The example documents the error an invalid $mod argument raises; the runner checks results, not errors.",
       "exclude": true
+    },
+    {
+      "page": "query/filters/near",
+      "title": "Query on GeoJSON Data",
+      "blocksSha256": "22ab37e6cc60041dd3a37ba367552e5834982ecac5187f4d7838bc685591f531",
+      "reason": "The page queries GeoJSON points it never shows and creates its 2dsphere index outside the example, so the scenario seeds points nearer than the minimum, inside the window and beyond the maximum, and the index $near needs.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "Central Park",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9667,
+                    40.7805
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "Upper West Side",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9754,
+                    40.787
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "Harlem",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9465,
+                    40.8116
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "Midtown",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9857,
+                    40.7484
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "Brooklyn",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9442,
+                    40.6782
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "Newark",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -74.1724,
+                    40.7357
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nearSphere",
+      "title": "Specify Center Point Using GeoJSON",
+      "blocksSha256": "a0040c0c6264ff8e2c644e1797bff66d846515651e089f14effea7b59278e842",
+      "reason": "The page queries GeoJSON points it never shows and creates its 2dsphere index outside the example, so the scenario seeds points nearer than the minimum, inside the window and beyond the maximum, and the index $near needs.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "Central Park",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9667,
+                    40.7805
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "Upper West Side",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9754,
+                    40.787
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "Harlem",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9465,
+                    40.8116
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "Midtown",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9857,
+                    40.7484
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "Brooklyn",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9442,
+                    40.6782
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "Newark",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -74.1724,
+                    40.7357
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nor",
+      "title": "$nor and Additional Comparisons",
+      "blocksSha256": "70f4108b6ce2491dee808b47c481dea546bb3bb01cd483c95d8331a6ec047b0c",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nor",
+      "title": "$nor and $exists",
+      "blocksSha256": "40f2cb1741b42a18cc0eaaadb1787d06200a5cbf17009836691acaaf0fbdf9d7",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nor",
+      "title": "$nor Query with Two Expressions",
+      "blocksSha256": "dd071894d85979db4fa0fbaf25298c5a7c47317b1d2ded150c94de426811bab0",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/polygon",
+      "title": "main",
+      "blocksSha256": "e412e7242d13d135ae2901ed325f1d50df3d57f6a3e6b90695c537d87bfafaea",
+      "reason": "The page queries legacy coordinate pairs it never shows, so the scenario seeds points inside and outside the shape.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": [
+                  3.0,
+                  2.0
+                ]
+              },
+              {
+                "_id": 2,
+                "name": "near the corner",
+                "loc": [
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "_id": 3,
+                "name": "above",
+                "loc": [
+                  5.0,
+                  5.0
+                ]
+              },
+              {
+                "_id": 4,
+                "name": "east",
+                "loc": [
+                  10.0,
+                  1.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "page": "query/filters/regex",

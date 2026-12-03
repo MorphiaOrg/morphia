@@ -12,7 +12,78 @@
     "blob": "c70a796f45bce5f20490061be29beabaf7513e9a"
   },
   "dataset": null,
-  "collections": {},
+  "collections": {
+    "places": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "inside",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "3.0"
+            },
+            {
+              "$numberDouble": "2.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "near the base",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "2.0"
+            },
+            {
+              "$numberDouble": "1.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "above",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "5.0"
+            },
+            {
+              "$numberDouble": "5.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "far",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "10.0"
+            },
+            {
+              "$numberDouble": "10.0"
+            }
+          ]
+        }
+      }
+    ]
+  },
   "indexes": [],
   "action": {
     "kind": "find",

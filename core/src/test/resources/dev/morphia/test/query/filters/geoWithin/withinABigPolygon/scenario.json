@@ -12,7 +12,112 @@
     "blob": "c70a796f45bce5f20490061be29beabaf7513e9a"
   },
   "dataset": null,
-  "collections": {},
+  "collections": {
+    "places": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "origin",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "0.0"
+            },
+            {
+              "$numberDouble": "0.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "east",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "60.0"
+            },
+            {
+              "$numberDouble": "20.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "west",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-80.0"
+            },
+            {
+              "$numberDouble": "-30.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "north, inside the bulging edge",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "0.0"
+            },
+            {
+              "$numberDouble": "80.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "name": "pacific",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "170.0"
+            },
+            {
+              "$numberDouble": "0.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "6"
+        },
+        "name": "central pacific",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-150.0"
+            },
+            {
+              "$numberDouble": "0.0"
+            }
+          ]
+        }
+      }
+    ]
+  },
   "indexes": [],
   "action": {
     "kind": "find",
