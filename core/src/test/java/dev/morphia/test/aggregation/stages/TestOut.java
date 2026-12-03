@@ -22,4 +22,13 @@ public class TestOut extends TemplatedTestBase {
                 group(id("$year")).field("movies", push("$title")),
                 out("movies_by_year")));
     }
+
+    @Test
+    @DisplayName("Output to a Different Database")
+    public void testOutputToADifferentDatabase() {
+        testPipeline((aggregation) -> aggregation.pipeline(
+                match(gt("runtime", 1000)),
+                group(id("$year")).field("movies", push("$title")),
+                out("movies_by_year").database("reporting")));
+    }
 }

@@ -353,6 +353,35 @@ class ExtractionTest {
             listOf("a stage naming another database: \$out"),
             result.failures.map { it.detail },
         )
+        // Only asking the server to accept Morphia's pipeline runs it once, so nothing is shared.
+        val accepted =
+            Extraction.extract(
+                repository,
+                inventory()
+                    .copy(
+                        pages =
+                            listOf(
+                                page.copy(
+                                    examples = listOf(page.examples[0].copy(blocks = crossDatabase))
+                                )
+                            )
+                    ),
+                ExampleOverrides(
+                    overrides =
+                        listOf(
+                            ExampleOverride(
+                                page.id,
+                                page.examples[0].title,
+                                Overrides.identity(crossDatabase),
+                                "the output goes to another database",
+                                skipped = mapOf("behavior" to "shared", "published" to "shared"),
+                                acceptOnly = true,
+                            )
+                        )
+                ),
+            )
+        assertEquals(emptyList<Any>(), accepted.failures)
+        assertEquals(1, accepted.written.size)
     }
 
     @Test
