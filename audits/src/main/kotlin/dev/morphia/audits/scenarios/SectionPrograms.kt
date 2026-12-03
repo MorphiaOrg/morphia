@@ -156,7 +156,20 @@ internal object SectionPrograms {
         blocks: List<ScenarioCode>,
         dialect: ShellDialect,
     ): Pair<List<ScenarioCode>, List<SkippedCode>> {
-        val seeds = blocks.filter { it.format != null && it.namespace == null }
+        val candidates = blocks.filter { it.format != null && it.namespace == null }
+        // A document that elides (`runtime: 175, ...`) shows what the collection holds, as a sample
+        // dataset's documents are shown; it can't seed anything. The scan judges only what the
+        // parser can't read, so a regular expression such as `/a.../` in readable data still seeds.
+        val elided =
+            candidates.filter {
+                LegacyDocuments.parse(it.source).state != ShellLiteralState.NORMALIZED &&
+                    ShellEllipsis.scan(it.source)
+            }
+        if (elided.isNotEmpty()) {
+            val (rest, skipped) = resolveSeeds(blocks - elided.toSet(), dialect)
+            return rest to elided.map { SkippedCode(it, "SAMPLE_DOCUMENT") } + skipped
+        }
+        val seeds = candidates
         if (seeds.isEmpty()) return blocks to emptyList()
         val program = blocks.filter { it.format == null && it.role != ProgramRole.EXPECTED }
         val inspection = inspect(program, dialect)

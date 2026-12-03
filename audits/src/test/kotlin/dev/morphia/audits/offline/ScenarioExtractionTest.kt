@@ -1621,6 +1621,22 @@ class ScenarioExtractionTest {
                 .single()
         assertEquals("items", seeds(declared).single().namespace!!.collection)
         assertEquals(ShellLiteralState.NORMALIZED, declared.program!!.state)
+        // A sample that elides fields only shows what the collection holds: it seeds nothing.
+        val elided =
+            extracted(
+                    standalone("Read Items", "read", "{v:1, ...}", "db.items.find({});", "[{v:1}]")
+                )
+                .scenarios
+                .single()
+        assertTrue(seeds(elided).isEmpty())
+        assertEquals(listOf("SAMPLE_DOCUMENT"), elided.skipped.map { it.reason })
+        assertEquals(ShellLiteralState.NORMALIZED, elided.program!!.state)
+        // A regular expression that reads like an ellipsis is data, and the sample seeds.
+        val pattern =
+            extracted(standalone("Read Items", "read", "{v: /a.../}", "db.items.find({});", "[]"))
+                .scenarios
+                .single()
+        assertEquals(1, seeds(pattern).size)
         // An insert after an action is another scenario's setup, not this one's.
         val first =
             extracted(

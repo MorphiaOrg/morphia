@@ -2,6 +2,20 @@
   "schemaVersion": 1,
   "examples": [
     {
+      "scenario": "aggregation/expressions/bottomExpression/findTheLastCastMemberAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $bottom's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's bottom() writes only the accumulator form, with output and a sort document.",
+      "operator": "$bottom",
+      "option": "the array expression form"
+    },
+    {
+      "scenario": "aggregation/expressions/bottomNExpression/findTheLastThreeCastMembersAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $bottomN's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's bottomN() writes only the accumulator form, with output and a sort document.",
+      "operator": "$bottomN",
+      "option": "the array expression form"
+    },
+    {
       "scenario": "aggregation/expressions/concatArraysWindow/concatenateTheGenresSeenSoFarInEachYear",
       "reason": "NO_MORPHIA_API",
       "detail": "The page uses $concatArrays as a window function on one array expression; Morphia's concatArrays() always writes its arguments as an array, which as a window function concatenates arrays of the arrays.",
@@ -82,6 +96,20 @@
     {
       "scenario": "aggregation/expressions/sortArray/sortOnMixedTypeFields",
       "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/topExpression/findTheFirstCastMemberAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $top's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's top() writes only the accumulator form, with output and a sort document.",
+      "operator": "$top",
+      "option": "the array expression form"
+    },
+    {
+      "scenario": "aggregation/expressions/topNExpression/findTheFirstThreeCastMembersAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $topN's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's topN() writes only the accumulator form, with output and a sort document.",
+      "operator": "$topN",
+      "option": "the array expression form"
     },
     {
       "scenario": "aggregation/stages/bucket/bucketByYearAndFilterByBucketResults",
