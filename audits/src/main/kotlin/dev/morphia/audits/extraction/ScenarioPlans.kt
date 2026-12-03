@@ -18,12 +18,19 @@ import dev.morphia.audits.shell.ShellDialect
 
 /**
  * An operator page as its parsed source declares it: the `.. expression:: $add` target gives the
- * operator's [token] and [kind] (`expression`, `group`, `pipeline`, `query` or `update`). [context]
- * is the legacy package Morphia's tests keep it in, and [operator] the page's file name.
+ * operator's [token] and [kind] (`expression`, `group`, `window`, `pipeline`, `query` or `update`).
+ * [context] is the legacy package Morphia's tests keep it in, and [operator] the page's name: the
+ * [name] the scenario plan gives the page, or else its file name. A page the docs move or rename
+ * keeps its plan name, and with it its scenarios and tests.
  */
-data class OperatorPage(val page: DocumentPage, val kind: String, val token: String) {
+data class OperatorPage(
+    val page: DocumentPage,
+    val kind: String,
+    val token: String,
+    val name: String? = null,
+) {
     val context: String = CONTEXTS.getValue(kind)
-    val operator: String = page.id.substringAfterLast('/').removeSuffix(".txt")
+    val operator: String = name ?: page.id.substringAfterLast('/').removeSuffix(".txt")
     val id: String = "$context/$operator"
 
     companion object {
@@ -33,6 +40,7 @@ data class OperatorPage(val page: DocumentPage, val kind: String, val token: Str
                 // Accumulator and window operator pages; Morphia's tests keep them with the
                 // expressions.
                 "group" to "aggregation/expressions",
+                "window" to "aggregation/expressions",
                 "pipeline" to "aggregation/stages",
                 "query" to "query/filters",
                 "update" to "query/updates",
@@ -52,6 +60,7 @@ object ScenarioPlans {
         mapOf(
             "expression" to OperatorContext.AGGREGATION_EXPRESSION,
             "group" to OperatorContext.GROUP_ACCUMULATOR,
+            "window" to OperatorContext.WINDOW_FUNCTION,
             "pipeline" to OperatorContext.PIPELINE_STAGE,
             "query" to OperatorContext.QUERY_PREDICATE,
             "update" to OperatorContext.UPDATE_OPERATOR,
@@ -94,9 +103,16 @@ object ScenarioPlans {
             "compass",
         )
 
-    /** The pages of [document] that declare one operator, with the declaration. */
-    fun operatorPages(document: DocumentReport): List<OperatorPage> =
-        document.pages.mapNotNull { page ->
+    /**
+     * The pages of [document] that declare one operator, with the declaration, each named as [plan]
+     * names its page.
+     */
+    fun operatorPages(
+        document: DocumentReport,
+        plan: ScenarioExtractionPlan? = null,
+    ): List<OperatorPage> {
+        val planned = plan?.pages.orEmpty().associateBy { it.page }
+        return document.pages.mapNotNull { page ->
             val tree = page.expanded ?: return@mapNotNull null
             val target =
                 descendants(tree).firstOrNull {
@@ -108,15 +124,35 @@ object ScenarioPlans {
                     ?.let(::text)
                     ?.trim()
                     ?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-            OperatorPage(page, target.name!!, token)
+            val operator = OperatorPage(page, target.name!!, token)
+            val rule = planned[page.id] ?: return@mapNotNull operator
+            require(rule.id.startsWith("${operator.context}/")) {
+                "${rule.id} names ${page.id}, which declares a ${operator.kind} operator"
+            }
+            operator.copy(name = rule.id.removePrefix("${operator.context}/"))
         }
+    }
 
-    /** A rule for each operator page with an examples section; the others have nothing to run. */
+    /**
+     * A rule for each operator page with an examples section; the others have nothing to run. Where
+     * a window function's or expression's page shares an operator page's name, the operator page
+     * has it: naming the other is a review's decision.
+     */
     fun draft(document: DocumentReport, catalogSha256: String): ScenarioExtractionPlan =
         ScenarioExtractionPlan(
             catalogSha256 = catalogSha256,
-            pages = operatorPages(document).sortedBy { it.id }.mapNotNull { rule(it) },
+            pages =
+                operatorPages(document)
+                    .groupBy { it.id }
+                    .map { (_, pages) ->
+                        pages.firstOrNull { it.page.id.startsWith(OPERATOR_PAGES) } ?: pages.first()
+                    }
+                    .sortedBy { it.id }
+                    .mapNotNull { rule(it) },
         )
+
+    /** Where the manual keeps its operator pages; window functions and expressions live apart. */
+    const val OPERATOR_PAGES = "reference/operator/"
 
     private fun rule(operator: OperatorPage): ScenarioPageRule? {
         val tree = operator.page.expanded!!

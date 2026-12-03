@@ -385,6 +385,10 @@ public class OperatorCaseRunner {
                     // A scenario that only asks the server to accept the command runs it the same way, against whatever
                     // data it seeds, which may be none. Any other reviewed behavior skip names something the run would need
                     // besides the data, so it runs nothing.
+                    // A stage such as $collStats's count needs the collection to exist, empty or not.
+                    if (!morphia.listCollectionNames().into(new ArrayList<>()).contains(collection)) {
+                        morphia.createCollection(collection);
+                    }
                     try {
                         execution.morphia().get();
                     } catch (MongoServerException e) {

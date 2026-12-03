@@ -7,7 +7,7 @@
   "context": "EXPRESSION",
   "source": {
     "repository": "mongodb/docs",
-    "commit": "cbe5295b3178c14891c269d15e7854e7f430dc1f",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
     "path": "content/manual/manual/source/reference/operator/aggregation/dateToString.txt",
     "blob": "e0ac7c1438502fac716744018d8772899d16dbc9"
   },

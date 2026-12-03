@@ -1,0 +1,126 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/stages/collStats/collStatsOnShardedCollections",
+  "title": "$collStats on Sharded Collections",
+  "context": "STAGE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/operator/aggregation/collStats.txt",
+    "blob": "03db125078690c25b9944906912c4a8b1b0a99dd"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$collStats": {
+          "count": {}
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "ns",
+            "value": {
+              "text": "sample_mflix.movies"
+            }
+          },
+          {
+            "name": "shard",
+            "value": {
+              "text": "s1"
+            }
+          },
+          {
+            "name": "host",
+            "value": {
+              "text": "s1-mongo1.example.net:27017"
+            }
+          },
+          {
+            "name": "localTime",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1507302861258"
+                }
+              }
+            }
+          },
+          {
+            "name": "count",
+            "value": {
+              "whole": {
+                "$numberInt": "661705"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "ns",
+            "value": {
+              "text": "sample_mflix.movies"
+            }
+          },
+          {
+            "name": "shard",
+            "value": {
+              "text": "s2"
+            }
+          },
+          {
+            "name": "host",
+            "value": {
+              "text": "s2-mongo1.example.net:27017"
+            }
+          },
+          {
+            "name": "localTime",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1507302861258"
+                }
+              }
+            }
+          },
+          {
+            "name": "count",
+            "value": {
+              "whole": {
+                "$numberInt": "442164"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

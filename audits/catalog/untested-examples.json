@@ -74,6 +74,20 @@
       "reason": "NOT_WRITTEN"
     },
     {
+      "scenario": "aggregation/stages/collStats/queryExecStats",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page asks $collStats for queryExecStats; Morphia's CollectionStats has no option for it.",
+      "operator": "$collStats",
+      "option": "queryExecStats"
+    },
+    {
+      "scenario": "aggregation/stages/collStats/storageStats",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page asks $collStats for storageStats: {}; Morphia's CollectionStats writes storageStats only with a scale.",
+      "operator": "$collStats",
+      "option": "storageStats without a scale"
+    },
+    {
       "scenario": "aggregation/stages/densify/densifyTheFullRangeOfValues",
       "reason": "NOT_WRITTEN"
     },
