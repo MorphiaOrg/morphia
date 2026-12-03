@@ -89,7 +89,12 @@ class ParsedPages(private val directory: Path, val commit: String = "c".repeat(4
 
     /** Adds the page `reference/operator/<folder>/<name>.txt` built by [tree]. */
     fun page(folder: String, name: String, tree: Page.() -> DocumentNode) {
-        pages["reference/operator/$folder/$name.txt"] = { it.tree() }
+        pageAt("reference/operator/$folder/$name.txt", tree)
+    }
+
+    /** Adds the page at [path], under the manual's `source/`, built by [tree]. */
+    fun pageAt(path: String, tree: Page.() -> DocumentNode) {
+        pages[path] = { it.tree() }
     }
 
     /** An operator page: its title section holds the declaration and then [sections]. */

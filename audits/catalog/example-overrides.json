@@ -467,44 +467,9 @@
     },
     {
       "page": "aggregation/stages/collStats",
-      "title": "$collStats on Sharded Collections",
-      "blocksSha256": "bf59d2867806bce4bed4717b1254c78ef2e266e35b59ddd1244e595c6c609072",
-      "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/stages/collStats",
-      "title": "count",
-      "blocksSha256": "85295f3fcc4d856f1da54e4988d5136893fadf7ce94794babcf4d72aeff6913e",
-      "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/stages/collStats",
-      "title": "latencyStats",
-      "blocksSha256": "f8c2bedaf723117117305acb0e44bfa89ef7661f209ca98e76e31961989e9596",
-      "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/stages/collStats",
-      "title": "queryExecStats",
-      "blocksSha256": "a8a1f5aef7f4abc19c48b9f03540458999cc64da3e42010c37b87d2d48006830",
-      "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/stages/collStats",
-      "title": "storageStats",
-      "blocksSha256": "ddc3fccd50e781827230d5a37357fc90d026d216357bafa51bf5a91c29a2705a",
-      "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/stages/collStats",
       "title": "storageStats on Time Series Collections",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
+      "blocksSha256": "a006650cce349465238b607580548ed21bd9822379d03414bcd538587b0d8645",
+      "reason": "The example creates a time series collection with db.createCollection, which the grammar doesn't read, and $collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
       "exclude": true
     },
     {
@@ -811,6 +776,13 @@
       "exclude": true
     },
     {
+      "page": "aggregation/stages/rankFusion",
+      "title": "main",
+      "blocksSha256": "4cfb6e72b3d76b8923b0ba4ecaef9227ceec2681d0f0b34e3247c2257ca11b39",
+      "reason": "The example is a template (<INDEX_NAME>, <QUERY_EMBEDDINGS>) whose $vectorSearch and $search need an Atlas deployment with search indexes, and it prints elided results. Out of scope; core's TestRankFusion covers the operator by hand.",
+      "exclude": true
+    },
+    {
       "page": "aggregation/stages/replaceWith",
       "title": "main",
       "blocksSha256": "70d1e255eea4f95241a3f27e8c18c64f6789b08cf982236ff64fac0deb0bd766",
@@ -1002,14 +974,6 @@
         "GROUP_COUNT_DROP"
       ],
       "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP), so it has no scenarios; core's TestChangeStreamSplitLargeEvent covers the operator by hand. Remove this entry once the reader can read the page."
-    },
-    {
-      "page": "aggregation/stages/rankFusion",
-      "problems": [
-        "GROUP_COUNT_DROP",
-        "UNRESOLVED_LANGUAGE"
-      ],
-      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP, UNRESOLVED_LANGUAGE), so it has no scenarios; core's TestRankFusion covers the operator by hand. Remove this entry once the reader can read the page."
     },
     {
       "page": "aggregation/stages/scoreFusion",

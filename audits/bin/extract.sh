@@ -51,7 +51,7 @@ import json, re, sys
 manifest = json.load(open(sys.argv[1]))["manifest"]
 source = manifest["request"]["projectRoot"] + "/source/"
 print(" ".join(sorted(r["path"][len(source):] for r in manifest["resources"]
-                      if re.fullmatch(re.escape(source) + r"reference/operator/(aggregation|query|update)/[^/]+\.txt", r["path"]))))
+                      if re.fullmatch(re.escape(source) + r"reference/(operator/(aggregation|query|update)|mql/window-functions|expression)/[^/]+\.txt", r["path"]))))
 EOF
 )
 # shellcheck disable=SC2086

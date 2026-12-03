@@ -180,7 +180,7 @@ object DocumentedExamples {
         val manifest = bundle.manifest
         val commit = manifest.request.revision
         val blobs = manifest.resources.associate { it.path to it.gitObject }
-        val operators = ScenarioPlans.operatorPages(document)
+        val operators = ScenarioPlans.operatorPages(document, plan)
         // A patch applies to its own page's block only, though another page shows the same code.
         val operatorOf = operators.associate { it.page.id to it.id }
         val patches = sourcePatches.groupBy { it.blockSha256 }
@@ -198,7 +198,9 @@ object DocumentedExamples {
                     patch.apply(source)
                 },
             )
-        val rules = plan.pages.associateBy { it.id }
+        // By the page each names: another page can show the same operator, as a window function's
+        // page shows an accumulator's, and only the planned one is the operator's page.
+        val rules = plan.pages.associateBy { it.page }
         val used = mutableSetOf<ReviewedExample>()
         val documented = mutableListOf<DocumentedPage>()
         val skipped =
@@ -207,7 +209,7 @@ object DocumentedExamples {
                 .map { SkippedPage(it.id, "no operator directive") }
                 .toMutableList()
         operators.forEach { operator ->
-            val rule = rules[operator.id]
+            val rule = rules[operator.page.id]
             val path = operator.page.expanded?.origin?.path
             if (rule == null || path == null) {
                 skipped += SkippedPage(operator.page.id, "no examples section")
@@ -262,6 +264,19 @@ object DocumentedExamples {
             skipped = skipped.sortedBy { it.path },
             operators =
                 operators
+                    // A window function's or expression's page no rule names shows an operator
+                    // another page documents, as window-functions/count.txt shows $count's
+                    // accumulator; only one no other page declares is an operator of its own.
+                    .filter { operator ->
+                        operator.page.id.startsWith(ScenarioPlans.OPERATOR_PAGES) ||
+                            operator.page.id in rules ||
+                            operators.none {
+                                it !== operator &&
+                                    it.token == operator.token &&
+                                    (it.page.id.startsWith(ScenarioPlans.OPERATOR_PAGES) ||
+                                        it.page.id in rules)
+                            }
+                    }
                     .map { DocumentedOperator(it.context, it.token, it.id) }
                     .distinct()
                     .sortedWith(compareBy({ it.context }, { it.token }, { it.page })),
