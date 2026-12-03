@@ -26,6 +26,10 @@
     "token" : "$addToSet"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/addToSet-window",
+    "token" : "$addToSet"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/allElementsTrue",
     "token" : "$allElementsTrue"
   }, {
@@ -70,6 +74,10 @@
     "token" : "$avg"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/avg-window",
+    "token" : "$avg"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/binarySize",
     "token" : "$binarySize"
   }, {
@@ -94,7 +102,15 @@
     "token" : "$bottom"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/bottom-window",
+    "token" : "$bottom"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/bottomN",
+    "token" : "$bottomN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/bottomN-window",
     "token" : "$bottomN"
   }, {
     "context" : "aggregation/expressions",
@@ -118,6 +134,10 @@
     "token" : "$concatArrays"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/concatArrays-window",
+    "token" : "$concatArrays"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/cond",
     "token" : "$cond"
   }, {
@@ -135,6 +155,10 @@
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/count-accumulator",
+    "token" : "$count"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/count-window",
     "token" : "$count"
   }, {
     "context" : "aggregation/expressions",
@@ -254,7 +278,15 @@
     "token" : "$first"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/first-window",
+    "token" : "$first"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/firstN",
+    "token" : "$firstN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/firstN-window",
     "token" : "$firstN"
   }, {
     "context" : "aggregation/expressions",
@@ -338,7 +370,15 @@
     "token" : "$last"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/last-window",
+    "token" : "$last"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/lastN",
+    "token" : "$lastN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/lastN-window",
     "token" : "$lastN"
   }, {
     "context" : "aggregation/expressions",
@@ -390,6 +430,10 @@
     "token" : "$max"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/max-window",
+    "token" : "$max"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/maxN",
     "token" : "$maxN"
   }, {
@@ -398,11 +442,23 @@
     "token" : "$maxN"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/maxN-window",
+    "token" : "$maxN"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/median",
     "token" : "$median"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/median-window",
+    "token" : "$median"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/mergeObjects",
+    "token" : "$mergeObjects"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/mergeObjects-window",
     "token" : "$mergeObjects"
   }, {
     "context" : "aggregation/expressions",
@@ -418,11 +474,19 @@
     "token" : "$min"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/min-window",
+    "token" : "$min"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/minMaxScaler",
     "token" : "$minMaxScaler"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/minN",
+    "token" : "$minN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/minN-window",
     "token" : "$minN"
   }, {
     "context" : "aggregation/expressions",
@@ -462,11 +526,19 @@
     "token" : "$percentile"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/percentile-window",
+    "token" : "$percentile"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/pow",
     "token" : "$pow"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/push",
+    "token" : "$push"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/push-window",
     "token" : "$push"
   }, {
     "context" : "aggregation/expressions",
@@ -558,6 +630,10 @@
     "token" : "$setUnion"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/setUnion-window",
+    "token" : "$setUnion"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/shift",
     "token" : "$shift"
   }, {
@@ -610,7 +686,15 @@
     "token" : "$stdDevPop"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/stdDevPop-window",
+    "token" : "$stdDevPop"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/stdDevSamp",
+    "token" : "$stdDevSamp"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/stdDevSamp-window",
     "token" : "$stdDevSamp"
   }, {
     "context" : "aggregation/expressions",
@@ -647,6 +731,10 @@
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/sum",
+    "token" : "$sum"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/sum-window",
     "token" : "$sum"
   }, {
     "context" : "aggregation/expressions",
@@ -722,7 +810,15 @@
     "token" : "$top"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/top-window",
+    "token" : "$top"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/topN",
+    "token" : "$topN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/topN-window",
     "token" : "$topN"
   }, {
     "context" : "aggregation/expressions",
@@ -1490,6 +1586,38 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "62085359179104d6cf0c6c16054ab175386bb36b9c22aca9fcc1f936af59ca50",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: 2002,\n         genres: { $exists: true, $ne: [] }\n      }\n   },\n   {\n      $group: {\n         _id: { year: \"$year\", title: \"$title\", genre: { $first: \"$genres\" } },\n      }\n   },\n   {\n      $setWindowFields: {\n         sortBy: { \"_id.title\": 1 },\n         output: {\n            genresSeenSoFar: {\n               $addToSet: \"$_id.genre\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         year: \"$_id.year\",\n         title: \"$_id.title\",\n         genre: \"$_id.genre\",\n         genresSeenSoFar: 1,\n         uniqueGenreCount: { $size: \"$genresSeenSoFar\" }\n      }\n   },\n   {\n      $limit: 8\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "e49f42d908ae15a53c488673935150345266e22551cb47525083e0470a3c950d",
+        "text" : "[\n  {\n    genresSeenSoFar: [ 'Short' ],\n    year: 2002,\n    title: '10 Minutes',\n    genre: 'Short',\n    uniqueGenreCount: 1\n  },\n  {\n    genresSeenSoFar: [ 'Short', 'Drama' ],\n    year: 2002,\n    title: '10,000 Black Men Named George',\n    genre: 'Drama',\n    uniqueGenreCount: 2\n  },\n  {\n    genresSeenSoFar: [ 'Short', 'Action', 'Drama' ],\n    year: 2002,\n    title: '2009 Loseuteu maemorijeu',\n    genre: 'Action',\n    uniqueGenreCount: 3\n  },\n  {\n    genresSeenSoFar: [ 'Action', 'Short', 'Biography', 'Drama' ],\n    year: 2002,\n    title: '24 Hour Party People',\n    genre: 'Biography',\n    uniqueGenreCount: 4\n  },\n  {\n    genresSeenSoFar: [ 'Action', 'Short', 'Biography', 'Drama', 'Crime' ],\n    year: 2002,\n    title: '25th Hour',\n    genre: 'Crime',\n    uniqueGenreCount: 5\n  },\n  {\n    genresSeenSoFar: [ 'Action', 'Short', 'Biography', 'Drama', 'Crime', 'Horror' ],\n    year: 2002,\n    title: '28 Days Later...',\n    genre: 'Horror',\n    uniqueGenreCount: 6\n  },\n  {\n    genresSeenSoFar: [ 'Action', 'Short', 'Biography', 'Drama', 'Crime', 'Horror' ],\n    year: 2002,\n    title: '3 Extremes II',\n    genre: 'Horror',\n    uniqueGenreCount: 6\n  },\n  {\n    genresSeenSoFar: [\n      'Comedy',\n      'Drama',\n      'Action',\n      'Short',\n      'Horror',\n      'Biography',\n      'Crime'\n    ],\n    year: 2002,\n    title: '40 Days and 40 Nights',\n    genre: 'Comedy',\n    uniqueGenreCount: 7\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Collect the Genres Seen So Far",
+      "owner" : "aggregation/expressions/addToSetWindow/collectTheGenresSeenSoFar",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "3ad61eaaef07968f5eb37ddde46bf83c687d2815",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/addToSet/output.sh"
+    }, {
+      "blob" : "39f8b53a4d0474e20f14ccb282314081d7f2965a",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/addToSet/run-pipeline.snippet.addToSet-window-example.js"
+    } ],
+    "operator" : "addToSet-window",
+    "pageBlob" : "fc449fbbb93ed092587ac86839e012624fd5317a",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/addToSet.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
         "role" : "DATA",
         "sha256" : "87b08bb9d401c9590184613334209d9974f467d64eb3e7987bc794fba8903ddc",
         "text" : "db.survey.insertMany([\n   { \"_id\" : 1, \"responses\" : [ true ] },\n   { \"_id\" : 2, \"responses\" : [ true, false ] },\n   { \"_id\" : 3, \"responses\" : [ ] },\n   { \"_id\" : 4, \"responses\" : [ 1, true, \"seven\" ] },\n   { \"_id\" : 5, \"responses\" : [ 0 ] },\n   { \"_id\" : 6, \"responses\" : [ [ ] ] },\n   { \"_id\" : 7, \"responses\" : [ [ 0 ] ] },\n   { \"_id\" : 8, \"responses\" : [ [ false ] ] },\n   { \"_id\" : 9, \"responses\" : [ null ] },\n   { \"_id\" : 10, \"responses\" : [ undefined ] }\n])"
@@ -1922,6 +2050,39 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "DATA",
+        "sha256" : "5fd4e2a436d8a4e08c72b4c66fc703ac1e4fe1a8a534336028ad17515bc5e1b8",
+        "text" : "db.cakeSales.insertMany( [\n   { _id: 0, type: \"chocolate\", orderDate: new Date(\"2020-05-18T14:10:30Z\"),\n     state: \"CA\", price: 13, quantity: 120 },\n   { _id: 1, type: \"chocolate\", orderDate: new Date(\"2021-03-20T11:30:05Z\"),\n     state: \"WA\", price: 14, quantity: 140 },\n   { _id: 2, type: \"vanilla\", orderDate: new Date(\"2021-01-11T06:31:15Z\"),\n     state: \"CA\", price: 12, quantity: 145 },\n   { _id: 3, type: \"vanilla\", orderDate: new Date(\"2020-02-08T13:13:23Z\"),\n     state: \"WA\", price: 13, quantity: 104 },\n   { _id: 4, type: \"strawberry\", orderDate: new Date(\"2019-05-18T16:09:01Z\"),\n     state: \"CA\", price: 41, quantity: 162 },\n   { _id: 5, type: \"strawberry\", orderDate: new Date(\"2019-01-08T06:12:03Z\"),\n     state: \"WA\", price: 43, quantity: 134 }\n] )\n"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "bd7c4b4ad7415c14ba33776d8dbec902b4e29414b70da7d33bc0cbf24a2614a0",
+        "text" : "db.cakeSales.aggregate( [\n   {\n      $setWindowFields: {\n         partitionBy: \"$state\",\n         sortBy: { orderDate: 1 },\n         output: {\n            averageQuantityForState: {\n               $avg: \"$quantity\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            }\n         }\n      }\n   }\n] )"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "6e6aced0e77183eaebfa9aeffd27e21cc8536d3a4d7d4bef9d2f880f2eb40538",
+        "text" : "[\n   {\n      _id: 4,\n      type: 'strawberry',\n      orderDate: ISODate('2019-05-18T16:09:01.000Z'),\n      state: 'CA',\n      price: 41,\n      quantity: 162,\n      averageQuantityForState: 162\n   },\n   {\n      _id: 0,\n      type: 'chocolate',\n      orderDate: ISODate('2020-05-18T14:10:30.000Z'),\n      state: 'CA',\n      price: 13,\n      quantity: 120,\n      averageQuantityForState: 141\n   },\n   {\n      _id: 2,\n      type: 'vanilla',\n      orderDate: ISODate('2021-01-11T06:31:15.000Z'),\n      state: 'CA',\n      price: 12,\n      quantity: 145,\n      averageQuantityForState: 142.33333333333334\n   },\n   {\n      _id: 5,\n      type: 'strawberry',\n      orderDate: ISODate('2019-01-08T06:12:03.000Z'),\n      state: 'WA',\n      price: 43,\n      quantity: 134,\n      averageQuantityForState: 134\n   },\n   {\n      _id: 3,\n      type: 'vanilla',\n      orderDate: ISODate('2020-02-08T13:13:23.000Z'),\n      state: 'WA',\n      price: 13,\n      quantity: 104,\n      averageQuantityForState: 119\n   },\n   {\n      _id: 1,\n      type: 'chocolate',\n      orderDate: ISODate('2021-03-20T11:30:05.000Z'),\n      state: 'WA',\n      price: 14,\n      quantity: 140,\n      averageQuantityForState: 126\n   }\n]"
+      } ],
+      "detail" : null,
+      "name" : "Average the Quantity Sold So Far in Each State",
+      "owner" : "aggregation/expressions/avgWindow/averageTheQuantitySoldSoFarInEachState",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "29a47bc3cb38c8d957f7ef25d9d7a450e3ba2a16",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/stages/setWindowFields/cake-sales-insert.snippet.cake-sales-insert.js"
+    } ],
+    "operator" : "avg-window",
+    "pageBlob" : "291e74efdada624c420990baf9e5094bcb0ecf38",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/avg.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "DATA",
         "sha256" : "e9865e507dfa07edee05010277556d55f851439c6d180424e0cc3c5872647eed",
         "text" : "db.images.insertMany([\n  { _id: 1, name: \"cat.jpg\", binary: new BinData(0, \"OEJTfmD8twzaj/LPKLIVkA==\")},\n  { _id: 2, name: \"big_ben.jpg\", binary: new BinData(0, \"aGVsZmRqYWZqYmxhaGJsYXJnYWZkYXJlcTU1NDE1Z2FmZCBmZGFmZGE=\")},\n  { _id: 3, name: \"tea_set.jpg\", binary: new BinData(0, \"MyIRAFVEd2aImaq7zN3u/w==\")},\n  { _id: 4, name: \"concert.jpg\", binary: new BinData(0, \"TWFuIGlzIGRpc3Rpbmd1aXNoZWQsIG5vdCBvbmx5IGJ5IGhpcyByZWFzb24sIGJ1dCBieSB0aGlzIHNpbmd1bGFyIHBhc3Npb24gZnJvbSBvdGhlciBhbmltYWxzLCB3aGljaCBpcyBhIGx1c3Qgb2YgdGhlIG1pbmQsIHRoYXQgYnkgYSBwZXJzZXZlcmFuY2Ugb2YgZGVsaWdodCBpbiB0aGUgY29udGludWVkIGFuZCBpbmRlZmF0aWdhYmxlIGdlbmVyYXRpb24gb2Yga25vd2xlZGdlLCBleGNlZWRzIHRoZSBzaG9ydCB2ZWhlbWVuY2Ugb2YgYW55IGNhcm5hbCBwbGVhc3VyZS4=\")},\n  { _id: 5, name: \"empty.jpg\", binary: new BinData(0, \"\") }\n])"
       }, {
@@ -2149,6 +2310,37 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "448480e42980cdb5e02c5546e36b7ce576590172138c955d3e13501a5fb0d6be",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1980, 1981, 1982 ] },\n         \"imdb.rating\": { $exists: true, $ne: null },\n         genres: \"Family\",\n         rated: \"PG\"\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            lowestRatedInYear: {\n               $bottom: {\n                  output: { title: \"$title\", rating: \"$imdb.rating\" },\n                  sortBy: { \"imdb.rating\": -1 }\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         rating: \"$imdb.rating\",\n         lowestRatedInYear: 1,\n         ratingAboveWorst: {\n            $subtract: [ \"$imdb.rating\", \"$lowestRatedInYear.rating\" ]\n         }\n      }\n   },\n   {\n      $limit: 10\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "e78c13354150ce609cc99946d07252c11f928d5d14989a23c998341b3177042a",
+        "text" : "[\n   {\n      title: 'My Bodyguard',\n      year: 1980,\n      lowestRatedInYear: { title: 'Popeye', rating: 5.2 },\n      rating: 7,\n      ratingAboveWorst: 1.7999999999999998\n   },\n   {\n      title: 'Popeye',\n      year: 1980,\n      lowestRatedInYear: { title: 'Popeye', rating: 5.2 },\n      rating: 5.2,\n      ratingAboveWorst: 0\n   },\n   {\n      title: 'The Watcher in the Woods',\n      year: 1980,\n      lowestRatedInYear: { title: 'Popeye', rating: 5.2 },\n      rating: 6.5,\n      ratingAboveWorst: 1.2999999999999998\n   },\n   {\n      title: 'Clash of the Titans',\n      year: 1981,\n      lowestRatedInYear: { title: 'Going Ape!', rating: 3.6 },\n      rating: 6.9,\n      ratingAboveWorst: 3.3000000000000003\n   },\n   {\n      title: 'Going Ape!',\n      year: 1981,\n      lowestRatedInYear: { title: 'Going Ape!', rating: 3.6 },\n      rating: 3.6,\n      ratingAboveWorst: 0\n   },\n   {\n      title: 'Night Crossing',\n      year: 1982,\n      lowestRatedInYear: { title: 'Author! Author!', rating: 6.1 },\n      rating: 6.4,\n      ratingAboveWorst: 0.3000000000000007\n   },\n   {\n      year: 1982,\n      title: 'Annie',\n      lowestRatedInYear: { title: 'Author! Author!', rating: 6.1 },\n      rating: 6.5,\n      ratingAboveWorst: 0.40000000000000036\n   },\n   {\n      title: 'Author! Author!',\n      year: 1982,\n      lowestRatedInYear: { title: 'Author! Author!', rating: 6.1 },\n      rating: 6.1,\n      ratingAboveWorst: 0\n   },\n   {\n      title: 'The Dark Crystal',\n      year: 1982,\n      lowestRatedInYear: { title: 'Author! Author!', rating: 6.1 },\n      rating: 7.2,\n      ratingAboveWorst: 1.1000000000000005\n   },\n   {\n      year: 1982,\n      title: 'E.T. the Extra-Terrestrial',\n      lowestRatedInYear: { title: 'Author! Author!', rating: 6.1 },\n      rating: 7.9,\n      ratingAboveWorst: 1.8000000000000007\n   }\n]\n"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/bottomWindow/computeRelativeRatingToLowestRatedMovieOverAWindow",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Compute Relative Rating to Lowest-Rated Movie Over a Window"
+    } ],
+    "includes" : [ {
+      "blob" : "93c1d8119d5aa79a5fb284d3eb7cb9141abbc997",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/bottom/lowest-rated-in-year-output.sh"
+    }, {
+      "blob" : "730ca072c99971eef0f7c04f73554ba0dbebaa96",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/bottom/lowest-rated-in-year.snippet.lowest-rated-in-year.js"
+    } ],
+    "operator" : "bottom-window",
+    "pageBlob" : "4140ca4b7ddb70a5395e7f493bdcbeb1c156994b",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/bottom.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "7abc416f7b51ecb78c57db9251cfcef09ff9f2640796a7d1622d9184c86cc492",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Short\",\n         \"imdb.rating\": { $exists: true }\n      }\n   },\n   {\n      $group: {\n         _id: \"Short\",\n         lowestRatedMovies: {\n            $bottomN: {\n               output: [ \"$title\", \"$imdb.rating\" ],\n               sortBy: { \"imdb.rating\": -1, title: 1 },\n               n: 3\n            }\n         }\n      }\n   }\n] )\n"
       }, {
@@ -2216,6 +2408,37 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bottomN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "858f81bd3229578f32ac6877d0cd5ec7452dfcb0995e5c194b5002db69c29fcd",
+        "text" : "db.movies.aggregate( [\n   {\n      $unwind: \"$genres\"\n   },\n   {\n      $match: {\n         genres: \"Action\",\n         rated: \"PG-13\",\n         \"imdb.rating\": { $lte: 5 },\n         year: { $in: [ 2000, 2001, 2002 ] }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            lowestThreeMovies: {\n               $bottomN: {\n                  sortBy: { \"imdb.rating\": -1, title: 1 },\n                  output: [ \"$title\", \"$imdb.rating\" ],\n                  n: 3\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         lowestThreeMovies: 1\n      }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "6991ce3bd54c02d9d976245194da6ac39092ea8c55c9ba00fc1ae51e04134d07",
+        "text" : "[\n  {\n    title: 'Knockout',\n    year: 2000,\n    imdb: { rating: 3.8 },\n    lowestThreeMovies: [ [ 'Knockout', 3.8 ], [ 'Dungeons & Dragons', 3.6 ], [ 'Battlefield Earth', 2.4 ] ]\n  },\n  {\n    title: 'Battlefield Earth',\n    year: 2000,\n    imdb: { rating: 2.4 },\n    lowestThreeMovies: [ [ 'Knockout', 3.8 ], [ 'Dungeons & Dragons', 3.6 ], [ 'Battlefield Earth', 2.4 ] ]\n  },\n  {\n    title: 'Dungeons & Dragons',\n    year: 2000,\n    imdb: { rating: 3.6 },\n    lowestThreeMovies: [ [ 'Knockout', 3.8 ], [ 'Dungeons & Dragons', 3.6 ], [ 'Battlefield Earth', 2.4 ] ]\n  },\n  {\n    title: 'Left Behind: The Movie',\n    year: 2000,\n    imdb: { rating: 4.6 },\n    lowestThreeMovies: [ [ 'Knockout', 3.8 ], [ 'Dungeons & Dragons', 3.6 ], [ 'Battlefield Earth', 2.4 ] ]\n  },\n  {\n    title: \"Big Momma's House\",\n    year: 2000,\n    imdb: { rating: 5 },\n    lowestThreeMovies: [ [ 'Knockout', 3.8 ], [ 'Dungeons & Dragons', 3.6 ], [ 'Battlefield Earth', 2.4 ] ]\n  },\n  {\n    title: 'Driven',\n    year: 2001,\n    imdb: { rating: 4.5 },\n    lowestThreeMovies: [ [ 'Driven', 4.5 ], [ 'Megiddo: The Omega Code 2', 4.1 ], [ 'Venomous', 3.9 ] ]\n  },\n  {\n    title: 'Driven',\n    year: 2001,\n    imdb: { rating: 4.5 },\n    lowestThreeMovies: [ [ 'Driven', 4.5 ], [ 'Megiddo: The Omega Code 2', 4.1 ], [ 'Venomous', 3.9 ] ]\n  },\n  {\n    title: 'Megiddo: The Omega Code 2',\n    year: 2001,\n    imdb: { rating: 4.1 },\n    lowestThreeMovies: [ [ 'Driven', 4.5 ], [ 'Megiddo: The Omega Code 2', 4.1 ], [ 'Venomous', 3.9 ] ]\n  },\n  {\n    title: 'Venomous',\n    year: 2001,\n    imdb: { rating: 3.9 },\n    lowestThreeMovies: [ [ 'Driven', 4.5 ], [ 'Megiddo: The Omega Code 2', 4.1 ], [ 'Venomous', 3.9 ] ]\n  },\n  {\n    title: 'The Adventures of Pluto Nash',\n    year: 2002,\n    imdb: { rating: 3.7 },\n    lowestThreeMovies: [ [ 'Half Past Dead', 4.5 ], [ 'Extreme Ops', 4.4 ], [ 'The Adventures of Pluto Nash', 3.7 ] ]\n  },\n  {\n    title: 'Extreme Ops',\n    year: 2002,\n    imdb: { rating: 4.4 },\n    lowestThreeMovies: [ [ 'Half Past Dead', 4.5 ], [ 'Extreme Ops', 4.4 ], [ 'The Adventures of Pluto Nash', 3.7 ] ]\n  },\n  {\n    title: 'The Touch',\n    year: 2002,\n    imdb: { rating: 4.6 },\n    lowestThreeMovies: [ [ 'Half Past Dead', 4.5 ], [ 'Extreme Ops', 4.4 ], [ 'The Adventures of Pluto Nash', 3.7 ] ]\n  },\n  {\n    title: 'Half Past Dead',\n    year: 2002,\n    imdb: { rating: 4.5 },\n    lowestThreeMovies: [ [ 'Half Past Dead', 4.5 ], [ 'Extreme Ops', 4.4 ], [ 'The Adventures of Pluto Nash', 3.7 ] ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/bottomNWindow/findTheThreeLowestRatedMoviesInAWindow",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Find the Three Lowest Rated Movies in a Window"
+    } ],
+    "includes" : [ {
+      "blob" : "f99603a9a32c5dc673857c5c935aabed8dce2f76",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/bottomN/bottom-three-movies-per-year-output.sh"
+    }, {
+      "blob" : "2d62ca3d33c2096bdadfd78160628a3443a1028b",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/bottomN/bottom-three-movies-per-year.js"
+    } ],
+    "operator" : "bottomN-window",
+    "pageBlob" : "647c78e52dc099a72557656201745ebd5f5b7b63",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/bottomN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -2403,6 +2626,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/concatArrays.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "548317432a9f74218cf0b00017af91641f7cf6593f98713b272b8be15027dfeb",
+        "text" : "db.movies.aggregate( [\n   { $match: { year: { $in: [1914, 1915] } } },\n   { $setWindowFields: {\n        partitionBy: { year: \"$year\" },\n        sortBy: { title: 1 },\n        output: {\n           combinedGenres: {\n              $concatArrays: \"$genres\",\n              window: { documents: [\"unbounded\", \"current\"] }\n           }\n        }\n   } },\n   { $project: { _id: 0, year: 1, title: 1, combinedGenres: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "d6b7557e29c46ef58b3332d65fa39b93986de1ed4100b7259f90a0c3301600d4",
+        "text" : "[\n  {\n    title: 'Gertie the Dinosaur',\n    year: 1914,\n    combinedGenres: [ 'Animation', 'Short', 'Comedy' ]\n  },\n  {\n    title: 'In the Land of the Head Hunters',\n    year: 1914,\n    combinedGenres: [ 'Animation', 'Short', 'Comedy', 'Drama', 'History' ]\n  },\n  {\n    title: 'The Perils of Pauline',\n    year: 1914,\n    combinedGenres: [\n      'Animation',\n      'Short',\n      'Comedy',\n      'Drama',\n      'History',\n      'Action'\n    ]\n  },\n  {\n    title: 'Regeneration',\n    year: 1915,\n    combinedGenres: [ 'Biography', 'Crime', 'Drama' ]\n  },\n  {\n    title: 'The Italian',\n    year: 1915,\n    combinedGenres: [ 'Biography', 'Crime', 'Drama', 'Drama' ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Concatenate the Genres Seen So Far in Each Year",
+      "owner" : "aggregation/expressions/concatArraysWindow/concatenateTheGenresSeenSoFarInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "c46453acec08979941c3d6270dc99193312cafbf",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/concatArrays/concatArrays-window-example-output.sh"
+    }, {
+      "blob" : "eaa7e306a6205dbe0267697c4b6418169dd3ebfe",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/concatArrays/concatArrays-window-example.snippet.window-example.js"
+    } ],
+    "operator" : "concatArrays-window",
+    "pageBlob" : "dfb40f08892644b497a8c294bf995a0f9b01bf60",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/concatArrays.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -2673,6 +2928,37 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/count-accumulator.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "4056bb0edf60472a901f7e9456c38db494234fc5940260f58f4c526a73ac738b",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Action\",\n         year: 2000,\n         \"imdb.rating\": { $ne: null }\n      }\n   },\n   {\n      $setWindowFields: {\n         sortBy: { \"imdb.rating\": 1 },\n         output: {\n            moviesWithSimilarRating: {\n               $count: {},\n               window: {\n                  range: [ -0.5, 0.5 ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         \"imdb.rating\": 1,\n         moviesWithSimilarRating: 1\n      }\n   },\n   { $sort: { \"imdb.rating\": -1 } },\n   { $limit: 10 }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "d5f5a0a16e68137a514680c12378b1ef7ee3eba42ab0e8eaa20c69ddede69932",
+        "text" : "[\n  { title: 'Gladiator', imdb: { rating: 8.5 }, moviesWithSimilarRating: 4 },\n  { title: \"Bruce Lee: A Warrior's Journey\", imdb: { rating: 8.2 }, moviesWithSimilarRating: 7 },\n  { title: 'Forklift Driver Klaus: The First Day on the Job', imdb: { rating: 8 }, moviesWithSimilarRating: 7 },\n  { title: 'Forklift Driver Klaus: The First Day on the Job', imdb: { rating: 8 }, moviesWithSimilarRating: 7 },\n  { title: 'Crouching Tiger, Hidden Dragon', imdb: { rating: 7.9 }, moviesWithSimilarRating: 8 },\n  { title: 'Batman Beyond: Return of the Joker', imdb: { rating: 7.9 }, moviesWithSimilarRating: 8 },\n  { title: 'Flickering Lights', imdb: { rating: 7.7 }, moviesWithSimilarRating: 9 },\n  { title: 'X-Men', imdb: { rating: 7.4 }, moviesWithSimilarRating: 12 },\n  { title: 'X-Men', imdb: { rating: 7.4 }, moviesWithSimilarRating: 12 },\n  { title: 'Killer Bean 2: The Party', imdb: { rating: 7.3 }, moviesWithSimilarRating: 12 }\n]\n"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/countWindow/countMoviesWithASimilarRating",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Count Movies with a Similar Rating"
+    } ],
+    "includes" : [ {
+      "blob" : "096caf75c323fb7dee44d28c5c879b4b364416e7",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/count/running-count-high-rated-movies-by-genre-output.sh"
+    }, {
+      "blob" : "4cfe67fd38973f0ab71444d52a2356fb5867419f",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/count/running-count-high-rated-movies-by-genre.js"
+    } ],
+    "operator" : "count-window",
+    "pageBlob" : "93389c6fb9ebfef6c9d703f0d7f99ae159ed250b",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/count.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -3936,6 +4222,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "064bb364840a90d010716837d3bcbe4072f6b41d4df140716072a41f370e92eb",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000, 2001 ] },\n         \"imdb.rating\": { $gte: 8.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": -1 },\n         output: {\n            topRatedMovieInYear: {\n               $first: \"$title\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         topRatedMovieInYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": -1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "b67813f3e514f22846e7b34f4b42af47ebe43b67458dbfa5f101aa575055305f",
+        "text" : "[\n  {\n    imdb: { rating: 8.9 },\n    year: 1999,\n    title: 'Fight Club',\n    topRatedMovieInYear: 'Fight Club'\n  },\n  {\n    imdb: { rating: 8.7 },\n    year: 1999,\n    title: 'The Matrix',\n    topRatedMovieInYear: 'Fight Club'\n  },\n  {\n    title: 'Eddie Izzard: Dress to Kill',\n    year: 1999,\n    imdb: { rating: 8.7 },\n    topRatedMovieInYear: 'Fight Club'\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 1999,\n    title: 'The Green Mile',\n    topRatedMovieInYear: 'Fight Club'\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 2000,\n    title: 'Gladiator',\n    topRatedMovieInYear: 'Gladiator'\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 2000,\n    title: 'Memento',\n    topRatedMovieInYear: 'Gladiator'\n  },\n  {\n    title: 'Hera Pheri',\n    year: 2000,\n    imdb: { rating: 8.5 },\n    topRatedMovieInYear: 'Gladiator'\n  },\n  {\n    title: \"A Dog's Will\",\n    year: 2000,\n    imdb: { rating: 8.5 },\n    topRatedMovieInYear: 'Gladiator'\n  },\n  {\n    title: 'Band of Brothers',\n    year: 2001,\n    imdb: { rating: 9.6 },\n    topRatedMovieInYear: 'Band of Brothers'\n  },\n  {\n    title: 'The Blue Planet',\n    year: 2001,\n    imdb: { rating: 9.2 },\n    topRatedMovieInYear: 'Band of Brothers'\n  },\n  {\n    imdb: { rating: 8.8 },\n    year: 2001,\n    title: 'The Lord of the Rings: The Fellowship of the Ring',\n    topRatedMovieInYear: 'Band of Brothers'\n  },\n  {\n    imdb: { rating: 8.6 },\n    year: 2001,\n    title: 'Spirited Away',\n    topRatedMovieInYear: 'Band of Brothers'\n  },\n  {\n    title: 'Promises',\n    year: 2001,\n    imdb: { rating: 8.5 },\n    topRatedMovieInYear: 'Band of Brothers'\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Top-Rated Movie in Each Year",
+      "owner" : "aggregation/expressions/firstWindow/findTheTopRatedMovieInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "596f2e51b169f5817e13f5a353fc2bd0b5f2836c",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/first/top-rated-movie-per-year-output.sh"
+    }, {
+      "blob" : "bbf1d91c49f65708a87722651f185db23913aeba",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/first/top-rated-movie-per-year.js"
+    } ],
+    "operator" : "first-window",
+    "pageBlob" : "f2ff6e12b69cce0e6f1117406ed3cbbbec6ef924",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/first.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "a7f9293a59aada7a4edce07aa5c7b6d210e2e754b7e4c66dba3a94bd200c4a63",
         "text" : "db.movies.aggregate( [\n   {\n      $match: { genres: \"Horror\" }\n   },\n   {    \n      $sort: { year: 1 }\n   },\n   {\n      $group:\n         {\n            _id: \"Horror\",\n            firstThreeMovies:\n               {\n                  $firstN:\n                  {\n                     input: [ \"$title\", \"$year\" ],\n                     n: 3\n                  }\n               }\n         }\n   }\n] )\n"
       }, {
@@ -4003,6 +4321,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/firstN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "84540b96336a2da5dc202f62430c4261d4dfd45c96597a61eb445c336d2ad267",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000, 2001 ] },\n         \"imdb.rating\": { $gte: 8.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": -1 },\n         output: {\n            topThreeMoviesInYear: {\n               $firstN: {\n                  input: \"$title\",\n                  n: 3\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         topThreeMoviesInYear: 1\n      }\n   },\n   {\n      $sort: { year: 1, \"imdb.rating\": -1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "1a3c540a83d472cf45d418d1fc49c7a0cf1f4f75b2abf07af0754334cf87d9aa",
+        "text" : "[\n  {\n    imdb: { rating: 8.9 },\n    year: 1999,\n    title: 'Fight Club',\n    topThreeMoviesInYear: [ 'Fight Club', 'The Matrix', 'Eddie Izzard: Dress to Kill' ]\n  },\n  {\n    imdb: { rating: 8.7 },\n    year: 1999,\n    title: 'The Matrix',\n    topThreeMoviesInYear: [ 'Fight Club', 'The Matrix', 'Eddie Izzard: Dress to Kill' ]\n  },\n  {\n    title: 'Eddie Izzard: Dress to Kill',\n    year: 1999,\n    imdb: { rating: 8.7 },\n    topThreeMoviesInYear: [ 'Fight Club', 'The Matrix', 'Eddie Izzard: Dress to Kill' ]\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 1999,\n    title: 'The Green Mile',\n    topThreeMoviesInYear: [ 'Fight Club', 'The Matrix', 'Eddie Izzard: Dress to Kill' ]\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 2000,\n    title: 'Gladiator',\n    topThreeMoviesInYear: [ 'Gladiator', 'Memento', 'Hera Pheri' ]\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 2000,\n    title: 'Memento',\n    topThreeMoviesInYear: [ 'Gladiator', 'Memento', 'Hera Pheri' ]\n  },\n  {\n    title: 'Hera Pheri',\n    year: 2000,\n    imdb: { rating: 8.5 },\n    topThreeMoviesInYear: [ 'Gladiator', 'Memento', 'Hera Pheri' ]\n  },\n  {\n    title: \"A Dog's Will\",\n    year: 2000,\n    imdb: { rating: 8.5 },\n    topThreeMoviesInYear: [ 'Gladiator', 'Memento', 'Hera Pheri' ]\n  },\n  {\n    title: 'Band of Brothers',\n    year: 2001,\n    imdb: { rating: 9.6 },\n    topThreeMoviesInYear: [\n      'Band of Brothers',\n      'The Blue Planet',\n      'The Lord of the Rings: The Fellowship of the Ring'\n    ]\n  },\n  {\n    title: 'The Blue Planet',\n    year: 2001,\n    imdb: { rating: 9.2 },\n    topThreeMoviesInYear: [\n      'Band of Brothers',\n      'The Blue Planet',\n      'The Lord of the Rings: The Fellowship of the Ring'\n    ]\n  },\n  {\n    imdb: { rating: 8.8 },\n    year: 2001,\n    title: 'The Lord of the Rings: The Fellowship of the Ring',\n    topThreeMoviesInYear: [\n      'Band of Brothers',\n      'The Blue Planet',\n      'The Lord of the Rings: The Fellowship of the Ring'\n    ]\n  },\n  {\n    imdb: { rating: 8.6 },\n    year: 2001,\n    title: 'Spirited Away',\n    topThreeMoviesInYear: [\n      'Band of Brothers',\n      'The Blue Planet',\n      'The Lord of the Rings: The Fellowship of the Ring'\n    ]\n  },\n  {\n    title: 'Promises',\n    year: 2001,\n    imdb: { rating: 8.5 },\n    topThreeMoviesInYear: [\n      'Band of Brothers',\n      'The Blue Planet',\n      'The Lord of the Rings: The Fellowship of the Ring'\n    ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Three Top-Rated Movies in Each Year",
+      "owner" : "aggregation/expressions/firstNWindow/findTheThreeTopRatedMoviesInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "08bd7a122bcaaee058633d86c4540f235077bee7",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/firstN/first-three-movies-per-year-output.sh"
+    }, {
+      "blob" : "f086267ae45c57ce7a8349fdf442d80757a0cfaa",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/firstN/first-three-movies-per-year.js"
+    } ],
+    "operator" : "firstN-window",
+    "pageBlob" : "61d7c2805147f3f57209cb2978564a07b76f59d3",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/firstN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -4837,6 +5187,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "4b283295dfb21a7dae4f4f4365944c5d3f0f6cef11576ebcab2b222c650814ad",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000, 2001 ] },\n         \"imdb.rating\": { $lte: 3.5, $gt: 0 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": -1, \"title\": 1 },\n         output: {\n            lowestRatedMovieInYear: {\n               $last: \"$title\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         lowestRatedMovieInYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": -1, title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "80c6ea3c3ac662cd23052e7fcca2e87bb8f32ac4554adb33558ab9c428354ef2",
+        "text" : "[\n  {\n    title: 'The Item',\n    year: 1999,\n    imdb: { rating: 3.4 },\n    lowestRatedMovieInYear: 'The Underground Comedy Movie'\n  },\n  {\n    title: 'The Underground Comedy Movie',\n    year: 1999,\n    imdb: { rating: 2.5 },\n    lowestRatedMovieInYear: 'The Underground Comedy Movie'\n  },\n  {\n    title: 'Thomas and the Magic Railroad',\n    year: 2000,\n    imdb: { rating: 3.5 },\n    lowestRatedMovieInYear: 'Battlefield Earth'\n  },\n  {\n    title: 'Battlefield Earth',\n    year: 2000,\n    imdb: { rating: 2.4 },\n    lowestRatedMovieInYear: 'Battlefield Earth'\n  },\n  {\n    title: 'The Hexer',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    lowestRatedMovieInYear: 'Glitter'\n  },\n  {\n    title: 'Ticker',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    lowestRatedMovieInYear: 'Glitter'\n  },\n  {\n    title: 'Wishmaster 3: Beyond the Gates of Hell',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    lowestRatedMovieInYear: 'Glitter'\n  },\n  {\n    title: 'The Gaul',\n    year: 2001,\n    imdb: { rating: 2.7 },\n    lowestRatedMovieInYear: 'Glitter'\n  },\n  {\n    title: 'Glitter',\n    year: 2001,\n    imdb: { rating: 2.1 },\n    lowestRatedMovieInYear: 'Glitter'\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Lowest-Rated Movie in Each Year",
+      "owner" : "aggregation/expressions/lastWindow/findTheLowestRatedMovieInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "1df8d5551fc484badf31b00b3d2e9f9ed9643f6d",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/last/lowest-rated-movie-per-year-output.sh"
+    }, {
+      "blob" : "64a3f3fdd14acb54213ed3af1d46b09f53284012",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/last/lowest-rated-movie-per-year.js"
+    } ],
+    "operator" : "last-window",
+    "pageBlob" : "8046964e3303e1213d46433f75ef21c31b8bdaf8",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/last.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "147961f1553503cbbb9c32eabcf95a23116c42fa0f0abb2837f535b4db944242",
         "text" : "db.movies.aggregate( [\n   {\n      $match: { genres: \"Horror\", year: { $type: \"int\" } }\n   },\n   {\n      $sort: { year: 1, title: 1 }\n   },\n   {\n      $group:\n         {\n            _id: \"Horror\",\n            lastThreeMovies:\n               {\n                  $lastN:\n                  {\n                     input: [ \"$title\", \"$year\" ],\n                     n: 3\n                  }\n               }\n         }\n   }\n] )\n"
       }, {
@@ -4904,6 +5286,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/lastN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "ad71ea448327f0c6cdeeb39a67eba19909d487bcf46524434a75389aa147498d",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1979, 1985, 1992 ] },\n         \"imdb.rating\": { $lte: 4.5, $gt: 0 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": -1, \"title\": 1 },\n         output: {\n            lowestRatedThreeMoviesInYear: {\n               $lastN: {\n                  input: \"$title\",\n                  n: 3\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         lowestRatedThreeMoviesInYear: 1\n      }\n   },\n   {\n      $sort: { year: 1, \"imdb.rating\": -1, \"title\": 1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "e25aa6ba84511349a51888c4709b3d0615a43d3462d467e396035ffc1e0d3091",
+        "text" : "[\n  {\n    title: 'Beyond the Poseidon Adventure',\n    year: 1979,\n    imdb: { rating: 4.4 },\n    lowestRatedThreeMoviesInYear: [\n      \"The Concorde... Airport '79\",\n      'The Dark',\n      'The Clonus Horror'\n    ]\n  },\n  {\n    title: \"The Concorde... Airport '79\",\n    year: 1979,\n    imdb: { rating: 4.2 },\n    lowestRatedThreeMoviesInYear: [\n      \"The Concorde... Airport '79\",\n      'The Dark',\n      'The Clonus Horror'\n    ]\n  },\n  {\n    title: 'The Dark',\n    year: 1979,\n    imdb: { rating: 4.1 },\n    lowestRatedThreeMoviesInYear: [\n      \"The Concorde... Airport '79\",\n      'The Dark',\n      'The Clonus Horror'\n    ]\n  },\n  {\n    title: 'The Clonus Horror',\n    year: 1979,\n    imdb: { rating: 3.4 },\n    lowestRatedThreeMoviesInYear: [\n      \"The Concorde... Airport '79\",\n      'The Dark',\n      'The Clonus Horror'\n    ]\n  },\n  {\n    title: 'Morons from Outer Space',\n    year: 1985,\n    imdb: { rating: 4.4 },\n    lowestRatedThreeMoviesInYear: [ 'Creature', 'Perfect', 'Gymkata' ]\n  },\n  {\n    title: \"The Slugger's Wife\",\n    year: 1985,\n    imdb: { rating: 4.3 },\n    lowestRatedThreeMoviesInYear: [ 'Creature', 'Perfect', 'Gymkata' ]\n  },\n  {\n    title: 'Creature',\n    year: 1985,\n    imdb: { rating: 4.2 },\n    lowestRatedThreeMoviesInYear: [ 'Creature', 'Perfect', 'Gymkata' ]\n  },\n  {\n    title: 'Perfect',\n    year: 1985,\n    imdb: { rating: 4.2 },\n    lowestRatedThreeMoviesInYear: [ 'Creature', 'Perfect', 'Gymkata' ]\n  },\n  {\n    title: 'Gymkata',\n    year: 1985,\n    imdb: { rating: 4.1 },\n    lowestRatedThreeMoviesInYear: [ 'Creature', 'Perfect', 'Gymkata' ]\n  },\n  {\n    title: 'Christopher Columbus: The Discovery',\n    year: 1992,\n    imdb: { rating: 4.4 },\n    lowestRatedThreeMoviesInYear: [\n      'Children of the Corn II: The Final Sacrifice',\n      'Stop! Or My Mom Will Shoot',\n      'Shadowchaser'\n    ]\n  },\n  {\n    title: 'Children of the Corn II: The Final Sacrifice',\n    year: 1992,\n    imdb: { rating: 4.1 },\n    lowestRatedThreeMoviesInYear: [\n      'Children of the Corn II: The Final Sacrifice',\n      'Stop! Or My Mom Will Shoot',\n      'Shadowchaser'\n    ]\n  },\n  {\n    title: 'Stop! Or My Mom Will Shoot',\n    year: 1992,\n    imdb: { rating: 4 },\n    lowestRatedThreeMoviesInYear: [\n      'Children of the Corn II: The Final Sacrifice',\n      'Stop! Or My Mom Will Shoot',\n      'Shadowchaser'\n    ]\n  },\n  {\n    title: 'Shadowchaser',\n    year: 1992,\n    imdb: { rating: 3.7 },\n    lowestRatedThreeMoviesInYear: [\n      'Children of the Corn II: The Final Sacrifice',\n      'Stop! Or My Mom Will Shoot',\n      'Shadowchaser'\n    ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Three Lowest-Rated Movies in Each Year",
+      "owner" : "aggregation/expressions/lastNWindow/findTheThreeLowestRatedMoviesInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "e1115c4f9a87d365b56c66b89db940ea0d245f4e",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/lastN/last-three-movies-per-year-output.sh"
+    }, {
+      "blob" : "d6a8a7828da72e2784d74c95a4002e6f28ab5d41",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/lastN/last-three-movies-per-year.js"
+    } ],
+    "operator" : "lastN-window",
+    "pageBlob" : "419cec9760a718a3b4bdd25a23d556acd1af3716",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/lastN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -5373,6 +5787,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "83b8ab6350a02fe1d855591fca0f762b9b4e9c5af24ec732b29cbe2132b9f022",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000 ] },\n         \"imdb.rating\": { $gte: 8.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": 1 },\n         output: {\n            highestRatingInYear: {\n               $max: \"$imdb.rating\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         highestRatingInYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "b657b1e567c1fdd278937836bd4b3781060a6fb1af10e80a3f242f898309c557",
+        "text" : "[\n  {\n    imdb: { rating: 8.5 },\n    year: 1999,\n    title: 'The Green Mile',\n    highestRatingInYear: 8.9\n  },\n  {\n    imdb: { rating: 8.7 },\n    year: 1999,\n    title: 'The Matrix',\n    highestRatingInYear: 8.9\n  },\n  {\n    title: 'Eddie Izzard: Dress to Kill',\n    year: 1999,\n    imdb: { rating: 8.7 },\n    highestRatingInYear: 8.9\n  },\n  {\n    imdb: { rating: 8.9 },\n    year: 1999,\n    title: 'Fight Club',\n    highestRatingInYear: 8.9\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 2000,\n    title: 'Gladiator',\n    highestRatingInYear: 8.5\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 2000,\n    title: 'Memento',\n    highestRatingInYear: 8.5\n  },\n  {\n    title: 'Hera Pheri',\n    year: 2000,\n    imdb: { rating: 8.5 },\n    highestRatingInYear: 8.5\n  },\n  {\n    title: \"A Dog's Will\",\n    year: 2000,\n    imdb: { rating: 8.5 },\n    highestRatingInYear: 8.5\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Highest Rating in Each Year",
+      "owner" : "aggregation/expressions/maxWindow/findTheHighestRatingInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "6ac0b4d04decf259d38e242ea840a8c6af573d7e",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/max/running-max-rating-per-year-output.sh"
+    }, {
+      "blob" : "3820f9da1c0a80b8e1214760778fb7c97d4d8398",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/max/running-max-rating-per-year.js"
+    } ],
+    "operator" : "max-window",
+    "pageBlob" : "eafde627b0d21bb518e3e46bed2d384737a6ba59",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/max.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "a57561e1f1f819768d1d55d91513310a6ebad1365e810717dbc5f992f7790ac0",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: 1999,\n         \"imdb.rating\": { $exists: true }\n      }\n   },\n   {\n      $group: {\n         _id: 1999,\n         topThreeRatings: {\n            $maxN: {\n               input: \"$imdb.rating\",\n               n: 3\n            }\n         }\n      }\n   }\n] )\n"
       }, {
@@ -5478,6 +5924,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "6420c9e225c804400c7478bb8ec4f9020bc933d17bac9dd09ef8475f2c0c50f7",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2001 ] },\n         \"imdb.rating\": { $gte: 8.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": -1 },\n         output: {\n            topThreeRatedInYear: {\n               $maxN: {\n                  input: [ \"$imdb.rating\", \"$title\" ],\n                  n: 3\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         topThreeRatedInYear: 1\n      }\n   },\n   {\n      $sort: { year: 1, \"imdb.rating\": -1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "9a4af87977515062efb5f8838a75b2ced8b206ba7bc367c4f58ce93255e9dc13",
+        "text" : "[\n  {\n    imdb: { rating: 8.9 },\n    year: 1999,\n    title: 'Fight Club',\n    topThreeRatedInYear: [\n      [ 8.9, 'Fight Club' ],\n      [ 8.7, 'The Matrix' ],\n      [ 8.7, 'Eddie Izzard: Dress to Kill' ]\n    ]\n  },\n  {\n    imdb: { rating: 8.7 },\n    year: 1999,\n    title: 'The Matrix',\n    topThreeRatedInYear: [\n      [ 8.9, 'Fight Club' ],\n      [ 8.7, 'The Matrix' ],\n      [ 8.7, 'Eddie Izzard: Dress to Kill' ]\n    ]\n  },\n  {\n    title: 'Eddie Izzard: Dress to Kill',\n    year: 1999,\n    imdb: { rating: 8.7 },\n    topThreeRatedInYear: [\n      [ 8.9, 'Fight Club' ],\n      [ 8.7, 'The Matrix' ],\n      [ 8.7, 'Eddie Izzard: Dress to Kill' ]\n    ]\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 1999,\n    title: 'The Green Mile',\n    topThreeRatedInYear: [\n      [ 8.9, 'Fight Club' ],\n      [ 8.7, 'The Matrix' ],\n      [ 8.7, 'Eddie Izzard: Dress to Kill' ]\n    ]\n  },\n  {\n    title: 'Band of Brothers',\n    year: 2001,\n    imdb: { rating: 9.6 },\n    topThreeRatedInYear: [\n      [ 9.6, 'Band of Brothers' ],\n      [ 9.2, 'The Blue Planet' ],\n      [\n        8.8,\n        'The Lord of the Rings: The Fellowship of the Ring'\n      ]\n    ]\n  },\n  {\n    title: 'The Blue Planet',\n    year: 2001,\n    imdb: { rating: 9.2 },\n    topThreeRatedInYear: [\n      [ 9.6, 'Band of Brothers' ],\n      [ 9.2, 'The Blue Planet' ],\n      [\n        8.8,\n        'The Lord of the Rings: The Fellowship of the Ring'\n      ]\n    ]\n  },\n  {\n    imdb: { rating: 8.8 },\n    year: 2001,\n    title: 'The Lord of the Rings: The Fellowship of the Ring',\n    topThreeRatedInYear: [\n      [ 9.6, 'Band of Brothers' ],\n      [ 9.2, 'The Blue Planet' ],\n      [\n        8.8,\n        'The Lord of the Rings: The Fellowship of the Ring'\n      ]\n    ]\n  },\n  {\n    imdb: { rating: 8.6 },\n    year: 2001,\n    title: 'Spirited Away',\n    topThreeRatedInYear: [\n      [ 9.6, 'Band of Brothers' ],\n      [ 9.2, 'The Blue Planet' ],\n      [\n        8.8,\n        'The Lord of the Rings: The Fellowship of the Ring'\n      ]\n    ]\n  },\n  {\n    title: 'Promises',\n    year: 2001,\n    imdb: { rating: 8.5 },\n    topThreeRatedInYear: [\n      [ 9.6, 'Band of Brothers' ],\n      [ 9.2, 'The Blue Planet' ],\n      [\n        8.8,\n        'The Lord of the Rings: The Fellowship of the Ring'\n      ]\n    ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Three Highest Ratings in Each Year",
+      "owner" : "aggregation/expressions/maxNWindow/findTheThreeHighestRatingsInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "a357c9266834ebb17e7aff20cbdabb54b6bc3cfa",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/maxN/top-three-per-year-output.sh"
+    }, {
+      "blob" : "433588131a74f255f48bb54826027c951685e2c9",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/maxN/top-three-per-year.js"
+    } ],
+    "operator" : "maxN-window",
+    "pageBlob" : "a95e02ce242d4560b3a124bb648405f18a4be011",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/maxN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "188ea803f7e116fa0d014b50c932d5ee561af4fbd905d8af7acab77b7068a2c8",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Action\",\n         year: { $gte: 2000, $lte: 2004 },\n         \"imdb.rating\": { $gt: 0 }\n      }\n   },\n   {\n      $group: {\n         _id: \"$year\",\n         medianRating: {\n            $median: {\n               input: \"$imdb.rating\",\n               method: \"approximate\"\n            }\n         }\n      }\n   },\n   { $sort: { _id: 1 } }\n] )\n"
       }, {
@@ -5504,6 +5982,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/median.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "52aa8176ad7b820a4c6df3bc128ede6c11009a8c08a6831c79fc7677f8049f3f",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: { $all: [\"Adventure\", \"Comedy\", \"Drama\"] },\n         year: { $gte: 2000, $lte: 2005 }\n      }\n   },\n   {\n      $setWindowFields: {\n         sortBy: { year: 1 },\n         output: {\n            medianRatingByYear: {\n               $median: {\n                  input: \"$imdb.rating\",\n                  method: \"approximate\"\n               },\n               window: { range: [ -1, 1 ] }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         genres: 1,\n         \"imdb.rating\": 1,\n         medianRatingByYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": -1 } },\n   { $limit: 10 }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "adea211aeb1b084d87011a6527ad3cede455102fcc0e04883d5f8297a7b79cce",
+        "text" : "[\n  {\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Thomas and the Magic Railroad',\n    year: 2000,\n    imdb: { rating: 3.5 },\n    medianRatingByYear: 5.9\n  },\n  {\n    imdb: { rating: 7.7 },\n    year: 2001,\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Y Tu Mamè Tambièn',\n    medianRatingByYear: 5.9\n  },\n  {\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Joe Dirt',\n    year: 2001,\n    imdb: { rating: 5.9 },\n    medianRatingByYear: 5.9\n  },\n  {\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Interstate 60: Episodes of the Road',\n    year: 2002,\n    imdb: { rating: 7.7 },\n    medianRatingByYear: 7.1\n  },\n  {\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Love is God',\n    year: 2003,\n    imdb: { rating: 8.9 },\n    medianRatingByYear: 7.3\n  },\n  {\n    imdb: { rating: 7.1 },\n    year: 2003,\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Holes',\n    medianRatingByYear: 7.3\n  },\n  {\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Grimm',\n    year: 2003,\n    imdb: { rating: 6.3 },\n    medianRatingByYear: 7.3\n  },\n  {\n    imdb: { rating: 7.3 },\n    year: 2004,\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'The Life Aquatic with Steve Zissou',\n    medianRatingByYear: 6.7\n  },\n  {\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Transamerica',\n    year: 2005,\n    imdb: { rating: 7.5 },\n    medianRatingByYear: 6.7\n  },\n  {\n    imdb: { rating: 6.7 },\n    year: 2005,\n    genres: [ 'Adventure', 'Comedy', 'Drama' ],\n    title: 'Lassie',\n    medianRatingByYear: 6.7\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Compute the Median Rating Over Neighboring Years",
+      "owner" : "aggregation/expressions/medianWindow/computeTheMedianRatingOverNeighboringYears",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "5a7de6cbafd17150f0da50b1d649e110f495c772",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/median/local-median-rating-output.sh"
+    }, {
+      "blob" : "53d423a868e2e2b11fdb7fd5e307f94c39450066",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/median/local-median-rating.js"
+    } ],
+    "operator" : "median-window",
+    "pageBlob" : "384a3c9826d47aad24540e79eb776fd1d2b770da",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/median.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -5543,6 +6053,45 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/mergeObjects.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "c2ed1352acede0e5bb8461d8f97473e5e618f65035263420a2709fce0262a1f3",
+        "text" : "db.productUpdates.insertMany( [\n   { _id: 1, product: \"gadget\", date: ISODate(\"2024-01-01\"), specs: { color: \"blue\" } },\n   { _id: 2, product: \"gadget\", date: ISODate(\"2024-01-02\"), specs: { size: \"medium\" } },\n   { _id: 3, product: \"gadget\", date: ISODate(\"2024-01-03\"), specs: { weight: 0.5 } },\n   { _id: 4, product: \"widget\", date: ISODate(\"2024-01-01\"), specs: { color: \"red\" } },\n   { _id: 5, product: \"widget\", date: ISODate(\"2024-01-02\"), specs: { material: \"plastic\" } }\n] )\n"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "dbbd14d99dbefdf25e46e3fb6bd8b85d1a2a03317c00c7a38032ae6789d11251",
+        "text" : "db.productUpdates.aggregate( [\n   {\n      $setWindowFields: {\n         partitionBy: \"$product\",\n         sortBy: { date: 1 },\n         output: {\n            cumulativeSpecs: {\n               $mergeObjects: \"$specs\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            }\n         }\n      }\n   },\n   { $sort: { product: 1, date: 1 } },\n   { $project: { _id: 0, product: 1, date: 1, specs: 1, cumulativeSpecs: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "aa867ea768b892612482208711c0a3dbca42310c7a4da57c47b45f86259f269a",
+        "text" : "[\n  {\n    product: 'gadget',\n    date: ISODate('2024-01-01T00:00:00.000Z'),\n    specs: { color: 'blue' },\n    cumulativeSpecs: { color: 'blue' }\n  },\n  {\n    product: 'gadget',\n    date: ISODate('2024-01-02T00:00:00.000Z'),\n    specs: { size: 'medium' },\n    cumulativeSpecs: { color: 'blue', size: 'medium' }\n  },\n  {\n    product: 'gadget',\n    date: ISODate('2024-01-03T00:00:00.000Z'),\n    specs: { weight: 0.5 },\n    cumulativeSpecs: { color: 'blue', size: 'medium', weight: 0.5 }\n  },\n  {\n    product: 'widget',\n    date: ISODate('2024-01-01T00:00:00.000Z'),\n    specs: { color: 'red' },\n    cumulativeSpecs: { color: 'red' }\n  },\n  {\n    product: 'widget',\n    date: ISODate('2024-01-02T00:00:00.000Z'),\n    specs: { material: 'plastic' },\n    cumulativeSpecs: { color: 'red', material: 'plastic' }\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Merge Each Product's Specifications So Far",
+      "owner" : "aggregation/expressions/mergeObjectsWindow/mergeEachProductSSpecificationsSoFar",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "48713e48a0e2c702c2aaa9afa625be7b957921e9",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/mergeObjects/cumulative-specs-output.sh"
+    }, {
+      "blob" : "82aa40f40c047111d28d57f2c1e1ebcb3d0dd75e",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/mergeObjects/cumulative-specs.js"
+    }, {
+      "blob" : "8065f5306d70e0a836bfa86eb646b009f9344a54",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/mergeObjects/load-data.js"
+    } ],
+    "operator" : "mergeObjects-window",
+    "pageBlob" : "72ab4fd329b5923359e3545da2754e78fd8bfafd",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/mergeObjects.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -5757,6 +6306,38 @@
     }
   }, {
     "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "133ec9f1c021dd7b29beb4a112e17f288ff00a5a340fde6edab6e8681660dcfe",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000, 2001 ] },\n         \"imdb.rating\": { $lte: 3.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { title: 1 },\n         output: {\n            minimumRatingInYear: {\n               $min: \"$imdb.rating\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            },\n            rankInYear: {\n               $documentNumber: {}\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         imdb: { rating: \"$imdb.rating\" },\n         minimumRatingInYear: 1,\n         rankInYear: 1\n      }\n   },\n   { $sort: { year: 1, title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "2fd0133a84e63ff3e52fa5ae7d649d89a4d77aa9d7242d21ea2eb8bf42d4c4e0",
+        "text" : "[\n  {\n    title: 'The Item',\n    year: 1999,\n    imdb: { rating: 3.4 },\n    minimumRatingInYear: 2.5,\n    rankInYear: 1\n  },\n  {\n    title: 'The Underground Comedy Movie',\n    year: 1999,\n    imdb: { rating: 2.5 },\n    minimumRatingInYear: 2.5,\n    rankInYear: 2\n  },\n  {\n    imdb: { rating: 2.4 },\n    year: 2000,\n    title: 'Battlefield Earth',\n    minimumRatingInYear: 2.4,\n    rankInYear: 1\n  },\n  {\n    title: 'Thomas and the Magic Railroad',\n    year: 2000,\n    imdb: { rating: 3.5 },\n    minimumRatingInYear: 2.4,\n    rankInYear: 2\n  },\n  {\n    imdb: { rating: 2.1 },\n    year: 2001,\n    title: 'Glitter',\n    minimumRatingInYear: 2.1,\n    rankInYear: 1\n  },\n  {\n    title: 'The Gaul',\n    year: 2001,\n    imdb: { rating: 2.7 },\n    minimumRatingInYear: 2.1,\n    rankInYear: 2\n  },\n  {\n    title: 'The Hexer',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    minimumRatingInYear: 2.1,\n    rankInYear: 3\n  },\n  {\n    title: 'Ticker',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    minimumRatingInYear: 2.1,\n    rankInYear: 4\n  },\n  {\n    title: 'Wishmaster 3: Beyond the Gates of Hell',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    minimumRatingInYear: 2.1,\n    rankInYear: 5\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Lowest Rating in Each Year",
+      "owner" : "aggregation/expressions/minWindow/findTheLowestRatingInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "981c0696f4a1591a8f4bd351208dbe983989ee6b",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/min/minimum-rating-in-year-output.sh"
+    }, {
+      "blob" : "6a2a11bbad7d6c8d29ed1053621c7fa8ae3a0525",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/min/minimum-rating-in-year.js"
+    } ],
+    "operator" : "min-window",
+    "pageBlob" : "31e40a08e37800e7371879c68ed6d1f606fabf67",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/min.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
     "examples" : [ ],
     "includes" : [ ],
     "operator" : "minMaxScaler",
@@ -5838,6 +6419,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/minN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "1914a26e74f476b2890a8c41f5404db56309dc1a712615c5c561f9fbb2fc4ef4",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2001 ] },\n         \"imdb.rating\": { $lte: 3.8, $gt: 0 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            lowestTwoRatingsInYear: {\n               $minN: { input: \"$imdb.rating\", n: 2 },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         lowestTwoRatingsInYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "a8be2b82735b9dabd415558afd2e7092aa73fd16e730320754119ff7f8d9eb13",
+        "text" : "[\n  {\n    title: 'The Underground Comedy Movie',\n    year: 1999,\n    imdb: { rating: 2.5 },\n    lowestTwoRatingsInYear: [ 2.5, 3.4 ]\n  },\n  {\n    title: 'The Item',\n    year: 1999,\n    imdb: { rating: 3.4 },\n    lowestTwoRatingsInYear: [ 2.5, 3.4 ]\n  },\n  {\n    imdb: { rating: 2.1 },\n    year: 2001,\n    title: 'Glitter',\n    lowestTwoRatingsInYear: [ 2.1, 2.7 ]\n  },\n  {\n    title: 'The Gaul',\n    year: 2001,\n    imdb: { rating: 2.7 },\n    lowestTwoRatingsInYear: [ 2.1, 2.7 ]\n  },\n  {\n    title: 'Ticker',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    lowestTwoRatingsInYear: [ 2.1, 2.7 ]\n  },\n  {\n    title: 'Wishmaster 3: Beyond the Gates of Hell',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    lowestTwoRatingsInYear: [ 2.1, 2.7 ]\n  },\n  {\n    title: 'The Hexer',\n    year: 2001,\n    imdb: { rating: 3.5 },\n    lowestTwoRatingsInYear: [ 2.1, 2.7 ]\n  },\n  {\n    title: 'Perfume',\n    year: 2001,\n    imdb: { rating: 3.6 },\n    lowestTwoRatingsInYear: [ 2.1, 2.7 ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Two Lowest Ratings in Each Year",
+      "owner" : "aggregation/expressions/minNWindow/findTheTwoLowestRatingsInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "f12b4b38ce91a8ab10680e22e67d79c64b213244",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/minN/lowest-two-ratings-per-year-output.sh"
+    }, {
+      "blob" : "512862cadb86c140b0bed891e3075b2176527060",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/minN/lowest-two-ratings-per-year.js"
+    } ],
+    "operator" : "minN-window",
+    "pageBlob" : "ee92abf37b4e4048604cd60380aa0f098f8b003e",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/minN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -6140,6 +6753,38 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "2a1fdbe729627eb7924f1eed611b5d9e4b73f14c268c5d3b9c5f9485219cc7c1",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 2002, 2003, 2004 ] },\n         genres: \"Action\",\n         \"imdb.votes\": { $gte: 5000 },\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            top10PctRatingForYear: {\n               $percentile: {\n                  input: \"$imdb.rating\",\n                  p: [ 0.9 ],\n                  method: \"approximate\"\n               },\n               window: { documents: [ \"unbounded\", \"unbounded\" ] }\n            }\n         }\n      }\n   },\n   {\n      $match: {\n         $expr: {\n            $gte: [\n               \"$imdb.rating\",\n               { $arrayElemAt: [ \"$top10PctRatingForYear\", 0 ] }\n            ]\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         imdb_rating: \"$imdb.rating\",\n         top10PctRatingForYear: 1\n      }\n   },\n   {\n      $sort: { year: 1, imdb_rating: -1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "38eebfead68cc67b7d66cb8909204acf3a7bcf3deea0237167dd24bce7a0be29",
+        "text" : "[\n  {\n    title: 'Company',\n    year: 2002,\n    top10PctRatingForYear: [\n      7.5\n    ],\n    imdb_rating: 8.1\n  },\n  {\n    year: 2002,\n    title: 'Hero',\n    top10PctRatingForYear: [\n      7.5\n    ],\n    imdb_rating: 7.9\n  },\n  {\n    year: 2002,\n    title: 'The Bourne Identity',\n    top10PctRatingForYear: [\n      7.5\n    ],\n    imdb_rating: 7.9\n  },\n  {\n    year: 2002,\n    title: 'Minority Report',\n    top10PctRatingForYear: [\n      7.5\n    ],\n    imdb_rating: 7.7\n  },\n  {\n    year: 2002,\n    title: 'Equilibrium',\n    top10PctRatingForYear: [\n      7.5\n    ],\n    imdb_rating: 7.5\n  },\n  {\n    title: 'Battlestar Galactica',\n    year: 2003,\n    top10PctRatingForYear: [\n      7.6\n    ],\n    imdb_rating: 8.7\n  },\n  {\n    year: 2003,\n    title: 'Pirates of the Caribbean: The Curse of the Black Pearl',\n    top10PctRatingForYear: [\n      7.6\n    ],\n    imdb_rating: 8.1\n  },\n  {\n    year: 2003,\n    title: 'Kill Bill: Vol. 1',\n    top10PctRatingForYear: [\n      7.6\n    ],\n    imdb_rating: 8.1\n  },\n  {\n    year: 2003,\n    title: 'The Last Samurai',\n    top10PctRatingForYear: [\n      7.6\n    ],\n    imdb_rating: 7.7\n  },\n  {\n    title: 'The Blind Swordsman: Zatoichi',\n    year: 2003,\n    top10PctRatingForYear: [\n      7.6\n    ],\n    imdb_rating: 7.6\n  },\n  {\n    title: 'Tae Guk Gi: The Brotherhood of War',\n    year: 2004,\n    top10PctRatingForYear: [\n      7.8\n    ],\n    imdb_rating: 8.2\n  },\n  {\n    title: 'Farscape: The Peacekeeper Wars',\n    year: 2004,\n    top10PctRatingForYear: [\n      7.8\n    ],\n    imdb_rating: 8.2\n  },\n  {\n    title: 'Kill Bill: Vol. 2',\n    year: 2004,\n    top10PctRatingForYear: [\n      7.8\n    ],\n    imdb_rating: 8\n  },\n  {\n    title: 'The Incredibles',\n    year: 2004,\n    top10PctRatingForYear: [\n      7.8\n    ],\n    imdb_rating: 8\n  },\n  {\n    title: 'Kung Fu Hustle',\n    year: 2004,\n    top10PctRatingForYear: [\n      7.8\n    ],\n    imdb_rating: 7.8\n  },\n  {\n    title: 'The Bourne Supremacy',\n    year: 2004,\n    top10PctRatingForYear: [\n      7.8\n    ],\n    imdb_rating: 7.8\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Top Ten Percent of Ratings in Each Year",
+      "owner" : "aggregation/expressions/percentileWindow/findTheTopTenPercentOfRatingsInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "123be788529b0ea67961b6bc2e3ea852701b73b5",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/percentile/top-rating-percentile-by-year-output.sh"
+    }, {
+      "blob" : "4aa9f15e9b747058417afacf568c9fb921451e81",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/percentile/top-rating-percentile-by-year.js"
+    } ],
+    "operator" : "percentile-window",
+    "pageBlob" : "da8286a098249626045d2604307e5a8ff0dbe140",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/percentile.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
         "role" : "DATA",
         "sha256" : "a8a1717f085834debbaa3993d744e92434e75b643dbf90f61d04d84b27926c85",
         "text" : "db.quizzes.insertMany( [\n   {\n      _id : 1,\n      scores : [\n         { name : \"dave123\", score : 85 },\n         { name : \"dave2\", score : 90 },\n         { name : \"ahn\", score : 71 }\n      ]\n   },\n   {\n      _id : 2,\n      scores : [\n         { name : \"li\", quiz : 2, score : 96 },\n         { name : \"annT\", score : 77 },\n         { name : \"ty\", score : 82 }\n      ]\n   }\n] )"
@@ -6196,6 +6841,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/push.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "e60f3f2a342d5699ac0a8200c9e033c4c423f55d86b1909179d89c92049a5c4a",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: 2002,\n         genres: { $exists: true, $ne: [] }\n      }\n   },\n   {\n      $addFields: {\n         primaryGenre: { $first: \"$genres\" }\n      }\n   },\n   {\n      $setWindowFields: {\n         sortBy: { title: 1 },\n         output: {\n            genresSeenSoFar: {\n               $push: \"$primaryGenre\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         genresSeenSoFar: \"$genresSeenSoFar\",\n         year: \"$year\",\n         title: \"$title\",\n         genre: \"$primaryGenre\",\n         totalGenreCount: { $size: \"$genresSeenSoFar\" }\n      }\n   },\n   {\n      $limit: 8\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "a6c3ec7e5c1279e1da8630fd724c1e989a2e7d94daffd0c721556816dcf710f4",
+        "text" : "[\n  {\n    genresSeenSoFar: [ 'Short' ],\n    year: 2002,\n    title: '10 Minutes',\n    genre: 'Short',\n    totalGenreCount: 1\n  },\n  {\n    genresSeenSoFar: [ 'Short', 'Drama' ],\n    year: 2002,\n    title: '10,000 Black Men Named George',\n    genre: 'Drama',\n    totalGenreCount: 2\n  },\n  {\n    genresSeenSoFar: [ 'Short', 'Drama', 'Action' ],\n    year: 2002,\n    title: '2009 Loseuteu maemorijeu',\n    genre: 'Action',\n    totalGenreCount: 3\n  },\n  {\n    genresSeenSoFar: [ 'Short', 'Drama', 'Action', 'Biography' ],\n    year: 2002,\n    title: '24 Hour Party People',\n    genre: 'Biography',\n    totalGenreCount: 4\n  },\n  {\n    genresSeenSoFar: [ 'Short', 'Drama', 'Action', 'Biography', 'Crime' ],\n    year: 2002,\n    title: '25th Hour',\n    genre: 'Crime',\n    totalGenreCount: 5\n  },\n  {\n    genresSeenSoFar: [\n      'Short',\n      'Drama',\n      'Action',\n      'Biography',\n      'Crime',\n      'Horror'\n    ],\n    year: 2002,\n    title: '28 Days Later...',\n    genre: 'Horror',\n    totalGenreCount: 6\n  },\n  {\n    genresSeenSoFar: [\n      'Short',\n      'Drama',\n      'Action',\n      'Biography',\n      'Crime',\n      'Horror',\n      'Horror'\n    ],\n    year: 2002,\n    title: '3 Extremes II',\n    genre: 'Horror',\n    totalGenreCount: 7\n  },\n  {\n    genresSeenSoFar: [\n      'Short',\n      'Drama',\n      'Action',\n      'Biography',\n      'Crime',\n      'Horror',\n      'Horror',\n      'Comedy'\n    ],\n    year: 2002,\n    title: '40 Days and 40 Nights',\n    genre: 'Comedy',\n    totalGenreCount: 8\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Push the Primary Genres Seen So Far",
+      "owner" : "aggregation/expressions/pushWindow/pushThePrimaryGenresSeenSoFar",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "e4940a0f9deb6f8fc0d69aa8bc6d6cbccee99e2a",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/push/output.sh"
+    }, {
+      "blob" : "575f2c670fa79635b542d32f11ef7b7324fa7d92",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/push/run-pipeline.snippet.push-window-example.js"
+    } ],
+    "operator" : "push-window",
+    "pageBlob" : "ca564a018d5504f7ffd01bd246a611d2e514b53f",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/push.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -7765,6 +8442,38 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "dcf56ffb8836a794e57e9a59fdc7d5f264b3887e2b96ab3dd2c28a0bc9925162",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: { directors: \"Christopher Nolan\" }\n   },\n   {\n      $setWindowFields: {\n         sortBy: { year: 1 },\n         output: {\n            genresSoFar: {\n               $setUnion: \"$genres\",\n               window: { documents: [ \"unbounded\", \"current\" ] }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         genres: 1,\n         genresSoFar: 1\n      }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "af22df70783fd88a4d0d98f9f308189508c68b1ff9c29a62ec0dd1eb6ead18d4",
+        "text" : "[\n  {\n    year: 1998,\n    genres: [ 'Mystery', 'Thriller' ],\n    title: 'Following',\n    genresSoFar: [ 'Thriller', 'Mystery' ]\n  },\n  {\n    year: 2000,\n    genres: [ 'Mystery', 'Thriller' ],\n    title: 'Memento',\n    genresSoFar: [ 'Thriller', 'Mystery' ]\n  },\n  {\n    year: 2002,\n    genres: [ 'Mystery', 'Thriller' ],\n    title: 'Insomnia',\n    genresSoFar: [ 'Thriller', 'Mystery' ]\n  },\n  {\n    genres: [ 'Action', 'Adventure' ],\n    title: 'Batman Begins',\n    year: 2005,\n    genresSoFar: [ 'Adventure', 'Thriller', 'Mystery', 'Action' ]\n  },\n  {\n    year: 2006,\n    genres: [ 'Drama', 'Mystery', 'Thriller' ],\n    title: 'The Prestige',\n    genresSoFar: [ 'Adventure', 'Thriller', 'Mystery', 'Action', 'Drama' ]\n  },\n  {\n    year: 2008,\n    genres: [ 'Action', 'Crime', 'Drama' ],\n    title: 'The Dark Knight',\n    genresSoFar: [ 'Adventure', 'Thriller', 'Mystery', 'Action', 'Drama', 'Crime' ]\n  },\n  {\n    year: 2010,\n    genres: [ 'Action', 'Mystery', 'Sci-Fi' ],\n    title: 'Inception',\n    genresSoFar: [\n      'Adventure',\n      'Mystery',\n      'Action',\n      'Drama',\n      'Crime',\n      'Sci-Fi',\n      'Thriller'\n    ]\n  },\n  {\n    year: 2012,\n    genres: [ 'Action', 'Thriller' ],\n    title: 'The Dark Knight Rises',\n    genresSoFar: [\n      'Adventure',\n      'Mystery',\n      'Action',\n      'Drama',\n      'Crime',\n      'Sci-Fi',\n      'Thriller'\n    ]\n  },\n  {\n    year: 2014,\n    genres: [ 'Adventure', 'Drama', 'Sci-Fi' ],\n    title: 'Interstellar',\n    genresSoFar: [\n      'Adventure',\n      'Mystery',\n      'Action',\n      'Drama',\n      'Crime',\n      'Sci-Fi',\n      'Thriller'\n    ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Union the Genres of a Director's Movies So Far",
+      "owner" : "aggregation/expressions/setUnionWindow/unionTheGenresOfADirectorSMoviesSoFar",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "c4e1d734510963fcdeedbc1e3d494b7dc74103bd",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/setUnion/setUnion-window-example-output.sh"
+    }, {
+      "blob" : "931e02e984f44734bb7c1d37f1e96af687b72a1f",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/setUnion/setUnion-window-example.snippet.window-example.js"
+    } ],
+    "operator" : "setUnion-window",
+    "pageBlob" : "5df1f599826b3427eb3595f3481a394c72e50e96",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/setUnion.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
         "role" : "DATA",
         "sha256" : "5fd4e2a436d8a4e08c72b4c66fc703ac1e4fe1a8a534336028ad17515bc5e1b8",
         "text" : "db.cakeSales.insertMany( [\n   { _id: 0, type: \"chocolate\", orderDate: new Date(\"2020-05-18T14:10:30Z\"),\n     state: \"CA\", price: 13, quantity: 120 },\n   { _id: 1, type: \"chocolate\", orderDate: new Date(\"2021-03-20T11:30:05Z\"),\n     state: \"WA\", price: 14, quantity: 140 },\n   { _id: 2, type: \"vanilla\", orderDate: new Date(\"2021-01-11T06:31:15Z\"),\n     state: \"CA\", price: 12, quantity: 145 },\n   { _id: 3, type: \"vanilla\", orderDate: new Date(\"2020-02-08T13:13:23Z\"),\n     state: \"WA\", price: 13, quantity: 104 },\n   { _id: 4, type: \"strawberry\", orderDate: new Date(\"2019-05-18T16:09:01Z\"),\n     state: \"CA\", price: 41, quantity: 162 },\n   { _id: 5, type: \"strawberry\", orderDate: new Date(\"2019-01-08T06:12:03Z\"),\n     state: \"WA\", price: 43, quantity: 134 }\n] )\n"
@@ -8289,6 +8998,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "38cb3a185b4d9160f16bee3c7efe2126d7194fcec1848e2b8060a2f9a011cf44",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Musical\",\n         year: { $in: [ 2009, 2010 ] },\n         \"imdb.rating\": { $type: \"double\" }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { title: 1 },\n         output: {\n            stdDevPopRatingInYear: {\n               $stdDevPop: \"$imdb.rating\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            },\n            rankInYear: {\n               $documentNumber: {}\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         stdDevPopRatingInYear: 1,\n         rankInYear: 1\n      }\n   },\n   { $sort: { year: 1, title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "6df8bc8ddbfaa7ff72a0c89f1dae0006c228a4521f05fa241b6487e0e180be87",
+        "text" : "[\n  {\n    imdb: {\n      rating: 6.3\n    },\n    year: 2009,\n    title: 'Bran Nue Dae',\n    stdDevPopRatingInYear: 0,\n    rankInYear: 1\n  },\n  {\n    title: 'Face',\n    year: 2009,\n    imdb: {\n      rating: 5.9\n    },\n    stdDevPopRatingInYear: 0.1999999999999995,\n    rankInYear: 2\n  },\n  {\n    imdb: {\n      rating: 5\n    },\n    year: 2009,\n    title: 'Fame',\n    stdDevPopRatingInYear: 0.5436502143433362,\n    rankInYear: 3\n  },\n  {\n    title: 'Guy and Madeline on a Park Bench',\n    year: 2009,\n    imdb: {\n      rating: 6.1\n    },\n    stdDevPopRatingInYear: 0.4968651728587945,\n    rankInYear: 4\n  },\n  {\n    title: 'Lo',\n    year: 2009,\n    imdb: {\n      rating: 6.6\n    },\n    stdDevPopRatingInYear: 0.5418486873657623,\n    rankInYear: 5\n  },\n  {\n    imdb: {\n      rating: 5.9\n    },\n    year: 2009,\n    title: 'Nine',\n    stdDevPopRatingInYear: 0.4955356249106166,\n    rankInYear: 6\n  },\n  {\n    title: 'Oxygen',\n    year: 2009,\n    imdb: {\n      rating: 6.8\n    },\n    stdDevPopRatingInYear: 0.5436085025840125,\n    rankInYear: 7\n  },\n  {\n    title: 'Ricky Rapper and the Bicycle Thief',\n    year: 2009,\n    imdb: {\n      rating: 5.3\n    },\n    stdDevPopRatingInYear: 0.5710461890250208,\n    rankInYear: 8\n  },\n  {\n    title: 'Stingray Sam',\n    year: 2009,\n    imdb: {\n      rating: 7.2\n    },\n    stdDevPopRatingInYear: 0.659592092429148,\n    rankInYear: 9\n  },\n  {\n    title: 'Anjaana Anjaani',\n    year: 2010,\n    imdb: {\n      rating: 5.8\n    },\n    stdDevPopRatingInYear: 0,\n    rankInYear: 1\n  },\n  {\n    title: 'Basilicata Coast to Coast',\n    year: 2010,\n    imdb: {\n      rating: 6.7\n    },\n    stdDevPopRatingInYear: 0.4500000000000002,\n    rankInYear: 2\n  },\n  {\n    title: 'Camp Rock 2: The Final Jam',\n    year: 2010,\n    imdb: {\n      rating: 5.1\n    },\n    stdDevPopRatingInYear: 0.6548960901462835,\n    rankInYear: 3\n  },\n  {\n    title: 'Pure Country 2: The Gift',\n    year: 2010,\n    imdb: {\n      rating: 4.9\n    },\n    stdDevPopRatingInYear: 0.7048936089935841,\n    rankInYear: 4\n  },\n  {\n    title: 'Score: A Hockey Musical',\n    year: 2010,\n    imdb: {\n      rating: 4.8\n    },\n    stdDevPopRatingInYear: 0.7116178749862878,\n    rankInYear: 5\n  },\n  {\n    title: 'StarStruck',\n    year: 2010,\n    imdb: {\n      rating: 6.2\n    },\n    stdDevPopRatingInYear: 0.7057305119913376,\n    rankInYear: 6\n  },\n  {\n    title: 'The Ugly Duckling',\n    year: 2010,\n    imdb: {\n      rating: 6.7\n    },\n    stdDevPopRatingInYear: 0.7613092911128131,\n    rankInYear: 7\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Compute the Population Standard Deviation of Ratings So Far",
+      "owner" : "aggregation/expressions/stdDevPopWindow/computeThePopulationStandardDeviationOfRatingsSoFar",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "0081febc48cb614d5250903b0cb19d1406ca55ad",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/stdDevPop/stdDevPop-window-example-output.sh"
+    }, {
+      "blob" : "37a1c6e2f6647c9c3ae908f8d056355daa9c7162",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/stdDevPop/stdDevPop-window-example.js"
+    } ],
+    "operator" : "stdDevPop-window",
+    "pageBlob" : "a2a7b4036be7678dea4f8f493843bf999850a520",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/stdDevPop.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "4b5801d1d06f8a15b1728cc4d91f204188c911ae13fb157f6119e05f2f2e2b1e",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         directors: { $exists: true },\n         \"imdb.rating\": { $type: \"double\" }\n      }\n   },\n   {\n      $unwind: \"$directors\"\n   },\n   {\n      $group: {\n         _id: \"$directors\",\n         movieCount: { $sum: 1 },\n         stdDevSampRating: { $stdDevSamp: \"$imdb.rating\" }\n      }\n   },\n   {\n      $match: { movieCount: { $gte: 10 } }\n   },\n   {\n      $sort: { stdDevSampRating: -1 }\n   },\n   {\n      $limit: 5\n   }\n] )\n"
       }, {
@@ -8315,6 +9056,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/stdDevSamp.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "19fdaed9abe140bfa887f1b74521c6c78cc1bace64bb1f08bd9acefa0d22a28f",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Musical\",\n         year: { $in: [ 2009, 2010 ] },\n         \"imdb.rating\": { $type: \"double\" }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { title: 1 },\n         output: {\n            stdDevSampRatingInYear: {\n               $stdDevSamp: \"$imdb.rating\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            },\n            rankInYear: {\n               $documentNumber: {}\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         stdDevSampRatingInYear: 1,\n         rankInYear: 1\n      }\n   },\n   { $sort: { year: 1, title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "5b0c8d3b0d10f34d2bb49b0b0da0516a3a21cc07ce385678531089e2eba98edb",
+        "text" : "[\n  {\n    imdb: { rating: 6.3 },\n    year: 2009,\n    title: 'Bran Nue Dae',\n    stdDevSampRatingInYear: null,\n    rankInYear: 1\n  },\n  {\n    title: 'Face',\n    year: 2009,\n    imdb: { rating: 5.9 },\n    stdDevSampRatingInYear: 0.28284271247461834,\n    rankInYear: 2\n  },\n  {\n    imdb: { rating: 5 },\n    year: 2009,\n    title: 'Fame',\n    stdDevSampRatingInYear: 0.6658328118479391,\n    rankInYear: 3\n  },\n  {\n    title: 'Guy and Madeline on a Park Bench',\n    year: 2009,\n    imdb: { rating: 6.1 },\n    stdDevSampRatingInYear: 0.5737304826019499,\n    rankInYear: 4\n  },\n  {\n    title: 'Lo',\n    year: 2009,\n    imdb: { rating: 6.6 },\n    stdDevSampRatingInYear: 0.605805249234438,\n    rankInYear: 5\n  },\n  {\n    imdb: { rating: 5.9 },\n    year: 2009,\n    title: 'Nine',\n    stdDevSampRatingInYear: 0.5428320796219271,\n    rankInYear: 6\n  },\n  {\n    title: 'Oxygen',\n    year: 2009,\n    imdb: { rating: 6.8 },\n    stdDevSampRatingInYear: 0.5871642911161274,\n    rankInYear: 7\n  },\n  {\n    title: 'Ricky Rapper and the Bicycle Thief',\n    year: 2009,\n    imdb: { rating: 5.3 },\n    stdDevSampRatingInYear: 0.6104740546727364,\n    rankInYear: 8\n  },\n  {\n    title: 'Stingray Sam',\n    year: 2009,\n    imdb: { rating: 7.2 },\n    stdDevSampRatingInYear: 0.6996030620605118,\n    rankInYear: 9\n  },\n  {\n    title: 'Anjaana Anjaani',\n    year: 2010,\n    imdb: { rating: 5.8 },\n    stdDevSampRatingInYear: null,\n    rankInYear: 1\n  },\n  {\n    title: 'Basilicata Coast to Coast',\n    year: 2010,\n    imdb: { rating: 6.7 },\n    stdDevSampRatingInYear: 0.636396103067893,\n    rankInYear: 2\n  },\n  {\n    title: 'Camp Rock 2: The Final Jam',\n    year: 2010,\n    imdb: { rating: 5.1 },\n    stdDevSampRatingInYear: 0.8020806277010645,\n    rankInYear: 3\n  },\n  {\n    title: 'Pure Country 2: The Gift',\n    year: 2010,\n    imdb: { rating: 4.9 },\n    stdDevSampRatingInYear: 0.8139410298049852,\n    rankInYear: 4\n  },\n  {\n    title: 'Score: A Hockey Musical',\n    year: 2010,\n    imdb: { rating: 4.8 },\n    stdDevSampRatingInYear: 0.7956129712366433,\n    rankInYear: 5\n  },\n  {\n    title: 'StarStruck',\n    year: 2010,\n    imdb: { rating: 6.2 },\n    stdDevSampRatingInYear: 0.7730890418746516,\n    rankInYear: 6\n  },\n  {\n    title: 'The Ugly Duckling',\n    year: 2010,\n    imdb: { rating: 6.7 },\n    stdDevSampRatingInYear: 0.8223080178318075,\n    rankInYear: 7\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Compute the Sample Standard Deviation of Ratings So Far",
+      "owner" : "aggregation/expressions/stdDevSampWindow/computeTheSampleStandardDeviationOfRatingsSoFar",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "69db4946c5d5d2370d54686b33f71bed2aa9ed19",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/stdDevSamp/stdDevSamp-window-example-output.sh"
+    }, {
+      "blob" : "a55673c90c931486f1a8510e029d23090114c271",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/stdDevSamp/stdDevSamp-window-example.js"
+    } ],
+    "operator" : "stdDevSamp-window",
+    "pageBlob" : "aa9c4c10ea71cd881a2a12f0a8955cd70245cd01",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/stdDevSamp.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -8642,6 +9415,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sum.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "65787f2b064ca41419bc7e374fa338aa7d3c4685afc3fea6aaf46a336f18c4db",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Musical\",\n         year: { $in: [ 2009, 2010 ] },\n         \"imdb.rating\": { $type: \"double\" },\n         \"imdb.votes\": { $gt: 0 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { title: 1 },\n         output: {\n            cumulativeVotesInYear: {\n               $sum: \"$imdb.votes\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            },\n            rankInYear: {\n               $documentNumber: {}\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.votes\": 1,\n         cumulativeVotesInYear: 1,\n         rankInYear: 1\n      }\n   },\n   { $sort: { year: 1, title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "dbef3351f2d8001a82739319af2ae284e0d2f017654b0ee77557e4a6a5c5dcc2",
+        "text" : "[\n  {\n    title: 'Bran Nue Dae',\n    year: 2009,\n    imdb: { votes: 1327 },\n    cumulativeVotesInYear: 1327,\n    rankInYear: 1\n  },\n  {\n    title: 'Face',\n    year: 2009,\n    imdb: { votes: 595 },\n    cumulativeVotesInYear: 1922,\n    rankInYear: 2\n  },\n  {\n    title: 'Fame',\n    year: 2009,\n    imdb: { votes: 13364 },\n    cumulativeVotesInYear: 15286,\n    rankInYear: 3\n  },\n  {\n    title: 'Guy and Madeline on a Park Bench',\n    year: 2009,\n    imdb: { votes: 356 },\n    cumulativeVotesInYear: 15642,\n    rankInYear: 4\n  },\n  {\n    title: 'Lo',\n    year: 2009,\n    imdb: { votes: 2027 },\n    cumulativeVotesInYear: 17669,\n    rankInYear: 5\n  },\n  {\n    title: 'Nine',\n    year: 2009,\n    imdb: { votes: 35900 },\n    cumulativeVotesInYear: 53569,\n    rankInYear: 6\n  },\n  {\n    title: 'Oxygen',\n    year: 2009,\n    imdb: { votes: 493 },\n    cumulativeVotesInYear: 54062,\n    rankInYear: 7\n  },\n  {\n    title: 'Ricky Rapper and the Bicycle Thief',\n    year: 2009,\n    imdb: { votes: 149 },\n    cumulativeVotesInYear: 54211,\n    rankInYear: 8\n  },\n  {\n    title: 'Stingray Sam',\n    year: 2009,\n    imdb: { votes: 619 },\n    cumulativeVotesInYear: 54830,\n    rankInYear: 9\n  },\n  {\n    title: 'Anjaana Anjaani',\n    year: 2010,\n    imdb: { votes: 3576 },\n    cumulativeVotesInYear: 3576,\n    rankInYear: 1\n  },\n  {\n    title: 'Basilicata Coast to Coast',\n    year: 2010,\n    imdb: { votes: 1245 },\n    cumulativeVotesInYear: 4821,\n    rankInYear: 2\n  },\n  {\n    title: 'Camp Rock 2: The Final Jam',\n    year: 2010,\n    imdb: { votes: 8984 },\n    cumulativeVotesInYear: 13805,\n    rankInYear: 3\n  },\n  {\n    title: 'Pure Country 2: The Gift',\n    year: 2010,\n    imdb: { votes: 524 },\n    cumulativeVotesInYear: 14329,\n    rankInYear: 4\n  },\n  {\n    title: 'Score: A Hockey Musical',\n    year: 2010,\n    imdb: { votes: 415 },\n    cumulativeVotesInYear: 14744,\n    rankInYear: 5\n  },\n  {\n    title: 'StarStruck',\n    year: 2010,\n    imdb: { votes: 6331 },\n    cumulativeVotesInYear: 21075,\n    rankInYear: 6\n  },\n  {\n    title: 'The Ugly Duckling',\n    year: 2010,\n    imdb: { votes: 159 },\n    cumulativeVotesInYear: 21234,\n    rankInYear: 7\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Total the Votes So Far in Each Year",
+      "owner" : "aggregation/expressions/sumWindow/totalTheVotesSoFarInEachYear",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "52badd8d0da3e53d7368db923b6d085b2a6c8bde",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/sum/sum-window-example-output.sh"
+    }, {
+      "blob" : "9a9b3609b25b8ce7d88e4594ef6b8e3669d3c48d",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/sum/sum-window-example.js"
+    } ],
+    "operator" : "sum-window",
+    "pageBlob" : "6413bd456f52b39d9b5b9d870bac3a47c2a97b5a",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/sum.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -9246,6 +10051,37 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "875ab8a6dae05d81d24ec19cce71ef14af55ce9dd611c08848b9ab3d8c0eb7dc",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1980, 1981, 1982 ] },\n         \"imdb.rating\": { $exists: true, $ne: null },\n         genres: \"Family\",\n         rated: \"PG\"\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            highestRatedInYear: {\n               $top: {\n                  output: { title: \"$title\", rating: \"$imdb.rating\" },\n                  sortBy: { \"imdb.rating\": -1 }\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         rating: \"$imdb.rating\",\n         highestRatedInYear: 1\n      }\n   },\n   {\n      $limit: 10\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "f7171c9cc065a367216dda5326629f1960134458d53baaa8b8ae428202edd55d",
+        "text" : "[\n  {\n    title: 'My Bodyguard',\n    year: 1980,\n    highestRatedInYear: { title: 'My Bodyguard', rating: 7 },\n    rating: 7\n  },\n  {\n    title: 'Popeye',\n    year: 1980,\n    highestRatedInYear: { title: 'My Bodyguard', rating: 7 },\n    rating: 5.2\n  },\n  {\n    title: 'The Watcher in the Woods',\n    year: 1980,\n    highestRatedInYear: { title: 'My Bodyguard', rating: 7 },\n    rating: 6.5\n  },\n  {\n    title: 'Clash of the Titans',\n    year: 1981,\n    highestRatedInYear: { title: 'Clash of the Titans', rating: 6.9 },\n    rating: 6.9\n  },\n  {\n    title: 'Going Ape!',\n    year: 1981,\n    highestRatedInYear: { title: 'Clash of the Titans', rating: 6.9 },\n    rating: 3.6\n  },\n  {\n    title: 'Night Crossing',\n    year: 1982,\n    highestRatedInYear: { title: 'E.T. the Extra-Terrestrial', rating: 7.9 },\n    rating: 6.4\n  },\n  {\n    year: 1982,\n    title: 'Annie',\n    highestRatedInYear: { title: 'E.T. the Extra-Terrestrial', rating: 7.9 },\n    rating: 6.5\n  },\n  {\n    title: 'Author! Author!',\n    year: 1982,\n    highestRatedInYear: { title: 'E.T. the Extra-Terrestrial', rating: 7.9 },\n    rating: 6.1\n  },\n  {\n    title: 'The Dark Crystal',\n    year: 1982,\n    highestRatedInYear: { title: 'E.T. the Extra-Terrestrial', rating: 7.9 },\n    rating: 7.2\n  },\n  {\n    year: 1982,\n    title: 'E.T. the Extra-Terrestrial',\n    highestRatedInYear: { title: 'E.T. the Extra-Terrestrial', rating: 7.9 },\n    rating: 7.9\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/topWindow/findTheHighestRatedMoviePerYearOverAWindow",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Find the Highest-Rated Movie Per Year Over a Window"
+    } ],
+    "includes" : [ {
+      "blob" : "582e0228223be79f714945eb324a39e17a6a923a",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/top/highest-rated-in-year-output.sh"
+    }, {
+      "blob" : "a56c2cafee0f9591f7a5c6eab957e6aa01ec2626",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/top/highest-rated-in-year.snippet.highest-rated-in-year.js"
+    } ],
+    "operator" : "top-window",
+    "pageBlob" : "7e1e8bdf6c5f1a1e7e4eaa8220a485d433132591",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/top.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "ecac93511bbfc6349b9175cc961adc456bc46bd9279d982c2619c41afbe4cc07",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Short\",\n         \"imdb.rating\": { $gt: 0 }\n      }\n   },\n   {\n      $group: {\n         _id: \"Short\",\n         topRatedMovies: {\n            $topN: {\n               output: [ \"$title\", \"$imdb.rating\" ],\n               sortBy: { \"imdb.rating\": -1, title: 1 },\n               n: 3\n            }\n         }\n      }\n   }\n] )\n"
       }, {
@@ -9313,6 +10149,37 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/topN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "c53c68b0a9797b481573f3e007032217b845c347015a2e467cd79016c145b097",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2001 ] },\n         \"imdb.rating\": { $gte: 8.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            topThreeRatedInYear: {\n               $topN: {\n                  sortBy: { \"imdb.rating\": -1, title: 1 },\n                  output: { rating: \"$imdb.rating\", title: \"$title\" },\n                  n: 3\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         topThreeRatedInYear: 1\n      }\n   },\n   {\n      $sort: { year: 1, \"imdb.rating\": -1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "0e3882b3d5a840a934c5d7a1b5d2fc33d31dcd1393bf2d3e1c686fe3dc79c35d",
+        "text" : "[\n  {\n    imdb: { rating: 8.9 },\n    year: 1999,\n    title: 'Fight Club',\n    topThreeRatedInYear: [\n      { rating: 8.9, title: 'Fight Club' },\n      { rating: 8.7, title: 'Eddie Izzard: Dress to Kill' },\n      { rating: 8.7, title: 'The Matrix' }\n    ]\n  },\n  {\n    imdb: { rating: 8.7 },\n    year: 1999,\n    title: 'The Matrix',\n    topThreeRatedInYear: [\n      { rating: 8.9, title: 'Fight Club' },\n      { rating: 8.7, title: 'Eddie Izzard: Dress to Kill' },\n      { rating: 8.7, title: 'The Matrix' }\n    ]\n  },\n  {\n    title: 'Eddie Izzard: Dress to Kill',\n    year: 1999,\n    imdb: { rating: 8.7 },\n    topThreeRatedInYear: [\n      { rating: 8.9, title: 'Fight Club' },\n      { rating: 8.7, title: 'Eddie Izzard: Dress to Kill' },\n      { rating: 8.7, title: 'The Matrix' }\n    ]\n  },\n  {\n    imdb: { rating: 8.5 },\n    year: 1999,\n    title: 'The Green Mile',\n    topThreeRatedInYear: [\n      { rating: 8.9, title: 'Fight Club' },\n      { rating: 8.7, title: 'Eddie Izzard: Dress to Kill' },\n      { rating: 8.7, title: 'The Matrix' }\n    ]\n  },\n  {\n    title: 'Band of Brothers',\n    year: 2001,\n    imdb: { rating: 9.6 },\n    topThreeRatedInYear: [\n      { rating: 9.6, title: 'Band of Brothers' },\n      { rating: 9.2, title: 'The Blue Planet' },\n      {\n        rating: 8.8,\n        title: 'The Lord of the Rings: The Fellowship of the Ring'\n      }\n    ]\n  },\n  {\n    title: 'The Blue Planet',\n    year: 2001,\n    imdb: { rating: 9.2 },\n    topThreeRatedInYear: [\n      { rating: 9.6, title: 'Band of Brothers' },\n      { rating: 9.2, title: 'The Blue Planet' },\n      {\n        rating: 8.8,\n        title: 'The Lord of the Rings: The Fellowship of the Ring'\n      }\n    ]\n  },\n  {\n    imdb: { rating: 8.8 },\n    year: 2001,\n    title: 'The Lord of the Rings: The Fellowship of the Ring',\n    topThreeRatedInYear: [\n      { rating: 9.6, title: 'Band of Brothers' },\n      { rating: 9.2, title: 'The Blue Planet' },\n      {\n        rating: 8.8,\n        title: 'The Lord of the Rings: The Fellowship of the Ring'\n      }\n    ]\n  },\n  {\n    imdb: { rating: 8.6 },\n    year: 2001,\n    title: 'Spirited Away',\n    topThreeRatedInYear: [\n      { rating: 9.6, title: 'Band of Brothers' },\n      { rating: 9.2, title: 'The Blue Planet' },\n      {\n        rating: 8.8,\n        title: 'The Lord of the Rings: The Fellowship of the Ring'\n      }\n    ]\n  },\n  {\n    title: 'Promises',\n    year: 2001,\n    imdb: { rating: 8.5 },\n    topThreeRatedInYear: [\n      { rating: 9.6, title: 'Band of Brothers' },\n      { rating: 9.2, title: 'The Blue Planet' },\n      {\n        rating: 8.8,\n        title: 'The Lord of the Rings: The Fellowship of the Ring'\n      }\n    ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/topNWindow/findTheThreeHighestRatedMoviesInAWindow",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Find the Three Highest Rated Movies in a Window"
+    } ],
+    "includes" : [ {
+      "blob" : "36bc570ed17c5c7499a3c2325af3ffde9f1d841b",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/topN/top-three-movies-per-year-output.sh"
+    }, {
+      "blob" : "8a91ee2213de5616a4b155d4759da86d8cf279b7",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/topN/top-three-movies-per-year.js"
+    } ],
+    "operator" : "topN-window",
+    "pageBlob" : "9a777bc8375548060a5ab64ae61a8cbadc0b0717",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/mql/window-functions/topN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -17847,78 +18714,6 @@
     "detail" : "no examples section",
     "path" : "reference/expression/topN.txt"
   }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/addToSet.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/avg.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/bottom.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/bottomN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/concatArrays.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/count.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/first.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/firstN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/last.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/lastN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/max.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/maxN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/median.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/mergeObjects.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/min.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/minN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/percentile.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/push.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/setUnion.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/stdDevPop.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/stdDevSamp.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/sum.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/top.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/mql/window-functions/topN.txt"
-  }, {
     "detail" : "no operator directive",
     "path" : "reference/operator/aggregation/interface.txt"
   }, {
@@ -17952,12 +18747,12 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 594,
+    "examples.owned" : 618,
     "examples.unnamed" : 1,
     "examples.unowned" : 39,
     "examples.unsupported" : 58,
-    "pages" : 290,
-    "pages.skipped" : 54,
+    "pages" : 314,
+    "pages.skipped" : 30,
     "reviews.stale" : 0
   }
 }

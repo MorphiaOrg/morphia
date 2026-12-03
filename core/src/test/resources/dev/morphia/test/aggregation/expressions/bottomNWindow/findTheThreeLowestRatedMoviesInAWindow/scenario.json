@@ -1,0 +1,1109 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/bottomNWindow/findTheThreeLowestRatedMoviesInAWindow",
+  "title": "Find the Three Lowest Rated Movies in a Window",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/bottomN.txt",
+    "blob": "647c78e52dc099a72557656201745ebd5f5b7b63"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$unwind": "$genres"
+      },
+      {
+        "$match": {
+          "genres": "Action",
+          "rated": "PG-13",
+          "imdb.rating": {
+            "$lte": {
+              "$numberInt": "5"
+            }
+          },
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "2000"
+              },
+              {
+                "$numberInt": "2001"
+              },
+              {
+                "$numberInt": "2002"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "output": {
+            "lowestThreeMovies": {
+              "$bottomN": {
+                "sortBy": {
+                  "imdb.rating": {
+                    "$numberInt": "-1"
+                  },
+                  "title": {
+                    "$numberInt": "1"
+                  }
+                },
+                "output": [
+                  "$title",
+                  "$imdb.rating"
+                ],
+                "n": {
+                  "$numberInt": "3"
+                }
+              },
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          },
+          "lowestThreeMovies": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Knockout"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.8"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Knockout"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.8"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Dungeons & Dragons"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Battlefield Earth"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "2.4"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Battlefield Earth"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "2.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Knockout"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.8"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Dungeons & Dragons"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Battlefield Earth"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "2.4"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Dungeons & Dragons"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Knockout"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.8"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Dungeons & Dragons"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Battlefield Earth"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "2.4"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Left Behind: The Movie"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Knockout"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.8"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Dungeons & Dragons"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Battlefield Earth"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "2.4"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Big Momma's House"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Knockout"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.8"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Dungeons & Dragons"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.6"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Battlefield Earth"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "2.4"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Driven"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Driven"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Megiddo: The Omega Code 2"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Venomous"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.9"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Driven"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Driven"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Megiddo: The Omega Code 2"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Venomous"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.9"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Megiddo: The Omega Code 2"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Driven"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Megiddo: The Omega Code 2"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Venomous"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.9"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Venomous"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Driven"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Megiddo: The Omega Code 2"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Venomous"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.9"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Adventures of Pluto Nash"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Half Past Dead"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Extreme Ops"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "The Adventures of Pluto Nash"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.7"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Extreme Ops"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Half Past Dead"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Extreme Ops"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "The Adventures of Pluto Nash"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.7"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Touch"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Half Past Dead"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Extreme Ops"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "The Adventures of Pluto Nash"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.7"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Half Past Dead"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestThreeMovies",
+            "value": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "text": "Half Past Dead"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.5"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "Extreme Ops"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "4.4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "array": [
+                    {
+                      "text": "The Adventures of Pluto Nash"
+                    },
+                    {
+                      "exact": {
+                        "$numberDouble": "3.7"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [
+      "NAMED_ARGUMENTS"
+    ],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

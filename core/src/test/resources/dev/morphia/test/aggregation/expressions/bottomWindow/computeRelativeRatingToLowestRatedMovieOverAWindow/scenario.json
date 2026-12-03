@@ -1,0 +1,668 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/bottomWindow/computeRelativeRatingToLowestRatedMovieOverAWindow",
+  "title": "Compute Relative Rating to Lowest-Rated Movie Over a Window",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/bottom.txt",
+    "blob": "4140ca4b7ddb70a5395e7f493bdcbeb1c156994b"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "1980"
+              },
+              {
+                "$numberInt": "1981"
+              },
+              {
+                "$numberInt": "1982"
+              }
+            ]
+          },
+          "imdb.rating": {
+            "$exists": true,
+            "$ne": null
+          },
+          "genres": "Family",
+          "rated": "PG"
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "output": {
+            "lowestRatedInYear": {
+              "$bottom": {
+                "output": {
+                  "title": "$title",
+                  "rating": "$imdb.rating"
+                },
+                "sortBy": {
+                  "imdb.rating": {
+                    "$numberInt": "-1"
+                  }
+                }
+              },
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "rating": "$imdb.rating",
+          "lowestRatedInYear": {
+            "$numberInt": "1"
+          },
+          "ratingAboveWorst": {
+            "$subtract": [
+              "$imdb.rating",
+              "$lowestRatedInYear.rating"
+            ]
+          }
+        }
+      },
+      {
+        "$limit": {
+          "$numberInt": "10"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "My Bodyguard"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1980"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Popeye"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "5.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "whole": {
+                "$numberInt": "7"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "exact": {
+                "$numberDouble": "1.7999999999999998"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Popeye"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1980"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Popeye"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "5.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "5.2"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "whole": {
+                "$numberInt": "0"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Watcher in the Woods"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1980"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Popeye"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "5.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.5"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "exact": {
+                "$numberDouble": "1.2999999999999998"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Clash of the Titans"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1981"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Going Ape!"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.9"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "exact": {
+                "$numberDouble": "3.3000000000000003"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Going Ape!"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1981"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Going Ape!"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "3.6"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "whole": {
+                "$numberInt": "0"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Night Crossing"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Author! Author!"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.4"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "exact": {
+                "$numberDouble": "0.3000000000000007"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Annie"
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Author! Author!"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.5"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "exact": {
+                "$numberDouble": "0.40000000000000036"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Author! Author!"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Author! Author!"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.1"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "whole": {
+                "$numberInt": "0"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Crystal"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Author! Author!"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.2"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "exact": {
+                "$numberDouble": "1.1000000000000005"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1982"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "E.T. the Extra-Terrestrial"
+            }
+          },
+          {
+            "name": "lowestRatedInYear",
+            "value": {
+              "document": [
+                {
+                  "name": "title",
+                  "value": {
+                    "text": "Author! Author!"
+                  }
+                },
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.9"
+              }
+            }
+          },
+          {
+            "name": "ratingAboveWorst",
+            "value": {
+              "exact": {
+                "$numberDouble": "1.8000000000000007"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

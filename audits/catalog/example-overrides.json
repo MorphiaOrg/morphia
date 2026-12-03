@@ -34,6 +34,15 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/bottomN-window",
+      "title": "Find the Three Lowest Rated Movies in a Window",
+      "blocksSha256": "d4290329faf888fea4d39dc721340fcb85acf57a7a180904a45cbc87e7e77296",
+      "reason": "Morphia's bottomN() writes output before sortBy; the page writes sortBy first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
+    },
+    {
       "page": "aggregation/expressions/bsonSize",
       "title": "Return Document with Largest Specified Field",
       "blocksSha256": "25a499bb6b1416abd9758b9fd078ed3ac330be6603a3dc4d7ec0a8d7f00e6e2e",
@@ -231,6 +240,13 @@
       "title": "Use $$IDX to Access the Index",
       "blocksSha256": "013be96e9452e9b08a02401685e92eb5d94793140e7e94e192c9f904ee94839f",
       "reason": "$$IDX is new in MongoDB 8.3 (the page's versionadded note on the as field), which the example's code doesn't say; an older server rejects it as an undefined variable. Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/mergeObjects-window",
+      "title": "main",
+      "blocksSha256": "f26b7ba4095fe8c902f2948b512746dcd1340eaa593d747e6e806415391d442d",
+      "reason": "$mergeObjects is a window function since MongoDB 8.3 (the page's versionadded note), which the example's code doesn't say; an older server rejects it as an unrecognized window function. Older servers still check Morphia's serialization and skip running it.",
       "minimumServer": "8.3.0"
     },
     {
@@ -443,6 +459,15 @@
       "blocksSha256": "2627a2555045fa5f21a0502388387708d8b41e1d467024c2015cb1231667dc10",
       "reason": "$toObject is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
       "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/topN-window",
+      "title": "Find the Three Highest Rated Movies in a Window",
+      "blocksSha256": "d7ccb290da67418da620f5be48abebc3411beafd07fd396a77530e35a2fb2661",
+      "reason": "Morphia's topN() writes output before sortBy; the page writes sortBy first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
     },
     {
       "page": "aggregation/expressions/tsIncrement",
