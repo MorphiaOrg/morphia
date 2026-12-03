@@ -80,6 +80,18 @@ Rules:
 - When filing PRs, if a docs PR is needed, make sure the code PR and the docs PR each reference the other so the docs
   stay in sync
 
+## Public API Changes
+- A change that removes, renames, moves, internalizes, or changes the signature or behavior of public API that 2.x
+  users can reach isn't done until all three migration paths cover it:
+  - **Rewrite recipes** (`rewrite/`, recipe `dev.morphia.UpgradeToMorphia30`): if the change is mechanical, add or
+    update a recipe and its test, and make sure no existing recipe now rewrites to something that's gone or changed.
+    `rewrite/bin/api-drift` lists the drift against the last release.
+  - **Migration guide** (`content/morphia/3.0/migrating.md` in morphia-docs): document the manual step, or the
+    behavior to check, for whatever the recipe doesn't handle.
+  - **Agent migration guide** (`content/morphia/3.0/migrating-with-agents.md` in morphia-docs, #4460): update its
+    change catalog (how to find the usage, before/after in Java and Kotlin, mechanical or judgment, which recipe
+    covers it) and, for a behavior change, its list of things to verify.
+
 ## Git Operations
 - Never commit or push code without an explicit request from the user.
 - Once a task's PR has merged, clean up: remove its worktree, delete the local branch, and delete the remote branch if
