@@ -137,8 +137,14 @@ object Extraction {
                             // earlier writes run either way.
                             val rendered = BsonDocument.parse(text)
                             val action = rendered.getDocument("action")
+                            // As the runner decides it, from the written scenario, patches
+                            // included.
+                            val acceptsOnly =
+                                rendered.getDocument("comparison")["acceptOnly"] ==
+                                    BsonBoolean.TRUE &&
+                                    "behavior" in rendered.getDocument("skipped", BsonDocument())
                             val actions =
-                                if (override?.acceptOnly == true) emptyList()
+                                if (acceptsOnly) emptyList()
                                 else
                                     listOfNotNull(action["pipeline"]) +
                                         action.getArray("alternatives", BsonArray()).mapNotNull {
