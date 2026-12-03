@@ -92,6 +92,12 @@ public final class SetExpressions {
 
     /**
      * Returns a set with elements that appear in any of the input sets.
+     * <p>
+     * Given a single array expression, such as a field path, it is written as itself ({@code { $setUnion: "$genres" }}): the form
+     * {@code $setUnion} takes as a {@code $setWindowFields} window function and a {@code $group} accumulator, which read an array
+     * of it as an array of arrays. As an expression the two forms are alike. A single array value, an
+     * {@link ArrayExpressions#array(Object...) array literal} or a Java array or iterable, is still written as one set among the
+     * sets to union.
      *
      * @param first      the first array expression
      * @param additional additional expressions
@@ -99,6 +105,9 @@ public final class SetExpressions {
      * @aggregation.expression $setUnion
      */
     public static Expression setUnion(Object first, Object... additional) {
+        if (additional.length == 0 && !Expressions.arrayValued(first)) {
+            return new Expression("$setUnion", wrap(first));
+        }
         return new Expression("$setUnion", wrap(first, additional));
     }
 

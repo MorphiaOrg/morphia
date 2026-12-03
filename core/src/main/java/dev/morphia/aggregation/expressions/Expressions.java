@@ -5,6 +5,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.mongodb.lang.Nullable;
+
+import dev.morphia.aggregation.expressions.impls.ArrayLiteral;
 import dev.morphia.aggregation.expressions.impls.DocumentExpression;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.FilterExpression;
@@ -173,5 +176,17 @@ public final class Expressions {
         return coalesce(first, value).stream()
                 .map(Expressions::wrap)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Whether a value is written as a BSON array: an {@link ArrayExpressions#array(Object...) array literal}, or a Java array or
+     * iterable, as itself or as a value expression.
+     *
+     * @param value the value
+     * @return true when it is written as an array
+     */
+    static boolean arrayValued(@Nullable Object value) {
+        Object written = value instanceof ValueExpression expression ? expression.object() : value;
+        return written instanceof ArrayLiteral || written instanceof Iterable<?> || written != null && written.getClass().isArray();
     }
 }

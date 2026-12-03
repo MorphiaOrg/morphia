@@ -50,6 +50,13 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/concatArrays-window",
+      "title": "main",
+      "blocksSha256": "dd01b38061ea77c2ab880e219d5b7f691b801e8d3f122e2cb220ddb766a3a47a",
+      "reason": "$concatArrays is a window function since MongoDB 8.1, which the example's code doesn't say; an older server rejects it (FailedToParse). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.1.0"
+    },
+    {
       "page": "aggregation/expressions/dateAdd",
       "title": "Filter on a Date Range",
       "blocksSha256": "57e122c74cc60905a0b7cdd1fc414c537e4842bb02a8f337bfdd2c39397c035a",
@@ -396,6 +403,13 @@
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
       "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/setUnion-window",
+      "title": "main",
+      "blocksSha256": "566a60186d8ff8f7696e68b34475e27369da31d7e15235cf3de15a0a6b8e0122",
+      "reason": "$setUnion is a window function since MongoDB 8.1, which the example's code doesn't say; an older server rejects it (FailedToParse). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.1.0"
     },
     {
       "page": "aggregation/expressions/sigmoid",
