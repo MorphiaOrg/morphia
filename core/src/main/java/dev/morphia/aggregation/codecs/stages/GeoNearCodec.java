@@ -31,7 +31,6 @@ public class GeoNearCodec extends StageCodec<GeoNear> {
             value(registry, writer, "near", value.getCoordinates(), encoderContext);
             value(writer, "key", value.getKey());
             value(writer, "distanceField", value.getDistanceField());
-            value(writer, "spherical", value.getSpherical());
             value(registry, writer, "maxDistance", value.getMaxDistance(), encoderContext);
             value(registry, writer, "minDistance", value.getMinDistance(), encoderContext);
             Filter[] filters = value.getFilters();
@@ -45,6 +44,7 @@ public class GeoNearCodec extends StageCodec<GeoNear> {
             }
             value(registry, writer, "distanceMultiplier", value.getDistanceMultiplier(), encoderContext);
             value(writer, "includeLocs", value.getIncludeLocs());
+            value(writer, "spherical", value.getSpherical());
         });
     }
 }

@@ -1,0 +1,206 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/stages/merge/mergeCommentCountsIntoTheYearlyStats",
+  "title": "Merge Comment Counts into the Yearly Stats",
+  "context": "STAGE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/operator/aggregation/merge.txt",
+    "blob": "6154426511a893c23664d8eb81e5ccca03331a2c"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "prelude": [
+    {
+      "kind": "aggregate",
+      "collection": "movies",
+      "pipeline": [
+        {
+          "$match": {
+            "metacritic": {
+              "$numberInt": "100"
+            },
+            "rated": {
+              "$ne": null
+            },
+            "year": {
+              "$gte": {
+                "$numberInt": "1970"
+              },
+              "$lte": {
+                "$numberInt": "1972"
+              }
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": "$year",
+            "movieCount": {
+              "$sum": {
+                "$numberInt": "1"
+              }
+            }
+          }
+        },
+        {
+          "$merge": {
+            "into": "yearlyStats",
+            "on": "_id",
+            "whenMatched": "merge",
+            "whenNotMatched": "insert"
+          }
+        }
+      ]
+    }
+  ],
+  "action": {
+    "kind": "aggregate",
+    "collection": "comments",
+    "pipeline": [
+      {
+        "$match": {
+          "date": {
+            "$gte": {
+              "$date": {
+                "$numberLong": "0"
+              }
+            },
+            "$lt": {
+              "$date": {
+                "$numberLong": "94694400000"
+              }
+            }
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": {
+            "$year": "$date"
+          },
+          "commentCount": {
+            "$sum": {
+              "$numberInt": "1"
+            }
+          }
+        }
+      },
+      {
+        "$merge": {
+          "into": "yearlyStats",
+          "on": "_id",
+          "whenMatched": "merge",
+          "whenNotMatched": "insert"
+        }
+      }
+    ],
+    "read": {
+      "collection": "yearlyStats",
+      "filter": {},
+      "sort": {
+        "_id": {
+          "$numberInt": "1"
+        }
+      }
+    }
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1970"
+              }
+            }
+          },
+          {
+            "name": "movieCount",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "commentCount",
+            "value": {
+              "whole": {
+                "$numberInt": "889"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1971"
+              }
+            }
+          },
+          {
+            "name": "commentCount",
+            "value": {
+              "whole": {
+                "$numberInt": "825"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1972"
+              }
+            }
+          },
+          {
+            "name": "movieCount",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "commentCount",
+            "value": {
+              "whole": {
+                "$numberInt": "863"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

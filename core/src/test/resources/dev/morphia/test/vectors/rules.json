@@ -940,6 +940,25 @@
         }
       ],
       "canonical": "{\"v\": [{\"$set\": {\"payload\": {\"$geometry\": {\"type\": \"Point\", \"coordinates\": [{\"$numberInt\": \"1\"}, {\"$numberInt\": \"2\"}]}, \"$center\": [[{\"$numberInt\": \"1\"}, {\"$numberInt\": \"2\"}], {\"$numberInt\": \"3\"}], \"$box\": [[{\"$numberInt\": \"0\"}, {\"$numberInt\": \"0\"}], [{\"$numberInt\": \"1\"}, {\"$numberInt\": \"1\"}]]}}}]}"
+    },
+    {
+      "name": "projection flags in a pipeline update",
+      "shape": "UPDATE",
+      "rules": [
+        "PROJECTION_FLAGS"
+      ],
+      "input": [
+        {},
+        [
+          {
+            "$project": {
+              "a": true,
+              "b": false
+            }
+          }
+        ]
+      ],
+      "canonical": "{\"v\": [{}, [{\"$project\": {\"a\": {\"$numberInt\": \"1\"}, \"b\": {\"$numberInt\": \"0\"}}}]]}"
     }
   ]
 }

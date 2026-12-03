@@ -20,6 +20,8 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
+import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.MorphiaQuery;
 import dev.morphia.query.Operations;
@@ -35,6 +37,8 @@ import org.bson.BsonObjectId;
 import org.bson.BsonString;
 import org.bson.BsonValue;
 import org.bson.Document;
+import org.bson.codecs.Codec;
+import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.json.JsonMode;
 import org.bson.json.JsonWriterSettings;
@@ -76,6 +80,10 @@ public class OperatorCaseRunner {
     // Canonical extended JSON, so a failure shows BSON types: relaxed JSON prints an Int64 like an Int32.
     private static final JsonWriterSettings JSON = JsonWriterSettings.builder().outputMode(JsonMode.EXTENDED).indent(true).build();
 
+    /** The stages an update pipeline may hold. */
+    private static final Set<String> UPDATE_STAGES = Set.of("$addFields", "$set", "$project", "$unset", "$replaceRoot",
+            "$replaceWith");
+
     /** The stages whose argument can name another database, with {@code db} or a {@code {db, coll}} namespace. */
     private static final Set<String> NAMESPACED = Set.of("$out", "$merge", "$lookup", "$graphLookup", "$unionWith");
 
@@ -86,12 +94,34 @@ public class OperatorCaseRunner {
     }
 
     public void aggregate(OperatorCase operatorCase, Function<Aggregation<Document>, Aggregation<Document>> dsl) {
+        aggregate(operatorCase, dsl, null);
+    }
+
+    /**
+     * Runs an aggregation case whose page passes {@code let}: Morphia's aggregation takes {@code let} through
+     * {@link dev.morphia.aggregation.AggregationOptions#let}, compared with the scenario's {@code options}, and the
+     * reference runs the documented pipeline with the documented {@code let}.
+     */
+    public void aggregate(OperatorCase operatorCase, Function<Aggregation<Document>, Aggregation<Document>> dsl,
+            @Nullable Document let) {
         run(operatorCase, "aggregate", Shape.PIPELINE, (action, collection) -> {
-            Aggregation<Document> aggregation = dsl.apply(test.getDs().aggregate(aggregationOptions().collection(collection)));
+            var options = aggregationOptions().collection(collection);
+            BsonDocument sent = new BsonDocument();
+            if (let != null) {
+                options.let(let);
+                sent.put("let", let.toBsonDocument(BsonDocument.class, test.getDs().getCodecRegistry()));
+            }
+            Aggregation<Document> aggregation = dsl.apply(test.getDs().aggregate(options));
             List<BsonDocument> pipeline = action.getArray("pipeline").getValues().stream().map(BsonValue::asDocument).toList();
-            return new Execution(bson(((AggregationImpl<Document>) aggregation).pipeline()),
-                    reference -> new ArrayList<>(reference.getCollection(collection, BsonDocument.class).aggregate(pipeline)
-                            .into(new ArrayList<>())),
+            BsonDocument documentedOptions = action.getDocument("options", new BsonDocument());
+            return new Execution(bson(((AggregationImpl<Document>) aggregation).pipeline()), sent,
+                    reference -> {
+                        var aggregate = reference.getCollection(collection, BsonDocument.class).aggregate(pipeline);
+                        if (documentedOptions.containsKey("let")) {
+                            aggregate = aggregate.let(documentedOptions.getDocument("let"));
+                        }
+                        return new ArrayList<>(aggregate.into(new ArrayList<>()));
+                    },
                     () -> bson(aggregation.toList()).getValues());
         });
     }
@@ -163,7 +193,6 @@ public class OperatorCaseRunner {
                     .apply(test.getDs().find(Document.class, new FindOptions().collection(collection)).disableValidation());
             Document updates = new Operations(test.getDs(), null, List.of(operators), false).toDocument(test.getDs());
             BsonDocument filter = action.getDocument("filter");
-            BsonDocument update = action.getDocument("update");
             boolean multi = action.getBoolean("multi").getValue();
             BsonDocument documentedOptions = action.getDocument("options", new BsonDocument());
             var referenceOptions = new com.mongodb.client.model.UpdateOptions()
@@ -176,6 +205,8 @@ public class OperatorCaseRunner {
             boolean read = action.containsKey("read");
             return new Execution(bson(List.of(((MorphiaQuery<Document>) query).toDocument(), updates)), updateOptions(options),
                     reference -> {
+                        // Read only when it runs: until a spelling matches, the action's update may be a pipeline.
+                        BsonDocument update = action.getDocument("update");
                         var target = reference.getCollection(collection, BsonDocument.class);
                         if (multi) {
                             target.updateMany(filter, update, referenceOptions);
@@ -186,6 +217,62 @@ public class OperatorCaseRunner {
                     },
                     () -> {
                         query.update(copy(options).multi(multi), operators);
+                        if (read) {
+                            return List.of();
+                        }
+                        try (var cursor = query.iterator()) {
+                            return bson(cursor.toList()).getValues();
+                        }
+                    });
+        });
+    }
+
+    /**
+     * Runs an update case whose page updates with a pipeline: Morphia's stages, through
+     * {@link Query#update(UpdateOptions, Stage, Stage...)}, are compared with the scenario's {@code update} array, and the
+     * reference runs the documented pipeline. Otherwise it runs as an update with operators does.
+     */
+    public void update(OperatorCase operatorCase, Function<Query<Document>, Query<Document>> dsl, UpdateOptions options,
+            Stage first, Stage... stages) {
+        run(operatorCase, "update", Shape.UPDATE, (action, collection) -> {
+            Query<Document> query = dsl
+                    .apply(test.getDs().find(Document.class, new FindOptions().collection(collection)).disableValidation());
+            BsonArray updates = new BsonArray();
+            Stream.concat(Stream.of(first), Arrays.stream(stages)).forEach(stage -> {
+                DocumentWriter writer = new DocumentWriter(test.getMapper().getConfig());
+                @SuppressWarnings("unchecked")
+                Codec<Stage> codec = (Codec<Stage>) test.getDs().getCodecRegistry().get(stage.getClass());
+                codec.encode(writer, stage, EncoderContext.builder().build());
+                updates.add(writer.getDocument().toBsonDocument(BsonDocument.class, test.getDs().getCodecRegistry()));
+            });
+            BsonDocument filter = action.getDocument("filter");
+            boolean multi = action.getBoolean("multi").getValue();
+            BsonDocument documentedOptions = action.getDocument("options", new BsonDocument());
+            var referenceOptions = new com.mongodb.client.model.UpdateOptions()
+                    .upsert(documentedOptions.getBoolean("upsert", BsonBoolean.FALSE).getValue());
+            if (documentedOptions.containsKey("arrayFilters")) {
+                referenceOptions.arrayFilters(new ArrayList<>(documentedOptions.getArray("arrayFilters").getValues().stream()
+                        .map(BsonValue::asDocument).toList()));
+            }
+            boolean read = action.containsKey("read");
+            BsonArray emitted = new BsonArray();
+            emitted.add(bson(List.of(((MorphiaQuery<Document>) query).toDocument())).get(0));
+            emitted.add(updates);
+            return new Execution(emitted, updateOptions(options),
+                    reference -> {
+                        // Read only when it runs: until a spelling matches, the action's update may be a document.
+                        List<BsonDocument> pipeline = action.getArray("update").getValues().stream().map(BsonValue::asDocument)
+                                .toList();
+                        var target = reference.getCollection(collection, BsonDocument.class);
+                        if (multi) {
+                            target.updateMany(filter, pipeline, referenceOptions);
+                        } else {
+                            target.updateOne(filter, pipeline, referenceOptions);
+                        }
+                        return read ? List.of() : new ArrayList<>(target.find(filter).into(new ArrayList<>()));
+                    },
+                    () -> {
+                        query.update(copy(options).multi(multi), first, stages);
                         if (read) {
                             return List.of();
                         }
@@ -286,7 +373,7 @@ public class OperatorCaseRunner {
             case "find" -> action.containsKey("projection")
                     ? new BsonArray(List.of(action.getDocument("filter"), action.getDocument("projection")))
                     : new BsonArray(List.of(action.getDocument("filter")));
-            default -> new BsonArray(List.of(action.getDocument("filter"), action.getDocument("update")));
+            default -> new BsonArray(List.of(action.getDocument("filter"), action.get("update")));
         };
     }
 
@@ -361,8 +448,9 @@ public class OperatorCaseRunner {
                 fail(operatorCase.resource() + ": serialization differs\ndocumented: " + json(documented) + "\nmorphia:    "
                         + json(execution.emitted()));
             }
-            // The command's options (a find's sort, skip and limit, an update's arrayFilters and upsert) are the action's,
-            // whichever spelling matched; an update's array filters take the declared rules as its filter does.
+            // The command's options (a find's sort, skip and limit, an update's arrayFilters and upsert, an aggregate's let)
+            // are the action's, whichever spelling matched; an update's array filters take the declared rules as its filter
+            // does.
             BsonDocument documentedOptions = action.getDocument("options", new BsonDocument());
             if (!skipped.containsKey("serialization") && !StrictBson.equal(FormRules.options(documentedOptions, rules),
                     FormRules.options(execution.options(), rules))) {
@@ -553,13 +641,14 @@ public class OperatorCaseRunner {
         };
         for (BsonValue alternative : action.getArray("alternatives", new BsonArray())) {
             if (!alternative.isDocument() || alternative.asDocument().isEmpty()
-                    || !spelled.containsAll(alternative.asDocument().keySet())) {
+                    || !spelled.containsAll(alternative.asDocument().keySet())
+                    || alternative.asDocument().containsKey("update") && !updateValue(alternative.asDocument().get("update"))) {
                 unsupported.add("alternative " + alternative);
             }
         }
         Set<String> present = new TreeSet<>(action.keySet());
         present.remove("alternatives");
-        // A find's sort, skip and limit, or an update's arrayFilters and upsert, each in that order.
+        // A find's sort, skip and limit, an update's arrayFilters and upsert, or an aggregate's let, each in that order.
         if (present.remove("options")) {
             BsonValue options = action.get("options");
             List<String> names = options.isDocument() ? new ArrayList<>(options.asDocument().keySet()) : List.of();
@@ -567,6 +656,7 @@ public class OperatorCaseRunner {
             List<String> optionOrder = switch (kind) {
                 case "find" -> List.of("sort", "skip", "limit");
                 case "update" -> List.of("arrayFilters", "upsert");
+                case "aggregate" -> List.of("let");
                 default -> List.of();
             };
             if (names.isEmpty() || !optionOrder.stream().filter(names::contains).toList().equals(names)
@@ -574,7 +664,8 @@ public class OperatorCaseRunner {
                     || Stream.of("skip", "limit").anyMatch(name -> names.contains(name) && !options.asDocument().isInt32(name))
                     || names.contains("arrayFilters") && (!options.asDocument().isArray("arrayFilters")
                             || options.asDocument().getArray("arrayFilters").stream().anyMatch(filter -> !filter.isDocument()))
-                    || names.contains("upsert") && !options.asDocument().get("upsert").equals(BsonBoolean.TRUE)) {
+                    || names.contains("upsert") && !options.asDocument().get("upsert").equals(BsonBoolean.TRUE)
+                    || names.contains("let") && !options.asDocument().isDocument("let")) {
                 unsupported.add("options " + options);
             }
         }
@@ -588,6 +679,8 @@ public class OperatorCaseRunner {
         }
         if (!present.equals(fields)) {
             unsupported.add("action fields " + action.keySet());
+        } else if (action.getString("kind").getValue().equals("update") && !updateValue(action.get("update"))) {
+            unsupported.add("update " + action.get("update"));
         } else if (action.getString("kind").getValue().equals("aggregate")) {
             List<BsonValue> pipelines = new ArrayList<>(List.of(action.getArray("pipeline")));
             // An alternative spelling runs in place of the action when it matches, so it is held to the same rule.
@@ -640,6 +733,19 @@ public class OperatorCaseRunner {
                 unsupported.add("prelude write " + value);
             }
         }
+    }
+
+    /**
+     * Whether {@code update} is an update document of operators, or a pipeline: a non-empty array of stages, each one of
+     * the stages the server takes in an update.
+     */
+    private static boolean updateValue(BsonValue update) {
+        if (update.isDocument()) {
+            return !update.asDocument().isEmpty() && update.asDocument().keySet().stream().allMatch(key -> key.startsWith("$"));
+        }
+        return update.isArray() && !update.asArray().isEmpty() && update.asArray().stream()
+                .allMatch(stage -> stage.isDocument() && stage.asDocument().size() == 1
+                        && UPDATE_STAGES.contains(stage.asDocument().getFirstKey()));
     }
 
     /** Whether {@code options} are update options a prelude write may pass: {@code arrayFilters} and {@code upsert}. */

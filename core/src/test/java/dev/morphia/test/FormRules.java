@@ -89,7 +89,9 @@ public final class FormRules {
             result.add(switch (shape) {
                 case PIPELINE -> canonicalizer.stage(value);
                 case FIND -> i == 0 ? canonicalizer.filter(value) : canonicalizer.projection(value);
-                case UPDATE -> i == 0 ? canonicalizer.filter(value) : canonicalizer.expression(value, false);
+                // A pipeline update's stages take the pipeline's rules.
+                case UPDATE -> i == 0 ? canonicalizer.filter(value)
+                        : value instanceof BsonArray ? canonicalizer.pipeline(value) : canonicalizer.expression(value, false);
             });
         }
         return result;

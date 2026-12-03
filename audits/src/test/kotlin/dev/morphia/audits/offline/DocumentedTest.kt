@@ -157,4 +157,45 @@ class DocumentedTest {
             }
         assertTrue("an update with hint" in failure.message!!, failure.message)
     }
+
+    @Test
+    fun `an aggregate's let is the command's options`() {
+        val documented =
+            documented(
+                block(
+                    BlockRole.ACTION,
+                    "db.places.aggregate([ { \$match: { \$expr: { \$eq: [ \"\$name\", \"\$\$n\" ] } } } ], { let: { n: \"a\" } })",
+                )
+            )
+        assertEquals(BsonDocument.parse("{ let: { n: 'a' } }"), documented.options)
+    }
+
+    @Test
+    fun `an aggregate's other options are a gap`() {
+        val failure =
+            assertThrows<IllegalArgumentException> {
+                documented(
+                    block(
+                        BlockRole.ACTION,
+                        "db.places.aggregate([ { \$match: {} } ], { allowDiskUse: true })",
+                    )
+                )
+            }
+        assertTrue("an aggregate with allowDiskUse" in failure.message!!, failure.message)
+    }
+
+    @Test
+    fun `a pipeline update keeps its stages`() {
+        val documented =
+            documented(
+                block(
+                    BlockRole.ACTION,
+                    "db.customers.updateOne({ _id: 1 }, [ { \$set: { status: \"D\" } } ])",
+                )
+            )
+        assertEquals(
+            BsonDocument.parse("{ \$set: { status: 'D' } }"),
+            documented.action[1].asArray().single(),
+        )
+    }
 }

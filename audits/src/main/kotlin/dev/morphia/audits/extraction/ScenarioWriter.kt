@@ -101,15 +101,27 @@ object ScenarioWriter {
             BsonDocument("kind", BsonString(kind(documented.shape)))
                 .append("collection", BsonString(documented.collection))
         when (documented.shape) {
-            ActionShape.PIPELINE -> action["pipeline"] = BsonArray(documented.action)
+            ActionShape.PIPELINE -> {
+                action["pipeline"] = BsonArray(documented.action)
+                documented.options?.let { action["options"] = it }
+            }
             ActionShape.FIND -> {
                 action["filter"] = documented.action[0]
                 documented.action.getOrNull(1)?.let { action["projection"] = it }
                 documented.options?.let { action["options"] = it }
             }
             ActionShape.UPDATE -> {
-                require(documented.action.size == 2 && documented.action[1].isDocument) {
-                    "${name(input.page, input.stem)}: only an update document is supported"
+                // An update document, or a pipeline of stage documents.
+                require(
+                    documented.action.size == 2 &&
+                        documented.action[1].let { update ->
+                            update.isDocument ||
+                                update.isArray &&
+                                    update.asArray().isNotEmpty() &&
+                                    update.asArray().all { it.isDocument }
+                        }
+                ) {
+                    "${name(input.page, input.stem)}: only an update document or pipeline is supported"
                 }
                 action["filter"] = documented.action[0]
                 action["update"] = documented.action[1]

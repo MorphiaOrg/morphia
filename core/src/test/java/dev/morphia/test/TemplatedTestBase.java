@@ -5,6 +5,7 @@ import java.util.function.Function;
 
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.Aggregation;
+import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.query.updates.UpdateOperator;
@@ -42,6 +43,14 @@ public abstract class TemplatedTestBase extends TestBase {
         new OperatorCaseRunner(this).aggregate(scenario(), pipeline);
     }
 
+    /**
+     * @param pipeline the aggregation
+     * @param let      the variables the page passes as the aggregate's {@code let}
+     */
+    public void testPipeline(Function<Aggregation<Document>, Aggregation<Document>> pipeline, Document let) {
+        new OperatorCaseRunner(this).aggregate(scenario(), pipeline, let);
+    }
+
     public void testQuery(Function<Query<Document>, Query<Document>> function) {
         new OperatorCaseRunner(this).find(scenario(), function);
     }
@@ -66,6 +75,17 @@ public abstract class TemplatedTestBase extends TestBase {
     public void testUpdate(Function<Query<Document>, Query<Document>> function, UpdateOptions options,
             UpdateOperator... operators) {
         new OperatorCaseRunner(this).update(scenario(), function, options, operators);
+    }
+
+    /**
+     * @param function the query
+     * @param options  the update options carrying the documented arrayFilters and upsert
+     * @param first    the update pipeline's first stage
+     * @param stages   its other stages
+     */
+    public void testUpdate(Function<Query<Document>, Query<Document>> function, UpdateOptions options, Stage first,
+            Stage... stages) {
+        new OperatorCaseRunner(this).update(scenario(), function, options, first, stages);
     }
 
     public final String prefix() {

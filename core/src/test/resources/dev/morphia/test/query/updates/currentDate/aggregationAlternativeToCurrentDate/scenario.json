@@ -1,0 +1,128 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/updates/currentDate/aggregationAlternativeToCurrentDate",
+  "title": "Aggregation Alternative to $currentDate",
+  "context": "UPDATE",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/operator/update/currentDate.txt",
+    "blob": "747dc769a3a62dcf22eba510ac3e2cc94a5127f8"
+  },
+  "dataset": null,
+  "collections": {
+    "customers": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "status": "a",
+        "lastModified": {
+          "$date": {
+            "$numberLong": "1380676278965"
+          }
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "update",
+    "collection": "customers",
+    "filter": {
+      "_id": {
+        "$numberInt": "1"
+      }
+    },
+    "update": [
+      {
+        "$set": {
+          "lastModified": "$$NOW",
+          "cancellation": {
+            "date": "$$CLUSTER_TIME",
+            "reason": "user request"
+          },
+          "status": "D"
+        }
+      }
+    ],
+    "multi": false,
+    "read": {
+      "collection": "customers",
+      "filter": {}
+    }
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "status",
+            "value": {
+              "text": "D"
+            }
+          },
+          {
+            "name": "lastModified",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1579726938994"
+                }
+              }
+            }
+          },
+          {
+            "name": "cancellation",
+            "value": {
+              "document": [
+                {
+                  "name": "date",
+                  "value": {
+                    "exact": {
+                      "$timestamp": {
+                        "t": 1579726934,
+                        "i": 2
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "reason",
+                  "value": {
+                    "text": "user request"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null,
+    "acceptOnly": true
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "$$NOW and $$CLUSTER_TIME change between runs, so two runs can't be compared",
+    "published": "$$NOW and $$CLUSTER_TIME change between runs, so the page's dates can't be reproduced"
+  }
+}

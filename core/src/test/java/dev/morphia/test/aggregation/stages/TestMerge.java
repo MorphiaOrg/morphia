@@ -1,6 +1,7 @@
 package dev.morphia.test.aggregation.stages;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import com.mongodb.client.model.MergeOptions.WhenMatched;
@@ -18,6 +19,7 @@ import static com.mongodb.client.model.MergeOptions.WhenNotMatched.INSERT;
 import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.push;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
+import static dev.morphia.aggregation.expressions.DateExpressions.year;
 import static dev.morphia.aggregation.expressions.Expressions.document;
 import static dev.morphia.aggregation.stages.Group.group;
 import static dev.morphia.aggregation.stages.Group.id;
@@ -26,6 +28,7 @@ import static dev.morphia.aggregation.stages.Merge.merge;
 import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.gte;
+import static dev.morphia.query.filters.Filters.lt;
 import static dev.morphia.query.filters.Filters.lte;
 import static dev.morphia.query.filters.Filters.ne;
 
@@ -37,6 +40,15 @@ public class TestMerge extends TemplatedTestBase {
         testPipeline((aggregation) -> aggregation.pipeline(
                 match(eq("metacritic", 100), ne("rated", null), gte("year", 1970), lte("year", 1972)),
                 group(id("$year")).field("movieCount", sum(1)),
+                merge("yearlyStats").on("_id").whenMatched(WhenMatched.MERGE).whenNotMatched(WhenNotMatched.INSERT)));
+    }
+
+    @Test
+    @DisplayName("Merge Comment Counts into the Yearly Stats")
+    public void testMergeCommentCountsIntoTheYearlyStats() {
+        testPipeline((aggregation) -> aggregation.pipeline(
+                match(gte("date", new Date(0L)), lt("date", new Date(94694400000L))),
+                group(id(year("$date"))).field("commentCount", sum(1)),
                 merge("yearlyStats").on("_id").whenMatched(WhenMatched.MERGE).whenNotMatched(WhenNotMatched.INSERT)));
     }
 

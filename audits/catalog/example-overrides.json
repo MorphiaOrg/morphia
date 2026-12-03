@@ -563,6 +563,29 @@
     },
     {
       "page": "aggregation/stages/geoNear",
+      "title": "$geoNear with the let option",
+      "blocksSha256": "d86b00a2f82de56c9a19a60b116d2794bdab207dbdd97c9f9db2dfaee81b6d1c",
+      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it. The server computes Central Park's distance as 9.348548688841873E-4, which differs from the page's 0.0009348548688841822 in its last digits. Serialization and behavior pass.",
+      "skipped": {
+        "published": "the server's distance for Central Park differs from the page's in its last digits; serialization and behavior pass"
+      },
+      "patches": [
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "aggregation/stages/geoNear",
       "title": "Maximum Distance",
       "blocksSha256": "bb4d29b31424e9005205ddc5a9a421c0e687ee0d56f16d174979801cc8f44aa9",
       "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it.",
@@ -1899,6 +1922,17 @@
       ]
     },
     {
+      "page": "query/updates/currentDate",
+      "title": "Aggregation Alternative to $currentDate",
+      "blocksSha256": "c21b4741b62e5e735a9ba673e1f7359dc793600fae0ec304182100536bc36b9a",
+      "reason": "The pipeline sets lastModified to $$NOW and the cancellation date to $$CLUSTER_TIME, so the page's values can't be reproduced and two runs differ. The scenario checks Morphia's serialization against the page's pipeline, and that the server accepts Morphia's update.",
+      "skipped": {
+        "behavior": "$$NOW and $$CLUSTER_TIME change between runs, so two runs can't be compared",
+        "published": "$$NOW and $$CLUSTER_TIME change between runs, so the page's dates can't be reproduced"
+      },
+      "acceptOnly": true
+    },
+    {
       "page": "query/updates/mul",
       "title": "Apply $mul Operator to a Non-existing Field",
       "blocksSha256": "73141f7d543ec0866e98f4ac30f4898c18ab9d665653286722f852877f843668",
@@ -1922,6 +1956,13 @@
       "rules": [
         "EQ_SHORTHAND"
       ]
+    },
+    {
+      "page": "query/updates/pull",
+      "title": "Remove Items Using bulkWrite()",
+      "blocksSha256": "2d0285ad84dc4ba4f6f2674fcf8b006345f8f51ecec70c59f2ec8bd885868c2c",
+      "reason": "The page seeds profilesBulkWrite and runs its two $pull updates in one bulkWrite() inside a try/catch, which the reader doesn't lower; it reads only the find after it, so a scenario would run against an empty collection. Morphia has no bulkWrite API, and the same $pull with a condition on an array of numbers is tested by \"Remove All Items That Match a Specified $pull Condition\". Out of scope for the audit.",
+      "exclude": true
     },
     {
       "page": "query/updates/setOnInsert",
