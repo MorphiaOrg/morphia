@@ -565,7 +565,7 @@
       "page": "aggregation/stages/geoNear",
       "title": "$geoNear with the let option",
       "blocksSha256": "d86b00a2f82de56c9a19a60b116d2794bdab207dbdd97c9f9db2dfaee81b6d1c",
-      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it. Morphia's geoNear() writes spherical before maxDistance; the page writes it last, which the server reads alike. The server computes Central Park's distance as 9.348548688841873E-4, which differs from the page's 0.0009348548688841822 in its last digits. Serialization and behavior pass.",
+      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it. The server computes Central Park's distance as 9.348548688841873E-4, which differs from the page's 0.0009348548688841822 in its last digits. Serialization and behavior pass.",
       "skipped": {
         "published": "the server's distance for Central Park differs from the page's in its last digits; serialization and behavior pass"
       },
@@ -582,9 +582,6 @@
             }
           ]
         }
-      ],
-      "rules": [
-        "NAMED_ARGUMENTS"
       ]
     },
     {

@@ -305,9 +305,7 @@
   },
   "comparison": {
     "order": "UNORDERED",
-    "rules": [
-      "NAMED_ARGUMENTS"
-    ],
+    "rules": [],
     "ignore": [],
     "tolerance": null
   },
