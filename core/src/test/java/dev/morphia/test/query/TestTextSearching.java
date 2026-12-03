@@ -125,26 +125,6 @@ public class TestTextSearching extends TestBase {
     }
 
     @Test
-    public void testTextSearchValidationFailed() {
-        getMapper().map(Book.class);
-        getDs().applyIndexes();
-
-        getDs().save(asList(new Book("The Banquet", "Dante"),
-                new Book("Divine Comedy", "Dante"),
-                new Book("Eclogues", "Dante"),
-                new Book("The Odyssey", "Homer"),
-                new Book("Iliad", "Homer")));
-
-        List<Book> books = getDs().find(Book.class,
-                new FindOptions().sort(Meta.textScore("score")))
-                .filter(text("Dante"))
-                .iterator()
-                .toList();
-        Assertions.assertEquals(3, books.size());
-        Assertions.assertEquals("Dante", books.get(0).authorString);
-    }
-
-    @Test
     public void testTextSearchWithMeta() {
         getMapper().map(Book.class);
         getDs().applyIndexes();

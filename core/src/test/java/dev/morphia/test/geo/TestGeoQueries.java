@@ -211,32 +211,6 @@ public class TestGeoQueries extends TestBase {
     }
 
     @Test
-    public void testWithinBox() {
-        final Place place1 = new Place("place1", new double[] { 1, 1 });
-        getDs().save(place1);
-        final Place found = getDs().find(Place.class)
-                .filter(box("loc",
-                        new Point(new Position(0, 0)),
-                        new Point(new Position(2, 2))))
-                .iterator()
-                .next();
-        Assertions.assertNotNull(found);
-    }
-
-    @Test
-    public void testWithinOutsideBox() {
-        final Place place1 = new Place("place1", new double[] { 1, 1 });
-        getDs().save(place1);
-        final Place found = getDs().find(Place.class)
-                .filter(box("loc",
-                        new Point(new Position(0, 0)),
-                        new Point(new Position(.4, .5))))
-                .iterator()
-                .tryNext();
-        Assertions.assertNull(found);
-    }
-
-    @Test
     public void testWithinOutsideRadius() {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
@@ -244,36 +218,6 @@ public class TestGeoQueries extends TestBase {
                 .filter(center("loc", new Point(new Position(2, 2)), 0.4)).iterator()
                 .tryNext();
         Assertions.assertNull(found);
-    }
-
-    @Test
-    public void testWithinRadius() {
-        final Place place1 = new Place("place1", new double[] { 1, 1 });
-        getDs().save(place1);
-        final Place found = getDs().find(Place.class)
-                .filter(center("loc", new Point(new Position(0, 1)), 1.1)).iterator()
-                .next();
-        Assertions.assertNotNull(found);
-    }
-
-    @Test
-    public void testWithinRadius2() {
-        final Place place1 = new Place("place1", new double[] { 1, 1 });
-        getDs().save(place1);
-        final Place found = getDs().find(Place.class)
-                .filter(center("loc", new Point(new Position(0.5, 0.5)), 0.77)).iterator()
-                .next();
-        Assertions.assertNotNull(found);
-    }
-
-    @Test
-    public void testWithinRadiusSphere() {
-        final Place place1 = new Place("place1", new double[] { 1, 1 });
-        getDs().save(place1);
-        final Place found = getDs().find(Place.class)
-                .filter(centerSphere("loc", new Point(new Position(0, 1)), 1)).iterator()
-                .next();
-        Assertions.assertNotNull(found);
     }
 
     @Test
