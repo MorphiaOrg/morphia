@@ -12,8 +12,120 @@
     "blob": "38c44685031798ec800840f6b9b92c4509cd03e5"
   },
   "dataset": null,
-  "collections": {},
-  "indexes": [],
+  "collections": {
+    "places": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "Central Park",
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-73.9667"
+            },
+            {
+              "$numberDouble": "40.7805"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "Upper West Side",
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-73.9754"
+            },
+            {
+              "$numberDouble": "40.787"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "Harlem",
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-73.9465"
+            },
+            {
+              "$numberDouble": "40.8116"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "Midtown",
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-73.9857"
+            },
+            {
+              "$numberDouble": "40.7484"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "name": "Brooklyn",
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-73.9442"
+            },
+            {
+              "$numberDouble": "40.6782"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "6"
+        },
+        "name": "Newark",
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-74.1724"
+            },
+            {
+              "$numberDouble": "40.7357"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "indexes": [
+    {
+      "collection": "places",
+      "keys": {
+        "location": "2dsphere"
+      }
+    }
+  ],
   "action": {
     "kind": "find",
     "collection": "places",
@@ -53,9 +165,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
   }
 }

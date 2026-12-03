@@ -12,7 +12,66 @@
     "blob": "77c68dace2c26c8e6dd8909f658b8afdb242ba0e"
   },
   "dataset": null,
-  "collections": {},
+  "collections": {
+    "places": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "inside",
+        "loc": [
+          {
+            "$numberDouble": "5.0"
+          },
+          {
+            "$numberDouble": "5.0"
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "upper corner",
+        "loc": [
+          {
+            "$numberDouble": "50.0"
+          },
+          {
+            "$numberDouble": "95.0"
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "east",
+        "loc": [
+          {
+            "$numberDouble": "150.0"
+          },
+          {
+            "$numberDouble": "20.0"
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "west",
+        "loc": [
+          {
+            "$numberDouble": "-10.0"
+          },
+          {
+            "$numberDouble": "10.0"
+          }
+        ]
+      }
+    ]
+  },
   "indexes": [],
   "action": {
     "kind": "find",
@@ -54,9 +113,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
   }
 }

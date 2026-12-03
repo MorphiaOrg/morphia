@@ -223,14 +223,15 @@
     "ignore": [
       "_id"
     ],
-    "tolerance": null
+    "tolerance": null,
+    "acceptOnly": true
   },
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
   },
   "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
+    "behavior": "$rand returns a different value on every run, so two runs can't be compared",
+    "published": "$rand returns a different value on every run, so two runs can't be compared"
   }
 }

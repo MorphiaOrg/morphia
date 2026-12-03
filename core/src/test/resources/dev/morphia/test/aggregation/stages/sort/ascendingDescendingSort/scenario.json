@@ -12,7 +12,70 @@
     "blob": "afcda13657d13e72789715e2a277d144edab7a0d"
   },
   "dataset": null,
-  "collections": {},
+  "collections": {
+    "users": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "ann",
+        "age": {
+          "$numberInt": "30"
+        },
+        "posts": {
+          "$numberInt": "12"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "bob",
+        "age": {
+          "$numberInt": "25"
+        },
+        "posts": {
+          "$numberInt": "3"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "cai",
+        "age": {
+          "$numberInt": "30"
+        },
+        "posts": {
+          "$numberInt": "4"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "dee",
+        "age": {
+          "$numberInt": "41"
+        },
+        "posts": {
+          "$numberInt": "9"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "name": "eli",
+        "age": {
+          "$numberInt": "25"
+        },
+        "posts": {
+          "$numberInt": "20"
+        }
+      }
+    ]
+  },
   "indexes": [],
   "action": {
     "kind": "aggregate",
@@ -42,9 +105,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
   }
 }

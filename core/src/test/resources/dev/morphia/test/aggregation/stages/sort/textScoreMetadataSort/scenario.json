@@ -51,7 +51,7 @@
     "topology": "STANDALONE"
   },
   "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
+    "behavior": "$text needs a text index, and this scenario has neither data nor an index: it holds the page's older users example, which created none. The page now indexes movies.plot; re-extracting the example would let it run",
+    "published": "$text needs a text index, and this scenario has neither data nor an index: it holds the page's older users example, which created none. The page now indexes movies.plot; re-extracting the example would let it run"
   }
 }

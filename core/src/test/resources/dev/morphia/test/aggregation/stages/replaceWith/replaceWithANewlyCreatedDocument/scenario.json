@@ -248,14 +248,15 @@
     "order": "UNORDERED",
     "rules": [],
     "ignore": [],
-    "tolerance": null
+    "tolerance": null,
+    "acceptOnly": true
   },
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
   },
   "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
+    "behavior": "asofDate is $$NOW, the time the server runs the pipeline, so two runs can't be compared",
+    "published": "asofDate is $$NOW, the time the server runs the pipeline, so two runs can't be compared"
   }
 }

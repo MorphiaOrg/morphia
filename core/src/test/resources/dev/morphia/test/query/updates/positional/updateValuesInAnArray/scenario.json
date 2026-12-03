@@ -202,7 +202,6 @@
     "topology": "STANDALONE"
   },
   "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
+    "published": "the page prints the whole collection after the update, which the update's own results don't hold"
   }
 }

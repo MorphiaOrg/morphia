@@ -12,7 +12,97 @@
     "blob": "5bfa5c1f568f58b306e4174ce7d73016d6ec6cdc"
   },
   "dataset": null,
-  "collections": {},
+  "collections": {
+    "inventory": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "item": "apple",
+        "price": {
+          "$numberDouble": "1.99"
+        },
+        "qty": {
+          "$numberInt": "30"
+        },
+        "sale": true
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "item": "banana",
+        "price": {
+          "$numberDouble": "0.99"
+        },
+        "qty": {
+          "$numberInt": "5"
+        },
+        "sale": false
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "item": "cherry",
+        "price": {
+          "$numberDouble": "4.25"
+        },
+        "qty": {
+          "$numberInt": "60"
+        },
+        "sale": true
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "item": "date",
+        "price": {
+          "$numberDouble": "3.5"
+        },
+        "qty": {
+          "$numberInt": "15"
+        },
+        "sale": false
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "item": "elderberry",
+        "qty": {
+          "$numberInt": "40"
+        },
+        "sale": false
+      },
+      {
+        "_id": {
+          "$numberInt": "6"
+        },
+        "item": "fig",
+        "price": {
+          "$numberDouble": "6.0"
+        },
+        "qty": {
+          "$numberInt": "25"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "7"
+        },
+        "item": "grape",
+        "price": {
+          "$numberDouble": "7.5"
+        },
+        "qty": {
+          "$numberInt": "80"
+        },
+        "sale": false
+      }
+    ]
+  },
   "indexes": [],
   "action": {
     "kind": "find",
@@ -46,9 +136,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
   }
 }

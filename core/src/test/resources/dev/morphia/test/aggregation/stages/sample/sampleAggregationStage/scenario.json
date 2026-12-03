@@ -93,14 +93,15 @@
     "order": "ORDERED",
     "rules": [],
     "ignore": [],
-    "tolerance": null
+    "tolerance": null,
+    "acceptOnly": true
   },
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
   },
   "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
+    "behavior": "$sample picks documents at random, so two runs can't be compared",
+    "published": "$sample picks documents at random, so two runs can't be compared"
   }
 }

@@ -43,6 +43,15 @@ Rules:
     scenario tests (`make -C audits core-test`, weekly discovery) also run once, under the default mapper: they
     run against plain `Document` collections, and `build.yml`'s mapper matrix covers mapper parity
 
+## Operator Scenarios
+- Wherever possible, an operator test runs its operation against the server, even when the results can't be checked
+  reliably (randomness such as `$rand` or `$sample`, or time such as `$$NOW` or `$currentDate`). Such a scenario sets
+  `comparison.acceptOnly` with its behavior and published skips, so the server must still accept Morphia's command.
+  A scenario that skips behavior only for its unloaded sample dataset still sends the command, to an empty
+  collection. Any other behavior skip without `acceptOnly` makes the runner send nothing, so use one only when the
+  server can't run the command at all (Atlas Search, Queryable Encryption), and say why. When only the docs' printed
+  output can't be reproduced, skip `published` alone and keep the behavior check.
+
 ## Critter Code Generator
 - The `critter` plugin generates models at build time (AOT); runtime generation with the Class-File API
   (`java.lang.classfile` via the `jdk-classfile-backport` library, package `io.smallrye.classfile`) is the fallback
