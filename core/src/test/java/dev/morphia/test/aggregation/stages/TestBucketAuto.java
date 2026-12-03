@@ -49,17 +49,6 @@ public class TestBucketAuto extends TemplatedTestBase {
     }
 
     @Test
-    @DisplayName("Multi-Faceted Aggregation")
-    public void testMultiFacetedAggregationAsPipeline() {
-        testPipeline((aggregation) -> aggregation.pipeline(facet().field("price", autoBucket().groupBy("$price").buckets(4))
-                .field("year",
-                        autoBucket().groupBy("$year").buckets(3).outputField("count", sum(1))
-                                .outputField("years", push("$year")))
-                .field("area", autoBucket().groupBy(multiply("$dimensions.height", "$dimensions.width"))
-                        .buckets(4).outputField("count", sum(1)).outputField("titles", push("$title")))));
-    }
-
-    @Test
     public void testWithGranularity() {
         getDs().save(asList(new Book("The Banquet", "Dante", 5), new Book("Divine Comedy", "Dante", 7),
                 new Book("Eclogues", "Dante", 40), new Book("The Odyssey", "Homer", 21)));

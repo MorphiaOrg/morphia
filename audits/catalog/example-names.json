@@ -723,13 +723,6 @@
       "reason": "the section shows several examples under one title"
     },
     {
-      "page": "aggregation/stages/bucketAuto",
-      "title": "Multi-Faceted Aggregation",
-      "actionSha256": "49c497fa22b49783b1df464f3eb1938f1e8ca2f690771b7bb759cf6042ca1313",
-      "owner": "aggregation/stages/bucketAuto/multiFacetedAggregation",
-      "reason": "the AsPipeline fixture tests the same example as a pipeline list"
-    },
-    {
       "page": "aggregation/stages/facet",
       "title": "main",
       "actionSha256": "acad323ef8f2bdea722a8a0908b578b88e6f87364f865e6276d188cd56b7ee51",

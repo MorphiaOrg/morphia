@@ -59,16 +59,6 @@ public class TestProject extends TemplatedTestBase {
         testPipeline((aggregation) -> aggregation.pipeline(project().include("stop.title")));
     }
 
-    /**
-     * test data: dev/morphia/test/aggregation/stages/project/includeSpecificFieldsFromEmbeddedDocumentsAsStage
-     *
-     */
-    @Test
-    @DisplayName("Include Specific Fields from Embedded Documents")
-    public void testIncludeSpecificFieldsFromEmbeddedDocumentsAsStage() {
-        testPipeline((aggregation) -> aggregation.pipeline(project().include("stop.title")));
-    }
-
     @Test
     @DisplayName("Exclude an Embedded Field with Dot Notation")
     public void testExcludeAnEmbeddedFieldWithDotNotation() {

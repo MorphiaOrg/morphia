@@ -531,17 +531,6 @@ public class TestQuery extends TestBase {
     }
 
     @Test
-    public void testElemMatchQuery() {
-        getDs().save(asList(new PhotoWithKeywords(), new PhotoWithKeywords("Scott", "Joe", "Sarah")));
-        Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class)
-                .filter(elemMatch("keywords", eq("keyword", "Scott"))).iterator()
-                .tryNext());
-        Assertions.assertNull(getDs().find(PhotoWithKeywords.class)
-                .filter(elemMatch("keywords", eq("keyword", "Randy"))).iterator()
-                .tryNext());
-    }
-
-    @Test
     public void testElemMatchVariants() {
         final PhotoWithKeywords pwk1 = new PhotoWithKeywords();
         final PhotoWithKeywords pwk2 = new PhotoWithKeywords("Kevin");
