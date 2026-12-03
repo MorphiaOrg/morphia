@@ -1,0 +1,145 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/maxExpression/findEachMovieSHighestRating",
+  "title": "Find Each Movie's Highest Rating",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/max.txt",
+    "blob": "0650aefa7396f890fd4dc17fd97c0d4edbdd1f8f"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": {
+            "$in": [
+              "The Godfather",
+              "Schindler's List",
+              "The Dark Knight"
+            ]
+          },
+          "imdb.rating": {
+            "$gt": {
+              "$numberInt": "0"
+            }
+          },
+          "tomatoes.viewer.rating": {
+            "$gt": {
+              "$numberInt": "0"
+            }
+          },
+          "tomatoes.critic.rating": {
+            "$gt": {
+              "$numberInt": "0"
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "highestRating": {
+            "$max": [
+              "$imdb.rating",
+              "$tomatoes.viewer.rating",
+              "$tomatoes.critic.rating"
+            ]
+          }
+        }
+      },
+      {
+        "$sort": {
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Schindler's List"
+            }
+          },
+          {
+            "name": "highestRating",
+            "value": {
+              "whole": {
+                "$numberInt": "9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Knight"
+            }
+          },
+          {
+            "name": "highestRating",
+            "value": {
+              "whole": {
+                "$numberInt": "9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Godfather"
+            }
+          },
+          {
+            "name": "highestRating",
+            "value": {
+              "exact": {
+                "$numberDouble": "9.2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

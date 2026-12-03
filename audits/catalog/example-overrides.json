@@ -257,6 +257,15 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/minN-array-element",
+      "title": "main",
+      "blocksSha256": "77a25a6edec6841a54809bb179af0c2d6bdd098bc18513dbc4c7d554f5456da0",
+      "reason": "Morphia's minN() writes input before n; the page writes n first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
+    },
+    {
       "page": "aggregation/expressions/rand",
       "title": "Generate Random Data Points",
       "blocksSha256": "5f9b4b0ac96e98c83b806f89f0d1361f31c760e0747cda4d2855a8105d3487a8",

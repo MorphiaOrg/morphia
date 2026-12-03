@@ -312,7 +312,7 @@ public class OperatorCaseRunner {
                 .forEach(path -> unordered.add(path.asString().getValue()));
 
         MongoDatabase morphia = test.getDatabase();
-        MongoDatabase reference = test.getDatabase(morphia.getName() + "_reference");
+        MongoDatabase reference = test.getDatabase(referenceName(morphia.getName()));
         reference.drop();
         try {
             // Ids the documented data leaves to the server are assigned once, so both databases hold the same
@@ -750,6 +750,20 @@ public class OperatorCaseRunner {
         String reason = "the example queries the " + dataset.asString().getValue()
                 + " sample dataset, which the tests do not load";
         return behavior != null && behavior.isString() && behavior.asString().getValue().equals(reason);
+    }
+
+    /**
+     * The reference database's name: the case's with {@code _reference} after it, shortened to the server's 63-character
+     * limit, with a digest of the whole name keeping it unique, when a long test class name would pass it.
+     */
+    static String referenceName(String database) {
+        String name = database + "_reference";
+        if (name.length() <= 63) {
+            return name;
+        }
+        String digest = Integer.toHexString(database.hashCode());
+        String suffix = "_ref_" + digest;
+        return database.substring(0, 63 - suffix.length()) + suffix;
     }
 
     /**

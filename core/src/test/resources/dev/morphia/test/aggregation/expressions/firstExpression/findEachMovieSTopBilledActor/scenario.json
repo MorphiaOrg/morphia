@@ -1,0 +1,187 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/firstExpression/findEachMovieSTopBilledActor",
+  "title": "Find Each Movie's Top-Billed Actor",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/first.txt",
+    "blob": "ea79b4a08edf358832efbaacdb316ac689e78bd9"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": {
+            "$in": [
+              "The Godfather",
+              "Pulp Fiction",
+              "Forrest Gump"
+            ]
+          }
+        }
+      },
+      {
+        "$addFields": {
+          "topBilledActor": {
+            "$first": "$cast"
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "cast": {
+            "$numberInt": "1"
+          },
+          "topBilledActor": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Forrest Gump"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Tom Hanks"
+                },
+                {
+                  "text": "Rebecca Williams"
+                },
+                {
+                  "text": "Sally Field"
+                },
+                {
+                  "text": "Michael Conner Humphreys"
+                }
+              ]
+            }
+          },
+          {
+            "name": "topBilledActor",
+            "value": {
+              "text": "Tom Hanks"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Pulp Fiction"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Tim Roth"
+                },
+                {
+                  "text": "Amanda Plummer"
+                },
+                {
+                  "text": "Laura Lovelace"
+                },
+                {
+                  "text": "John Travolta"
+                }
+              ]
+            }
+          },
+          {
+            "name": "topBilledActor",
+            "value": {
+              "text": "Tim Roth"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Godfather"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Marlon Brando"
+                },
+                {
+                  "text": "Al Pacino"
+                },
+                {
+                  "text": "James Caan"
+                },
+                {
+                  "text": "Richard S. Castellano"
+                }
+              ]
+            }
+          },
+          {
+            "name": "topBilledActor",
+            "value": {
+              "text": "Marlon Brando"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

@@ -74,6 +74,10 @@
     "token" : "$avg"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/avg-expression",
+    "token" : "$avg"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/avg-window",
     "token" : "$avg"
   }, {
@@ -102,11 +106,19 @@
     "token" : "$bottom"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/bottom-expression",
+    "token" : "$bottom"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/bottom-window",
     "token" : "$bottom"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/bottomN",
+    "token" : "$bottomN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/bottomN-expression",
     "token" : "$bottomN"
   }, {
     "context" : "aggregation/expressions",
@@ -131,6 +143,10 @@
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/concatArrays",
+    "token" : "$concatArrays"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/concatArrays-expression",
     "token" : "$concatArrays"
   }, {
     "context" : "aggregation/expressions",
@@ -278,11 +294,19 @@
     "token" : "$first"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/first-expression",
+    "token" : "$first"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/first-window",
     "token" : "$first"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/firstN",
+    "token" : "$firstN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/firstN-expression",
     "token" : "$firstN"
   }, {
     "context" : "aggregation/expressions",
@@ -370,11 +394,19 @@
     "token" : "$last"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/last-expression",
+    "token" : "$last"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/last-window",
     "token" : "$last"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/lastN",
+    "token" : "$lastN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/lastN-expression",
     "token" : "$lastN"
   }, {
     "context" : "aggregation/expressions",
@@ -430,6 +462,10 @@
     "token" : "$max"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/max-expression",
+    "token" : "$max"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/max-window",
     "token" : "$max"
   }, {
@@ -450,11 +486,19 @@
     "token" : "$median"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/median-expression",
+    "token" : "$median"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/median-window",
     "token" : "$median"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/mergeObjects",
+    "token" : "$mergeObjects"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/mergeObjects-expression",
     "token" : "$mergeObjects"
   }, {
     "context" : "aggregation/expressions",
@@ -474,6 +518,10 @@
     "token" : "$min"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/min-expression",
+    "token" : "$min"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/min-window",
     "token" : "$min"
   }, {
@@ -483,6 +531,10 @@
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/minN",
+    "token" : "$minN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/minN-array-element",
     "token" : "$minN"
   }, {
     "context" : "aggregation/expressions",
@@ -523,6 +575,10 @@
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/percentile",
+    "token" : "$percentile"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/percentile-expression",
     "token" : "$percentile"
   }, {
     "context" : "aggregation/expressions",
@@ -630,6 +686,10 @@
     "token" : "$setUnion"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/setUnion-expression",
+    "token" : "$setUnion"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/setUnion-window",
     "token" : "$setUnion"
   }, {
@@ -686,11 +746,19 @@
     "token" : "$stdDevPop"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/stdDevPop-expression",
+    "token" : "$stdDevPop"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/stdDevPop-window",
     "token" : "$stdDevPop"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/stdDevSamp",
+    "token" : "$stdDevSamp"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/stdDevSamp-expression",
     "token" : "$stdDevSamp"
   }, {
     "context" : "aggregation/expressions",
@@ -731,6 +799,10 @@
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/sum",
+    "token" : "$sum"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/sum-expression",
     "token" : "$sum"
   }, {
     "context" : "aggregation/expressions",
@@ -810,11 +882,19 @@
     "token" : "$top"
   }, {
     "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/top-expression",
+    "token" : "$top"
+  }, {
+    "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/top-window",
     "token" : "$top"
   }, {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/topN",
+    "token" : "$topN"
+  }, {
+    "context" : "aggregation/expressions",
+    "page" : "aggregation/expressions/topN-expression",
     "token" : "$topN"
   }, {
     "context" : "aggregation/expressions",
@@ -2050,6 +2130,36 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "DATA",
+        "sha256" : "73616440b1a92b3e253309f3924ed2e128d3bb4a9d8901b7b833cd45983bcb11",
+        "text" : "db.students.insertMany( [\n   { _id: 1, quizzes: [ 10, 6, 7 ], labs: [ 5, 8 ], final: 80, midterm: 75 },\n   { _id: 2, quizzes: [ 9, 10 ], labs: [ 8, 8 ], final: 95, midterm: 80 },\n   { _id: 3, quizzes: [ 4, 5, 5 ], labs: [ 6, 5 ], final: 78, midterm: 70 }\n] )"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "256d88bde1ddd2cab956f84a3020ddec34b7365e71a8c605c273affdaa152585",
+        "text" : "db.students.aggregate( [\n   {\n      $project: {\n         quizAvg: { $avg: \"$quizzes\"},\n         labAvg: { $avg: \"$labs\" },\n         examAvg: { $avg: [ \"$final\", \"$midterm\" ] }\n      }\n   }\n] )"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "544bdb33eb5a669126cd335ed7c3423bd66e3d6268384e09f1403f1a68ada2ad",
+        "text" : "[\n   { _id: 1, quizAvg: 7.666666666666667, labAvg: 6.5, examAvg: 77.5 },\n   { _id: 2, quizAvg: 9.5, labAvg: 8, examAvg: 87.5 },\n   { _id: 3, quizAvg: 4.666666666666667, labAvg: 5.5, examAvg: 74 }\n]"
+      } ],
+      "detail" : null,
+      "name" : "Average Each Student's Quizzes, Labs and Exams",
+      "owner" : "aggregation/expressions/avgExpression/averageEachStudentSQuizzesLabsAndExams",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ ],
+    "operator" : "avg-expression",
+    "pageBlob" : "15d3536033a9adab533f61ebc593ebb66af6f219",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/avg.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "DATA",
         "sha256" : "5fd4e2a436d8a4e08c72b4c66fc703ac1e4fe1a8a534336028ad17515bc5e1b8",
         "text" : "db.cakeSales.insertMany( [\n   { _id: 0, type: \"chocolate\", orderDate: new Date(\"2020-05-18T14:10:30Z\"),\n     state: \"CA\", price: 13, quantity: 120 },\n   { _id: 1, type: \"chocolate\", orderDate: new Date(\"2021-03-20T11:30:05Z\"),\n     state: \"WA\", price: 14, quantity: 140 },\n   { _id: 2, type: \"vanilla\", orderDate: new Date(\"2021-01-11T06:31:15Z\"),\n     state: \"CA\", price: 12, quantity: 145 },\n   { _id: 3, type: \"vanilla\", orderDate: new Date(\"2020-02-08T13:13:23Z\"),\n     state: \"WA\", price: 13, quantity: 104 },\n   { _id: 4, type: \"strawberry\", orderDate: new Date(\"2019-05-18T16:09:01Z\"),\n     state: \"CA\", price: 41, quantity: 162 },\n   { _id: 5, type: \"strawberry\", orderDate: new Date(\"2019-01-08T06:12:03Z\"),\n     state: \"WA\", price: 43, quantity: 134 }\n] )\n"
       }, {
@@ -2310,6 +2420,41 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "e8fad448cff6b81e1e70aa71c7a34fa65fdbbaa6edb0ede7d1b28e39cc1dbc65",
+        "text" : "db.movies.aggregate([\n   {\n      $match: { title: \"The Godfather\" }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         lastCastMemberAlphabetically: {\n            $bottom: {\n               sortBy: 1,\n               input: \"$cast\"\n            }\n         }\n      }\n   }\n])\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "cb39725d350574113b770094edb74b4657be83680353758233ee339c06680abe",
+        "text" : "[\n  {\n    title: 'The Godfather',\n    lastCastMemberAlphabetically: 'Richard S. Castellano'\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the Last Cast Member Alphabetically",
+      "owner" : "aggregation/expressions/bottomExpression/findTheLastCastMemberAlphabetically",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "8a7d2596dca7491212840c5bfe55f99be3fb5dcf",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/bottom/pipeline-output.sh"
+    }, {
+      "blob" : "56702cbb0181adfc0ccaa9a8767178f995301a17",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/bottom/pipeline.snippet.use-bottom-on-array.js"
+    }, {
+      "blob" : "61ea4bc50936c6fe2848b0821d288cc85a3e70bd",
+      "path" : "content/manual/manual/source/includes/movies-sample-document.js"
+    } ],
+    "operator" : "bottom-expression",
+    "pageBlob" : "152e33b83e937ef7e67fa7e1b8ac9e253222708e",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/bottom.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "448480e42980cdb5e02c5546e36b7ce576590172138c955d3e13501a5fb0d6be",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1980, 1981, 1982 ] },\n         \"imdb.rating\": { $exists: true, $ne: null },\n         genres: \"Family\",\n         rated: \"PG\"\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            lowestRatedInYear: {\n               $bottom: {\n                  output: { title: \"$title\", rating: \"$imdb.rating\" },\n                  sortBy: { \"imdb.rating\": -1 }\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         rating: \"$imdb.rating\",\n         lowestRatedInYear: 1,\n         ratingAboveWorst: {\n            $subtract: [ \"$imdb.rating\", \"$lowestRatedInYear.rating\" ]\n         }\n      }\n   },\n   {\n      $limit: 10\n   }\n] )\n"
       }, {
@@ -2408,6 +2553,41 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bottomN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "fe084a2fd66efc41e24db80d879b15815d23ac05492748ca074706820b789e69",
+        "text" : "db.movies.aggregate([\n   {\n      $match: { title: \"The Godfather\" }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         lastThreeCastMembersAlphabetically: {\n            $bottomN: {\n               n: 3,\n               sortBy: 1,\n               input: \"$cast\"\n            }\n         }\n      }\n   }\n])\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "7be876c0ff5094463760c476885ab6b83e2966e25dbfd6afb94922a2f0cb720a",
+        "text" : "[\n  {\n    title: 'The Godfather',\n    lastThreeCastMembersAlphabetically: [ 'James Caan', 'Marlon Brando', 'Richard S. Castellano' ]\n  }\n]"
+      } ],
+      "detail" : null,
+      "name" : "Find the Last Three Cast Members Alphabetically",
+      "owner" : "aggregation/expressions/bottomNExpression/findTheLastThreeCastMembersAlphabetically",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "c62dbca3120739e3512cbeb7e97ab7063284bca3",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/bottomN/pipeline-output.sh"
+    }, {
+      "blob" : "2d2cffe13eab7f5de74d2fb67defc5146570651b",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/bottomN/pipeline.snippet.use-bottomN-on-array.js"
+    }, {
+      "blob" : "61ea4bc50936c6fe2848b0821d288cc85a3e70bd",
+      "path" : "content/manual/manual/source/includes/movies-sample-document.js"
+    } ],
+    "operator" : "bottomN-expression",
+    "pageBlob" : "a977c0f82f76c5f0073f2930b4873222eaf52592",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/bottomN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -2626,6 +2806,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/concatArrays.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "3bb3e4f573c801a64809f62571361f8a838d9ba8f6e31c19fbd09eb9663eb269",
+        "text" : "db.movies.aggregate( [\n   { $match: { title: \"The Godfather\" } },\n   { $project: {\n        _id: 0,\n        title: 1,\n        combinedMovieInfo: { $concatArrays: [ \"$genres\", \"$writers\" ] }\n   } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "bc91f4d522177ab32d48ba8cfca99864bcc37e58e5f53a79940e0db92372ce98",
+        "text" : "[\n  {\n    title: 'The Godfather',\n    combinedMovieInfo: [\n      'Crime',\n      'Drama',\n      'Mario Puzo (screenplay)',\n      'Francis Ford Coppola (screenplay)',\n      'Mario Puzo (novel)'\n    ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Combine a Movie's Genres and Writers",
+      "owner" : "aggregation/expressions/concatArraysExpression/combineAMovieSGenresAndWriters",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "c09087cc35dc6f052afa9748938edcafbf0ad3d9",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/concatArrays/concatArrays-expression-example-output.sh"
+    }, {
+      "blob" : "42f3c40b99cec901484b41e822b6f0822650f3d9",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/concatArrays/concatArrays-expression-example.snippet.expression-example.js"
+    } ],
+    "operator" : "concatArrays-expression",
+    "pageBlob" : "541cc5e272c28c2c3304ab770dac550c5877c92c",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/concatArrays.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -4222,6 +4434,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "c718b81bf9b493baa2af01cc75d6bed56586e3f0570da8febafcb530b5db68b0",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         title: { $in: [ \"The Godfather\", \"Pulp Fiction\", \"Forrest Gump\" ] }\n      }\n   },\n   {\n      $addFields: {\n         topBilledActor: { $first: \"$cast\" }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         cast: 1,\n         topBilledActor: 1\n      }\n   },\n   { $sort: { title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "6d3df089a9122fa4f020fc73f68d762447cd9f69b82275de2bc48702dc803a2f",
+        "text" : "[\n  {\n    title: 'Forrest Gump',\n    cast: [ 'Tom Hanks', 'Rebecca Williams', 'Sally Field', 'Michael Conner Humphreys' ],\n    topBilledActor: 'Tom Hanks'\n  },\n  {\n    title: 'Pulp Fiction',\n    cast: [ 'Tim Roth', 'Amanda Plummer', 'Laura Lovelace', 'John Travolta' ],\n    topBilledActor: 'Tim Roth'\n  },\n  {\n    title: 'The Godfather',\n    cast: [ 'Marlon Brando', 'Al Pacino', 'James Caan', 'Richard S. Castellano' ],\n    topBilledActor: 'Marlon Brando'\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find Each Movie's Top-Billed Actor",
+      "owner" : "aggregation/expressions/firstExpression/findEachMovieSTopBilledActor",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "49cc725d1feafe94ac618356d2d49848522ac7c8",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/first/first-cast-member-output.sh"
+    }, {
+      "blob" : "22811dfeabc99629d2c16ae78ec68643125b12dc",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/first/first-cast-member.js"
+    } ],
+    "operator" : "first-expression",
+    "pageBlob" : "ea79b4a08edf358832efbaacdb316ac689e78bd9",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/first.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "064bb364840a90d010716837d3bcbe4072f6b41d4df140716072a41f370e92eb",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000, 2001 ] },\n         \"imdb.rating\": { $gte: 8.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": -1 },\n         output: {\n            topRatedMovieInYear: {\n               $first: \"$title\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         topRatedMovieInYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": -1 } }\n] )\n"
       }, {
@@ -4321,6 +4565,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/firstN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "776ba7b86eee11fd3f21dffad410c5d1d39facf3552a4692d5b31b223da0690b",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         title: { $in: [ \"The Godfather\", \"Spirited Away\", \"The Dark Knight\" ] }\n      }\n   },\n   {\n      $addFields: {\n         firstThreeCast: { $firstN: { input: \"$cast\", n: 3 } }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         cast: 1,\n         firstThreeCast: 1\n      }\n   },\n   {\n      $sort: { title: 1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "1406f25ef8e8dbd8fcd43228c9142406f98ebf7e03259b9c0689752850189db3",
+        "text" : "[\n  {\n    title: 'Spirited Away',\n    cast: [ 'Rumi Hiiragi', 'Miyu Irino', 'Mari Natsuki', 'Takashi Naitè' ],\n    firstThreeCast: [ 'Rumi Hiiragi', 'Miyu Irino', 'Mari Natsuki' ]\n  },\n  {\n    title: 'The Dark Knight',\n    cast: [ 'Christian Bale', 'Heath Ledger', 'Aaron Eckhart', 'Michael Caine' ],\n    firstThreeCast: [ 'Christian Bale', 'Heath Ledger', 'Aaron Eckhart' ]\n  },\n  {\n    title: 'The Godfather',\n    cast: [ 'Marlon Brando', 'Al Pacino', 'James Caan', 'Richard S. Castellano' ],\n    firstThreeCast: [ 'Marlon Brando', 'Al Pacino', 'James Caan' ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find Each Movie's First Three Cast Members",
+      "owner" : "aggregation/expressions/firstNExpression/findEachMovieSFirstThreeCastMembers",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "f1a3ad2b698e9ac24f9e22e4bfdc403cfd0ae65c",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/firstN/first-three-cast-members-output.sh"
+    }, {
+      "blob" : "f58aa94850a421e3f404681a9ee159cb3ac28455",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/firstN/first-three-cast-members.js"
+    } ],
+    "operator" : "firstN-expression",
+    "pageBlob" : "3e25a156faebc2d298dcfc90e4603480eaa1b896",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/firstN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -5187,6 +5463,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "cfa6ec41bdb2cacdc63719658bd037f9713cba32bd195e0cf85155c8330f4e7b",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         title: { $in: [ \"The Godfather\", \"Spirited Away\", \"The Dark Knight\" ] }\n      }\n   },\n   {\n      $addFields: {\n         lastCast: { $last: \"$cast\" }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         cast: 1,\n         lastCast: 1\n      }\n   },\n   { $sort: { title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "386f63a28b61807d5c1e46938157452a46a19371a7dc322dadacec2db4d1f357",
+        "text" : "[\n  {\n    title: 'Spirited Away',\n    cast: [ 'Rumi Hiiragi', 'Miyu Irino', 'Mari Natsuki', 'Takashi Naitè' ],\n    lastCast: 'Takashi Naitè'\n  },\n  {\n    title: 'The Dark Knight',\n    cast: [ 'Christian Bale', 'Heath Ledger', 'Aaron Eckhart', 'Michael Caine' ],\n    lastCast: 'Michael Caine'\n  },\n  {\n    title: 'The Godfather',\n    cast: [ 'Marlon Brando', 'Al Pacino', 'James Caan', 'Richard S. Castellano' ],\n    lastCast: 'Richard S. Castellano'\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find Each Movie's Last Cast Member",
+      "owner" : "aggregation/expressions/lastExpression/findEachMovieSLastCastMember",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "04f81c1789f330e2117e2c831ea2859dc32b48bc",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/last/last-cast-member-output.sh"
+    }, {
+      "blob" : "3ba92f2b79406255e5962b64d3140d0ed9122796",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/last/last-cast-member.js"
+    } ],
+    "operator" : "last-expression",
+    "pageBlob" : "47b84118e5d15314ff89b0ec83bdab413abbcbfa",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/last.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "4b283295dfb21a7dae4f4f4365944c5d3f0f6cef11576ebcab2b222c650814ad",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000, 2001 ] },\n         \"imdb.rating\": { $lte: 3.5, $gt: 0 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": -1, \"title\": 1 },\n         output: {\n            lowestRatedMovieInYear: {\n               $last: \"$title\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         lowestRatedMovieInYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": -1, title: 1 } }\n] )\n"
       }, {
@@ -5286,6 +5594,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/lastN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "44ac60a044d37ac79ce359547aba97dd406ce60b86ffdd014f4daed045b75c7a",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         title: { $in: [ \"The Godfather\", \"Spirited Away\", \"The Dark Knight\" ] }\n      }\n   },\n   {\n      $addFields: {\n         lastThreeCast: { $lastN: { input: \"$cast\", n: 3 } }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         cast: 1,\n         lastThreeCast: 1\n      }\n   },\n   {\n      $sort: { title: 1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "6c82a6389721ab339b9faeb71f748dbf73307a6979bf30080fadd869a0065ce8",
+        "text" : "[\n  {\n    title: 'Spirited Away',\n    cast: [ 'Rumi Hiiragi', 'Miyu Irino', 'Mari Natsuki', 'Takashi Naitè' ],\n    lastThreeCast: [ 'Miyu Irino', 'Mari Natsuki', 'Takashi Naitè' ]\n  },\n  {\n    title: 'The Dark Knight',\n    cast: [ 'Christian Bale', 'Heath Ledger', 'Aaron Eckhart', 'Michael Caine' ],\n    lastThreeCast: [ 'Heath Ledger', 'Aaron Eckhart', 'Michael Caine' ]\n  },\n  {\n    title: 'The Godfather',\n    cast: [ 'Marlon Brando', 'Al Pacino', 'James Caan', 'Richard S. Castellano' ],\n    lastThreeCast: [ 'Al Pacino', 'James Caan', 'Richard S. Castellano' ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find Each Movie's Last Three Cast Members",
+      "owner" : "aggregation/expressions/lastNExpression/findEachMovieSLastThreeCastMembers",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "4d97880f81d1907c0809ac9ddd34b9f5e831c594",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/lastN/last-three-cast-members-output.sh"
+    }, {
+      "blob" : "b27af749fb770ad009107e4bdc375e183744b23a",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/lastN/last-three-cast-members.js"
+    } ],
+    "operator" : "lastN-expression",
+    "pageBlob" : "1df05ee27abb8087649f502668b5da9a6259c189",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/lastN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -5787,6 +6127,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "09362c80a43eeae706f2ef1955ea54746b50f49c66ed3a66ac83e8d34695311f",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         title: {\n            $in: [\n               \"The Godfather\",\n               \"Schindler's List\",\n               \"The Dark Knight\"\n            ]\n         },\n         \"imdb.rating\": { $gt: 0 },\n         \"tomatoes.viewer.rating\": { $gt: 0 },\n         \"tomatoes.critic.rating\": { $gt: 0 }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         highestRating: {\n            $max: [\n               \"$imdb.rating\",\n               \"$tomatoes.viewer.rating\",\n               \"$tomatoes.critic.rating\"\n            ]\n         }\n      }\n   },\n   { $sort: { title: 1 } }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "2c80040a9eb8c136b636b03777bfe8cdb5585f06dad3464ea9944661129919c5",
+        "text" : "[\n  { title: \"Schindler's List\", highestRating: 9 },\n  { title: 'The Dark Knight', highestRating: 9 },\n  { title: 'The Godfather', highestRating: 9.2 }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find Each Movie's Highest Rating",
+      "owner" : "aggregation/expressions/maxExpression/findEachMovieSHighestRating",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "0f6eae0bb7d8a20cdc43d4dddb04a50bd921e70e",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/max/highest-rating-output.sh"
+    }, {
+      "blob" : "7e9705ac0ee97616d30ba2d6548390503610fcef",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/max/highest-rating.js"
+    } ],
+    "operator" : "max-expression",
+    "pageBlob" : "0650aefa7396f890fd4dc17fd97c0d4edbdd1f8f",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/max.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "83b8ab6350a02fe1d855591fca0f762b9b4e9c5af24ec732b29cbe2132b9f022",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000 ] },\n         \"imdb.rating\": { $gte: 8.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { \"imdb.rating\": 1 },\n         output: {\n            highestRatingInYear: {\n               $max: \"$imdb.rating\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         highestRatingInYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": 1 } }\n] )\n"
       }, {
@@ -5987,6 +6359,45 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "bc9ee92461eb4b1fb9c1af49e879515fcda1bb5bf470765471c41c47b5047184",
+        "text" : "db.testScores.insertMany( [\n   { studentId: \"2345\", scores: [ 62, 81, 80, 75, 68 ] },\n   { studentId: \"2356\", scores: [ 60, 83, 79, 72, 65 ] },\n   { studentId: \"2358\", scores: [ 67, 82, 78, 70, 84 ] },\n   { studentId: \"2367\", scores: [ 64, 72, 77, 58, 91 ] },\n   { studentId: \"2369\", scores: [ 60, 53, 72, 85, 63 ] }\n] )\n"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "8563c90f1217e92e1d5aa45a1e6f64e5e9f5cccd20bb5f071be04cc02e442c85",
+        "text" : "db.testScores.aggregate( [\n   {\n      $project: {\n         _id: 0,\n         studentId: 1,\n         testMedians: {\n            $median: {\n               input: \"$scores\",\n               method: 'approximate'\n            }\n         }\n      }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "3cbb263f394d9764e8c8e4cae662f24af699f5f08765f48dae332b79247ac4bf",
+        "text" : "[\n  { studentId: '2345', testMedians: 75 },\n  { studentId: '2356', testMedians: 72 },\n  { studentId: '2358', testMedians: 78 },\n  { studentId: '2367', testMedians: 72 },\n  { studentId: '2369', testMedians: 63 }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Compute Each Student's Median Score",
+      "owner" : "aggregation/expressions/medianExpression/computeEachStudentSMedianScore",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "32b38c93d02c4ca7c9552b3ab0f048c3776b5d93",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/median/load-data.js"
+    }, {
+      "blob" : "5ceed50b306fed43fb3cad6b4a1da31b87e243f8",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/median/median-test-scores-output.sh"
+    }, {
+      "blob" : "d8975f322309e71c50a1d9d6685fb5bc481ba414",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/median/median-test-scores.js"
+    } ],
+    "operator" : "median-expression",
+    "pageBlob" : "fa41a0f284f6cbe4f9124ecaa4ab8eb8b17d8558",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/median.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
         "role" : "ACTION",
         "sha256" : "52aa8176ad7b820a4c6df3bc128ede6c11009a8c08a6831c79fc7677f8049f3f",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: { $all: [\"Adventure\", \"Comedy\", \"Drama\"] },\n         year: { $gte: 2000, $lte: 2005 }\n      }\n   },\n   {\n      $setWindowFields: {\n         sortBy: { year: 1 },\n         output: {\n            medianRatingByYear: {\n               $median: {\n                  input: \"$imdb.rating\",\n                  method: \"approximate\"\n               },\n               window: { range: [ -1, 1 ] }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         genres: 1,\n         \"imdb.rating\": 1,\n         medianRatingByYear: 1\n      }\n   },\n   { $sort: { year: 1, \"imdb.rating\": -1 } },\n   { $limit: 10 }\n] )\n"
@@ -6053,6 +6464,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/mergeObjects.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "5f5f0758d81a86facb059a5ddaa97820da352c50ba603e9ed45c54e60729f518",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Action\",\n         year: 2010,\n         \"imdb.rating\": { $exists: true },\n         \"tomatoes.critic.rating\": { $exists: true }\n      }\n   },\n   { $sort: { title: 1 } },\n   { $limit: 5 },\n   {\n      $replaceWith: {\n         title: \"$title\",\n         year: \"$year\",\n         ratings: { $mergeObjects: [ \"$imdb\", \"$tomatoes.critic\" ] }\n      }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "ac9eae07563bf69c84c734f3d21decb821c01e138e19c286fe463518c7591d00",
+        "text" : "[\n  {\n    title: '13 Assassins',\n    year: 2010,\n    ratings: {\n      rating: 8,\n      votes: 47152,\n      id: 1436045,\n      numReviews: 118,\n      meter: 96\n    }\n  },\n  {\n    title: '14 Blades',\n    year: 2010,\n    ratings: {\n      rating: 4.1,\n      votes: 5496,\n      id: 1442571,\n      numReviews: 11,\n      meter: 64\n    }\n  },\n  {\n    title: 'Batman: Under the Red Hood',\n    year: 2010,\n    ratings: {\n      rating: 7.3,\n      votes: 29421,\n      id: 1569923,\n      numReviews: 7,\n      meter: 100\n    }\n  },\n  {\n    title: 'Black Death',\n    year: 2010,\n    ratings: {\n      rating: 6.2,\n      votes: 32582,\n      id: 1181791,\n      numReviews: 59,\n      meter: 68\n    }\n  },\n  {\n    title: 'Boy Wonder',\n    year: 2010,\n    ratings: {\n      rating: 6.4,\n      votes: 7128,\n      id: 1456060,\n      numReviews: 5,\n      meter: 40\n    }\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Merge a Movie's Ratings",
+      "owner" : "aggregation/expressions/mergeObjectsExpression/mergeAMovieSRatings",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "ccc6719754597f192f6c770a01776fe40e9d6bd7",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/mergeObjects/merge-critic-ratings-output.sh"
+    }, {
+      "blob" : "f7e60bd1fb222215d60b4ea09fbe4da4e5f6d5a4",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/mergeObjects/merge-critic-ratings.js"
+    } ],
+    "operator" : "mergeObjects-expression",
+    "pageBlob" : "a1d44e6020c845c01d96c93805cb08e5a8ccfb1b",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/mergeObjects.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -6309,6 +6752,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "536111414be87af52931055c6038cbdaec2c823e642128795c0fd13af49853d9",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         title: {\n            $in: [\n               \"The Godfather\",\n               \"Inception\",\n               \"The Dark Knight\"\n            ]\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         firstAlphabeticalGenre: { $min: \"$genres\" },\n         lowestRating: {\n            $min: [ { $multiply: [ \"$imdb.rating\", 10 ] }, \"$metacritic\" ]\n         }\n      }\n   },\n   {\n      $sort: { title: 1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "42d1a62c52aa62f44e3ecb1aa67e66f3335a10b54231ccd0c6f623491bfdd14d",
+        "text" : "[\n  {\n    title: 'Inception',\n    firstAlphabeticalGenre: 'Action',\n    lowestRating: 74\n  },\n  {\n    title: 'The Dark Knight',\n    firstAlphabeticalGenre: 'Action',\n    lowestRating: 82\n  },\n  {\n    title: 'The Godfather',\n    firstAlphabeticalGenre: 'Crime',\n    lowestRating: 92\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find Each Movie's Lowest Rating and First Genre",
+      "owner" : "aggregation/expressions/minExpression/findEachMovieSLowestRatingAndFirstGenre",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "e35ecc6dfd239087f9b4b4af8caf99fadf2fa607",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/min/min-example-output.sh"
+    }, {
+      "blob" : "053c6f94d4eaa17bd70bdebbe41c80d9f452055d",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/min/min-example.js"
+    } ],
+    "operator" : "min-expression",
+    "pageBlob" : "ed4e06de581ef42584b5f7e5d76835f12747ed7c",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/min.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "133ec9f1c021dd7b29beb4a112e17f288ff00a5a340fde6edab6e8681660dcfe",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1999, 2000, 2001 ] },\n         \"imdb.rating\": { $lte: 3.5 }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { title: 1 },\n         output: {\n            minimumRatingInYear: {\n               $min: \"$imdb.rating\",\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            },\n            rankInYear: {\n               $documentNumber: {}\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         imdb: { rating: \"$imdb.rating\" },\n         minimumRatingInYear: 1,\n         rankInYear: 1\n      }\n   },\n   { $sort: { year: 1, title: 1 } }\n] )\n"
       }, {
@@ -6419,6 +6894,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/minN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "86616239c574904f70a77665e0fa4d30c1bee558c4581e78ecb2665838d775cc",
+        "text" : "db.movies.aggregate( [\n   { $match: { $expr: { $gte: [ { $size: \"$genres\" }, 3 ] } } },\n   {\n      $addFields: {\n         firstAlphabeticalGenres: { $minN: { n: 2, input: \"$genres\" } }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         genres: 1,\n         firstAlphabeticalGenres: 1\n      }\n   },\n   { $limit: 5 }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "2b31fcf282b45d9bf36fcdee96aec844ff16074e024d1b663f510b60a1b33a5f",
+        "text" : "[\n  {\n    title: 'Winsor McCay, the Famous Cartoonist of the N.Y. Herald and His Moving Comics',\n    genres: [ 'Animation', 'Short', 'Comedy' ],\n    firstAlphabeticalGenres: [ 'Animation', 'Comedy' ]\n  },\n  {\n    title: 'Gertie the Dinosaur',\n    genres: [ 'Animation', 'Short', 'Comedy' ],\n    firstAlphabeticalGenres: [ 'Animation', 'Comedy' ]\n  },\n  {\n    title: 'Regeneration',\n    genres: [ 'Biography', 'Crime', 'Drama' ],\n    firstAlphabeticalGenres: [ 'Biography', 'Crime' ]\n  },\n  {\n    title: 'The Poor Little Rich Girl',\n    genres: [ 'Comedy', 'Drama', 'Family' ],\n    firstAlphabeticalGenres: [ 'Comedy', 'Drama' ]\n  },\n  {\n    title: 'Wild and Woolly',\n    genres: [ 'Comedy', 'Western', 'Romance' ],\n    firstAlphabeticalGenres: [ 'Comedy', 'Romance' ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find Each Movie's First Two Genres Alphabetically",
+      "owner" : "aggregation/expressions/minNArrayElement/findEachMovieSFirstTwoGenresAlphabetically",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "929b111f915bf7923c0fa10abfc560caf3abc165",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/minN/min-two-genres-output.sh"
+    }, {
+      "blob" : "60fe3bdfb01507bf5060ce73910eefc7b501a64a",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/minN/min-two-genres.js"
+    } ],
+    "operator" : "minN-array-element",
+    "pageBlob" : "c35963b36b69fe7e369ea4baaff64cda5d2013ba",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/minN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -6748,6 +7255,45 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/percentile.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "bc9ee92461eb4b1fb9c1af49e879515fcda1bb5bf470765471c41c47b5047184",
+        "text" : "db.testScores.insertMany( [\n   { studentId: \"2345\", scores: [ 62, 81, 80, 75, 68 ] },\n   { studentId: \"2356\", scores: [ 60, 83, 79, 72, 65 ] },\n   { studentId: \"2358\", scores: [ 67, 82, 78, 70, 84 ] },\n   { studentId: \"2367\", scores: [ 64, 72, 77, 58, 91 ] },\n   { studentId: \"2369\", scores: [ 60, 53, 72, 85, 63 ] }\n] )\n"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "da2c7a01eac250c6dd7daa33dcdd48298fcc1e0fd2d8bb46248e7205c8485c5f",
+        "text" : "db.testScores.aggregate( [\n   {\n      $project: {\n         _id: 0,\n         studentId: 1,\n         testPercentiles: {\n            $percentile: {\n               input: \"$scores\",\n               p: [ 0.25, 0.5, 0.75 ],\n               method: 'approximate'\n            }\n         }\n      }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "c0fc0c08be21335dc41f3ed7d2ef4b24b0e0936423e4bbf75a32812759b253a3",
+        "text" : "[\n  { studentId: '2345', testPercentiles: [ 68, 75, 80 ] },\n  { studentId: '2356', testPercentiles: [ 65, 72, 79 ] },\n  { studentId: '2358', testPercentiles: [ 70, 78, 82 ] },\n  { studentId: '2367', testPercentiles: [ 64, 72, 77 ] },\n  { studentId: '2369', testPercentiles: [ 60, 63, 72 ] }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Compute Each Student's Score Quartiles",
+      "owner" : "aggregation/expressions/percentileExpression/computeEachStudentSScoreQuartiles",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "32b38c93d02c4ca7c9552b3ab0f048c3776b5d93",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/percentile/load-data.js"
+    }, {
+      "blob" : "c9d93781bdc9a373a7064b99aba2341cd57b10bb",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/percentile/score-percentiles-per-student-output.sh"
+    }, {
+      "blob" : "943971778b2cce0598213ba48216d986e7b89274",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/percentile/score-percentiles-per-student.js"
+    } ],
+    "operator" : "percentile-expression",
+    "pageBlob" : "d6e8370694f5dc902d81b5da6e38884ab7647d9c",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/percentile.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -8443,6 +8989,38 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "1c9b3ea20a14ce41998e45e103dffed38f65624a105eab9f91fb08a01e18009f",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: { title: { $in: [ \"Annie Hall\", \"Reservoir Dogs\" ] } }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         cast: 1,\n         directors: 1,\n         keyContributors: { $setUnion: [ \"$cast\", \"$directors\" ] }\n      }\n   },\n   {\n      $sort: { title: 1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "d6a0eda304ee055ea4e725e0b40dfd1d884ab9bfb890b77d3d425947941cac24",
+        "text" : "[\n  {\n    cast: [ 'Woody Allen', 'Diane Keaton', 'Tony Roberts', 'Carol Kane' ],\n    title: 'Annie Hall',\n    directors: [ 'Woody Allen' ],\n    keyContributors: [ 'Carol Kane', 'Diane Keaton', 'Tony Roberts', 'Woody Allen' ]\n  },\n  {\n    cast: [ 'Harvey Keitel', 'Tim Roth', 'Michael Madsen', 'Chris Penn' ],\n    title: 'Reservoir Dogs',\n    directors: [ 'Quentin Tarantino' ],\n    keyContributors: [\n      'Chris Penn',\n      'Harvey Keitel',\n      'Michael Madsen',\n      'Quentin Tarantino',\n      'Tim Roth'\n    ]\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Combine a Movie's Cast and Directors",
+      "owner" : "aggregation/expressions/setUnionExpression/combineAMovieSCastAndDirectors",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "db54cb146700f54f3da7f268e4e6e8186db58a80",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/setUnion/setUnion-expression-example-output.sh"
+    }, {
+      "blob" : "cf16e68731302c8734f42eec91130a449979eab3",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/setUnion/setUnion-expression-example.snippet.expression-example.js"
+    } ],
+    "operator" : "setUnion-expression",
+    "pageBlob" : "67013b349b7d47341e8b98ea413192167c696a08",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/setUnion.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "dcf56ffb8836a794e57e9a59fdc7d5f264b3887e2b96ab3dd2c28a0bc9925162",
         "text" : "db.movies.aggregate( [\n   {\n      $match: { directors: \"Christopher Nolan\" }\n   },\n   {\n      $setWindowFields: {\n         sortBy: { year: 1 },\n         output: {\n            genresSoFar: {\n               $setUnion: \"$genres\",\n               window: { documents: [ \"unbounded\", \"current\" ] }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         genres: 1,\n         genresSoFar: 1\n      }\n   }\n] )\n"
       }, {
@@ -8997,6 +9575,45 @@
     "context" : "aggregation/expressions",
     "examples" : [ {
       "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "205c91ae9f43807480b89cf7ef23a2fed7edb65f0d421c278a4656b396faf282",
+        "text" : "db.testScores.insertMany( [\n   { studentId: \"2345\", scores: [ 62, 81, 80, 75, 68, 72, 74, 78, 69, 77 ] },\n   { studentId: \"2356\", scores: [ 60, 83, 79, 72, 65, 71, 68, 74, 64, 76 ] },\n   { studentId: \"2358\", scores: [ 67, 82, 78, 70, 84, 73, 79, 71, 88, 75 ] },\n   { studentId: \"2367\", scores: [ 64, 72, 77, 58, 91, 66, 83, 55, 94, 61 ] },\n   { studentId: \"2369\", scores: [ 60, 53, 72, 85, 63, 88, 57, 79, 66, 74 ] }\n] )\n"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "13b16a5e6127d2b555369419af0e9509b07e718f8a377d726070c25c9cd98896",
+        "text" : "db.testScores.aggregate( [\n   {\n      $project: {\n         _id: 0,\n         studentId: 1,\n         scoreStdDev: {\n            $stdDevPop: \"$scores\"\n         }\n      }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "418804ffd8d139d973ed0aba582086ee0454866fae835aafc008d246678b76b5",
+        "text" : "[\n  {\n    studentId: '2345',\n    scoreStdDev: 5.642694391866354\n  },\n  {\n    studentId: '2356',\n    scoreStdDev: 6.7646138101151045\n  },\n  {\n    studentId: '2358',\n    scoreStdDev: 6.356886030125126\n  },\n  {\n    studentId: '2367',\n    scoreStdDev: 13.026511428621248\n  },\n  {\n    studentId: '2369',\n    scoreStdDev: 11.278741064498291\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Compute the Population Standard Deviation of Each Student's Scores",
+      "owner" : "aggregation/expressions/stdDevPopExpression/computeThePopulationStandardDeviationOfEachStudentSScores",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "8ab31c69539f7c7b52c3f76f4f8bff76088d0fd6",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/stdDevPop/load-data.js"
+    }, {
+      "blob" : "63d44b3994b337b3251bc1ae5bf539629bf94e44",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/stdDevPop/stdDevPop-expression-example-output.sh"
+    }, {
+      "blob" : "c3995f513a9341a45ac57040f170460fb972dfca",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/stdDevPop/stdDevPop-expression-example.js"
+    } ],
+    "operator" : "stdDevPop-expression",
+    "pageBlob" : "6afec17608e61d50ed2e2b805147d4292c300d8d",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/stdDevPop.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
         "role" : "ACTION",
         "sha256" : "38cb3a185b4d9160f16bee3c7efe2126d7194fcec1848e2b8060a2f9a011cf44",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         genres: \"Musical\",\n         year: { $in: [ 2009, 2010 ] },\n         \"imdb.rating\": { $type: \"double\" }\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         sortBy: { title: 1 },\n         output: {\n            stdDevPopRatingInYear: {\n               $stdDevPop: \"$imdb.rating\",\n               window: {\n                  documents: [ \"unbounded\", \"current\" ]\n               }\n            },\n            rankInYear: {\n               $documentNumber: {}\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         \"imdb.rating\": 1,\n         stdDevPopRatingInYear: 1,\n         rankInYear: 1\n      }\n   },\n   { $sort: { year: 1, title: 1 } }\n] )\n"
@@ -9056,6 +9673,45 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/stdDevSamp.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "205c91ae9f43807480b89cf7ef23a2fed7edb65f0d421c278a4656b396faf282",
+        "text" : "db.testScores.insertMany( [\n   { studentId: \"2345\", scores: [ 62, 81, 80, 75, 68, 72, 74, 78, 69, 77 ] },\n   { studentId: \"2356\", scores: [ 60, 83, 79, 72, 65, 71, 68, 74, 64, 76 ] },\n   { studentId: \"2358\", scores: [ 67, 82, 78, 70, 84, 73, 79, 71, 88, 75 ] },\n   { studentId: \"2367\", scores: [ 64, 72, 77, 58, 91, 66, 83, 55, 94, 61 ] },\n   { studentId: \"2369\", scores: [ 60, 53, 72, 85, 63, 88, 57, 79, 66, 74 ] }\n] )\n"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "7929719f1e765eb0c9370c7c46498f410521d4b98daacbaa73f05abd93fb616d",
+        "text" : "db.testScores.aggregate( [\n   {\n      $project: {\n         _id: 0,\n         studentId: 1,\n         scoreStdDev: {\n            $stdDevSamp: \"$scores\"\n         }\n      }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "ebbaadd7b3a150ad4eadaf50e45dbb0a8f0b3fa1bf1a8a9951648a67265ce193",
+        "text" : "[\n  {\n    studentId: '2345',\n    scoreStdDev: 5.94792213951879\n  },\n  {\n    studentId: '2356',\n    scoreStdDev: 7.130529043797833\n  },\n  {\n    studentId: '2358',\n    scoreStdDev: 6.700746227100381\n  },\n  {\n    studentId: '2367',\n    scoreStdDev: 13.731148693552349\n  },\n  {\n    studentId: '2369',\n    scoreStdDev: 11.888836967695557\n  }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Compute the Sample Standard Deviation of Each Student's Scores",
+      "owner" : "aggregation/expressions/stdDevSampExpression/computeTheSampleStandardDeviationOfEachStudentSScores",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "8ab31c69539f7c7b52c3f76f4f8bff76088d0fd6",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/stdDevSamp/load-data.js"
+    }, {
+      "blob" : "504ca1983ee558f151c8d190c1a06ecaa8b3a6d9",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/stdDevSamp/stdDevSamp-expression-example-output.sh"
+    }, {
+      "blob" : "1e49720c02695a32e8fb39e1143d4de67f653654",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/stdDevSamp/stdDevSamp-expression-example.js"
+    } ],
+    "operator" : "stdDevSamp-expression",
+    "pageBlob" : "3010d7ca38bfab2bffc1daccd520e45c832d108d",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/stdDevSamp.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -9415,6 +10071,38 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sum.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "609cef792e57c0de23a791e92e95207c24007f7462ca38d2348b7050c90bd198",
+        "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         title: {\n            $in: [\n               \"The Godfather\",\n               \"Inception\",\n               \"The Dark Knight\"\n            ]\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         totalAwards: { $sum: [ \"$awards.wins\", \"$awards.nominations\" ] }\n      }\n   },\n   {\n      $sort: { totalAwards: -1 }\n   }\n] )\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "84d74ec241831ac4673c8cd7be55d1c31c27eda975a511704e66d781b906cb05",
+        "text" : "[\n  { title: 'Inception', totalAwards: 334 },\n  { title: 'The Dark Knight', totalAwards: 250 },\n  { title: 'The Godfather', totalAwards: 52 }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Total Each Movie's Award Wins and Nominations",
+      "owner" : "aggregation/expressions/sumExpression/totalEachMovieSAwardWinsAndNominations",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "3abb4e29b64f29057d9d76607a12e1e4c5ee6770",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/sum/sum-expression-example-output.sh"
+    }, {
+      "blob" : "b984924dc6e497c5ab22d3810ff449320209a82b",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/sum/sum-expression-example.js"
+    } ],
+    "operator" : "sum-expression",
+    "pageBlob" : "ead54e251110ec427ff4d02f00e65f4e0d2632e3",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/sum.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -10051,6 +10739,41 @@
     "examples" : [ {
       "blocks" : [ {
         "role" : "ACTION",
+        "sha256" : "17c966f176fbf49ec526de3ce794d7fae31d8aeb5a8365339cb6f12f130dbf8a",
+        "text" : "db.movies.aggregate([\n   {\n      $match: { title: \"The Godfather\" }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         firstCastMemberAlphabetically: {\n            $top: {\n               sortBy: 1,\n               input: \"$cast\"\n            }\n         }\n      }\n   }\n])\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "9d634e723b63dbc3aa39112b2b9b3f4bcf51b630d4dd94542bd81f48393424f6",
+        "text" : "[\n   {\n      title: 'The Godfather',\n      firstCastMemberAlphabetically: 'Al Pacino'\n   }\n]"
+      } ],
+      "detail" : null,
+      "name" : "Find the First Cast Member Alphabetically",
+      "owner" : "aggregation/expressions/topExpression/findTheFirstCastMemberAlphabetically",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "753ed7899ffce44f99a4d8b299a78832b3d9b193",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/top/pipeline-output.sh"
+    }, {
+      "blob" : "34fcc523636580e0027f332ee4408f9eb2b21b1e",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/top/pipeline.snippet.use-top-on-array.js"
+    }, {
+      "blob" : "61ea4bc50936c6fe2848b0821d288cc85a3e70bd",
+      "path" : "content/manual/manual/source/includes/movies-sample-document.js"
+    } ],
+    "operator" : "top-expression",
+    "pageBlob" : "f80ef921113fd14d42709a6b7dbd9148f7ff29e7",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/top.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
         "sha256" : "875ab8a6dae05d81d24ec19cce71ef14af55ce9dd611c08848b9ab3d8c0eb7dc",
         "text" : "db.movies.aggregate( [\n   {\n      $match: {\n         year: { $in: [ 1980, 1981, 1982 ] },\n         \"imdb.rating\": { $exists: true, $ne: null },\n         genres: \"Family\",\n         rated: \"PG\"\n      }\n   },\n   {\n      $setWindowFields: {\n         partitionBy: \"$year\",\n         output: {\n            highestRatedInYear: {\n               $top: {\n                  output: { title: \"$title\", rating: \"$imdb.rating\" },\n                  sortBy: { \"imdb.rating\": -1 }\n               },\n               window: {\n                  documents: [ \"unbounded\", \"unbounded\" ]\n               }\n            }\n         }\n      }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         year: 1,\n         rating: \"$imdb.rating\",\n         highestRatedInYear: 1\n      }\n   },\n   {\n      $limit: 10\n   }\n] )\n"
       }, {
@@ -10149,6 +10872,41 @@
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/aggregation/topN.txt"
+    }
+  }, {
+    "context" : "aggregation/expressions",
+    "examples" : [ {
+      "blocks" : [ {
+        "role" : "ACTION",
+        "sha256" : "d3c23cf0af9691d565555353c9ddf76e24c5c0878518c114cfd857eba733fc25",
+        "text" : "db.movies.aggregate([\n   {\n      $match: { title: \"The Godfather\" }\n   },\n   {\n      $project: {\n         _id: 0,\n         title: 1,\n         firstThreeCastMembersAlphabetically: {\n            $topN: {\n               n: 3,\n               sortBy: 1,\n               input: \"$cast\"\n            }\n         }\n      }\n   }\n])\n"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "6ed77e47c9c7a7eea0123e8c0a8061d9d05711ac3fdcc6117d6dd5ebbead0c82",
+        "text" : "[\n   {\n      title: 'The Godfather',\n      firstThreeCastMembersAlphabetically: [ 'Al Pacino', 'James Caan', 'Marlon Brando' ]\n   }\n]\n"
+      } ],
+      "detail" : null,
+      "name" : "Find the First Three Cast Members Alphabetically",
+      "owner" : "aggregation/expressions/topNExpression/findTheFirstThreeCastMembersAlphabetically",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "main"
+    } ],
+    "includes" : [ {
+      "blob" : "22551177e839015c32c9c38bf197f48ff44a1d02",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/topN/pipeline-output.sh"
+    }, {
+      "blob" : "2ba19b462222e0100178ebe3342cf57e32623869",
+      "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/topN/pipeline.snippet.use-topN-on-array.js"
+    }, {
+      "blob" : "61ea4bc50936c6fe2848b0821d288cc85a3e70bd",
+      "path" : "content/manual/manual/source/includes/movies-sample-document.js"
+    } ],
+    "operator" : "topN-expression",
+    "pageBlob" : "e0655e4c858668d4db2a29987ba36e046376b52c",
+    "source" : {
+      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+      "path" : "content/manual/manual/source/reference/expression/topN.txt"
     }
   }, {
     "context" : "aggregation/expressions",
@@ -18654,66 +19412,6 @@
   } ],
   "schemaVersion" : 1,
   "skipped" : [ {
-    "detail" : "no examples section",
-    "path" : "reference/expression/avg.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/bottom.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/bottomN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/concatArrays.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/first.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/firstN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/last.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/lastN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/max.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/median.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/mergeObjects.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/min.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/minN.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/percentile.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/setUnion.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/stdDevPop.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/stdDevSamp.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/sum.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/top.txt"
-  }, {
-    "detail" : "no examples section",
-    "path" : "reference/expression/topN.txt"
-  }, {
     "detail" : "no operator directive",
     "path" : "reference/operator/aggregation/interface.txt"
   }, {
@@ -18747,12 +19445,12 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 618,
+    "examples.owned" : 638,
     "examples.unnamed" : 1,
     "examples.unowned" : 39,
     "examples.unsupported" : 58,
-    "pages" : 314,
-    "pages.skipped" : 30,
+    "pages" : 334,
+    "pages.skipped" : 10,
     "reviews.stale" : 0
   }
 }

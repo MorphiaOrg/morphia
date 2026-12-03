@@ -1,0 +1,246 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/medianExpression/computeEachStudentSMedianScore",
+  "title": "Compute Each Student's Median Score",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/median.txt",
+    "blob": "fa41a0f284f6cbe4f9124ecaa4ab8eb8b17d8558"
+  },
+  "dataset": null,
+  "collections": {
+    "testScores": [
+      {
+        "studentId": "2345",
+        "scores": [
+          {
+            "$numberInt": "62"
+          },
+          {
+            "$numberInt": "81"
+          },
+          {
+            "$numberInt": "80"
+          },
+          {
+            "$numberInt": "75"
+          },
+          {
+            "$numberInt": "68"
+          }
+        ]
+      },
+      {
+        "studentId": "2356",
+        "scores": [
+          {
+            "$numberInt": "60"
+          },
+          {
+            "$numberInt": "83"
+          },
+          {
+            "$numberInt": "79"
+          },
+          {
+            "$numberInt": "72"
+          },
+          {
+            "$numberInt": "65"
+          }
+        ]
+      },
+      {
+        "studentId": "2358",
+        "scores": [
+          {
+            "$numberInt": "67"
+          },
+          {
+            "$numberInt": "82"
+          },
+          {
+            "$numberInt": "78"
+          },
+          {
+            "$numberInt": "70"
+          },
+          {
+            "$numberInt": "84"
+          }
+        ]
+      },
+      {
+        "studentId": "2367",
+        "scores": [
+          {
+            "$numberInt": "64"
+          },
+          {
+            "$numberInt": "72"
+          },
+          {
+            "$numberInt": "77"
+          },
+          {
+            "$numberInt": "58"
+          },
+          {
+            "$numberInt": "91"
+          }
+        ]
+      },
+      {
+        "studentId": "2369",
+        "scores": [
+          {
+            "$numberInt": "60"
+          },
+          {
+            "$numberInt": "53"
+          },
+          {
+            "$numberInt": "72"
+          },
+          {
+            "$numberInt": "85"
+          },
+          {
+            "$numberInt": "63"
+          }
+        ]
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "testScores",
+    "pipeline": [
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "studentId": {
+            "$numberInt": "1"
+          },
+          "testMedians": {
+            "$median": {
+              "input": "$scores",
+              "method": "approximate"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "studentId",
+            "value": {
+              "text": "2345"
+            }
+          },
+          {
+            "name": "testMedians",
+            "value": {
+              "whole": {
+                "$numberInt": "75"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "studentId",
+            "value": {
+              "text": "2356"
+            }
+          },
+          {
+            "name": "testMedians",
+            "value": {
+              "whole": {
+                "$numberInt": "72"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "studentId",
+            "value": {
+              "text": "2358"
+            }
+          },
+          {
+            "name": "testMedians",
+            "value": {
+              "whole": {
+                "$numberInt": "78"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "studentId",
+            "value": {
+              "text": "2367"
+            }
+          },
+          {
+            "name": "testMedians",
+            "value": {
+              "whole": {
+                "$numberInt": "72"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "studentId",
+            "value": {
+              "text": "2369"
+            }
+          },
+          {
+            "name": "testMedians",
+            "value": {
+              "whole": {
+                "$numberInt": "63"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

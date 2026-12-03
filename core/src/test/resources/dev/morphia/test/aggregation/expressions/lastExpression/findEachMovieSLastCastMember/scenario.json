@@ -1,0 +1,187 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/lastExpression/findEachMovieSLastCastMember",
+  "title": "Find Each Movie's Last Cast Member",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/last.txt",
+    "blob": "47b84118e5d15314ff89b0ec83bdab413abbcbfa"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": {
+            "$in": [
+              "The Godfather",
+              "Spirited Away",
+              "The Dark Knight"
+            ]
+          }
+        }
+      },
+      {
+        "$addFields": {
+          "lastCast": {
+            "$last": "$cast"
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "cast": {
+            "$numberInt": "1"
+          },
+          "lastCast": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Spirited Away"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Rumi Hiiragi"
+                },
+                {
+                  "text": "Miyu Irino"
+                },
+                {
+                  "text": "Mari Natsuki"
+                },
+                {
+                  "text": "Takashi Naitè"
+                }
+              ]
+            }
+          },
+          {
+            "name": "lastCast",
+            "value": {
+              "text": "Takashi Naitè"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Knight"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Christian Bale"
+                },
+                {
+                  "text": "Heath Ledger"
+                },
+                {
+                  "text": "Aaron Eckhart"
+                },
+                {
+                  "text": "Michael Caine"
+                }
+              ]
+            }
+          },
+          {
+            "name": "lastCast",
+            "value": {
+              "text": "Michael Caine"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Godfather"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Marlon Brando"
+                },
+                {
+                  "text": "Al Pacino"
+                },
+                {
+                  "text": "James Caan"
+                },
+                {
+                  "text": "Richard S. Castellano"
+                }
+              ]
+            }
+          },
+          {
+            "name": "lastCast",
+            "value": {
+              "text": "Richard S. Castellano"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

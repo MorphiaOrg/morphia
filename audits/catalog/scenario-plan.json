@@ -614,6 +614,40 @@
     "sections" : [ "example" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/avg-expression",
+      "testClass" : "TestAvgExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/avg-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/avg.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$avg"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/avg-window",
       "testClass" : "TestAvgWindow"
     },
@@ -852,6 +886,40 @@
     "sections" : [ "examples" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/bottom-expression",
+      "testClass" : "TestBottomExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/bottom-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/bottom.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$bottom"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/bottom-window",
       "testClass" : "TestBottomWindow"
     },
@@ -918,6 +986,40 @@
       "unlabeledLanguage" : "javascript"
     },
     "sections" : [ "examples" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/bottomN-expression",
+      "testClass" : "TestBottomNExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/bottomN-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/bottomN.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$bottomN"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
   }, {
     "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/bottomN-window",
@@ -1108,6 +1210,40 @@
         "facet" : null,
         "key" : {
           "context" : "GROUP_ACCUMULATOR",
+          "product" : "mongodb",
+          "token" : "$concatArrays"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/concatArrays-expression",
+      "testClass" : "TestConcatArraysExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/concatArrays-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/concatArrays.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
           "product" : "mongodb",
           "token" : "$concatArrays"
         }
@@ -2348,6 +2484,40 @@
     "sections" : [ "examples" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/first-expression",
+      "testClass" : "TestFirstExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/first-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/first.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$first"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/first-window",
       "testClass" : "TestFirstWindow"
     },
@@ -2414,6 +2584,40 @@
       "unlabeledLanguage" : "javascript"
     },
     "sections" : [ "examples" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/firstN-expression",
+      "testClass" : "TestFirstNExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/firstN-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/firstN.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$firstN"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
   }, {
     "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/firstN-window",
@@ -3130,6 +3334,40 @@
     "sections" : [ "examples" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/last-expression",
+      "testClass" : "TestLastExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/last-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/last.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$last"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/last-window",
       "testClass" : "TestLastWindow"
     },
@@ -3196,6 +3434,40 @@
       "unlabeledLanguage" : "javascript"
     },
     "sections" : [ "examples" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/lastN-expression",
+      "testClass" : "TestLastNExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/lastN-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/lastN.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$lastN"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
   }, {
     "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/lastN-window",
@@ -3606,6 +3878,40 @@
     "sections" : [ "examples" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/max-expression",
+      "testClass" : "TestMaxExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/max-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/max.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$max"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/max-window",
       "testClass" : "TestMaxWindow"
     },
@@ -3776,6 +4082,40 @@
     "sections" : [ "example" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/median-expression",
+      "testClass" : "TestMedianExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/median-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/median.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$median"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/median-window",
       "testClass" : "TestMedianWindow"
     },
@@ -3828,6 +4168,40 @@
         "facet" : null,
         "key" : {
           "context" : "GROUP_ACCUMULATOR",
+          "product" : "mongodb",
+          "token" : "$mergeObjects"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/mergeObjects-expression",
+      "testClass" : "TestMergeObjectsExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/mergeObjects-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/mergeObjects.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
           "product" : "mongodb",
           "token" : "$mergeObjects"
         }
@@ -3980,6 +4354,40 @@
     "sections" : [ "example" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/min-expression",
+      "testClass" : "TestMinExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/min-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/min.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$min"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/min-window",
       "testClass" : "TestMinWindow"
     },
@@ -4080,6 +4488,40 @@
       "unlabeledLanguage" : "javascript"
     },
     "sections" : [ "examples" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/minN-array-element",
+      "testClass" : "TestMinNArrayElement"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/minN-array-element",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/minN.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$minN"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
   }, {
     "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/minN-window",
@@ -4406,6 +4848,40 @@
         "facet" : null,
         "key" : {
           "context" : "GROUP_ACCUMULATOR",
+          "product" : "mongodb",
+          "token" : "$percentile"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/percentile-expression",
+      "testClass" : "TestPercentileExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/percentile-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/percentile.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
           "product" : "mongodb",
           "token" : "$percentile"
         }
@@ -5306,6 +5782,40 @@
     "sections" : [ "example" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/setUnion-expression",
+      "testClass" : "TestSetUnionExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/setUnion-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/setUnion.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$setUnion"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/setUnion-window",
       "testClass" : "TestSetUnionWindow"
     },
@@ -5782,6 +6292,40 @@
     "sections" : [ "example" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/stdDevPop-expression",
+      "testClass" : "TestStdDevPopExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/stdDevPop-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/stdDevPop.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$stdDevPop"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/stdDevPop-window",
       "testClass" : "TestStdDevPopWindow"
     },
@@ -5834,6 +6378,40 @@
         "facet" : null,
         "key" : {
           "context" : "GROUP_ACCUMULATOR",
+          "product" : "mongodb",
+          "token" : "$stdDevSamp"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/stdDevSamp-expression",
+      "testClass" : "TestStdDevSampExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/stdDevSamp-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/stdDevSamp.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
           "product" : "mongodb",
           "token" : "$stdDevSamp"
         }
@@ -6174,6 +6752,40 @@
         "facet" : null,
         "key" : {
           "context" : "GROUP_ACCUMULATOR",
+          "product" : "mongodb",
+          "token" : "$sum"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/sum-expression",
+      "testClass" : "TestSumExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/sum-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/sum.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
           "product" : "mongodb",
           "token" : "$sum"
         }
@@ -6836,6 +7448,40 @@
     "sections" : [ "examples" ]
   }, {
     "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/top-expression",
+      "testClass" : "TestTopExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/top-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/top.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$top"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
+  }, {
+    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/top-window",
       "testClass" : "TestTopWindow"
     },
@@ -6902,6 +7548,40 @@
       "unlabeledLanguage" : "javascript"
     },
     "sections" : [ "examples" ]
+  }, {
+    "destination" : {
+      "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/topN-expression",
+      "testClass" : "TestTopNExpression"
+    },
+    "dialect" : "MONGOSH",
+    "excludedSections" : [ ],
+    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
+    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
+    "id" : "aggregation/expressions/topN-expression",
+    "minimumReferenceGroups" : 1,
+    "page" : "reference/expression/topN.txt",
+    "referenceLanguages" : [ "javascript", "shell" ],
+    "referenceTabs" : [ "shell" ],
+    "resultOrder" : "ORDERED",
+    "scope" : {
+      "capability" : {
+        "facet" : null,
+        "key" : {
+          "context" : "AGGREGATION_EXPRESSION",
+          "product" : "mongodb",
+          "token" : "$topN"
+        }
+      },
+      "language" : "mongosh"
+    },
+    "sectionAssembly" : {
+      "additionalShellLanguages" : [ ],
+      "layout" : "COMMANDS_THEN_RESULT",
+      "scenarioTabs" : [ ],
+      "sharedSetupSections" : [ ],
+      "unlabeledLanguage" : "javascript"
+    },
+    "sections" : [ "example" ]
   }, {
     "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/aggregation/expressions/topN-window",

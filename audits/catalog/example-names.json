@@ -37,10 +37,38 @@
       "reason": "The page retitled this example since useInGroupStage was written; its action is unchanged, so that scenario and its test keep it."
     },
     {
+      "page": "aggregation/expressions/avg-expression",
+      "title": "main",
+      "actionSha256": "256d88bde1ddd2cab956f84a3020ddec34b7365e71a8c605c273affdaa152585",
+      "name": "Average Each Student's Quizzes, Labs and Exams",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/avg-window",
       "title": "main",
       "actionSha256": "bd7c4b4ad7415c14ba33776d8dbec902b4e29414b70da7d33bc0cbf24a2614a0",
       "name": "Average the Quantity Sold So Far in Each State",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/bottom-expression",
+      "title": "main",
+      "actionSha256": "e8fad448cff6b81e1e70aa71c7a34fa65fdbbaa6edb0ede7d1b28e39cc1dbc65",
+      "name": "Find the Last Cast Member Alphabetically",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/bottomN-expression",
+      "title": "main",
+      "actionSha256": "fe084a2fd66efc41e24db80d879b15815d23ac05492748ca074706820b789e69",
+      "name": "Find the Last Three Cast Members Alphabetically",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/concatArrays-expression",
+      "title": "main",
+      "actionSha256": "3bb3e4f573c801a64809f62571361f8a838d9ba8f6e31c19fbd09eb9663eb269",
+      "name": "Combine a Movie's Genres and Writers",
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
@@ -142,10 +170,24 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/first-expression",
+      "title": "main",
+      "actionSha256": "c718b81bf9b493baa2af01cc75d6bed56586e3f0570da8febafcb530b5db68b0",
+      "name": "Find Each Movie's Top-Billed Actor",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/first-window",
       "title": "main",
       "actionSha256": "064bb364840a90d010716837d3bcbe4072f6b41d4df140716072a41f370e92eb",
       "name": "Find the Top-Rated Movie in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/firstN-expression",
+      "title": "main",
+      "actionSha256": "776ba7b86eee11fd3f21dffad410c5d1d39facf3552a4692d5b31b223da0690b",
+      "name": "Find Each Movie's First Three Cast Members",
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
@@ -191,10 +233,24 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/last-expression",
+      "title": "main",
+      "actionSha256": "cfa6ec41bdb2cacdc63719658bd037f9713cba32bd195e0cf85155c8330f4e7b",
+      "name": "Find Each Movie's Last Cast Member",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/last-window",
       "title": "main",
       "actionSha256": "4b283295dfb21a7dae4f4f4365944c5d3f0f6cef11576ebcab2b222c650814ad",
       "name": "Find the Lowest-Rated Movie in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/lastN-expression",
+      "title": "main",
+      "actionSha256": "44ac60a044d37ac79ce359547aba97dd406ce60b86ffdd014f4daed045b75c7a",
+      "name": "Find Each Movie's Last Three Cast Members",
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
@@ -209,6 +265,13 @@
       "title": "main",
       "actionSha256": "461e55ebeebca43925fb687cd5b71690c26bcf8372ae42f1401cef167b4b040b",
       "name": "Trim Leading Whitespace",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/max-expression",
+      "title": "main",
+      "actionSha256": "09362c80a43eeae706f2ef1955ea54746b50f49c66ed3a66ac83e8d34695311f",
+      "name": "Find Each Movie's Highest Rating",
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
@@ -240,6 +303,13 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/median-expression",
+      "title": "main",
+      "actionSha256": "8563c90f1217e92e1d5aa45a1e6f64e5e9f5cccd20bb5f071be04cc02e442c85",
+      "name": "Compute Each Student's Median Score",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/median-window",
       "title": "main",
       "actionSha256": "52aa8176ad7b820a4c6df3bc128ede6c11009a8c08a6831c79fc7677f8049f3f",
@@ -252,6 +322,13 @@
       "actionSha256": "877dcd95130975d42cd33a17a3903417d91bc5f3d4cc13411330aa26ab47cc4e",
       "name": "Merge the Ratings of Each Movie",
       "reason": "the page gives its only example no title; the name says what the pipeline does"
+    },
+    {
+      "page": "aggregation/expressions/mergeObjects-expression",
+      "title": "main",
+      "actionSha256": "5f5f0758d81a86facb059a5ddaa97820da352c50ba603e9ed45c54e60729f518",
+      "name": "Merge a Movie's Ratings",
+      "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
       "page": "aggregation/expressions/mergeObjects-window",
@@ -296,6 +373,13 @@
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
+      "page": "aggregation/expressions/min-expression",
+      "title": "main",
+      "actionSha256": "536111414be87af52931055c6038cbdaec2c823e642128795c0fd13af49853d9",
+      "name": "Find Each Movie's Lowest Rating and First Genre",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/min-window",
       "title": "main",
       "actionSha256": "133ec9f1c021dd7b29beb4a112e17f288ff00a5a340fde6edab6e8681660dcfe",
@@ -303,10 +387,24 @@
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
+      "page": "aggregation/expressions/minN-array-element",
+      "title": "main",
+      "actionSha256": "86616239c574904f70a77665e0fa4d30c1bee558c4581e78ecb2665838d775cc",
+      "name": "Find Each Movie's First Two Genres Alphabetically",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/minN-window",
       "title": "main",
       "actionSha256": "1914a26e74f476b2890a8c41f5404db56309dc1a712615c5c561f9fbb2fc4ef4",
       "name": "Find the Two Lowest Ratings in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/percentile-expression",
+      "title": "main",
+      "actionSha256": "da2c7a01eac250c6dd7daa33dcdd48298fcc1e0fd2d8bb46248e7205c8485c5f",
+      "name": "Compute Each Student's Score Quartiles",
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
@@ -443,6 +541,13 @@
       "reason": "the section shows several examples under one title"
     },
     {
+      "page": "aggregation/expressions/setUnion-expression",
+      "title": "main",
+      "actionSha256": "1c9b3ea20a14ce41998e45e103dffed38f65624a105eab9f91fb08a01e18009f",
+      "name": "Combine a Movie's Cast and Directors",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/setUnion-window",
       "title": "main",
       "actionSha256": "dcf56ffb8836a794e57e9a59fdc7d5f264b3887e2b96ab3dd2c28a0bc9925162",
@@ -485,6 +590,13 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/stdDevPop-expression",
+      "title": "main",
+      "actionSha256": "13b16a5e6127d2b555369419af0e9509b07e718f8a377d726070c25c9cd98896",
+      "name": "Compute the Population Standard Deviation of Each Student's Scores",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/stdDevPop-window",
       "title": "main",
       "actionSha256": "38cb3a185b4d9160f16bee3c7efe2126d7194fcec1848e2b8060a2f9a011cf44",
@@ -497,6 +609,13 @@
       "actionSha256": "4b5801d1d06f8a15b1728cc4d91f204188c911ae13fb157f6119e05f2f2e2b1e",
       "name": "Find the Directors with the Most Varied Sampled Ratings",
       "reason": "the page gives its only example no title; the name says what the pipeline does"
+    },
+    {
+      "page": "aggregation/expressions/stdDevSamp-expression",
+      "title": "main",
+      "actionSha256": "7929719f1e765eb0c9370c7c46498f410521d4b98daacbaa73f05abd93fb616d",
+      "name": "Compute the Sample Standard Deviation of Each Student's Scores",
+      "reason": "the page gives its only example no title; the name says what the example does"
     },
     {
       "page": "aggregation/expressions/stdDevSamp-window",
@@ -520,10 +639,31 @@
       "reason": "the page gives its only example no title; the name says what the pipeline does"
     },
     {
+      "page": "aggregation/expressions/sum-expression",
+      "title": "main",
+      "actionSha256": "609cef792e57c0de23a791e92e95207c24007f7462ca38d2348b7050c90bd198",
+      "name": "Total Each Movie's Award Wins and Nominations",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
       "page": "aggregation/expressions/sum-window",
       "title": "main",
       "actionSha256": "65787f2b064ca41419bc7e374fa338aa7d3c4685afc3fea6aaf46a336f18c4db",
       "name": "Total the Votes So Far in Each Year",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/top-expression",
+      "title": "main",
+      "actionSha256": "17c966f176fbf49ec526de3ce794d7fae31d8aeb5a8365339cb6f12f130dbf8a",
+      "name": "Find the First Cast Member Alphabetically",
+      "reason": "the page gives its only example no title; the name says what the example does"
+    },
+    {
+      "page": "aggregation/expressions/topN-expression",
+      "title": "main",
+      "actionSha256": "d3c23cf0af9691d565555353c9ddf76e24c5c0878518c114cfd857eba733fc25",
+      "name": "Find the First Three Cast Members Alphabetically",
       "reason": "the page gives its only example no title; the name says what the example does"
     },
     {

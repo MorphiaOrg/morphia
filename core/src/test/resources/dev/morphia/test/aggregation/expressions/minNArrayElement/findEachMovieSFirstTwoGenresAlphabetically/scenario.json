@@ -1,0 +1,285 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/minNArrayElement/findEachMovieSFirstTwoGenresAlphabetically",
+  "title": "Find Each Movie's First Two Genres Alphabetically",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/minN.txt",
+    "blob": "c35963b36b69fe7e369ea4baaff64cda5d2013ba"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "$expr": {
+            "$gte": [
+              {
+                "$size": "$genres"
+              },
+              {
+                "$numberInt": "3"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "$addFields": {
+          "firstAlphabeticalGenres": {
+            "$minN": {
+              "n": {
+                "$numberInt": "2"
+              },
+              "input": "$genres"
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "genres": {
+            "$numberInt": "1"
+          },
+          "firstAlphabeticalGenres": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$limit": {
+          "$numberInt": "5"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Winsor McCay, the Famous Cartoonist of the N.Y. Herald and His Moving Comics"
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Animation"
+                },
+                {
+                  "text": "Short"
+                },
+                {
+                  "text": "Comedy"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstAlphabeticalGenres",
+            "value": {
+              "array": [
+                {
+                  "text": "Animation"
+                },
+                {
+                  "text": "Comedy"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Gertie the Dinosaur"
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Animation"
+                },
+                {
+                  "text": "Short"
+                },
+                {
+                  "text": "Comedy"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstAlphabeticalGenres",
+            "value": {
+              "array": [
+                {
+                  "text": "Animation"
+                },
+                {
+                  "text": "Comedy"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Regeneration"
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Biography"
+                },
+                {
+                  "text": "Crime"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstAlphabeticalGenres",
+            "value": {
+              "array": [
+                {
+                  "text": "Biography"
+                },
+                {
+                  "text": "Crime"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Poor Little Rich Girl"
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Family"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstAlphabeticalGenres",
+            "value": {
+              "array": [
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Wild and Woolly"
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Western"
+                },
+                {
+                  "text": "Romance"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstAlphabeticalGenres",
+            "value": {
+              "array": [
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Romance"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [
+      "NAMED_ARGUMENTS"
+    ],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

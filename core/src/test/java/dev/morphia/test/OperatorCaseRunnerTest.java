@@ -24,7 +24,9 @@ import static dev.morphia.query.updates.UpdateOperators.inc;
 import static dev.morphia.query.updates.UpdateOperators.max;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static dev.morphia.query.updates.UpdateOperators.unset;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -204,5 +206,15 @@ public class OperatorCaseRunnerTest extends TestBase {
                 () -> OperatorCase.of("/dev/morphia/test/aggregation/expressions/abs/absoluteValue/action.json"));
         assertThrows(IllegalArgumentException.class,
                 () -> OperatorCase.of("/dev/morphia/test/aggregation/expressions/abs/scenario.json"));
+    }
+
+    @Test
+    public void aLongReferenceDatabaseNameFitsTheServersLimit() {
+        assertEquals("test_short_reference", OperatorCaseRunner.referenceName("test_short"));
+        String database = "test_aggregation_expressions_TestConcatArraysExpression";
+        String reference = OperatorCaseRunner.referenceName(database);
+        assertTrue(reference.length() <= 63, reference);
+        assertTrue(reference.startsWith("test_aggregation_expressions_Test"), reference);
+        assertNotEquals(reference, OperatorCaseRunner.referenceName("test_aggregation_expressions_TestMergeObjectsExpression"));
     }
 }
