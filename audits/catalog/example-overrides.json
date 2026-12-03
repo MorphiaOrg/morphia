@@ -751,6 +751,17 @@
       "exclude": true
     },
     {
+      "page": "aggregation/stages/out",
+      "title": "Output to a Different Database",
+      "blocksSha256": "d3f5d221302a58be93b514d07d511664d48ad22a7171fe3f192292b55f4362ac",
+      "reason": "The $out writes to the reporting database, which the two behavior runs would share, and the example queries the movies sample dataset, which the tests don't load. Serialization is checked, and the server must accept Morphia's pipeline, which runs once; what it leaves in reporting isn't checked.",
+      "skipped": {
+        "behavior": "the $out writes to another database, which the two behavior runs would share",
+        "published": "the example queries the sample_mflix movies collection, which the tests don't load, and reads its output from the current database rather than reporting"
+      },
+      "acceptOnly": true
+    },
+    {
       "page": "aggregation/stages/planCacheStats",
       "title": "main",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

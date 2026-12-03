@@ -132,14 +132,26 @@ object Extraction {
                                 }
                             // The runner refuses a stage that reads or writes another database,
                             // since its two behavior runs would share it. The written action is
-                            // checked, patches and alternatives included.
+                            // checked, patches and alternatives included, unless the scenario only
+                            // asks the server to accept Morphia's command, which runs once; the
+                            // earlier writes run either way.
                             val rendered = BsonDocument.parse(text)
                             val action = rendered.getDocument("action")
-                            (listOfNotNull(action["pipeline"]) +
+                            // As the runner decides it, from the written scenario, patches
+                            // included.
+                            val acceptsOnly =
+                                rendered.getDocument("comparison")["acceptOnly"] ==
+                                    BsonBoolean.TRUE &&
+                                    "behavior" in rendered.getDocument("skipped", BsonDocument())
+                            val actions =
+                                if (acceptsOnly) emptyList()
+                                else
+                                    listOfNotNull(action["pipeline"]) +
+                                        action.getArray("alternatives", BsonArray()).mapNotNull {
+                                            it.asDocument()["pipeline"]
+                                        }
+                            (actions +
                                     rendered.getArray("prelude", BsonArray()).mapNotNull {
-                                        it.asDocument()["pipeline"]
-                                    } +
-                                    action.getArray("alternatives", BsonArray()).mapNotNull {
                                         it.asDocument()["pipeline"]
                                     })
                                 .flatMap { it.asArray() }

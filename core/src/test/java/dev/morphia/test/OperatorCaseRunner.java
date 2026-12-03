@@ -332,8 +332,10 @@ public class OperatorCaseRunner {
             }
 
             Execution execution = plan.apply(action, collection);
-            // Morphia's own command runs even when its serialization isn't compared, so it is held to the same rule.
-            if (kind.equals("aggregate") && execution.emitted().getValues().stream().anyMatch(OperatorCaseRunner::namesADatabase)) {
+            // Morphia's own command runs even when its serialization isn't compared, so it is held to the same rule. A
+            // scenario that only asks the server to accept it runs it once, so there are no two runs to share a database.
+            if (kind.equals("aggregate") && !acceptsOnly(scenario)
+                    && execution.emitted().getValues().stream().anyMatch(OperatorCaseRunner::namesADatabase)) {
                 fail(operatorCase.resource() + ": Morphia's pipeline names another database: " + json(execution.emitted()));
             }
             BsonArray documented = documented(action);
@@ -592,7 +594,7 @@ public class OperatorCaseRunner {
             }
             for (BsonValue pipeline : pipelines) {
                 for (BsonValue stage : pipeline.isArray() ? pipeline.asArray().getValues() : List.of(pipeline)) {
-                    if (namesADatabase(stage)) {
+                    if (namesADatabase(stage) && !acceptsOnly(scenario)) {
                         unsupported.add("a stage naming another database: " + stage.asDocument().getFirstKey());
                     }
                 }

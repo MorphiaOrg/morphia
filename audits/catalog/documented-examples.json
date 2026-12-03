@@ -11734,9 +11734,9 @@
         "text" : "[\n  { _id: 1978, movies: [ 'Centennial' ] },\n  { _id: 1994, movies: [ 'Baseball' ] }\n]\n"
       } ],
       "detail" : null,
-      "owner" : null,
-      "status" : "UNOWNED",
-      "stem" : "outputToADifferentDatabase",
+      "owner" : "aggregation/stages/out/outputToADifferentDatabase",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Output to a Different Database"
     } ],
     "includes" : [ {
@@ -17747,9 +17747,9 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 588,
+    "examples.owned" : 589,
     "examples.unnamed" : 1,
-    "examples.unowned" : 45,
+    "examples.unowned" : 44,
     "examples.unsupported" : 57,
     "pages" : 290,
     "pages.skipped" : 10,
