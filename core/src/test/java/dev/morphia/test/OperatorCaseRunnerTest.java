@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.morphia.UpdateOptions;
+import dev.morphia.aggregation.stages.Set;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Sort;
 import dev.morphia.query.filters.Filters;
@@ -16,6 +17,7 @@ import org.opentest4j.TestAbortedException;
 import static dev.morphia.aggregation.expressions.ArrayExpressions.size;
 import static dev.morphia.aggregation.expressions.ComparisonExpressions.gt;
 import static dev.morphia.aggregation.expressions.MathExpressions.add;
+import static dev.morphia.aggregation.expressions.MathExpressions.multiply;
 import static dev.morphia.aggregation.expressions.MathExpressions.round;
 import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.query.filters.Filters.expr;
@@ -180,6 +182,21 @@ public class OperatorCaseRunnerTest extends TestBase {
                 () -> runner.find(SORTED, (query) -> query.filter(Filters.gt("score", 65)),
                         new FindOptions().sort(Sort.descending("score")).skip(1)));
         assertTrue(failure.getMessage().contains("options differ"), failure.getMessage());
+    }
+
+    @Test
+    public void aPipelineUpdateRunsOnBothSides() {
+        runner.update(OperatorCase.of("/dev/morphia/test/runner/pipelineUpdate/scenario.json"),
+                (query) -> query.filter(Filters.eq("_id", 1)), new UpdateOptions(),
+                Set.set().field("status", "D").field("doubled", multiply("$score", 2)));
+    }
+
+    @Test
+    public void anUpdatePipelineStageWithSeveralOperatorsIsNotSupported() {
+        AssertionFailedError failure = assertThrows(AssertionFailedError.class,
+                () -> runner.update(OperatorCase.of("/dev/morphia/test/runner/malformedUpdatePipeline/scenario.json"),
+                        (query) -> query.filter(Filters.eq("_id", 1)), new UpdateOptions(), Set.set().field("status", "D")));
+        assertTrue(failure.getMessage().contains("not supported by this runner: [update"), failure.getMessage());
     }
 
     @Test

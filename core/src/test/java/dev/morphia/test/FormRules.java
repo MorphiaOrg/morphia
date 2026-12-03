@@ -48,8 +48,9 @@ public final class FormRules {
     private static final Set<String> NAMED_ARGUMENT_OPERATORS = Set.of("$bottom", "$bottomN", "$convert", "$dateAdd", "$dateDiff",
             "$dateFromParts",
             "$dateFromString",
-            "$dateSubtract", "$dateToString", "$dateTrunc", "$densify", "$fill", "$filter", "$firstN", "$graphLookup", "$lastN", "$let",
-            "$lookup", "$ltrim", "$map", "$maxN", "$merge", "$minN", "$reduce", "$regexFind", "$regexFindAll", "$regexMatch", "$rtrim",
+            "$dateSubtract", "$dateToString", "$dateTrunc", "$densify", "$fill", "$filter", "$firstN", "$geoNear",
+            "$graphLookup", "$lastN", "$let", "$lookup", "$ltrim", "$map", "$maxN", "$merge", "$minN", "$reduce", "$regexFind",
+            "$regexFindAll", "$regexMatch", "$rtrim",
             "$setField", "$setWindowFields", "$sortArray", "$text", "$top", "$topN", "$trim", "$unionWith", "$unsetField", "$unwind",
             "$zip");
 
@@ -89,7 +90,9 @@ public final class FormRules {
             result.add(switch (shape) {
                 case PIPELINE -> canonicalizer.stage(value);
                 case FIND -> i == 0 ? canonicalizer.filter(value) : canonicalizer.projection(value);
-                case UPDATE -> i == 0 ? canonicalizer.filter(value) : canonicalizer.expression(value, false);
+                // A pipeline update's stages take the pipeline's rules.
+                case UPDATE -> i == 0 ? canonicalizer.filter(value)
+                        : value instanceof BsonArray ? canonicalizer.pipeline(value) : canonicalizer.expression(value, false);
             });
         }
         return result;

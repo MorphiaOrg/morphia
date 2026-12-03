@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "context": "UPDATE",
+  "source": null,
+  "dataset": null,
+  "collections": {
+    "customers": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "status": "a",
+        "score": {
+          "$numberInt": "3"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "status": "b",
+        "score": {
+          "$numberInt": "5"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "update",
+    "collection": "customers",
+    "filter": {
+      "_id": {
+        "$numberInt": "1"
+      }
+    },
+    "update": [
+      {
+        "$set": {
+          "status": "D"
+        },
+        "$unset": "score"
+      }
+    ],
+    "multi": false,
+    "read": {
+      "collection": "customers",
+      "filter": {}
+    }
+  },
+  "expected": {
+    "documents": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "status": "D",
+        "score": {
+          "$numberInt": "3"
+        },
+        "doubled": {
+          "$numberInt": "6"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "status": "b",
+        "score": {
+          "$numberInt": "5"
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "name": "runner/malformedUpdatePipeline"
+}

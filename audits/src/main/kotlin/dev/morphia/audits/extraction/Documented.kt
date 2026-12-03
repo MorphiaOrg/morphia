@@ -101,9 +101,9 @@ data class DocumentedScenario(
     /** The find the page runs after a write, whose result is the printed one. */
     val read: DocumentedRead? = null,
     /**
-     * The command's options: a find's `sort`, `skip` and `limit`, or an update's `arrayFilters` and
-     * `upsert`. Alternatives share them, since an alternative respells only the command's
-     * documents.
+     * The command's options: a find's `sort`, `skip` and `limit`, an update's `arrayFilters` and
+     * `upsert`, or an aggregate's `let`. Alternatives share them, since an alternative respells
+     * only the command's documents.
      */
     val options: BsonDocument? = null,
     /**
@@ -432,14 +432,22 @@ object Documented {
         val alternatives =
             commands.map { command ->
                 when (val operation = command.operation) {
-                    is AggregateOperation ->
-                        if (operation.options != null) return gap("aggregate options")
-                        else
-                            Action(
-                                ActionShape.PIPELINE,
-                                operation.pipeline.value().asArray().values,
-                                false,
-                            )
+                    is AggregateOperation -> {
+                        // The scenario carries `let`, which the pipeline reads, as its options.
+                        val options = operation.options?.value()?.asDocument() ?: BsonDocument()
+                        (options.keys - AGGREGATE_OPTIONS).firstOrNull()?.let {
+                            return gap("an aggregate with $it")
+                        }
+                        if (options["let"]?.isDocument == false) {
+                            return gap("aggregate options $options")
+                        }
+                        Action(
+                            ActionShape.PIPELINE,
+                            operation.pipeline.value().asArray().values,
+                            false,
+                            options.takeUnless { it.isEmpty() },
+                        )
+                    }
                     is FindOperation -> {
                         val modifiers = operation.modifiers.groupBy { it.kind }
                         (modifiers.keys - FIND_OPTIONS.keys - QueryModifierKind.PROJECT)
@@ -572,6 +580,9 @@ object Documented {
 
     /** A shell insert, `db.c.insertOne(` or `db.c.insertMany(`, spaced before its paren or not. */
     private val INSERT = Regex("""\.insert(One|Many)\s*\(""")
+
+    /** The options an aggregate's scenario carries. */
+    private val AGGREGATE_OPTIONS = setOf("let")
 
     /** The options an update's scenario carries. */
     private val UPDATE_OPTIONS = setOf("arrayFilters", "upsert")

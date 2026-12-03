@@ -12239,9 +12239,9 @@
         "text" : "{\n   _id: ObjectId(\"61715cf9b0c1d171bb498fd7\"),\n   name: 'Sara D. Roosevelt Park',\n   location: { type: 'Point', coordinates: [ -73.9928, 40.7193 ] },\n   category: 'Parks',\n   distance: 1.4957325341976439e-7,\n   dist: { location: { type: 'Point', coordinates: [ -73.9928, 40.7193 ] } }\n},\n{\n   _id: ObjectId(\"61715cf9b0c1d171bb498fd6\"),\n   name: 'Central Park',\n   location: { type: 'Point', coordinates: [ -73.97, 40.77 ] },\n   category: 'Parks',\n   distance: 0.0009348548688841822,\n   dist: { location: { type: 'Point', coordinates: [ -73.97, 40.77 ] } }\n}"
       } ],
       "detail" : null,
-      "owner" : null,
-      "status" : "UNOWNED",
-      "stem" : "geoNearWithTheLetOption",
+      "owner" : "aggregation/stages/geoNear/geoNearWithTheLetOption",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "$geoNear with the let option"
     }, {
       "blocks" : [ {
@@ -13216,9 +13216,9 @@
       } ],
       "detail" : null,
       "name" : "Merge Comment Counts into the Yearly Stats",
-      "owner" : null,
-      "status" : "UNOWNED",
-      "stem" : "mergeCommentCountsIntoTheYearlyStats",
+      "owner" : "aggregation/stages/merge/mergeCommentCountsIntoTheYearlyStats",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Merge Results from Multiple Collections"
     }, {
       "blocks" : [ {
@@ -18091,9 +18091,9 @@
         "text" : "{\n   \"_id\" : 1,\n   \"status\" : \"D\",\n   \"lastModified\" : ISODate(\"2020-01-22T21:02:18.994Z\"),\n   \"cancellation\" : {\n      \"date\" : Timestamp(1579726934, 2),\n      \"reason\" : \"user request\"\n   }\n}"
       } ],
       "detail" : null,
-      "owner" : null,
-      "status" : "UNOWNED",
-      "stem" : "aggregationAlternativeToCurrentDate",
+      "owner" : "query/updates/currentDate/aggregationAlternativeToCurrentDate",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Aggregation Alternative to $currentDate"
     } ],
     "includes" : [ ],
@@ -19445,9 +19445,9 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 638,
+    "examples.owned" : 641,
     "examples.unnamed" : 1,
-    "examples.unowned" : 39,
+    "examples.unowned" : 36,
     "examples.unsupported" : 58,
     "pages" : 334,
     "pages.skipped" : 10,
