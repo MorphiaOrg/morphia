@@ -53,9 +53,5 @@
   "requirements": {
     "minimumServer": null,
     "topology": "STANDALONE"
-  },
-  "skipped": {
-    "behavior": "the legacy test skipped its data check (skipDataCheck)",
-    "published": "the legacy test skipped its data check (skipDataCheck)"
   }
 }
