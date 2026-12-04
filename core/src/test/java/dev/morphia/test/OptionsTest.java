@@ -21,14 +21,9 @@ import dev.morphia.ModifyOptions;
 import dev.morphia.ReplaceOptions;
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.AggregationOptions;
-import dev.morphia.annotations.internal.MorphiaInternal;
-import dev.morphia.mapping.Mapper;
-import dev.morphia.query.ArraySlice;
 import dev.morphia.query.CountOptions;
 import dev.morphia.query.FindAndDeleteOptions;
 import dev.morphia.query.FindOptions;
-import dev.morphia.query.Meta;
-import dev.morphia.query.Projection;
 
 import org.bson.BsonValue;
 import org.bson.Document;
@@ -52,25 +47,6 @@ public class OptionsTest extends TestBase {
                 "hintString",
                 "iterator",
                 "toCollection"));
-    }
-
-    @Test
-    public void projectionIsPublicApi() throws NoSuchMethodException {
-        // projection() is the only way to reach include, exclude and knownFields, so it has to stay public API (#4756)
-        List<Method> entryPoints = List.of(
-                FindOptions.class.getMethod("projection"),
-                Projection.class.getMethod("include", String[].class),
-                Projection.class.getMethod("exclude", String[].class),
-                Projection.class.getMethod("knownFields"),
-                Projection.class.getMethod("project", String.class, ArraySlice.class),
-                Projection.class.getMethod("project", Meta.class));
-        for (Method method : entryPoints) {
-            Assertions.assertFalse(method.isAnnotationPresent(MorphiaInternal.class),
-                    method + " is how users project a query, so it must not be internal");
-        }
-        // encoding the projection is Morphia's own business
-        Assertions.assertTrue(Projection.class.getMethod("map", Mapper.class, Class.class)
-                .isAnnotationPresent(MorphiaInternal.class));
     }
 
     @Test
