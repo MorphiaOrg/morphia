@@ -45,6 +45,54 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 """));
     }
 
+    // #4757: a removed setting in the middle of a MorphiaConfig chain passed as an argument. This guards the recipe;
+    // the #4757 failure itself came from rewrite-maven-plugin, which a recipe test cannot reach.
+    @Test
+    void removeAutoImportModelsInChain() {
+        rewriteRun(
+                //language=java
+                java(
+                        """
+                                import com.mongodb.client.MongoClient;
+                                import dev.morphia.Datastore;
+                                import dev.morphia.Morphia;
+                                import dev.morphia.config.MorphiaConfig;
+
+                                import java.util.List;
+
+                                public class Setup {
+                                    public Datastore datastore(MongoClient client) {
+                                        return Morphia.createDatastore(
+                                            client,
+                                            MorphiaConfig.load()
+                                                .database("bot")
+                                                .enablePolymorphicQueries(true)
+                                                .autoImportModels(true)
+                                                .packages(List.of("bot.model")));
+                                    }
+                                }
+                                """,
+                        """
+                                import com.mongodb.client.MongoClient;
+                                import dev.morphia.Datastore;
+                                import dev.morphia.Morphia;
+                                import dev.morphia.config.MorphiaConfig;
+
+                                import java.util.List;
+
+                                public class Setup {
+                                    public Datastore datastore(MongoClient client) {
+                                        return Morphia.createDatastore(
+                                            client,
+                                            MorphiaConfig.load()
+                                                .database("bot")
+                                                .enablePolymorphicQueries(true)
+                                                .packages(List.of("bot.model")));
+                                    }
+                                }
+                                """));
+    }
+
     // MorphiaDatastore is 3.0-only, so this exercises the MorphiaDatastore pattern after DatastoreImpl is renamed
     @Test
     void removeEnsureCapsOnDatastoreImpl() {

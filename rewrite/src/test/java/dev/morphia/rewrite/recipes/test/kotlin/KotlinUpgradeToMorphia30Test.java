@@ -47,6 +47,79 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
                                 """));
     }
 
+    // #4757: a removed setting in the middle of a MorphiaConfig chain passed as an argument, as a real project wrote it.
+    // This guards the recipe. The #4757 failure itself came from rewrite-maven-plugin typing Kotlin sources that
+    // build-helper-maven-plugin adds, which a recipe test cannot reach.
+    @Test
+    void removeAutoImportModelsInChain() {
+        rewriteRun(
+                //language=kotlin
+                kotlin(
+                        """
+                                import com.mongodb.client.MongoClient
+                                import dev.morphia.Datastore
+                                import dev.morphia.Morphia
+                                import dev.morphia.config.MorphiaConfig
+
+                                open class Setup(private val mongoClient: MongoClient) {
+                                    open fun client(): MongoClient {
+                                        return mongoClient
+                                    }
+
+                                    fun datastore(): Datastore {
+                                        val databaseName: String = "bot"
+                                        val datastore =
+                                            Morphia.createDatastore(
+                                                client(),
+                                                MorphiaConfig.load()
+                                                    .database(databaseName)
+                                                    .enablePolymorphicQueries(true)
+                                                    .autoImportModels(true)
+                                                    .packages(
+                                                        listOf(
+                                                            Setup::class.java.packageName,
+                                                            String::class.java.packageName,
+                                                        )
+                                                    ),
+                                            )
+
+                                        return datastore
+                                    }
+                                }
+                                """,
+                        """
+                                import com.mongodb.client.MongoClient
+                                import dev.morphia.Datastore
+                                import dev.morphia.Morphia
+                                import dev.morphia.config.MorphiaConfig
+
+                                open class Setup(private val mongoClient: MongoClient) {
+                                    open fun client(): MongoClient {
+                                        return mongoClient
+                                    }
+
+                                    fun datastore(): Datastore {
+                                        val databaseName: String = "bot"
+                                        val datastore =
+                                            Morphia.createDatastore(
+                                                client(),
+                                                MorphiaConfig.load()
+                                                    .database(databaseName)
+                                                    .enablePolymorphicQueries(true)
+                                                    .packages(
+                                                        listOf(
+                                                            Setup::class.java.packageName,
+                                                            String::class.java.packageName,
+                                                        )
+                                                    ),
+                                            )
+
+                                        return datastore
+                                    }
+                                }
+                                """));
+    }
+
     // MorphiaDatastore is 3.0-only, so this exercises the MorphiaDatastore pattern after DatastoreImpl is renamed
     @Test
     void removeEnsureCapsOnDatastoreImpl() {
