@@ -13,7 +13,7 @@ import dev.morphia.sofia.Sofia;
  * Passes along the documents with the requested fields to the next stage in the pipeline. The specified fields can be existing fields
  * from the input documents or newly computed fields.
  *
- * @aggregation.stage $projection
+ * @aggregation.stage $project
  */
 public class Projection extends Stage {
     private Fields includes;
