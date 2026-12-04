@@ -4,11 +4,16 @@ import java.util.List;
 
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
+import dev.morphia.annotations.Reference;
 import dev.morphia.query.ValidationException;
 import dev.morphia.test.TestBase;
+import dev.morphia.test.models.Author;
 import dev.morphia.test.models.Book;
 
 import org.bson.Document;
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
@@ -92,6 +97,17 @@ public class TestFilterMapping extends TestBase {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    public void testLookupOverSubtypeProperty() {
+        // filters resolve names against mapped subtypes, so a $lookup over a subtype's @Reference property ends mapping too
+        getMapper().map(Shelf.class, AuthorShelf.class);
+        AggregationImpl<Shelf> aggregation = (AggregationImpl<Shelf>) getDs().aggregate(Shelf.class)
+                .pipeline(lookup("authors").localField("owner").foreignField("_id").as("owner"), match(gt("owner.age", 40)));
+
+        assertEquals(Document.parse("{ $match: { 'owner.age': { $gt: 40 } } }"), aggregation.pipeline().get(1));
+    }
+
+    @Test
     public void testPathThroughReference() {
         // as in a query: Book.author is a @Reference, so its fields aren't in the book's document
         assertThrows(ValidationException.class, () -> pipeline(match(gt("author.age", 40))));
@@ -140,5 +156,17 @@ public class TestFilterMapping extends TestBase {
     @SuppressWarnings("unchecked")
     private List<Document> pipeline(Stage... stages) {
         return ((AggregationImpl<Book>) getDs().aggregate(Book.class).pipeline(stages)).pipeline();
+    }
+
+    @Entity("shelves")
+    private static class Shelf {
+        @Id
+        private ObjectId id;
+    }
+
+    @Entity("shelves")
+    private static class AuthorShelf extends Shelf {
+        @Reference
+        private Author owner;
     }
 }

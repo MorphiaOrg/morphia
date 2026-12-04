@@ -177,13 +177,19 @@ public class AggregationImpl<T> implements Aggregation<T> {
     }
 
     /**
-     * @return true if the top-level field of the path is one of the entity's properties: after a stage writes over it, it no longer holds
+     * @return true if the top-level field of the path is a property of the entity or one of its mapped subtypes: after a stage writes over
+     *         it, it no longer holds
      *         what the entity says it does, so a filter on it, such as one through a {@code @Reference} property a {@code $lookup}
      *         replaced with the referenced documents, can't be mapped
      */
     private boolean isProperty(@Nullable String path) {
         EntityModel model = datastore.getMapper().mapEntity(source);
-        return path != null && model != null && model.getProperty(path.split("\\.", 2)[0]) != null;
+        if (path == null || model == null) {
+            return false;
+        }
+        // filters resolve names against the mapped subtypes too
+        String field = path.split("\\.", 2)[0];
+        return model.getProperty(field) != null || model.allSubtypes().stream().anyMatch(subtype -> subtype.getProperty(field) != null);
     }
 
     @Override
