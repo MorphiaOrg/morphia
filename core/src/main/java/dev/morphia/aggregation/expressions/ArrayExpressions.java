@@ -21,7 +21,6 @@ import static dev.morphia.aggregation.expressions.Expressions.wrap;
 /**
  * Defines helper methods for the array expressions
  *
- * @aggregation.expression Expressions
  * @since 2.0
  */
 public final class ArrayExpressions {

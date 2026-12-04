@@ -8,7 +8,6 @@ import dev.morphia.sofia.Sofia;
 /**
  * Used for sorting query results or defining a sort stage in an aggregation pipeline
  *
- * @aggregation.expression $sort
  * @since 1.3
  */
 public class Sort {

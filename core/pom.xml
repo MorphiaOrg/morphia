@@ -132,7 +132,24 @@
                         </goals>
                         <phase>generate-sources</phase>
                     </execution>
+                    <execution>
+                        <!-- after the git-commit-id plugin's revision goal (generate-resources), whose commit id it needs -->
+                        <id>operator-data</id>
+                        <goals>
+                            <goal>operator-data</goal>
+                        </goals>
+                        <phase>process-resources</phase>
+                    </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <!-- ships the operator-data goal's operators.json in the javadoc jar, at resources/operators.json -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <javadocDirectory>${project.build.directory}/generated-javadoc</javadocDirectory>
+                    <docfilessubdirs>true</docfilessubdirs>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>com.antwerkz.sofia</groupId>
