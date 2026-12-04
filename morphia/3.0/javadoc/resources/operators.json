@@ -1,7 +1,7 @@
 {
   "schemaVersion" : 1,
   "version" : "3.0.0-SNAPSHOT",
-  "commit" : "87407d538640ebd72a613d51c551afc9ea7c62fe",
+  "commit" : "af6f925c04cb9349e9fadb330cc1f8bb1d3a4177",
   "types" : {
     "expressions" : [
       {
