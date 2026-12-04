@@ -609,11 +609,17 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
+     * Starts or continues this find's projection, which limits the fields the server returns. Each projection method returns
+     * these options, so the call can be chained:
+     *
+     * <pre>{@code
+     * datastore.find(Hotel.class, new FindOptions().projection().include("name", "city"))
+     * }</pre>
+     *
      * @return the projection
-     * @hidden
-     * @morphia.internal
+     * @see <a href="https://www.mongodb.com/docs/manual/tutorial/project-fields-from-query-results/">Project Fields to Return
+     *      from Query</a>
      */
-    @MorphiaInternal
     public Projection projection() {
         if (projection == null) {
             projection = new Projection(this);
