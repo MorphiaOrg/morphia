@@ -97,7 +97,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#exclude(java.lang.String...)" class="member-name-link">exclude</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;fields)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Adds a field to the projection clause.</div>
+<div class="block">Excludes fields from the returned documents.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#include(java.lang.String...)" class="member-name-link">include</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;fields)</code></div>
@@ -109,26 +109,20 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Configure the project to only return known, mapped fields</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/Document.html" title="class or interface in org.bson" class="external-link">Document</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#map(dev.morphia.mapping.Mapper,java.lang.Class)" class="member-name-link">map</a><wbr>(Mapper&nbsp;mapper,
- <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;type)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(dev.morphia.query.Meta)" class="member-name-link">project</a><wbr>(<a href="Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Converts this to Document form</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(dev.morphia.query.Meta)" class="member-name-link">project</a><wbr>(<a href="Meta.html" title="class in dev.morphia.query">Meta</a>&nbsp;meta)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Adds a metadata field to a projection.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(java.lang.String,dev.morphia.query.ArraySlice)" class="member-name-link">project</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;field,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(java.lang.String,dev.morphia.query.ArraySlice)" class="member-name-link">project</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;field,
  <a href="ArraySlice.html" title="class in dev.morphia.query">ArraySlice</a>&nbsp;slice)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Adds an sliced array field to a projection.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -150,7 +144,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="exclude(java.lang.String...)">
 <h3>exclude</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></span>&nbsp;<span class="element-name">exclude</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;fields)</span></div>
-<div class="block">Adds a field to the projection clause. The _id field is always included unless explicitly suppressed.</div>
+<div class="block">Excludes fields from the returned documents. The _id field is always included unless excluded here.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>fields</code> - the fields to exclude</dd>
@@ -190,22 +184,6 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="FindOptions.html" title="class in dev.morphia.query">FindOptions</a></span>&nbsp;<span class="element-name">knownFields</span>()</div>
 <div class="block">Configure the project to only return known, mapped fields</div>
 <dl class="notes">
-<dt>Returns:</dt>
-<dd>this</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="map(dev.morphia.mapping.Mapper,java.lang.Class)">
-<h3>map</h3>
-<div class="member-signature"><span class="annotations"><a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/lang/Nullable.html" title="class or interface in com.mongodb.lang" class="external-link">@Nullable</a>
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/bson/org/bson/Document.html" title="class or interface in org.bson" class="external-link">Document</a></span>&nbsp;<span class="element-name">map</span><wbr><span class="parameters">(Mapper&nbsp;mapper,
- <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;type)</span></div>
-<div class="block">Converts this to Document form</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>mapper</code> - the Mapper to use</dd>
-<dd><code>type</code> - the entity type</dd>
 <dt>Returns:</dt>
 <dd>this</dd>
 </dl>

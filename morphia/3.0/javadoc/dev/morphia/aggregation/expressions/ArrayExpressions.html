@@ -253,7 +253,11 @@ loadScripts(document, 'script');</script>
 <h3>concatArrays</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="impls/Expression.html" title="class in dev.morphia.aggregation.expressions.impls">Expression</a></span>&nbsp;<span class="element-name">concatArrays</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;array,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>...&nbsp;additional)</span></div>
-<div class="block">Concatenates arrays to return the concatenated array.</div>
+<div class="block">Concatenates arrays to return the concatenated array.
+ <p>
+ As a <code>$group</code> field or a <code>$setWindowFields</code> output, <code>$concatArrays</code> concatenates one array expression across
+ documents, and a single argument is written as that expression (<code>{ $concatArrays: "$genres" }</code>). A <code>$group</code>
+ rejects an array as that expression: pass a constant array through <a href="Expressions.html#literal(java.lang.Object)"><code>Expressions.literal(Object)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>array</code> - the array to use</dd>
