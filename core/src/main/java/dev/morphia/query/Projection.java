@@ -46,7 +46,7 @@ public class Projection {
     }
 
     /**
-     * Adds a field to the projection clause. The _id field is always included unless explicitly suppressed.
+     * Excludes fields from the returned documents. The _id field is always included unless excluded here.
      *
      * @param fields the fields to exclude
      * @return this
@@ -104,9 +104,12 @@ public class Projection {
      *
      * @param mapper the Mapper to use
      * @param type   the entity type
-     * @return this
+     * @return the projection document, or null if nothing is projected
+     * @hidden
+     * @morphia.internal
      */
     @Nullable
+    @MorphiaInternal
     public Document map(Mapper mapper, Class<?> type) {
         boolean sliced = arrayField != null && slice != null;
         if (includes == null && excludes == null && !sliced && meta == null) {
