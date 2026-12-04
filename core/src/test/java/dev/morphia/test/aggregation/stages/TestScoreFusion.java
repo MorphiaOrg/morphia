@@ -2,9 +2,11 @@ package dev.morphia.test.aggregation.stages;
 
 import java.util.List;
 
+import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.test.TestBase;
+import dev.morphia.test.models.Book;
 
 import org.bson.Document;
 import org.bson.codecs.Codec;
@@ -24,6 +26,8 @@ import static dev.morphia.aggregation.stages.ScoreFusion.scoreFusion;
 import static dev.morphia.aggregation.stages.ScoreNormalization.MIN_MAX_SCALER;
 import static dev.morphia.aggregation.stages.ScoreNormalization.NONE;
 import static dev.morphia.aggregation.stages.ScoreNormalization.SIGMOID;
+import static dev.morphia.aggregation.stages.VectorSearch.vectorSearch;
+import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.gte;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -84,6 +88,24 @@ public class TestScoreFusion extends TestBase {
 
         assertEquals(List.of(Document.parse("{ _id: 2, score: 60.0 }"), Document.parse("{ _id: 3, score: 36.0 }"),
                 Document.parse("{ _id: 1, score: 10.0 }")), results);
+    }
+
+    @Test
+    public void testInputPipelinesUseMappedNames() {
+        // Book.title is stored as "name": input pipelines run against the collection's documents, so their filters are mapped
+        AggregationImpl<Book> aggregation = (AggregationImpl<Book>) getDs().aggregate(Book.class)
+                .pipeline(scoreFusion(NONE)
+                        .pipeline("vector", vectorSearch("vector_index", "embedding", 10)
+                                .queryVector(0.5, 1.0)
+                                .filter(eq("title", "Emma")))
+                        .pipeline("titles", match(gte("title", "Dune")), score("$name")));
+
+        Document pipelines = aggregation.pipeline().get(0).get("$scoreFusion", Document.class)
+                .get("input", Document.class)
+                .get("pipelines", Document.class);
+        Document vectorSearch = pipelines.getList("vector", Document.class).get(0).get("$vectorSearch", Document.class);
+        assertEquals(new Document("name", "Emma"), vectorSearch.get("filter"));
+        assertEquals(Document.parse("{ $match: { name: { $gte: 'Dune' } } }"), pipelines.getList("titles", Document.class).get(0));
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })

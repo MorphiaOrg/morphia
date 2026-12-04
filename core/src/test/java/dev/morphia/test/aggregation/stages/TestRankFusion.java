@@ -2,9 +2,11 @@ package dev.morphia.test.aggregation.stages;
 
 import java.util.List;
 
+import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.test.TestBase;
+import dev.morphia.test.models.Book;
 
 import org.bson.Document;
 import org.bson.codecs.Codec;
@@ -16,7 +18,10 @@ import static dev.morphia.aggregation.stages.Limit.limit;
 import static dev.morphia.aggregation.stages.Match.match;
 import static dev.morphia.aggregation.stages.RankFusion.rankFusion;
 import static dev.morphia.aggregation.stages.Sort.sort;
+import static dev.morphia.aggregation.stages.VectorSearch.vectorSearch;
+import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.gt;
+import static dev.morphia.query.filters.Filters.gte;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -66,6 +71,40 @@ public class TestRankFusion extends TestBase {
                 .toList();
 
         assertEquals(List.of(3, 2, 1), ids);
+    }
+
+    @Test
+    public void testInputPipelineFiltersMatch() {
+        checkMinServerVersion("8.1.0");
+        getDs().save(List.of(new Book("Dune", "Herbert"), new Book("Emma", "Austen"), new Book("Kim", "Kipling")));
+
+        // before the input pipelines were mapped, "title" matched nothing: the field is stored as "name"
+        List<String> titles = getDs().aggregate(Book.class)
+                .pipeline(rankFusion().pipeline("titles", match(gte("title", "Emma")), sort().ascending("name")))
+                .toList()
+                .stream()
+                .map(book -> book.title)
+                .toList();
+
+        assertEquals(List.of("Emma", "Kim"), titles);
+    }
+
+    @Test
+    public void testInputPipelinesUseMappedNames() {
+        // Book.title is stored as "name": input pipelines run against the collection's documents, so their filters are mapped
+        AggregationImpl<Book> aggregation = (AggregationImpl<Book>) getDs().aggregate(Book.class)
+                .pipeline(rankFusion()
+                        .pipeline("vector", vectorSearch("vector_index", "embedding", 10)
+                                .queryVector(0.5, 1.0)
+                                .filter(eq("title", "Emma")))
+                        .pipeline("titles", match(gte("title", "Dune")), sort().ascending("name")));
+
+        Document pipelines = aggregation.pipeline().get(0).get("$rankFusion", Document.class)
+                .get("input", Document.class)
+                .get("pipelines", Document.class);
+        Document vectorSearch = pipelines.getList("vector", Document.class).get(0).get("$vectorSearch", Document.class);
+        assertEquals(new Document("name", "Emma"), vectorSearch.get("filter"));
+        assertEquals(Document.parse("{ $match: { name: { $gte: 'Dune' } } }"), pipelines.getList("titles", Document.class).get(0));
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
