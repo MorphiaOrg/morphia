@@ -199,6 +199,29 @@ public class TestReferences extends ProxyTestBase {
         Assertions.assertEquals(parent, loaded);
     }
 
+    /**
+     * Sessions build their own codecs, but a lazy reference's proxy class depends only on the property, so every
+     * session must reuse one class rather than generating and loading a new one each time.
+     */
+    @Test
+    public void testSessionsShareLazyProxyClass() {
+        ComplexParent parent = new ComplexParent();
+        parent.lazyList = List.of(new Complex(new ChildId("Bippity", 67), "Boppity"));
+        getDs().save(parent.lazyList);
+        getDs().save(parent);
+
+        Set<Class<?>> proxyClasses = new HashSet<>();
+        proxyClasses.add(getDs().find(ComplexParent.class).filter(eq("_id", parent.id)).first().lazyList.getClass());
+        for (int i = 0; i < 5; i++) {
+            try (var session = getDs().startSession()) {
+                List<Complex> lazyList = session.find(ComplexParent.class).filter(eq("_id", parent.id)).first().lazyList;
+                Assertions.assertInstanceOf(MorphiaProxy.class, lazyList);
+                proxyClasses.add(lazyList.getClass());
+            }
+        }
+        Assertions.assertEquals(1, proxyClasses.size(), proxyClasses::toString);
+    }
+
     @Test
     public void testDBRefSaves() {
         FacebookUser tom = new FacebookUser(1, "Tom Anderson");
