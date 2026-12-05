@@ -431,10 +431,12 @@ object DocumentedExamples {
 
     /**
      * A section that only loads data, such as the collection an examples section creates for the
-     * subsections after it: every block reads as setup (inserts, index builds, declarations) or as
-     * documents, and none as a command. Those sections inherit its data, and it has nothing of its
-     * own to run, so it isn't an example. A section with code the grammar couldn't read, or skipped
-     * for another reason, still is one, under what it rejected: that code may be its command.
+     * subsections after it: every block reads as setup (inserts, index builds, declarations, drops
+     * of collections nothing has used yet) or as documents, and none as a command; a section with a
+     * command beside a drop stays listed, for its command. Those sections inherit its data, and it
+     * has nothing of its own to run, so it isn't an example. A section with code the grammar
+     * couldn't read, or skipped for another reason, still is one, under what it rejected: that code
+     * may be its command.
      */
     private fun dataOnly(scenario: ExtractedScenario): Boolean =
         scenario.normalizationProblem == "MISSING_COMMAND_OR_RESULT" &&
