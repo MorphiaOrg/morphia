@@ -20,6 +20,15 @@ public class TestRegex extends TemplatedTestBase {
         testQuery((query) -> query.filter(regex("artist", Pattern.compile("\\byster"))));
     }
 
+    /**
+     * test data: dev/morphia/test/query/filters/regex/performALikeMatch
+     */
+    @Test
+    @DisplayName("Perform a ``LIKE`` Match")
+    public void testPerformALikeMatch() {
+        testQuery((query) -> query.filter(regex("sku", Pattern.compile("789$"))));
+    }
+
     @Test
     @DisplayName("Ignore White Spaces in Pattern")
     public void testIgnoreWhiteSpacesInPattern() {

@@ -11,6 +11,7 @@ import dev.morphia.audits.sources.VerifiedSourceBundle
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
+import java.util.Locale
 import javax.lang.model.SourceVersion
 
 /** Reviewed native IO/section ownership; no JavaScript evaluation or source mutation. */
@@ -579,10 +580,12 @@ object ScenarioExtraction {
             val languages =
                 code
                     .filter { it.role in setOf(ProgramRole.ACTION, ProgramRole.SETUP) }
+                    // Labels in any case, as a page's `SQL`.
+                    .map { it.language?.lowercase(Locale.ROOT) }
                     // JSON is data a page shows or seeds; `none` turns highlighting off.
-                    .filter { it.language != "json" }
+                    .filter { it != "json" }
                     .map {
-                        it.language?.takeUnless { l -> l == "none" }
+                        it?.takeUnless { l -> l == "none" }
                             ?: rule.sectionAssembly?.unlabeledLanguage
                     }
             if (languages.isEmpty() || languages.any { it == null })
@@ -843,6 +846,36 @@ object ScenarioExtraction {
             }
             walk(page.expanded, emptyList(), emptyList(), emptyList())
             rule.sectionAssembly?.let { policy ->
+                // Another language's code after the shell's illustrates it, as the SQL a page
+                // compares a query with: the section's example is its shell code. Before any shell
+                // code, it may be the setup the shell code needs, mislabeled, so it still leaves
+                // the section unresolved; so does code after a document alone, which may be
+                // another language's example over the page's data. Sections whose code is setup
+                // for others, declared shared or given to an input/output group, keep their code.
+                val illustrations = mutableMapOf<List<Int>, List<SkippedCode>>()
+                val shell = rule.referenceLanguages + policy.additionalShellLanguages
+                fun language(code: ScenarioCode) =
+                    (code.language?.takeUnless { it == "none" } ?: policy.unlabeledLanguage)
+                        ?.lowercase(Locale.ROOT)
+                owners.forEach { (key, owner) ->
+                    if (
+                        owner.sections.lastOrNull()?.anchor in policy.sharedSetupSections ||
+                            owner.sections in ioSections
+                    )
+                        return@forEach
+                    val first =
+                        owner.blocks.indexOfFirst {
+                            language(it) in shell && !SectionPrograms.isDocument(it)
+                        }
+                    if (first < 0) return@forEach
+                    val foreign =
+                        owner.blocks.drop(first + 1).filter {
+                            language(it) in rule.foreignLanguages
+                        }
+                    if (foreign.isEmpty()) return@forEach
+                    owner.blocks.removeAll { block -> foreign.any { it === block } }
+                    illustrations[key] = foreign.map { SkippedCode(it, "FOREIGN_ILLUSTRATION") }
+                }
                 val selectedSetup = mutableSetOf<Owner>()
                 val rawSetup = mutableListOf<ScenarioCode>()
                 policy.sharedSetupSections.forEach { anchor ->
@@ -893,9 +926,9 @@ object ScenarioExtraction {
                     } else sharedSetup = assignment.blocks
                 }
                 if (setupProblem != null) selectedSetup.forEach { unassigned += it.blocks }
-                owners.values
-                    .filter { it !in selectedSetup }
-                    .forEach { owner ->
+                owners
+                    .filterValues { it !in selectedSetup }
+                    .forEach { (key, owner) ->
                         val ownVariant = ownVariant(rule, owner.blocks, owner.containers, true)
                         val setup =
                             if (ownVariant == ScenarioVariant.REFERENCE) sharedSetup
@@ -960,7 +993,7 @@ object ScenarioExtraction {
                                 setupProblem ?: assignment.problem,
                                 sectionOwned = true,
                                 sharedSetupBlocks = setup.size,
-                                skipped = assignment.skipped,
+                                skipped = assignment.skipped + illustrations[key].orEmpty(),
                                 unreadSharedSetup =
                                     if (setupProblem != null) unreadShared else emptyList(),
                             )
