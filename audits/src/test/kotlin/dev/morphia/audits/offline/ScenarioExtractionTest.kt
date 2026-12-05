@@ -1232,6 +1232,173 @@ class ScenarioExtractionTest {
     }
 
     @Test
+    fun anotherLanguageBesideTheShellsCodeIllustratesIt() {
+        // The SQL a page compares a query with, in any case, sits between the query and its result.
+        val report =
+            extract(
+                root(
+                    section(
+                        "Like",
+                        "like",
+                        code("db.items.find({v: 1});"),
+                        code("SELECT * FROM items WHERE v = 1;", "SQL"),
+                        code("[{v: 1}]"),
+                    ),
+                    section("Only SQL", "only-sql", code("SELECT * FROM items;", "SQL")),
+                    // Neither a document nor shell setup makes the code after it an
+                    // illustration: it may be the section's command.
+                    section(
+                        "Python Read",
+                        "python-read",
+                        code("{v: 1}", "JavaScript"),
+                        code("db.items.find({\"v\": 1})", "python"),
+                    ),
+                    section(
+                        "Python After Insert",
+                        "python-after-insert",
+                        code("db.items.insertOne({v: 1});"),
+                        code("db.items.find({\"v\": 1})", "python"),
+                    ),
+                    section(
+                        "Python Insert",
+                        "python-insert",
+                        code("const v = 1;"),
+                        code("db.items.insert_one({\"v\": 1})", "python"),
+                        code("db.items.find({v: v});"),
+                        code("[{v: 1}]"),
+                    ),
+                ),
+                assembledRule(),
+            )
+        assertEquals(
+            2,
+            report.problems.count { it.code == "UNRESOLVED_LANGUAGE" },
+            "${report.problems}",
+        )
+        val like = report.scenarios.single { it.sections.last().anchor == "like" }
+        assertEquals(ScenarioVariant.REFERENCE, like.variant)
+        assertEquals(listOf(ProgramRole.ACTION, ProgramRole.EXPECTED), like.blocks.map { it.role })
+        assertEquals(listOf("FOREIGN_ILLUSTRATION"), like.skipped.map { it.reason })
+        // Another language's code alone, in any case, is that language's example.
+        listOf("only-sql", "python-read").forEach { anchor ->
+            val scenario = report.scenarios.single { it.sections.last().anchor == anchor }
+            assertEquals(ScenarioVariant.FOREIGN, scenario.variant, anchor)
+            assertTrue(scenario.skipped.none { it.reason == "FOREIGN_ILLUSTRATION" }, anchor)
+        }
+        // Shell setup and another language's command leave the section unresolved, as before.
+        // So does another language's setup between a declaration and the shell's command.
+        listOf("python-after-insert", "python-insert").forEach { anchor ->
+            assertTrue(
+                report.scenarios
+                    .single { it.sections.last().anchor == anchor }
+                    .skipped
+                    .none { it.reason == "FOREIGN_ILLUSTRATION" },
+                anchor,
+            )
+        }
+        // Shared setup keeps its code, so what it skips is still recorded.
+        val shared =
+            extract(
+                root(
+                    section(
+                        "Shared",
+                        "shared",
+                        code("db.items.insertOne({v: 1});"),
+                        code("INSERT INTO items VALUES (1);", "sql"),
+                    ),
+                    standalone("Read Items", "read", "db.items.find({});", "[]"),
+                ),
+                assembledRule(shared = listOf("shared")),
+            )
+        assertEquals(
+            listOf("INSERT INTO items VALUES (1);"),
+            shared.pages.single().sharedSetupSkipped.map { it.code.source },
+        )
+    }
+
+    @Test
+    fun anIllustrationsCommandMayUseTheSharedSetup() {
+        // The query reads only with the shared declaration before it, whatever sample documents
+        // the shared section also shows.
+        val report =
+            extract(
+                root(
+                    standalone("Shared", "shared", "const n = 2;", "{v: 2}"),
+                    section(
+                        "Like",
+                        "like",
+                        code("db.items.find({v: n});"),
+                        code("SELECT * FROM items WHERE v = 2;", "SQL"),
+                        code("[]"),
+                    ),
+                ),
+                assembledRule(shared = listOf("shared")),
+            )
+        assertTrue(report.problems.none { it.code == "UNRESOLVED_LANGUAGE" }, "${report.problems}")
+        val like = report.scenarios.single { it.sections.last().anchor == "like" }
+        assertEquals(ScenarioVariant.REFERENCE, like.variant)
+        assertEquals(listOf("FOREIGN_ILLUSTRATION"), like.skipped.map { it.reason })
+        assertNotNull(like.program)
+    }
+
+    @Test
+    fun languageLabelsAndPoliciesCompareInAnyCase() {
+        // Results labeled in any case still normalize.
+        listOf("JSON", "JavaScript", "None").forEach { label ->
+            val report =
+                extract(
+                    root(
+                        section(
+                            "Read Items",
+                            "read",
+                            code("db.items.find({});", "javascript"),
+                            code("[]", label),
+                        )
+                    ),
+                    assembledRule(),
+                )
+            val scenario = report.scenarios.single()
+            assertNotNull(scenario.program, label)
+            assertNull(scenario.normalizationProblem, label)
+        }
+        // Mixed-case policy labels pass validation and read the page as lowercase ones do.
+        val rule =
+            rule()
+                .copy(
+                    referenceLanguages = listOf("JavaScript", "Shell"),
+                    sectionAssembly =
+                        SectionAssemblyPolicy(
+                            SectionLayout.COMMANDS_THEN_RESULT,
+                            additionalShellLanguages = listOf("Bash"),
+                            unlabeledLanguage = "JavaScript",
+                        ),
+                )
+        val report =
+            extract(
+                root(
+                    section(
+                        "Read Items",
+                        "read",
+                        code("db.items.insertOne({v: 1});", "bash"),
+                        code("db.items.find({});", "none"),
+                        code("[{v: 1}]"),
+                    )
+                ),
+                rule,
+            )
+        assertEquals(ScenarioExtractionState.READY, report.state, report.problems.toString())
+        assertEquals(ScenarioVariant.REFERENCE, report.scenarios.single().variant)
+        assertNotNull(report.scenarios.single().program)
+        // Overlapping reference and foreign labels are rejected in any case.
+        assertThrows(IllegalArgumentException::class.java) {
+            extract(
+                root(section("Read Items", "read", code("db.items.find({});"))),
+                rule().copy(foreignLanguages = listOf("JavaScript")),
+            )
+        }
+    }
+
+    @Test
     fun sharedSetupSkipsCommandsAndRejectsAnUnresolvedLanguage() {
         fun shared(setup: DocumentNode) =
             extract(

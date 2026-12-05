@@ -11,6 +11,7 @@ import dev.morphia.audits.sources.VerifiedSourceBundle
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
+import java.util.Locale
 import javax.lang.model.SourceVersion
 
 /** Reviewed native IO/section ownership; no JavaScript evaluation or source mutation. */
@@ -190,14 +191,19 @@ object ScenarioExtraction {
             )
             require(p.sections.isNotEmpty() && p.minimumReferenceGroups > 0)
             require(
-                p.referenceLanguages.isNotEmpty() && p.referenceLanguages.all { it in shellLabels }
+                p.referenceLanguages.isNotEmpty() &&
+                    p.referenceLanguages.all { it.lowercase(Locale.ROOT) in shellLabels }
             )
-            require(
-                p.foreignLanguages.all { it.lowercase(java.util.Locale.ROOT) in foreignLabels }
-            ) {
+            require(p.foreignLanguages.all { it.lowercase(Locale.ROOT) in foreignLabels }) {
                 "Foreign language policies require a known programming-language label"
             }
-            require(p.referenceLanguages.intersect(p.foreignLanguages.toSet()).isEmpty())
+            // Labels compare in any case, as the reader matches them.
+            require(
+                p.referenceLanguages
+                    .map { it.lowercase(Locale.ROOT) }
+                    .intersect(p.foreignLanguages.map { it.lowercase(Locale.ROOT) }.toSet())
+                    .isEmpty()
+            )
             require(p.referenceTabs.intersect(p.foreignTabs.toSet()).isEmpty())
             require(
                 listOf(
@@ -224,10 +230,15 @@ object ScenarioExtraction {
                                 xs.all { it.isNotBlank() && it.length <= 256 }
                         }
                 )
-                require(policy.additionalShellLanguages.all { it in setOf("bash", "sh") })
+                require(
+                    policy.additionalShellLanguages.all {
+                        it.lowercase(Locale.ROOT) in setOf("bash", "sh")
+                    }
+                )
                 require(
                     policy.unlabeledLanguage == null ||
-                        policy.unlabeledLanguage in p.referenceLanguages
+                        policy.unlabeledLanguage.lowercase(Locale.ROOT) in
+                            p.referenceLanguages.map { it.lowercase(Locale.ROOT) }
                 )
                 require(policy.scenarioTabs.all { it.matches(Regex("[A-Za-z0-9][A-Za-z0-9_.-]*")) })
                 require(
@@ -242,6 +253,10 @@ object ScenarioExtraction {
 
     // Inserts and index builds: setup that changes what a later read sees.
     private val setupCall = Regex("""\.(?:insert\w*|createIndex\w*)\s*\(""")
+
+    // Skipped code that runs nothing, so it changes no data a later read sees: a syntax template,
+    // or another language's code illustrating the shell's.
+    private val runsNothing = setOf("SYNTAX_TEMPLATE", "FOREIGN_ILLUSTRATION")
 
     // Commands that change the data a later read sees.
     private val write =
@@ -579,23 +594,22 @@ object ScenarioExtraction {
             val languages =
                 code
                     .filter { it.role in setOf(ProgramRole.ACTION, ProgramRole.SETUP) }
+                    // Labels in any case, as a page's `SQL`.
+                    .map { it.language?.lowercase(Locale.ROOT) }
                     // JSON is data a page shows or seeds; `none` turns highlighting off.
-                    .filter { it.language != "json" }
+                    .filter { it != "json" }
                     .map {
-                        it.language?.takeUnless { l -> l == "none" }
-                            ?: rule.sectionAssembly?.unlabeledLanguage
+                        it?.takeUnless { l -> l == "none" }
+                            ?: rule.sectionAssembly?.unlabeledLanguage?.lowercase(Locale.ROOT)
                     }
             if (languages.isEmpty() || languages.any { it == null })
                 return ScenarioVariant.UNRESOLVED
-            if (
-                languages.all {
-                    it in
-                        rule.referenceLanguages +
-                            rule.sectionAssembly?.additionalShellLanguages.orEmpty()
-                }
-            )
-                return ScenarioVariant.REFERENCE
-            if (languages.all { it in rule.foreignLanguages }) return ScenarioVariant.FOREIGN
+            val reference =
+                (rule.referenceLanguages + rule.sectionAssembly?.additionalShellLanguages.orEmpty())
+                    .map { it.lowercase(Locale.ROOT) }
+            val foreign = rule.foreignLanguages.map { it.lowercase(Locale.ROOT) }
+            if (languages.all { it in reference }) return ScenarioVariant.REFERENCE
+            if (languages.all { it in foreign }) return ScenarioVariant.FOREIGN
             return ScenarioVariant.UNRESOLVED
         }
 
@@ -892,10 +906,47 @@ object ScenarioExtraction {
                         )
                     } else sharedSetup = assignment.blocks
                 }
+                // Another language's code after the shell's command, the first block the grammar
+                // reads as one with the page's shared setup before it, illustrates it, as the SQL a
+                // page compares a query with: the
+                // section's example is its shell code. Before that command, it may be the command
+                // itself, or the setup the shell code needs, mislabeled, so it still leaves the
+                // section unresolved, whatever documents, declarations or setup precede it.
+                // Sections whose code is setup for others, declared shared or given to an
+                // input/output group, keep their code.
+                val illustrations = mutableMapOf<List<Int>, List<SkippedCode>>()
+                val shell =
+                    (rule.referenceLanguages + policy.additionalShellLanguages)
+                        .map { it.lowercase(Locale.ROOT) }
+                        .toSet()
+                val foreignLanguages =
+                    rule.foreignLanguages.map { it.lowercase(Locale.ROOT) }.toSet()
+                fun language(code: ScenarioCode) =
+                    (code.language?.lowercase(Locale.ROOT)?.takeUnless { it == "none" }
+                            ?: policy.unlabeledLanguage)
+                        ?.lowercase(Locale.ROOT)
+                owners.forEach { (key, owner) ->
+                    if (
+                        owner.sections.lastOrNull()?.anchor in policy.sharedSetupSections ||
+                            owner.sections in ioSections
+                    )
+                        return@forEach
+                    val shellCode = owner.blocks.filter { language(it) in shell }
+                    val action =
+                        shellCode.getOrNull(
+                            SectionPrograms.firstAction(sharedSetup, shellCode, rule.dialect)
+                        ) ?: return@forEach
+                    val command = owner.blocks.indexOfFirst { it === action }
+                    val foreign =
+                        owner.blocks.drop(command + 1).filter { language(it) in foreignLanguages }
+                    if (foreign.isEmpty()) return@forEach
+                    owner.blocks.removeAll { block -> foreign.any { it === block } }
+                    illustrations[key] = foreign.map { SkippedCode(it, "FOREIGN_ILLUSTRATION") }
+                }
                 if (setupProblem != null) selectedSetup.forEach { unassigned += it.blocks }
-                owners.values
-                    .filter { it !in selectedSetup }
-                    .forEach { owner ->
+                owners
+                    .filterValues { it !in selectedSetup }
+                    .forEach { (key, owner) ->
                         val ownVariant = ownVariant(rule, owner.blocks, owner.containers, true)
                         val setup =
                             if (ownVariant == ScenarioVariant.REFERENCE) sharedSetup
@@ -960,7 +1011,7 @@ object ScenarioExtraction {
                                 setupProblem ?: assignment.problem,
                                 sectionOwned = true,
                                 sharedSetupBlocks = setup.size,
-                                skipped = assignment.skipped,
+                                skipped = assignment.skipped + illustrations[key].orEmpty(),
                                 unreadSharedSetup =
                                     if (setupProblem != null) unreadShared else emptyList(),
                             )
@@ -1148,7 +1199,7 @@ object ScenarioExtraction {
             // The writes the page shows but no scenario runs, with where they are.
             val unrun = mutableListOf<Pair<Place, List<Int>>>()
             fun unrun(code: SkippedCode) =
-                code.reason != "SYNTAX_TEMPLATE" && write.containsMatchIn(code.code.source)
+                code.reason !in runsNothing && write.containsMatchIn(code.code.source)
             // For each scenario after a write: the writes before it, or null when one of them
             // can't run.
             val before = mutableMapOf<Int, List<Int>?>()
@@ -1255,7 +1306,7 @@ object ScenarioExtraction {
             if (
                 read.blocks.any { it.role == ProgramRole.SETUP && between(it.locator) } ||
                     (write.skipped + read.skipped).any {
-                        it.reason != "SYNTAX_TEMPLATE" &&
+                        it.reason !in runsNothing &&
                             between(it.code.locator) &&
                             (ScenarioExtraction.write.containsMatchIn(it.code.source) ||
                                 setupCall.containsMatchIn(it.code.source))
@@ -1568,10 +1619,11 @@ object ScenarioExtraction {
                     blocks
                         .filter { it.role == ProgramRole.EXPECTED }
                         .all {
-                            // Pages label printed results as JSON, or not at all.
-                            it.language in
-                                rule.referenceLanguages +
-                                    rule.sectionAssembly?.additionalShellLanguages.orEmpty() +
+                            // Pages label printed results as JSON, or not at all, in any case.
+                            it.language?.lowercase(Locale.ROOT) in
+                                (rule.referenceLanguages +
+                                        rule.sectionAssembly?.additionalShellLanguages.orEmpty())
+                                    .map { l -> l.lowercase(Locale.ROOT) } +
                                     listOf(null, "json", "none")
                         }
             fun normalize(blocks: List<ScenarioCode>) = program(rule, blocks)
