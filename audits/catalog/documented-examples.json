@@ -8258,11 +8258,23 @@
       "stem" : null,
       "title" : "s Option"
     }, {
-      "blocks" : [ ],
-      "detail" : "SYNTAX: missing ] after element list (block-1#6)",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "useRegexMatchToCheckEmailAddress",
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "116e76798c8460e153a7aac489226517db89d344e7f65751504b0d1b8c278b2c",
+        "text" : "db.feedback.insertMany([\n   { \"_id\" : 1, comment: \"Hi, I'm just reading about MongoDB -- aunt.arc.tica@example.com\"  },\n   { \"_id\" : 2, comment: \"I wanted to concatenate a string\" },\n   { \"_id\" : 3, comment: \"How do I convert a date to string? Contact me at either cam@mongodb.com or c.dia@mongodb.com\" },\n   { \"_id\" : 4, comment: \"It's just me. I'm testing.  fred@MongoDB.com\" }\n])"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "d4e1ee51ed4cf3deda8b198ede89ebfb556abb9ace7dd23b008238ee4396c6df",
+        "text" : "db.feedback.aggregate( [\n    { $addFields: {\n       \"category\": { $cond: { if:  { $regexMatch: { input: \"$comment\", regex: /[a-z0-9_.+-]+@mongodb.com/i } },\n                              then: \"Employee\",\n                              else: \"External\" } }\n    } }\n] )"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "5dba59fe1e5f73cfc6c1c4601c8dd135916022aaeb1c658a949dae59e6992910",
+        "text" : "{ \"_id\" : 1, \"comment\" : \"Hi, I'm just reading about MongoDB -- aunt.arc.tica@example.com\", \"category\" : \"External\" }\n{ \"_id\" : 2, \"comment\" : \"I wanted to concatenate a string\", \"category\" : \"External\" }\n{ \"_id\" : 3, \"comment\" : \"How do I convert a date to string? Contact me at either cam@mongodb.com or c.dia@mongodb.com\", \"category\" : \"Employee\" }\n{ \"_id\" : 4, \"comment\" : \"It's just me. I'm testing.  fred@MongoDB.com\", \"category\" : \"Employee\" }"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/regexMatch/useRegexMatchToCheckEmailAddress",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Use $regexMatch to Check Email Address"
     } ],
     "includes" : [ ],
@@ -8275,17 +8287,6 @@
   }, {
     "context" : "aggregation/expressions",
     "examples" : [ {
-      "blocks" : [ {
-        "role" : "DATA",
-        "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
-        "text" : "db.inventory.insertMany( [\n   { _id: 1, item: \"blue paint\" },\n   { _id: 2, item: \"blue and green paint\" },\n   { _id: 3, item: \"blue paint with blue paintbrush\" },\n   { _id: 4, item: \"blue paint with green paintbrush\" },\n] )"
-      } ],
-      "detail" : "SYNTAX: illegal character: \\ (block-1#5)",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "replaceUsingRegex",
-      "title" : "Replace Using Regex"
-    }, {
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
@@ -8304,6 +8305,25 @@
       "status" : "OWNED",
       "stem" : null,
       "title" : "Replace Using a String"
+    }, {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
+        "text" : "db.inventory.insertMany( [\n   { _id: 1, item: \"blue paint\" },\n   { _id: 2, item: \"blue and green paint\" },\n   { _id: 3, item: \"blue paint with blue paintbrush\" },\n   { _id: 4, item: \"blue paint with green paintbrush\" },\n] )"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "2dda1c0a7cacf15e9aaaecc630bee19079741c800aa3b18f92f721de8ab9f5ea",
+        "text" : "db.inventory.aggregate([\n   {\n     $project:\n      {\n         item: { $replaceAll: { input: \"$item\", find: /\\bblue paint\\b/, replacement: \"red paint\" } }\n      }\n   }\n])"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "33569b6f99d0510417aeac5cbc7e1136803170d5484b6cea6f9e1794527c45a5",
+        "text" : "{ _id: 1, item: \"red paint\" }\n{ _id: 2, item: \"blue and green paint\" }\n{ _id: 3, item: \"red paint with blue paintbrush\" }\n{ _id: 4, item: \"red paint with green paintbrush\" }"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/replaceAll/replaceUsingRegex",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Replace Using Regex"
     } ],
     "includes" : [ ],
     "operator" : "replaceAll",
@@ -8315,17 +8335,6 @@
   }, {
     "context" : "aggregation/expressions",
     "examples" : [ {
-      "blocks" : [ {
-        "role" : "DATA",
-        "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
-        "text" : "db.inventory.insertMany( [\n   { _id: 1, item: \"blue paint\" },\n   { _id: 2, item: \"blue and green paint\" },\n   { _id: 3, item: \"blue paint with blue paintbrush\" },\n   { _id: 4, item: \"blue paint with green paintbrush\" },\n] )"
-      } ],
-      "detail" : "SYNTAX: illegal character: \\ (block-1#5)",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "replaceUsingRegex",
-      "title" : "Replace Using Regex"
-    }, {
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
@@ -8344,6 +8353,25 @@
       "status" : "OWNED",
       "stem" : null,
       "title" : "Replace Using a String"
+    }, {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "db82740028d28c60a0955d83844e349b4560c6e74003fe9999e4573281da0d6f",
+        "text" : "db.inventory.insertMany( [\n   { _id: 1, item: \"blue paint\" },\n   { _id: 2, item: \"blue and green paint\" },\n   { _id: 3, item: \"blue paint with blue paintbrush\" },\n   { _id: 4, item: \"blue paint with green paintbrush\" },\n] )"
+      }, {
+        "role" : "ACTION",
+        "sha256" : "736b82f3b7788eac294f4ea696570ea9bf00c61fcaebc634e779836ca350eb9b",
+        "text" : "db.inventory.aggregate([\n   {\n     $project:\n      {\n         item: { $replaceOne: { input: \"$item\", find: /\\bblue\\b/, replacement: \"navy\" } }\n      }\n   }\n]);"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "7422d5f6f66741b9d014937ae2163caef354af0aba383ffde163686a22a218b0",
+        "text" : "{ _id: 1, item: \"navy paint\" }\n{ _id: 2, item: \"navy and green paint\" }\n{ _id: 3, item: \"navy paint with blue paintbrush\" }\n{ _id: 4, item: \"navy paint with green paintbrush\" }"
+      } ],
+      "detail" : null,
+      "owner" : "aggregation/expressions/replaceOne/replaceUsingRegex",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Replace Using Regex"
     } ],
     "includes" : [ ],
     "operator" : "replaceOne",
@@ -19445,10 +19473,10 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 2,
-    "examples.owned" : 641,
+    "examples.owned" : 644,
     "examples.unnamed" : 1,
     "examples.unowned" : 36,
-    "examples.unsupported" : 58,
+    "examples.unsupported" : 55,
     "pages" : 334,
     "pages.skipped" : 10,
     "reviews.stale" : 0

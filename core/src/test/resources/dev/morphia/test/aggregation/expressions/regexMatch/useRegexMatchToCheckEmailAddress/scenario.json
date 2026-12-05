@@ -1,0 +1,184 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/regexMatch/useRegexMatchToCheckEmailAddress",
+  "title": "Use $regexMatch to Check Email Address",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/operator/aggregation/regexMatch.txt",
+    "blob": "8a5f35cf036ad4e56d99811d3ab534594e071741"
+  },
+  "dataset": null,
+  "collections": {
+    "feedback": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "comment": "Hi, I'm just reading about MongoDB -- aunt.arc.tica@example.com"
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "comment": "I wanted to concatenate a string"
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "comment": "How do I convert a date to string? Contact me at either cam@mongodb.com or c.dia@mongodb.com"
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "comment": "It's just me. I'm testing.  fred@MongoDB.com"
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "feedback",
+    "pipeline": [
+      {
+        "$addFields": {
+          "category": {
+            "$cond": {
+              "if": {
+                "$regexMatch": {
+                  "input": "$comment",
+                  "regex": {
+                    "$regularExpression": {
+                      "pattern": "[a-z0-9_.+-]+@mongodb.com",
+                      "options": "i"
+                    }
+                  }
+                }
+              },
+              "then": "Employee",
+              "else": "External"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "comment",
+            "value": {
+              "text": "Hi, I'm just reading about MongoDB -- aunt.arc.tica@example.com"
+            }
+          },
+          {
+            "name": "category",
+            "value": {
+              "text": "External"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          },
+          {
+            "name": "comment",
+            "value": {
+              "text": "I wanted to concatenate a string"
+            }
+          },
+          {
+            "name": "category",
+            "value": {
+              "text": "External"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "3"
+              }
+            }
+          },
+          {
+            "name": "comment",
+            "value": {
+              "text": "How do I convert a date to string? Contact me at either cam@mongodb.com or c.dia@mongodb.com"
+            }
+          },
+          {
+            "name": "category",
+            "value": {
+              "text": "Employee"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "4"
+              }
+            }
+          },
+          {
+            "name": "comment",
+            "value": {
+              "text": "It's just me. I'm testing.  fred@MongoDB.com"
+            }
+          },
+          {
+            "name": "category",
+            "value": {
+              "text": "Employee"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [
+      "COND_ARRAY",
+      "REGEX_OPTIONS"
+    ],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}
