@@ -241,6 +241,11 @@ internal object SectionPrograms {
 
     private val setupCall = Regex("""\.(?:insert\w*|createIndex\w*)\s*\(""")
 
+    /**
+     * Whether [block] calls an insert or index build: setup, whether or not the grammar reads it.
+     */
+    fun isSetupCall(block: ScenarioCode) = setupCall.containsMatchIn(block.source)
+
     /** The setup in [blocks] through the last insert into each collection, by collection. */
     fun inserts(
         blocks: List<ScenarioCode>,
@@ -261,7 +266,7 @@ internal object SectionPrograms {
 
     /** A document or document list in a data or shell language: data, not program code. */
     fun isDocument(block: ScenarioCode) =
-        block.language in documentLanguages &&
+        block.language?.lowercase(java.util.Locale.ROOT) in documentLanguages &&
             block.source.replace(leadingComments, "").let {
                 it.startsWith("{") || it.startsWith("[")
             }

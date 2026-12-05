@@ -586,19 +586,16 @@ object ScenarioExtraction {
                     .filter { it != "json" }
                     .map {
                         it?.takeUnless { l -> l == "none" }
-                            ?: rule.sectionAssembly?.unlabeledLanguage
+                            ?: rule.sectionAssembly?.unlabeledLanguage?.lowercase(Locale.ROOT)
                     }
             if (languages.isEmpty() || languages.any { it == null })
                 return ScenarioVariant.UNRESOLVED
-            if (
-                languages.all {
-                    it in
-                        rule.referenceLanguages +
-                            rule.sectionAssembly?.additionalShellLanguages.orEmpty()
-                }
-            )
-                return ScenarioVariant.REFERENCE
-            if (languages.all { it in rule.foreignLanguages }) return ScenarioVariant.FOREIGN
+            val reference =
+                (rule.referenceLanguages + rule.sectionAssembly?.additionalShellLanguages.orEmpty())
+                    .map { it.lowercase(Locale.ROOT) }
+            val foreign = rule.foreignLanguages.map { it.lowercase(Locale.ROOT) }
+            if (languages.all { it in reference }) return ScenarioVariant.REFERENCE
+            if (languages.all { it in foreign }) return ScenarioVariant.FOREIGN
             return ScenarioVariant.UNRESOLVED
         }
 
@@ -846,14 +843,19 @@ object ScenarioExtraction {
             }
             walk(page.expanded, emptyList(), emptyList(), emptyList())
             rule.sectionAssembly?.let { policy ->
-                // Another language's code after the shell's illustrates it, as the SQL a page
-                // compares a query with: the section's example is its shell code. Before any shell
-                // code, it may be the setup the shell code needs, mislabeled, so it still leaves
-                // the section unresolved; so does code after a document alone, which may be
-                // another language's example over the page's data. Sections whose code is setup
-                // for others, declared shared or given to an input/output group, keep their code.
+                // Another language's code after the shell's command illustrates it, as the SQL a
+                // page compares a query with: the section's example is its shell code. Before the
+                // shell's command, it may be the command itself, or the setup the shell code
+                // needs, mislabeled, so it still leaves the section unresolved; so does code after
+                // documents or shell setup alone. Sections whose code is setup for others,
+                // declared shared or given to an input/output group, keep their code.
                 val illustrations = mutableMapOf<List<Int>, List<SkippedCode>>()
-                val shell = rule.referenceLanguages + policy.additionalShellLanguages
+                val shell =
+                    (rule.referenceLanguages + policy.additionalShellLanguages)
+                        .map { it.lowercase(Locale.ROOT) }
+                        .toSet()
+                val foreignLanguages =
+                    rule.foreignLanguages.map { it.lowercase(Locale.ROOT) }.toSet()
                 fun language(code: ScenarioCode) =
                     (code.language?.takeUnless { it == "none" } ?: policy.unlabeledLanguage)
                         ?.lowercase(Locale.ROOT)
@@ -863,15 +865,15 @@ object ScenarioExtraction {
                             owner.sections in ioSections
                     )
                         return@forEach
-                    val first =
+                    val command =
                         owner.blocks.indexOfFirst {
-                            language(it) in shell && !SectionPrograms.isDocument(it)
+                            language(it) in shell &&
+                                !SectionPrograms.isDocument(it) &&
+                                !SectionPrograms.isSetupCall(it)
                         }
-                    if (first < 0) return@forEach
+                    if (command < 0) return@forEach
                     val foreign =
-                        owner.blocks.drop(first + 1).filter {
-                            language(it) in rule.foreignLanguages
-                        }
+                        owner.blocks.drop(command + 1).filter { language(it) in foreignLanguages }
                     if (foreign.isEmpty()) return@forEach
                     owner.blocks.removeAll { block -> foreign.any { it === block } }
                     illustrations[key] = foreign.map { SkippedCode(it, "FOREIGN_ILLUSTRATION") }

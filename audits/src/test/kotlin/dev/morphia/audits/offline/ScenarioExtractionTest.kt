@@ -1245,17 +1245,28 @@ class ScenarioExtractionTest {
                         code("[{v: 1}]"),
                     ),
                     section("Only SQL", "only-sql", code("SELECT * FROM items;", "SQL")),
-                    // A document alone doesn't make the code after it an illustration.
+                    // Neither a document nor shell setup makes the code after it an
+                    // illustration: it may be the section's command.
                     section(
                         "Python Read",
                         "python-read",
-                        code("{v: 1}"),
+                        code("{v: 1}", "JavaScript"),
+                        code("db.items.find({\"v\": 1})", "python"),
+                    ),
+                    section(
+                        "Python After Insert",
+                        "python-after-insert",
+                        code("db.items.insertOne({v: 1});"),
                         code("db.items.find({\"v\": 1})", "python"),
                     ),
                 ),
                 assembledRule(),
             )
-        assertTrue(report.problems.none { it.code == "UNRESOLVED_LANGUAGE" }, "${report.problems}")
+        assertEquals(
+            1,
+            report.problems.count { it.code == "UNRESOLVED_LANGUAGE" },
+            "${report.problems}",
+        )
         val like = report.scenarios.single { it.sections.last().anchor == "like" }
         assertEquals(ScenarioVariant.REFERENCE, like.variant)
         assertEquals(listOf(ProgramRole.ACTION, ProgramRole.EXPECTED), like.blocks.map { it.role })
@@ -1266,6 +1277,13 @@ class ScenarioExtractionTest {
             assertEquals(ScenarioVariant.FOREIGN, scenario.variant, anchor)
             assertTrue(scenario.skipped.none { it.reason == "FOREIGN_ILLUSTRATION" }, anchor)
         }
+        // Shell setup and another language's command leave the section unresolved, as before.
+        assertTrue(
+            report.scenarios
+                .single { it.sections.last().anchor == "python-after-insert" }
+                .skipped
+                .none { it.reason == "FOREIGN_ILLUSTRATION" }
+        )
         // Shared setup keeps its code, so what it skips is still recorded.
         val shared =
             extract(
