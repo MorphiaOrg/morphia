@@ -2001,6 +2001,13 @@
       "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP), so it has no scenarios; core's TestChangeStreamSplitLargeEvent covers the operator by hand. Remove this entry once the reader can read the page."
     },
     {
+      "page": "aggregation/stages/currentOp",
+      "problems": [
+        "UNRESOLVED_LANGUAGE"
+      ],
+      "reason": "The reader can't read the page's collapsible output sections (UNRESOLVED_LANGUAGE). Reading them would add nothing: every $currentOp example runs a database-level aggregate on admin and reports the server's in-progress operations, which no seeded data decides, so each is excluded as out of scope. Core's TestCurrentOp checks Morphia's pipeline for \"Inactive Sessions\" by hand."
+    },
+    {
       "page": "aggregation/stages/scoreFusion",
       "problems": [
         "GROUP_COUNT_DROP",
