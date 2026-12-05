@@ -17952,9 +17952,10 @@
         "sha256" : "e8a3db447df362f98f158fd7bb05378bb80cbe21b60ea364a91d09a2860321a7",
         "text" : "{\n   \"_id\" : 2,\n   \"name\" : \"Anya\",\n   \"username\" : \"anya\",\n   \"first_login\" : \"2001-02-02\"\n}"
       } ],
-      "detail" : "the page has several examples titled \"main\"",
-      "owner" : null,
-      "status" : "AMBIGUOUS",
+      "detail" : null,
+      "name" : "Match a Name Hash with $where",
+      "owner" : "query/filters/where/matchANameHashWithWhere",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     }, {
@@ -17967,9 +17968,10 @@
         "sha256" : "24e2ba9cdc2c0c46b072d7b9aa5720dc55f454d89a16ae9603f6ec2cc373d586",
         "text" : "db.players.find( {$expr: { $function: {\n      body: function(name) { return hex_md5(name) == \"9b53e667f30cd329dca1ec9e6a83e994\"; },\n      args: [ \"$name\" ],\n      lang: \"js\"\n} } } )"
       } ],
-      "detail" : "the page has several examples titled \"main\"",
-      "owner" : null,
-      "status" : "AMBIGUOUS",
+      "detail" : null,
+      "name" : "Match a Name Hash with $function",
+      "owner" : "query/filters/where/matchANameHashWithFunction",
+      "status" : "OWNED",
       "stem" : null,
       "title" : "main"
     } ],
@@ -19472,8 +19474,8 @@
   } ],
   "sourceRepository" : "mongodb/docs",
   "summary" : {
-    "examples.ambiguous" : 2,
-    "examples.owned" : 644,
+    "examples.ambiguous" : 0,
+    "examples.owned" : 646,
     "examples.unnamed" : 1,
     "examples.unowned" : 36,
     "examples.unsupported" : 55,
