@@ -24,7 +24,7 @@ public class TestRegex extends TemplatedTestBase {
      * test data: dev/morphia/test/query/filters/regex/performALikeMatch
      */
     @Test
-    @DisplayName("Perform a ``LIKE`` Match")
+    @DisplayName("Perform a LIKE Match")
     public void testPerformALikeMatch() {
         testQuery((query) -> query.filter(regex("sku", Pattern.compile("789$"))));
     }
