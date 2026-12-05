@@ -58,7 +58,7 @@ public class TestRegexMatch extends TemplatedTestBase {
     }
 
     @Test
-    @DisplayName("Use ``$regexMatch`` to Check Email Address")
+    @DisplayName("Use $regexMatch to Check Email Address")
     public void testUseRegexMatchToCheckEmailAddress() {
         testPipeline((aggregation) -> aggregation.pipeline(addFields().field("category",
                 condition(regexMatch("$comment").pattern("[a-z0-9_.+-]+@mongodb.com").options("i"), "Employee",
