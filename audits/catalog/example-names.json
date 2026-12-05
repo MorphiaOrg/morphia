@@ -1080,6 +1080,20 @@
       "reason": "the section shows several examples under one title"
     },
     {
+      "page": "query/filters/where",
+      "title": "main",
+      "actionSha256": "b4b537346b5dd11acdbb3622b997234decffeee80ba5d59eeff9f10b7ebd3edd",
+      "name": "Match a Name Hash with $where",
+      "reason": "the page's two untitled examples run the same query, this one as a $where function; the name says which"
+    },
+    {
+      "page": "query/filters/where",
+      "title": "main",
+      "actionSha256": "24e2ba9cdc2c0c46b072d7b9aa5720dc55f454d89a16ae9603f6ec2cc373d586",
+      "name": "Match a Name Hash with $function",
+      "reason": "the page's two untitled examples run the same query, this one as $expr with $function, the alternative the page recommends; the name says which"
+    },
+    {
       "page": "query/updates/max",
       "title": "Use $max to Compare Numbers",
       "actionSha256": "0c7b37132b9dac64b84d81d732302588ebf944d37a22203646403acfd04e2a2d",
