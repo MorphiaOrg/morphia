@@ -241,9 +241,18 @@ internal object SectionPrograms {
 
     private val setupCall = Regex("""\.(?:insert\w*|createIndex\w*)\s*\(""")
 
-    /** The index of the first of [blocks] the grammar reads as a command, or -1 when none is. */
-    fun firstAction(blocks: List<ScenarioCode>, dialect: ShellDialect): Int =
-        classify(emptyList(), blocks, dialect).indexOfFirst { it is Kind.Action }
+    /**
+     * The index of the first of [blocks] the grammar reads as a command after the [shared] setup,
+     * or -1 when none is. The shared sample documents are data, not statements.
+     */
+    fun firstAction(
+        shared: List<ScenarioCode>,
+        blocks: List<ScenarioCode>,
+        dialect: ShellDialect,
+    ): Int =
+        classify(shared.filter { it.format == null }, blocks, dialect).indexOfFirst {
+            it is Kind.Action
+        }
 
     /** The setup in [blocks] through the last insert into each collection, by collection. */
     fun inserts(
