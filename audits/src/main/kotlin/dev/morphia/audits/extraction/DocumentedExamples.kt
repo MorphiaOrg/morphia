@@ -218,6 +218,7 @@ object DocumentedExamples {
             val scenarios =
                 report.scenarios
                     .filter { it.rule == rule.id && it.variant == ScenarioVariant.REFERENCE }
+                    .filterNot(::dataOnly)
                     .sortedWith { a, b -> compareLocators(position(a), position(b)) }
             documented +=
                 DocumentedPage(
@@ -427,6 +428,18 @@ object DocumentedExamples {
          */
         val unread: List<SourceBlock> = emptyList(),
     )
+
+    /**
+     * A section that only loads data, such as the collection an examples section creates for the
+     * subsections after it: every block reads as setup (inserts, index builds, declarations) or as
+     * documents, and none as a command. Those sections inherit its data, and it has nothing of its
+     * own to run, so it isn't an example. A section with code the grammar couldn't read, or skipped
+     * for another reason, still is one, under what it rejected: that code may be its command.
+     */
+    private fun dataOnly(scenario: ExtractedScenario): Boolean =
+        scenario.normalizationProblem == "MISSING_COMMAND_OR_RESULT" &&
+            scenario.blocks.isNotEmpty() &&
+            scenario.skipped.all { it.reason == "SAMPLE_DOCUMENT" }
 
     /** Where a scenario's action sits on its page, so examples keep the page's order. */
     private fun position(scenario: ExtractedScenario): List<Int> =

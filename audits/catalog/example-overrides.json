@@ -388,13 +388,6 @@
     },
     {
       "page": "aggregation/expressions/setIntersection",
-      "title": "Create the collection",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/expressions/setIntersection",
       "title": "Create the roles",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
@@ -403,13 +396,6 @@
     {
       "page": "aggregation/expressions/setIntersection",
       "title": "Create the users",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/expressions/setIntersection",
-      "title": "Examine the documents",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
       "exclude": true
@@ -831,13 +817,6 @@
     {
       "page": "aggregation/stages/querySettings",
       "title": "Add the query settings",
-      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope for the audit's scenarios; core's TestQuerySettings covers the operator by hand.",
-      "exclude": true
-    },
-    {
-      "page": "aggregation/stages/querySettings",
-      "title": "Create the example collection and indexes",
       "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope for the audit's scenarios; core's TestQuerySettings covers the operator by hand.",
       "exclude": true

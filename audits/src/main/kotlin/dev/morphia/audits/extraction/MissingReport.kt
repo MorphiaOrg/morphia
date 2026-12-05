@@ -66,8 +66,10 @@ object MissingReport {
                     MissingFix.READER,
                     "No block in the section reads as an action (a find, aggregate, update or " +
                         "other command on a collection), so there is nothing to run. The " +
-                        "page's code isn't a collection command, or every block was skipped as " +
-                        "setup, a sample document or a template. (Where the grammar couldn't " +
+                        "page's code isn't a collection command, or every block was skipped, such " +
+                        "as a syntax template. (A section that only loads data, with " +
+                        "inserts or sample documents, isn't an example: the sections after it " +
+                        "inherit its data. Where the grammar couldn't " +
                         "read a block, the entry is filed under what it rejected instead.) An " +
                         "entry with no blocks means the reader captured nothing it could use.",
                     listOf(
