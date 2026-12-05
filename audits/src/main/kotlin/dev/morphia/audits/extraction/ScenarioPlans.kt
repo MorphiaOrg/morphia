@@ -134,9 +134,9 @@ object ScenarioPlans {
     }
 
     /**
-     * A rule for each operator page with an examples section; the others have nothing to run. Where
-     * a window function's or expression's page shares an operator page's name, the operator page
-     * has it: naming the other is a review's decision.
+     * A rule for each operator page with an examples section that shows code; the others have
+     * nothing to run. Where a window function's or expression's page shares an operator page's
+     * name, the operator page has it: naming the other is a review's decision.
      */
     fun draft(document: DocumentReport, catalogSha256: String): ScenarioExtractionPlan =
         ScenarioExtractionPlan(
@@ -156,14 +156,19 @@ object ScenarioPlans {
 
     private fun rule(operator: OperatorPage): ScenarioPageRule? {
         val tree = operator.page.expanded!!
+        // An examples section that only links to other pages, as $jsonSchema's does, has nothing
+        // to extract.
         val examples =
-            sections(tree).firstOrNull { section ->
-                anchor(section).let {
-                    it == "examples" ||
-                        it == "example" ||
-                        it.startsWith("example") && it.length < 12
+            sections(tree)
+                .filter { section ->
+                    anchor(section).let {
+                        it == "examples" ||
+                            it == "example" ||
+                            it.startsWith("example") && it.length < 12
+                    }
                 }
-            } ?: return null
+                .firstOrNull { section -> descendants(section).any { it.kind == "code" } }
+                ?: return null
         val anchor = anchor(examples)
         val codes = descendants(tree).filter { it.kind == "code" }
         val tabs =
