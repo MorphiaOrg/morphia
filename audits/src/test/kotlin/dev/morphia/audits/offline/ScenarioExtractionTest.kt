@@ -1259,11 +1259,19 @@ class ScenarioExtractionTest {
                         code("db.items.insertOne({v: 1});"),
                         code("db.items.find({\"v\": 1})", "python"),
                     ),
+                    section(
+                        "Python Insert",
+                        "python-insert",
+                        code("const v = 1;"),
+                        code("db.items.insert_one({\"v\": 1})", "python"),
+                        code("db.items.find({v: v});"),
+                        code("[{v: 1}]"),
+                    ),
                 ),
                 assembledRule(),
             )
         assertEquals(
-            1,
+            2,
             report.problems.count { it.code == "UNRESOLVED_LANGUAGE" },
             "${report.problems}",
         )
@@ -1278,12 +1286,16 @@ class ScenarioExtractionTest {
             assertTrue(scenario.skipped.none { it.reason == "FOREIGN_ILLUSTRATION" }, anchor)
         }
         // Shell setup and another language's command leave the section unresolved, as before.
-        assertTrue(
-            report.scenarios
-                .single { it.sections.last().anchor == "python-after-insert" }
-                .skipped
-                .none { it.reason == "FOREIGN_ILLUSTRATION" }
-        )
+        // So does another language's setup between a declaration and the shell's command.
+        listOf("python-after-insert", "python-insert").forEach { anchor ->
+            assertTrue(
+                report.scenarios
+                    .single { it.sections.last().anchor == anchor }
+                    .skipped
+                    .none { it.reason == "FOREIGN_ILLUSTRATION" },
+                anchor,
+            )
+        }
         // Shared setup keeps its code, so what it skips is still recorded.
         val shared =
             extract(

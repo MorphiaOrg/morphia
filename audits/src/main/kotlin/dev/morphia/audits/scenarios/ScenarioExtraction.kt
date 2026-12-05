@@ -244,6 +244,10 @@ object ScenarioExtraction {
     // Inserts and index builds: setup that changes what a later read sees.
     private val setupCall = Regex("""\.(?:insert\w*|createIndex\w*)\s*\(""")
 
+    // Skipped code that runs nothing, so it changes no data a later read sees: a syntax template,
+    // or another language's code illustrating the shell's.
+    private val runsNothing = setOf("SYNTAX_TEMPLATE", "FOREIGN_ILLUSTRATION")
+
     // Commands that change the data a later read sees.
     private val write =
         Regex(
@@ -843,12 +847,13 @@ object ScenarioExtraction {
             }
             walk(page.expanded, emptyList(), emptyList(), emptyList())
             rule.sectionAssembly?.let { policy ->
-                // Another language's code after the shell's command illustrates it, as the SQL a
-                // page compares a query with: the section's example is its shell code. Before the
-                // shell's command, it may be the command itself, or the setup the shell code
-                // needs, mislabeled, so it still leaves the section unresolved; so does code after
-                // documents or shell setup alone. Sections whose code is setup for others,
-                // declared shared or given to an input/output group, keep their code.
+                // Another language's code after the shell's command, the first block the grammar
+                // reads as one, illustrates it, as the SQL a page compares a query with: the
+                // section's example is its shell code. Before that command, it may be the command
+                // itself, or the setup the shell code needs, mislabeled, so it still leaves the
+                // section unresolved, whatever documents, declarations or setup precede it.
+                // Sections whose code is setup for others, declared shared or given to an
+                // input/output group, keep their code.
                 val illustrations = mutableMapOf<List<Int>, List<SkippedCode>>()
                 val shell =
                     (rule.referenceLanguages + policy.additionalShellLanguages)
@@ -857,7 +862,8 @@ object ScenarioExtraction {
                 val foreignLanguages =
                     rule.foreignLanguages.map { it.lowercase(Locale.ROOT) }.toSet()
                 fun language(code: ScenarioCode) =
-                    (code.language?.takeUnless { it == "none" } ?: policy.unlabeledLanguage)
+                    (code.language?.lowercase(Locale.ROOT)?.takeUnless { it == "none" }
+                            ?: policy.unlabeledLanguage)
                         ?.lowercase(Locale.ROOT)
                 owners.forEach { (key, owner) ->
                     if (
@@ -865,13 +871,11 @@ object ScenarioExtraction {
                             owner.sections in ioSections
                     )
                         return@forEach
-                    val command =
-                        owner.blocks.indexOfFirst {
-                            language(it) in shell &&
-                                !SectionPrograms.isDocument(it) &&
-                                !SectionPrograms.isSetupCall(it)
-                        }
-                    if (command < 0) return@forEach
+                    val shellCode = owner.blocks.filter { language(it) in shell }
+                    val action =
+                        shellCode.getOrNull(SectionPrograms.firstAction(shellCode, rule.dialect))
+                            ?: return@forEach
+                    val command = owner.blocks.indexOfFirst { it === action }
                     val foreign =
                         owner.blocks.drop(command + 1).filter { language(it) in foreignLanguages }
                     if (foreign.isEmpty()) return@forEach
@@ -1183,7 +1187,7 @@ object ScenarioExtraction {
             // The writes the page shows but no scenario runs, with where they are.
             val unrun = mutableListOf<Pair<Place, List<Int>>>()
             fun unrun(code: SkippedCode) =
-                code.reason != "SYNTAX_TEMPLATE" && write.containsMatchIn(code.code.source)
+                code.reason !in runsNothing && write.containsMatchIn(code.code.source)
             // For each scenario after a write: the writes before it, or null when one of them
             // can't run.
             val before = mutableMapOf<Int, List<Int>?>()
@@ -1290,7 +1294,7 @@ object ScenarioExtraction {
             if (
                 read.blocks.any { it.role == ProgramRole.SETUP && between(it.locator) } ||
                     (write.skipped + read.skipped).any {
-                        it.reason != "SYNTAX_TEMPLATE" &&
+                        it.reason !in runsNothing &&
                             between(it.code.locator) &&
                             (ScenarioExtraction.write.containsMatchIn(it.code.source) ||
                                 setupCall.containsMatchIn(it.code.source))
