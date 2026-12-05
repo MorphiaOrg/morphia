@@ -1,0 +1,64 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/filters/where/matchANameHashWithFunction",
+  "title": "Match a Name Hash with $function",
+  "context": "FILTER",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/operator/query/where.txt",
+    "blob": "18e429706c68d279b16c26c1aac3f0608f819d52"
+  },
+  "dataset": null,
+  "collections": {
+    "players": [
+      {
+        "_id": {
+          "$numberInt": "12378"
+        },
+        "name": "Steve",
+        "username": "steveisawesome",
+        "first_login": "2017-01-01"
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "Anya",
+        "username": "anya",
+        "first_login": "2001-02-02"
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "find",
+    "collection": "players",
+    "filter": {
+      "$expr": {
+        "$function": {
+          "body": "function(name) { return hex_md5(name) == \"9b53e667f30cd329dca1ec9e6a83e994\"; }",
+          "args": [
+            "$name"
+          ],
+          "lang": "js"
+        }
+      }
+    }
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}
