@@ -36,6 +36,15 @@ class DataOnlySectionsTest {
                                 // Sample documents alone, as bucketAuto's examples section shows
                                 // its artwork.
                                 section("Sample Artwork", code("{ _id: 1, title: \"Dancer\" }")),
+                                // Dropping a collection nothing has used yet empties
+                                // nothing: the section has nothing to run.
+                                section("Drop Items", code("db.items.drop()")),
+                                // A command beside a drop keeps the section listed.
+                                section(
+                                    "Drop After Read",
+                                    code("db.items.find({})"),
+                                    code("db.items.drop()"),
+                                ),
                                 // Code the grammar can't read may be the section's command.
                                 section(
                                     "Unreadable Read",
@@ -56,7 +65,10 @@ class DataOnlySectionsTest {
                 ScenarioPlans.draft(document, "f".repeat(64)),
             )
         val examples = inventory.pages.single().examples
-        assertEquals(listOf("Read the Coffee", "Unreadable Read"), examples.map { it.title })
+        assertEquals(
+            listOf("Read the Coffee", "Drop After Read", "Unreadable Read"),
+            examples.map { it.title },
+        )
         assertEquals(ExampleStatus.UNSUPPORTED, examples.last().status)
         assertEquals(
             "DUPLICATE_KEY",
