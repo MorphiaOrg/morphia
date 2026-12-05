@@ -212,7 +212,7 @@ object DocumentedExamples {
             val rule = rules[operator.page.id]
             val path = operator.page.expanded?.origin?.path
             if (rule == null || path == null) {
-                skipped += SkippedPage(operator.page.id, "no examples section")
+                skipped += SkippedPage(operator.page.id, "no examples section with code")
                 return@forEach
             }
             val scenarios =

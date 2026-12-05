@@ -21,6 +21,7 @@
   "filters": {
     "$comment": { "manual": [] },
     "$geometry": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/geometry/"] },
+    "$jsonSchema": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/jsonSchema/"], "tests": ["query/FiltersTest.java"] },
     "$meta": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/aggregation/meta/"] },
     "$natural": { "manual": ["https://www.mongodb.com/docs/manual/reference/method/cursor.hint/"] },
     "$not": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/not/"] },
