@@ -552,6 +552,13 @@
       "exclude": true
     },
     {
+      "page": "aggregation/stages/documents",
+      "title": "Test a Pipeline Stage",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The example runs a database-level db.aggregate() that opens with $documents, so it has no collection (COLLECTION_REQUIRED). Morphia only aggregates on a collection, and the server accepts $documents as a pipeline's first stage only in a database-level aggregate, so Morphia can't express it. Out of scope for the audit's scenarios; TestDocuments covers $documents inside a $lookup, the page's other example.",
+      "exclude": true
+    },
+    {
       "page": "aggregation/stages/geoNear",
       "title": "$geoNear with Bound let Option",
       "blocksSha256": "b81ea6264134ff3c47606c5ca83920ffabc6139f9bf5fcf0eea34b63d553331e",
