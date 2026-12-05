@@ -352,6 +352,30 @@
       "exclude": true
     },
     {
+      "page": "aggregation/expressions/regexMatch",
+      "title": "Use $regexMatch to Check Email Address",
+      "blocksSha256": "8fe75bc7dde8e52710d523c8462b525cd455e8662a8c17fe93773b1f779b5349",
+      "reason": "Morphia's condition() writes $cond as an array, and regexMatch() writes the pattern's flags as options beside it; the page writes $cond's named form and the flags in the regex literal, which the server reads alike.",
+      "rules": [
+        "COND_ARRAY",
+        "REGEX_OPTIONS"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/replaceAll",
+      "title": "Replace Using Regex",
+      "blocksSha256": "605d5be0303b4502623a60d02f844a3a0a0202b9e7715acbee57fa4f1f6667ad",
+      "reason": "A regex find is new in MongoDB 8.3; 8.2 rejects it ($replaceAll requires that 'find' be a string). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/replaceOne",
+      "title": "Replace Using Regex",
+      "blocksSha256": "91eb0aa507771fe234bed63861bf12e1f646102af112dc6dc8133be6cf771f59",
+      "reason": "A regex find is new in MongoDB 8.3; 8.2 rejects it ($replaceOne requires that 'find' be a string). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
       "page": "aggregation/expressions/sampleRate",
       "title": "main",
       "blocksSha256": "eb192647973dbc486427121bbdc7ccdd876f78289a12d0aca6e70107a85e64ea",
@@ -2034,6 +2058,39 @@
         {
           "find": "insertOne(",
           "replace": "insertMany("
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/regexMatch",
+      "blockSha256": "272a14e678d8c67c739afdd406a6df0ff21e8bc9f41ca4277bcdb958ff3d03a7",
+      "reason": "The page's aggregate ends after its $addFields stage without closing the pipeline array or the call, so the block isn't valid JavaScript; the patch closes both.",
+      "edits": [
+        {
+          "find": "\"External\" } }\n    } },",
+          "replace": "\"External\" } }\n    } }\n] )"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/replaceAll",
+      "blockSha256": "02f3a821a82e402591f5e941ff3cf20790dbb4c6ed6b19da210b8e850ffb7ded",
+      "reason": "The page writes its find regex as the bare text \\\\bblue paint\\\\b, which isn't valid JavaScript; the prose names the pattern \\bblue paint\\b, so the patch writes it as the regex literal /\\bblue paint\\b/.",
+      "edits": [
+        {
+          "find": "find: \\\\bblue paint\\\\b,",
+          "replace": "find: /\\bblue paint\\b/,"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/replaceOne",
+      "blockSha256": "702086174e61b5909b5266a24d4924ec791f85252c675c209a75813ca78a39d3",
+      "reason": "The page writes its find regex as the bare text \\\\bblue\\\\b, which isn't valid JavaScript; the prose replaces \"blue\" as a whole word, so the patch writes it as the regex literal /\\bblue\\b/.",
+      "edits": [
+        {
+          "find": "find: \\\\bblue\\\\b,",
+          "replace": "find: /\\bblue\\b/,"
         }
       ]
     },
