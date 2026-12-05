@@ -436,6 +436,13 @@
       "reason": "the page reruns the section's title for a second command after the first one's write; the name says what this one does"
     },
     {
+      "page": "aggregation/expressions/reduce",
+      "title": "Computing a Single Reduction",
+      "actionSha256": "4ba20a3bfe44b82692b31a8ff23810eac72b08693cc7e8aecf0322f4e8484751",
+      "owner": "aggregation/expressions/reduce/arrayConcatenation",
+      "reason": "arrayConcatenation was written for this pipeline under its section's title, Array Concatenation; that section only inserts the matrices, so the scenario and its test keep the example it runs."
+    },
+    {
       "page": "aggregation/expressions/regexFind",
       "title": "$regexFind and Its Options",
       "actionSha256": "1f2f7891906c9b6c5c06ccceb58ed22c3bc1eb2ca7e4886c3158a982eec9a4ce",

@@ -7681,13 +7681,6 @@
       "stem" : null,
       "title" : "String Concatenation"
     }, {
-      "blocks" : [ ],
-      "detail" : null,
-      "owner" : "aggregation/expressions/reduce/arrayConcatenation",
-      "status" : "OWNED",
-      "stem" : null,
-      "title" : "Array Concatenation"
-    }, {
       "blocks" : [ {
         "role" : "ACTION",
         "sha256" : "4ba20a3bfe44b82692b31a8ff23810eac72b08693cc7e8aecf0322f4e8484751",
@@ -7697,10 +7690,10 @@
         "sha256" : "f07ada866e8cda04a03ce5121fd8ee69e69d660e4176e8517571d3bb7bca0a4e",
         "text" : "{ _id : 1, collapsed : [ 24, 55, 79, 14, 78, 35, 84, 90, 3, 50, 89, 70 ] }\n{ _id : 2, collapsed : [ 39, 32, 43, 7, 62, 17, 80, 64, 17, 88, 11, 73 ] }\n{ _id : 3, collapsed : [ 42, 26, 59, 17, 72, 19, 35 ] }\n{ _id : 4, collapsed : null }"
       } ],
-      "detail" : null,
-      "owner" : null,
-      "status" : "UNOWNED",
-      "stem" : "computingASingleReduction",
+      "detail" : "reviewed owner: arrayConcatenation was written for this pipeline under its section's title, Array Concatenation; that section only inserts the matrices, so the scenario and its test keep the example it runs.",
+      "owner" : "aggregation/expressions/reduce/arrayConcatenation",
+      "status" : "OWNED",
+      "stem" : null,
       "title" : "Computing a Single Reduction"
     }, {
       "blocks" : [ {
@@ -8896,13 +8889,6 @@
       "title" : "Create the users"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "createTheCollection",
-      "title" : "Create the collection"
-    }, {
-      "blocks" : [ ],
       "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
@@ -8925,25 +8911,11 @@
       "title" : "Retrieve the documents"
     }, {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "examineTheDocuments",
-      "title" : "Examine the documents"
-    }, {
-      "blocks" : [ ],
       "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
       "stem" : "logInAsJane",
       "title" : "Log in as Jane"
-    }, {
-      "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "examineTheDocuments",
-      "title" : "Examine the documents"
     } ],
     "includes" : [ ],
     "operator" : "setIntersection",
@@ -11598,13 +11570,6 @@
   }, {
     "context" : "aggregation/stages",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : null,
-      "title" : "main"
-    }, {
       "blocks" : [ {
         "role" : "ACTION",
         "sha256" : "33d5836d80bc955a35b93f325af44083130bfbacebbbf0faef85aae4c39bc5cc",
@@ -11932,13 +11897,6 @@
       "status" : "OWNED",
       "stem" : null,
       "title" : "Densify Time Series Data"
-    }, {
-      "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "densificationWithPartitions",
-      "title" : "Densification with Partitions"
     }, {
       "blocks" : [ {
         "role" : "DATA",
@@ -13822,13 +13780,6 @@
     "context" : "aggregation/stages",
     "examples" : [ {
       "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : "createTheExampleCollectionAndIndexes",
-      "title" : "Create the example collection and indexes"
-    }, {
-      "blocks" : [ ],
       "detail" : "COLLECTION_REQUIRED: Command receiver is not a known collection",
       "owner" : null,
       "status" : "UNSUPPORTED",
@@ -15002,13 +14953,6 @@
   }, {
     "context" : "aggregation/stages",
     "examples" : [ {
-      "blocks" : [ ],
-      "detail" : "MISSING_COMMAND_OR_RESULT",
-      "owner" : null,
-      "status" : "UNSUPPORTED",
-      "stem" : null,
-      "title" : "main"
-    }, {
       "blocks" : [ {
         "role" : "DATA",
         "sha256" : "f7cc28f6383f97c7fb18ac2719800a80c721ae960daf5d21a4467a3c9d732d32",
@@ -19477,8 +19421,8 @@
     "examples.ambiguous" : 0,
     "examples.owned" : 646,
     "examples.unnamed" : 1,
-    "examples.unowned" : 36,
-    "examples.unsupported" : 55,
+    "examples.unowned" : 35,
+    "examples.unsupported" : 48,
     "pages" : 334,
     "pages.skipped" : 10,
     "reviews.stale" : 0
