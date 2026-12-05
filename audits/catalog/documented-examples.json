@@ -16953,6 +16953,25 @@
         "text" : "db.products.insertMany( [\n   { _id: 100, sku: \"abc123\", description: \"Single line description.\" },\n   { _id: 101, sku: \"abc789\", description: \"First line\\nSecond line\" },\n   { _id: 102, sku: \"xyz456\", description: \"Many spaces before     line\" },\n   { _id: 103, sku: \"xyz789\", description: \"Multiple\\nline description\" },\n   { _id: 104, sku: \"Abc789\", description: \"SKU starts with A\" }\n] )"
       }, {
         "role" : "ACTION",
+        "sha256" : "927d8b4dee6455ade1e8b297fa7b23a97c1e5cc72271798720988f17cf0ecb36",
+        "text" : "db.products.find( { sku: { $regex: /789$/ } } )"
+      }, {
+        "role" : "EXPECTED",
+        "sha256" : "98e1e09051223d23a6f64f1e2cc223ee40f980018f19070fb89c187e4fe0ecbc",
+        "text" : "[\n   { _id: 101, sku: 'abc789', description: 'First line\\nSecond line' },\n   { _id: 103, sku: 'xyz789', description: 'Multiple\\nline description' },\n   { _id: 104, sku: 'Abc789', description: 'SKU starts with A' }\n]"
+      } ],
+      "detail" : null,
+      "owner" : "query/filters/regex/performALikeMatch",
+      "status" : "OWNED",
+      "stem" : null,
+      "title" : "Perform a LIKE Match"
+    }, {
+      "blocks" : [ {
+        "role" : "DATA",
+        "sha256" : "4b5c8c2580e5f30de76c04866c52a93011569df89c12b09395d37501f9128727",
+        "text" : "db.products.insertMany( [\n   { _id: 100, sku: \"abc123\", description: \"Single line description.\" },\n   { _id: 101, sku: \"abc789\", description: \"First line\\nSecond line\" },\n   { _id: 102, sku: \"xyz456\", description: \"Many spaces before     line\" },\n   { _id: 103, sku: \"xyz789\", description: \"Multiple\\nline description\" },\n   { _id: 104, sku: \"Abc789\", description: \"SKU starts with A\" }\n] )"
+      }, {
+        "role" : "ACTION",
         "sha256" : "8cbcc091b707fc909827f782ebaf2b353cb4d3fc40b33b2d43104d3db8454d21",
         "text" : "db.products.find( { sku: { $regex: /^ABC/i } } )"
       }, {
@@ -17128,7 +17147,6 @@
     "includes" : [ ],
     "operator" : "regex",
     "pageBlob" : "15c439109f30b8b073365973147384da07bb16d2",
-    "problems" : [ "UNRESOLVED_LANGUAGE: Input language/tab is missing, conflicting or outside the declared policies" ],
     "source" : {
       "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
       "path" : "content/manual/manual/source/reference/operator/query/regex.txt"
@@ -19419,7 +19437,7 @@
   "sourceRepository" : "mongodb/docs",
   "summary" : {
     "examples.ambiguous" : 0,
-    "examples.owned" : 646,
+    "examples.owned" : 647,
     "examples.unnamed" : 1,
     "examples.unowned" : 35,
     "examples.unsupported" : 48,

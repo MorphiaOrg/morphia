@@ -241,6 +241,10 @@ internal object SectionPrograms {
 
     private val setupCall = Regex("""\.(?:insert\w*|createIndex\w*)\s*\(""")
 
+    /** The index of the first of [blocks] the grammar reads as a command, or -1 when none is. */
+    fun firstAction(blocks: List<ScenarioCode>, dialect: ShellDialect): Int =
+        classify(emptyList(), blocks, dialect).indexOfFirst { it is Kind.Action }
+
     /** The setup in [blocks] through the last insert into each collection, by collection. */
     fun inserts(
         blocks: List<ScenarioCode>,
@@ -261,7 +265,7 @@ internal object SectionPrograms {
 
     /** A document or document list in a data or shell language: data, not program code. */
     fun isDocument(block: ScenarioCode) =
-        block.language in documentLanguages &&
+        block.language?.lowercase(java.util.Locale.ROOT) in documentLanguages &&
             block.source.replace(leadingComments, "").let {
                 it.startsWith("{") || it.startsWith("[")
             }
