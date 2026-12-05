@@ -1,0 +1,152 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/replaceOne/replaceUsingRegex",
+  "title": "Replace Using Regex",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/operator/aggregation/replaceOne.txt",
+    "blob": "d0887bd800535ad2d1e606ee1cab29b9fb0075d3"
+  },
+  "dataset": null,
+  "collections": {
+    "inventory": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "item": "blue paint"
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "item": "blue and green paint"
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "item": "blue paint with blue paintbrush"
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "item": "blue paint with green paintbrush"
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "inventory",
+    "pipeline": [
+      {
+        "$project": {
+          "item": {
+            "$replaceOne": {
+              "input": "$item",
+              "find": {
+                "$regularExpression": {
+                  "pattern": "\\bblue\\b",
+                  "options": ""
+                }
+              },
+              "replacement": "navy"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "item",
+            "value": {
+              "text": "navy paint"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          },
+          {
+            "name": "item",
+            "value": {
+              "text": "navy and green paint"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "3"
+              }
+            }
+          },
+          {
+            "name": "item",
+            "value": {
+              "text": "navy paint with blue paintbrush"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "4"
+              }
+            }
+          },
+          {
+            "name": "item",
+            "value": {
+              "text": "navy paint with green paintbrush"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": "8.3.0",
+    "topology": "STANDALONE"
+  }
+}
