@@ -64,7 +64,7 @@ public class MapReferenceSharedIdTest extends ProxyTestBase {
 
         SharedIdHolder loaded = getDs().find(SharedIdHolder.class)
                 .filter(eq("_id", holder.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(loaded);
         return loaded;
     }

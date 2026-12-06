@@ -42,8 +42,7 @@ public class TestTextSearching extends TestBase {
         getDs().save(new Greeting("buenas tardes", "spanish"));
         getDs().save(new Greeting("buenos noches", "spanish"));
 
-        List<Greeting> good = getDs().find(Greeting.class).sort(ascending("_id"))
-                .filter(text("good"))
+        List<Greeting> good = getDs().find(Greeting.class).filter(text("good")).find().sort(ascending("_id"))
                 .iterator()
                 .toList();
         Assertions.assertEquals(4, good.size());
@@ -52,9 +51,8 @@ public class TestTextSearching extends TestBase {
         Assertions.assertEquals("good night", good.get(2).value);
         Assertions.assertEquals("good riddance", good.get(3).value);
 
-        good = getDs().find(Greeting.class).sort(ascending("_id"))
-                .filter(text("good")
-                        .language("english"))
+        good = getDs().find(Greeting.class).filter(text("good")
+                .language("english")).find().sort(ascending("_id"))
                 .iterator()
                 .toList();
         Assertions.assertEquals(4, good.size());
@@ -65,14 +63,14 @@ public class TestTextSearching extends TestBase {
 
         Assertions.assertEquals(1, getDs().find(Greeting.class)
                 .filter(text("riddance"))
-                .iterator().toList().size());
+                .find().iterator().toList().size());
         Assertions.assertEquals(1, getDs().find(Greeting.class)
                 .filter(text("noches")
                         .language("spanish"))
-                .iterator().toList().size());
+                .find().iterator().toList().size());
         Assertions.assertEquals(1, getDs().find(Greeting.class)
                 .filter(text("Tag"))
-                .iterator().toList().size());
+                .find().iterator().toList().size());
     }
 
     @Test
@@ -86,8 +84,7 @@ public class TestTextSearching extends TestBase {
                 new Book("The Odyssey", "Homer"),
                 new Book("Iliad", "Homer")));
 
-        List<Book> books = getDs().find(Book.class).sort(Meta.textScore("score"))
-                .filter(text("Dante Comedy"))
+        List<Book> books = getDs().find(Book.class).filter(text("Dante Comedy")).find().sort(Meta.textScore("score"))
                 .iterator()
                 .toList();
         Assertions.assertEquals(3, books.size());
@@ -109,8 +106,7 @@ public class TestTextSearching extends TestBase {
         FindOptions options = new FindOptions().sort(ascending("authorString"), Sort.meta(Meta.textScore("score")));
         Assertions.assertNull(options.projection().map(getMapper(), Book.class));
         List<Book> books = getDs().find(Book.class)
-                .sort(ascending("authorString"), Sort.meta(Meta.textScore("score")))
-                .filter(text("Dante Comedy"))
+                .filter(text("Dante Comedy")).find().sort(ascending("authorString"), Sort.meta(Meta.textScore("score")))
                 .iterator()
                 .toList();
         Assertions.assertEquals(3, books.size());
@@ -135,8 +131,7 @@ public class TestTextSearching extends TestBase {
                 new Book("The Odyssey", "Homer"),
                 new Book("Iliad", "Homer")));
 
-        List<Book> books = getDs().find(Book.class).sort(Meta.textScore("score"))
-                .filter(text("Dante"))
+        List<Book> books = getDs().find(Book.class).filter(text("Dante")).find().sort(Meta.textScore("score"))
                 .iterator()
                 .toList();
         Assertions.assertEquals(3, books.size());

@@ -33,7 +33,7 @@ public class ByteMappingTest extends TestBase {
         getDs().save(ent);
         final Datastore datastore = getDs();
 
-        final Bytes loaded = datastore.find(Bytes.class).filter(eq("_id", ent.id)).first();
+        final Bytes loaded = datastore.find(Bytes.class).filter(eq("_id", ent.id)).find().first();
 
         Assertions.assertNotNull(loaded.id);
 

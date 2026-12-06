@@ -22,7 +22,7 @@ public class TestDriftedValues extends TestBase {
         rawCollection(Initial.class).updateOne(new Document("_id", initial.id),
                 new Document("$set", new Document("letter", 7)));
 
-        Initial loaded = getDs().find(Initial.class).filter(eq("_id", initial.id)).first();
+        Initial loaded = getDs().find(Initial.class).filter(eq("_id", initial.id)).find().first();
 
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals("7", loaded.letter);

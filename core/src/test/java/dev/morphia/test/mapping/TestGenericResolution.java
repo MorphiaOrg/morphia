@@ -36,7 +36,7 @@ public class TestGenericResolution extends TestBase {
             entity.map.put(1, "one");
             getDs().save(entity);
 
-            HasReorderedMap loaded = getDs().find(HasReorderedMap.class).filter(eq("_id", entity.id)).first();
+            HasReorderedMap loaded = getDs().find(HasReorderedMap.class).filter(eq("_id", entity.id)).find().first();
             Assertions.assertEquals(entity.map, loaded.map);
         });
     }
@@ -51,7 +51,7 @@ public class TestGenericResolution extends TestBase {
             entity.numbers = new ArrayList<Object>(List.of("text", 1));
             getDs().save(entity);
 
-            HasLowerBound loaded = getDs().find(HasLowerBound.class).filter(eq("_id", entity.id)).first();
+            HasLowerBound loaded = getDs().find(HasLowerBound.class).filter(eq("_id", entity.id)).find().first();
             Assertions.assertEquals(entity.numbers, loaded.numbers);
         });
     }
@@ -84,7 +84,7 @@ public class TestGenericResolution extends TestBase {
             entity.values = List.of(List.of("c"));
             getDs().save(entity);
 
-            ListOfStrings loaded = getDs().find(ListOfStrings.class).filter(eq("_id", entity.id)).first();
+            ListOfStrings loaded = getDs().find(ListOfStrings.class).filter(eq("_id", entity.id)).find().first();
             Assertions.assertEquals(entity.value, loaded.value);
             Assertions.assertEquals(entity.values, loaded.values);
         });

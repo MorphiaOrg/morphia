@@ -94,7 +94,7 @@ public class TestDocumentValidation extends TestBase {
         query.modify(options, set("number", 5));
 
         Assertions.assertNotNull(query.filter(eq("number", 5))
-                .iterator()
+                .find().iterator()
                 .next());
     }
 
@@ -112,7 +112,7 @@ public class TestDocumentValidation extends TestBase {
 
         Query<DocumentValidation> query = getDs().find(DocumentValidation.class)
                 .filter(eq("number", 8));
-        Assertions.assertNotNull(query.iterator().tryNext());
+        Assertions.assertNotNull(query.find().iterator().tryNext());
 
         List<DocumentValidation> list = asList(new DocumentValidation("Harold", 8, new Date()),
                 new DocumentValidation("John", 8, new Date()),
@@ -130,7 +130,7 @@ public class TestDocumentValidation extends TestBase {
         getDs().insert(list, new InsertManyOptions()
                 .bypassDocumentValidation(true));
 
-        Assertions.assertTrue(query.filter(eq("number", 8)).iterator().hasNext());
+        Assertions.assertTrue(query.filter(eq("number", 8)).find().iterator().hasNext());
     }
 
     @Test
@@ -201,7 +201,7 @@ public class TestDocumentValidation extends TestBase {
 
         Query<DocumentValidation> query = getDs().find(DocumentValidation.class)
                 .filter(eq("number", 8));
-        Assertions.assertNotNull(query.iterator().tryNext());
+        Assertions.assertNotNull(query.find().iterator().tryNext());
 
         List<DocumentValidation> list = asList(new DocumentValidation("Harold", 8, new Date()),
                 new DocumentValidation("Harold", 8, new Date()),
@@ -217,7 +217,7 @@ public class TestDocumentValidation extends TestBase {
 
         getDs().save(list, new InsertManyOptions().bypassDocumentValidation(true));
 
-        Assertions.assertTrue(query.filter(eq("number", 8)).iterator().hasNext());
+        Assertions.assertTrue(query.filter(eq("number", 8)).find().iterator().hasNext());
     }
 
     @Test
@@ -254,7 +254,7 @@ public class TestDocumentValidation extends TestBase {
         options.bypassDocumentValidation(true);
         query.update(options, set("number", 5));
 
-        Assertions.assertNotNull(query.filter(eq("number", 5)).iterator()
+        Assertions.assertNotNull(query.filter(eq("number", 5)).find().iterator()
                 .tryNext());
     }
 

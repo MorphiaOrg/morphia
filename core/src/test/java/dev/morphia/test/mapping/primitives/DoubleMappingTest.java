@@ -32,7 +32,7 @@ public class DoubleMappingTest extends TestBase {
 
         final Doubles loaded = getDs().find(Doubles.class)
                 .filter(eq("_id", ent.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(loaded.id);
 
         Assertions.assertArrayEquals(ent.listWrapperArray.get(0), loaded.listWrapperArray.get(0));

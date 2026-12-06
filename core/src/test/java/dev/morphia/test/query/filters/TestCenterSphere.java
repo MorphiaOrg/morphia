@@ -18,6 +18,6 @@ public class TestCenterSphere extends TemplatedTestBase {
     @Test
     @DisplayName("Find Places Within Ten Miles")
     public void testFindPlacesWithinTenMiles() {
-        testQuery((query) -> query.filter(centerSphere("loc", new Point(new Position(-88, 30)), 10 / 3963.2)));
+        testQuery((query) -> query.filter(centerSphere("loc", new Point(new Position(-88, 30)), 10 / 3963.2)).find());
     }
 }

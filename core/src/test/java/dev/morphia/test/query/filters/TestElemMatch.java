@@ -19,7 +19,7 @@ public class TestElemMatch extends TemplatedTestBase {
     @Test
     @DisplayName("Element Match")
     public void testElementMatch() {
-        testQuery((query) -> query.filter(elemMatch("results", gte(80), lt(85))));
+        testQuery((query) -> query.filter(elemMatch("results", gte(80), lt(85))).find());
     }
 
     /**
@@ -29,18 +29,18 @@ public class TestElemMatch extends TemplatedTestBase {
     @Test
     @DisplayName("Array of Embedded Documents")
     public void testArrayOfEmbeddedDocuments() {
-        testQuery((query) -> query.filter(elemMatch("results", eq("product", "xyz"), gte("score", 8))));
+        testQuery((query) -> query.filter(elemMatch("results", eq("product", "xyz"), gte("score", 8))).find());
     }
 
     @Test
     @DisplayName("Match an Element with Dot Notation")
     public void testMatchAnElementWithDotNotation() {
-        testQuery((query) -> query.filter(eq("results.product", "xyz")));
+        testQuery((query) -> query.filter(eq("results.product", "xyz")).find());
     }
 
     @Test
     @DisplayName("Match When No Element Is xyz")
     public void testMatchWhenNoElementIsXyz() {
-        testQuery((query) -> query.filter(ne("results.product", "xyz")));
+        testQuery((query) -> query.filter(ne("results.product", "xyz")).find());
     }
 }

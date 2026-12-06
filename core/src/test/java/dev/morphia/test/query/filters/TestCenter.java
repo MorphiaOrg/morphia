@@ -18,6 +18,6 @@ public class TestCenter extends TemplatedTestBase {
     @Test
     @DisplayName("main")
     public void testCenterQueryPredicateOperator() {
-        testQuery((query) -> query.filter(center("loc", new Point(new Position(-74, 40.74)), 10)));
+        testQuery((query) -> query.filter(center("loc", new Point(new Position(-74, 40.74)), 10)).find());
     }
 }

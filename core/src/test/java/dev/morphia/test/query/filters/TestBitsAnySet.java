@@ -15,7 +15,7 @@ public class TestBitsAnySet extends TemplatedTestBase {
     @Test
     @DisplayName("Bit Position Array")
     public void testBitPositionArray() {
-        testQuery((query) -> query.filter(bitsAnySet("a", new int[] { 1, 5 })));
+        testQuery((query) -> query.filter(bitsAnySet("a", new int[] { 1, 5 })).find());
     }
 
     /**
@@ -25,7 +25,7 @@ public class TestBitsAnySet extends TemplatedTestBase {
     @Test
     @DisplayName("Integer Bitmask")
     public void testIntegerBitmask() {
-        testQuery((query) -> query.filter(bitsAnySet("a", 35)));
+        testQuery((query) -> query.filter(bitsAnySet("a", 35)).find());
     }
 
     /**
@@ -35,7 +35,7 @@ public class TestBitsAnySet extends TemplatedTestBase {
     @Test
     @DisplayName("BinData Bitmask")
     public void testBinDataBitmask() {
-        testQuery((query) -> query.filter(bitsAnySet("a", new byte[] { 48 })));
+        testQuery((query) -> query.filter(bitsAnySet("a", new byte[] { 48 })).find());
     }
 
 }

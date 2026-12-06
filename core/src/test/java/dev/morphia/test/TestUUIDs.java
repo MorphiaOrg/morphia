@@ -27,7 +27,7 @@ public class TestUUIDs extends TestBase {
         final UUID before = uuid.uuid;
         getDs().save(uuid);
         final ContainsUUID loaded = getDs().find(ContainsUUID.class)
-                .iterator()
+                .find().iterator()
                 .next();
         Assertions.assertNotNull(loaded);
         Assertions.assertNotNull(loaded.id);
@@ -40,7 +40,7 @@ public class TestUUIDs extends TestBase {
         final ContainsUuidId uuidId = new ContainsUuidId();
         final UUID before = uuidId.id;
         getDs().save(uuidId);
-        final ContainsUuidId loaded = getDs().find(ContainsUuidId.class).filter(eq("_id", before)).first();
+        final ContainsUuidId loaded = getDs().find(ContainsUuidId.class).filter(eq("_id", before)).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertNotNull(loaded.id);
         Assertions.assertEquals(loaded.id, before);
@@ -51,7 +51,7 @@ public class TestUUIDs extends TestBase {
         ContainsUuidId example = new ContainsUuidId();
         getDs().save(example);
 
-        ContainsUuidId loaded = getDs().find(ContainsUuidId.class).first();
+        ContainsUuidId loaded = getDs().find(ContainsUuidId.class).find().first();
         Assertions.assertEquals(example.id, loaded.id);
         Assertions.assertTrue(loaded.preload);
     }

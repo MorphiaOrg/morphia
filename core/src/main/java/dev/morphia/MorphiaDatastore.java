@@ -758,7 +758,7 @@ public class MorphiaDatastore implements Datastore {
             throw new UpdateException(Sofia.noMatchingDocuments());
         }
 
-        try (var cursor = find(entity.getClass()).limit(1).filter(eq("_id", id)).iterator()) {
+        try (var cursor = find(entity.getClass()).filter(eq("_id", id)).find().limit(1).iterator()) {
             return (T) cursor.next();
         }
     }

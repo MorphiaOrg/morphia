@@ -37,7 +37,7 @@ public class TestGenerics extends TestBase {
         getDs().save(entity);
 
         ChildEntity childEntity = getDs().find(ChildEntity.class)
-                .iterator()
+                .find().iterator()
                 .next();
 
         Assertions.assertEquals(entity, childEntity);
@@ -63,7 +63,7 @@ public class TestGenerics extends TestBase {
 
         SpecializedEntity loaded = getDs().find(SpecializedEntity.class)
                 .filter(eq("_id", beforeDB.getId()))
-                .first();
+                .find().first();
 
         Assertions.assertEquals(beforeDB.getId(), loaded.getId());
 
@@ -83,7 +83,7 @@ public class TestGenerics extends TestBase {
         getDs().save(ct);
         Assertions.assertNotNull(ct.id);
         Assertions.assertEquals(1, getDs().find(ContainsThings.class).count());
-        final ContainsThings ctLoaded = getDs().find(ContainsThings.class).iterator()
+        final ContainsThings ctLoaded = getDs().find(ContainsThings.class).find().iterator()
                 .next();
         Assertions.assertNotNull(ctLoaded);
         Assertions.assertNotNull(ctLoaded.id);
@@ -109,7 +109,7 @@ public class TestGenerics extends TestBase {
 
                     MethodMappedSpecializedEntity loaded = getDs().find(MethodMappedSpecializedEntity.class)
                             .filter(eq("_id", beforeDB.getId()))
-                            .first();
+                            .find().first();
 
                     Assertions.assertEquals(beforeDB.getId(), loaded.getId());
 
@@ -125,7 +125,7 @@ public class TestGenerics extends TestBase {
 
         getDs().save(status);
 
-        Assertions.assertNotNull(getDs().find(EmailStatus.class).first());
+        Assertions.assertNotNull(getDs().find(EmailStatus.class).find().first());
     }
 
     @Test

@@ -392,7 +392,7 @@ public class TestBulkWrites extends TestBase {
     private VersionedReading staleCopy(String key) {
         VersionedReading original = getDs().save(new VersionedReading(key));
         VersionedReading stale = getDs().find(VersionedReading.class).filter(dev.morphia.query.filters.Filters.eq("_id", original.id))
-                .first();
+                .find().first();
         original.key = key + "-changed";
         getDs().save(original);
         return stale;
@@ -650,7 +650,7 @@ public class TestBulkWrites extends TestBase {
             try (MorphiaSession session = getDs().startSession()) {
                 session.startTransaction();
                 // pin the transaction's snapshot, then change the document outside it so the save inside conflicts
-                session.find(Reading.class).first();
+                session.find(Reading.class).find().first();
                 getDatabase().getCollection("readings").updateOne(new Document("_id", contested.id),
                         new Document("$set", new Document("key", "outside")));
                 contested.key = "inside";

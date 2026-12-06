@@ -37,8 +37,8 @@ public class TestRecordEntities extends TestBase {
 
         assertTier(AotRecordPerson.class, Tier.AOT);
         assertStoredShape(getDs().getCollection(AotRecordPerson.class).getNamespace().getCollectionName(), person.id());
-        Assertions.assertEquals(person, getDs().find(AotRecordPerson.class).filter(eq("_id", person.id())).first());
-        Assertions.assertEquals(person, getDs().find(AotRecordPerson.class).filter(eq("age", 36)).first());
+        Assertions.assertEquals(person, getDs().find(AotRecordPerson.class).filter(eq("_id", person.id())).find().first());
+        Assertions.assertEquals(person, getDs().find(AotRecordPerson.class).filter(eq("age", 36)).find().first());
     }
 
     @Test
@@ -48,8 +48,8 @@ public class TestRecordEntities extends TestBase {
 
         assertTier(RuntimeRecordPerson.class, Tier.RUNTIME);
         assertStoredShape(getDs().getCollection(RuntimeRecordPerson.class).getNamespace().getCollectionName(), person.id());
-        Assertions.assertEquals(person, getDs().find(RuntimeRecordPerson.class).filter(eq("_id", person.id())).first());
-        Assertions.assertEquals(person, getDs().find(RuntimeRecordPerson.class).filter(eq("age", 85)).first());
+        Assertions.assertEquals(person, getDs().find(RuntimeRecordPerson.class).filter(eq("_id", person.id())).find().first());
+        Assertions.assertEquals(person, getDs().find(RuntimeRecordPerson.class).filter(eq("age", 85)).find().first());
     }
 
     @Test
@@ -60,7 +60,7 @@ public class TestRecordEntities extends TestBase {
 
         assertTier(AotRecordHolder.class, Tier.AOT);
         assertTier(AotRecordAddress.class, Tier.AOT);
-        Assertions.assertEquals(holder, getDs().find(AotRecordHolder.class).filter(eq("_id", holder.getId())).first());
+        Assertions.assertEquals(holder, getDs().find(AotRecordHolder.class).filter(eq("_id", holder.getId())).find().first());
     }
 
     @Test
@@ -71,7 +71,7 @@ public class TestRecordEntities extends TestBase {
 
         assertTier(RuntimeRecordHolder.class, Tier.RUNTIME);
         assertTier(RuntimeRecordAddress.class, Tier.RUNTIME);
-        Assertions.assertEquals(holder, getDs().find(RuntimeRecordHolder.class).filter(eq("_id", holder.getId())).first());
+        Assertions.assertEquals(holder, getDs().find(RuntimeRecordHolder.class).filter(eq("_id", holder.getId())).find().first());
     }
 
     /**

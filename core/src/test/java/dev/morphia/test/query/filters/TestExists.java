@@ -17,7 +17,8 @@ public class TestExists extends TemplatedTestBase {
     @Test
     @DisplayName("$exists: true")
     public void testExistsTrue() {
-        testQuery((query) -> query.filter(exists("rated")).projection().include("title", "rated").projection().exclude("_id").limit(3));
+        testQuery((query) -> query.filter(exists("rated")).find().projection().include("title", "rated").projection().exclude("_id")
+                .limit(3));
     }
 
     /**
@@ -27,7 +28,8 @@ public class TestExists extends TemplatedTestBase {
     @DisplayName("$exists: false")
     public void testExistsFalse() {
         testQuery(
-                (query) -> query.filter(exists("rated").not()).projection().include("title", "year").projection().exclude("_id").limit(3));
+                (query) -> query.filter(exists("rated").not()).find().projection().include("title", "year").projection().exclude("_id")
+                        .limit(3));
     }
 
     /**
@@ -36,6 +38,6 @@ public class TestExists extends TemplatedTestBase {
     @Test
     @DisplayName("Exists and Not Equal To")
     public void testExistsAndNotEqualTo() {
-        testQuery((query) -> query.filter(exists("rated"), nin("rated", List.of("R", "PG-13"))).limit(5));
+        testQuery((query) -> query.filter(exists("rated"), nin("rated", List.of("R", "PG-13"))).find().limit(5));
     }
 }

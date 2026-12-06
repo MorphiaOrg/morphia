@@ -12,7 +12,7 @@ public class InstanceCreationTest extends TestBase {
         final Author author = new Author("Jane Austen");
         getDs().save(author);
 
-        final Author loaded = getDs().find(Author.class).iterator().tryNext();
+        final Author loaded = getDs().find(Author.class).find().iterator().tryNext();
         Assertions.assertEquals(loaded, author);
     }
 }

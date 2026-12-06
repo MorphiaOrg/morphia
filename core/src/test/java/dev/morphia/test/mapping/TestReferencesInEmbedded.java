@@ -28,7 +28,7 @@ public class TestReferencesInEmbedded extends TestBase {
 
         Assertions.assertNotNull(getDs().find(ContainerEntity.class)
                 .filter(eq("_id", container.getId()))
-                .first());
+                .find().first());
     }
 
     @Entity

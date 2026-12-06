@@ -59,14 +59,14 @@ public class TestVersioning extends TestBase {
 
         datastore.save(entity);
 
-        entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).first();
+        entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).find().first();
         Assertions.assertEquals("Value 1", entity.getName());
         Assertions.assertEquals(1, entity.getVersion().longValue());
 
         entity.setName("Value 2");
         datastore.save(entity);
 
-        entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).first();
+        entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).find().first();
         Assertions.assertEquals("Value 2", entity.getName());
         Assertions.assertEquals(2, entity.getVersion().longValue());
 
@@ -74,7 +74,7 @@ public class TestVersioning extends TestBase {
         query.filter(eq("id", entity.getId()));
         query.update(set("name", "Value 3"));
 
-        entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).first();
+        entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).find().first();
         Assertions.assertEquals("Value 3", entity.getName());
         Assertions.assertEquals(3, entity.getVersion().longValue());
     }
@@ -101,7 +101,7 @@ public class TestVersioning extends TestBase {
 
                         Country first = getDs().find(Country.class)
                                 .filter(eq("name", "Sweden"))
-                                .first();
+                                .find().first();
 
                         first.name = "USA";
 
@@ -147,9 +147,9 @@ public class TestVersioning extends TestBase {
 
             Query<VersionedType> query = getDs().find(VersionedType.class)
                     .filter(eq("_id", a.getId()));
-            getDs().save(query.iterator().next());
+            getDs().save(query.find().iterator().next());
 
-            Assertions.assertEquals(2, query.iterator().next().version);
+            Assertions.assertEquals(2, query.find().iterator().next().version);
 
             getDs().save(a);
         });
@@ -189,7 +189,7 @@ public class TestVersioning extends TestBase {
 
         final Versioned version2 = getDs().find(Versioned.class)
                 .filter(eq("_id", version1.getId()))
-                .first();
+                .find().first();
 
         Assertions.assertEquals(Long.valueOf(2), version2.getVersion());
         Assertions.assertEquals(1, version2.getCount());
@@ -201,7 +201,7 @@ public class TestVersioning extends TestBase {
         getDs().save(Primitive);
 
         InittedPrimitive first = getDs().find(InittedPrimitive.class)
-                .first();
+                .find().first();
 
         Assertions.assertEquals(Primitive.hubba, first.hubba);
     }
@@ -212,7 +212,7 @@ public class TestVersioning extends TestBase {
         getDs().save(wrapper);
 
         InittedWrapper first = getDs().find(InittedWrapper.class)
-                .first();
+                .find().first();
 
         Assertions.assertEquals(wrapper.hubba, first.hubba);
 
@@ -257,7 +257,7 @@ public class TestVersioning extends TestBase {
             a.text = " foosdfds ";
             final NamedVersion a2 = getDs().find(NamedVersion.class)
                     .filter(eq("_id", a.getId()))
-                    .first();
+                    .find().first();
             getDs().save(a2);
 
             getDs().merge(a);
@@ -281,9 +281,9 @@ public class TestVersioning extends TestBase {
         getDs().save(initial);
 
         Query<VersionedType> query = getDs().find(VersionedType.class);
-        getDs().save(query.iterator().toList());
+        getDs().save(query.find().iterator().toList());
 
-        List<VersionedType> loaded = query.iterator().toList();
+        List<VersionedType> loaded = query.find().iterator().toList();
 
         for (int i = 0, loadedSize = loaded.size(); i < loadedSize; i++) {
             final VersionedType type = loaded.get(i);
@@ -312,7 +312,7 @@ public class TestVersioning extends TestBase {
         getDs().save(Primitive);
 
         Primitive first = getDs().find(Primitive.class)
-                .first();
+                .find().first();
 
         Assertions.assertEquals(Primitive.hubba, first.hubba);
     }
@@ -324,7 +324,7 @@ public class TestVersioning extends TestBase {
             // given
             final Versioned version1 = new Versioned();
             getDs().save(version1);
-            final Versioned version2 = getDs().find(Versioned.class).filter(eq("_id", version1.getId())).first();
+            final Versioned version2 = getDs().find(Versioned.class).filter(eq("_id", version1.getId())).find().first();
             getDs().save(version2);
 
             // when
@@ -342,8 +342,7 @@ public class TestVersioning extends TestBase {
                 .update(set("text", "some new value"));
         Assertions.assertEquals(1, results.getModifiedCount());
         List<VersionedType> postUpdate = ds.find(VersionedType.class)
-                .sort(Sort.ascending("_id"))
-                .filter(eq("text", "some new value"))
+                .filter(eq("text", "some new value")).find().sort(Sort.ascending("_id"))
                 .iterator()
                 .toList();
 
@@ -360,12 +359,12 @@ public class TestVersioning extends TestBase {
 
         this.getDs().save(version1);
 
-        final Versioned version1Updated = getDs().find(Versioned.class).filter(eq("_id", version1.getId())).first();
+        final Versioned version1Updated = getDs().find(Versioned.class).filter(eq("_id", version1.getId())).find().first();
         version1Updated.setName("bar");
 
         this.getDs().merge(version1Updated);
 
-        final Versioned versionedEntityFromDs = this.getDs().find(Versioned.class).filter(eq("_id", version1.getId())).first();
+        final Versioned versionedEntityFromDs = this.getDs().find(Versioned.class).filter(eq("_id", version1.getId())).find().first();
         Assertions.assertEquals(versionedEntityFromDs.getName(), version1Updated.getName());
     }
 
@@ -391,7 +390,7 @@ public class TestVersioning extends TestBase {
         getDs().save(version1);
         Assertions.assertEquals(Long.valueOf(1), version1.getVersion());
 
-        final Versioned version2 = getDs().find(Versioned.class).filter(eq("_id", version1.getId())).first();
+        final Versioned version2 = getDs().find(Versioned.class).filter(eq("_id", version1.getId())).find().first();
         getDs().save(version2);
         Assertions.assertEquals(Long.valueOf(2), version2.getVersion());
     }
@@ -417,7 +416,7 @@ public class TestVersioning extends TestBase {
         query.filter(eq("name", "Value 1"));
         query.update(new UpdateOptions().upsert(true), set("name", "Value 3"));
 
-        entity = datastore.find(Versioned.class).iterator().tryNext();
+        entity = datastore.find(Versioned.class).find().iterator().tryNext();
         Assertions.assertEquals("Value 3", entity.getName());
         Assertions.assertEquals(1, entity.getVersion().longValue());
     }
@@ -443,7 +442,7 @@ public class TestVersioning extends TestBase {
         getDs().save(wrapper);
 
         Wrapper first = getDs().find(Wrapper.class)
-                .first();
+                .find().first();
 
         Assertions.assertEquals(wrapper.hubba, first.hubba);
     }

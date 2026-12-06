@@ -238,7 +238,7 @@ public class DocumentReaderTest extends TestBase {
         final TimeEntity save = getDs().save(entity);
         final TimeEntity find = getDs().find(TimeEntity.class)
                 .filter(eq("_id", save.id))
-                .first();
+                .find().first();
     }
 
     @Test

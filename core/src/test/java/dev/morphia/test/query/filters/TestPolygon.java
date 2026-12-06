@@ -20,6 +20,6 @@ public class TestPolygon extends TemplatedTestBase {
     public void testPolygonQueryPredicateOperator() {
         Point[] point = new Point[] { new Point(new Position(0, 0)), new Point(new Position(3, 6)),
                 new Point(new Position(6, 0)), };
-        testQuery((query) -> query.filter(polygon("loc", point)));
+        testQuery((query) -> query.filter(polygon("loc", point)).find());
     }
 }

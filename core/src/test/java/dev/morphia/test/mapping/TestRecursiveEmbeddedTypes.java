@@ -30,7 +30,7 @@ public class TestRecursiveEmbeddedTypes extends TestBase {
 
         getDs().save(node);
 
-        Node loaded = getDs().find(Node.class).filter(eq("_id", node.id)).first();
+        Node loaded = getDs().find(Node.class).filter(eq("_id", node.id)).find().first();
         assertNotNull(loaded);
         assertEquals("root", loaded.name);
         assertNull(loaded.child);
@@ -47,7 +47,7 @@ public class TestRecursiveEmbeddedTypes extends TestBase {
         node.child.child.name = "leaf";
         getDs().save(node);
 
-        Node loaded = getDs().find(Node.class).filter(eq("_id", node.id)).first();
+        Node loaded = getDs().find(Node.class).filter(eq("_id", node.id)).find().first();
         assertNotNull(loaded);
         assertEquals("middle", loaded.child.name);
         assertEquals("leaf", loaded.child.child.name);
@@ -68,7 +68,7 @@ public class TestRecursiveEmbeddedTypes extends TestBase {
 
         getDs().save(envelope);
 
-        Envelope loaded = getDs().find(Envelope.class).filter(eq("_id", envelope.id)).first();
+        Envelope loaded = getDs().find(Envelope.class).filter(eq("_id", envelope.id)).find().first();
         assertNotNull(loaded);
         assertEquals("embedded", loaded.branch.name);
         assertNull(loaded.branch.child);
@@ -86,7 +86,7 @@ public class TestRecursiveEmbeddedTypes extends TestBase {
 
         getDs().save(left);
 
-        Left loaded = getDs().find(Left.class).filter(eq("_id", left.id)).first();
+        Left loaded = getDs().find(Left.class).filter(eq("_id", left.id)).find().first();
         assertNotNull(loaded);
         assertEquals("right", loaded.right.name);
         assertEquals("leaf", loaded.right.left.name);
@@ -105,7 +105,7 @@ public class TestRecursiveEmbeddedTypes extends TestBase {
 
         getDs().save(tree);
 
-        Tree loaded = getDs().find(Tree.class).filter(eq("_id", tree.id)).first();
+        Tree loaded = getDs().find(Tree.class).filter(eq("_id", tree.id)).find().first();
         assertNotNull(loaded);
         assertEquals(1, loaded.children.size());
         assertEquals("leaf", loaded.children.get(0).name);
@@ -128,7 +128,7 @@ public class TestRecursiveEmbeddedTypes extends TestBase {
 
             getDs().save(node);
 
-            CustomNode loaded = getDs().find(CustomNode.class).filter(eq("_id", node.id)).first();
+            CustomNode loaded = getDs().find(CustomNode.class).filter(eq("_id", node.id)).find().first();
             assertNotNull(loaded);
             assertEquals("root", loaded.token.value);
             assertEquals("child", loaded.child.token.value);

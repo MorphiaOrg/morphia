@@ -19,7 +19,7 @@ public class TestNearSphere extends TemplatedTestBase {
     @DisplayName("Specify Center Point Using GeoJSON")
     public void testSpecifyCenterPointUsingGeoJson() {
         testQuery((query) -> query.filter(nearSphere("location", new Point(new Position(-73.9667, 40.78)))
-                .minDistance(1000.0).maxDistance(5000.0)));
+                .minDistance(1000.0).maxDistance(5000.0)).find());
     }
 
 }

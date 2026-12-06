@@ -37,7 +37,7 @@ import dev.morphia.mapping.ReflectiveMapper;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.reader.DocumentReader;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
-import dev.morphia.query.Query;
+import dev.morphia.query.Find;
 import dev.morphia.test.config.ManualMorphiaTestConfig;
 import dev.morphia.test.config.MorphiaTestConfig;
 import dev.morphia.test.mapping.codec.ZonedDateTimeCodec;
@@ -186,7 +186,7 @@ public abstract class TestBase {
      * The server doesn't always make the profiler entry visible by the time the query returns, so poll for it rather than
      * reading it once.
      */
-    protected String loggedQuery(Query<?> query) {
+    protected String loggedQuery(Find<?> query) {
         return Awaitility.await()
                 .atMost(5, TimeUnit.SECONDS)
                 .pollInterval(50, TimeUnit.MILLISECONDS)

@@ -9,6 +9,7 @@ import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
 
 import dev.morphia.aggregation.Aggregation;
+import dev.morphia.query.Find;
 import dev.morphia.query.Query;
 
 import org.bson.Document;
@@ -41,7 +42,7 @@ public class TestDriverStyleOptions extends TestBase {
                 .collection(COLLECTION)
                 .disableValidation()
                 .filter(gt("x", 1))
-                .sort(dev.morphia.query.Sort.descending("x"))
+                .find().sort(dev.morphia.query.Sort.descending("x"))
                 .limit(1)
                 .projection().include("x")
                 .toList();
@@ -66,7 +67,7 @@ public class TestDriverStyleOptions extends TestBase {
                 .collection(COLLECTION)
                 .disableValidation()
                 .filter(gt("x", 1))
-                .limit(1)
+                .find().limit(1)
                 .explain();
 
         // the server echoes the command it explained
@@ -78,16 +79,16 @@ public class TestDriverStyleOptions extends TestBase {
     @Test
     public void explainKeepsTheLoggedQuery() {
         seed();
-        Query<Document> query = getDs().find(Document.class)
+        Find<Document> find = getDs().find(Document.class)
                 .collection(COLLECTION)
                 .disableValidation()
                 .filter(gt("x", 1))
-                .logQuery();
-        query.toList();
-        String logged = query.getLoggedQuery();
-        query.explain();
+                .find().logQuery();
+        find.toList();
+        String logged = find.getLoggedQuery();
+        find.explain();
 
-        Assertions.assertEquals(logged, query.getLoggedQuery());
+        Assertions.assertEquals(logged, find.getLoggedQuery());
     }
 
     @Test
@@ -112,7 +113,7 @@ public class TestDriverStyleOptions extends TestBase {
                 .collection(COLLECTION)
                 .disableValidation()
                 .filter(expr(eq("$x", "$$wanted")))
-                .let(new Document("wanted", 2))
+                .find().let(new Document("wanted", 2))
                 .first();
 
         Assertions.assertNotNull(first);
@@ -125,7 +126,7 @@ public class TestDriverStyleOptions extends TestBase {
         // the driver refuses a timeout mode without timeoutMS, so the error shows the mode reached it
         Assertions.assertThrows(IllegalArgumentException.class, () -> getDs().find(Document.class)
                 .collection(COLLECTION)
-                .timeoutMode(TimeoutMode.ITERATION)
+                .find().timeoutMode(TimeoutMode.ITERATION)
                 .first());
     }
 

@@ -25,7 +25,7 @@ import java.time.temporal.ChronoUnit;
 import dev.morphia.Datastore;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
-import dev.morphia.query.Query;
+import dev.morphia.query.Find;
 import dev.morphia.test.TestBase;
 
 import org.bson.types.ObjectId;
@@ -45,12 +45,12 @@ public class Java8EntityTest extends TestBase {
         LocalDateTime localDateTime = LocalDateTime.of(2016, 4, 10, 2, 15, 16, 123 * 1000000);
 
         Java8Entity created = createEntity(getDs(), null, localDate, localDateTime, null);
-        final Java8Entity loaded = getDs().find(Java8Entity.class).first();
+        final Java8Entity loaded = getDs().find(Java8Entity.class).find().first();
 
-        final Java8Entity loaded3 = getDs().find(Java8Entity.class).first();
+        final Java8Entity loaded3 = getDs().find(Java8Entity.class).find().first();
 
         Java8Entity created2 = createEntity(getDs(), null, localDate, localDateTime, null);
-        final Java8Entity loaded2 = getDs().find(Java8Entity.class).first();
+        final Java8Entity loaded2 = getDs().find(Java8Entity.class).find().first();
 
         Assertions.assertNotEquals(created2, created);
         Assertions.assertEquals(loaded2.getLocalDate(), loaded.getLocalDate());
@@ -95,8 +95,7 @@ public class Java8EntityTest extends TestBase {
     }
 
     private void compare(Datastore datastore, Java8Entity entity, String field, Object value) {
-        Query<Java8Entity> query = datastore.find(Java8Entity.class).logQuery().limit(1)
-                .filter(eq(field, value));
+        Find<Java8Entity> query = datastore.find(Java8Entity.class).filter(eq(field, value)).find().logQuery().limit(1);
         Assertions.assertEquals(entity, query.first(), query.getLoggedQuery());
     }
 

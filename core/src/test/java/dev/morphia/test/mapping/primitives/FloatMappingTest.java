@@ -31,7 +31,7 @@ public class FloatMappingTest extends TestBase {
         getDs().save(ent);
         final Floats loaded = getDs().find(Floats.class)
                 .filter(eq("_id", ent.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(loaded.id);
 

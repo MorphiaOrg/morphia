@@ -23,7 +23,7 @@ public class TestGeoWithin extends TemplatedTestBase {
     @DisplayName("Within a Polygon")
     public void testWithinAPolygon() {
         var points = List.of(new Position(0, 0), new Position(3, 6), new Position(6, 1), new Position(0, 0));
-        testQuery((query) -> query.filter(geoWithin("loc", new Polygon(points))));
+        testQuery((query) -> query.filter(geoWithin("loc", new Polygon(points))).find());
     }
 
     /**
@@ -35,6 +35,6 @@ public class TestGeoWithin extends TemplatedTestBase {
         var coords = new PolygonCoordinates(List.of(new Position(-100, 60), new Position(-100, 0),
                 new Position(-100, -60), new Position(100, -60), new Position(100, 60), new Position(-100, 60)));
         testQuery((query) -> query.filter(geoWithin("loc",
-                new Polygon(new NamedCoordinateReferenceSystem("urn:x-mongodb:crs:strictwinding:EPSG:4326"), coords))));
+                new Polygon(new NamedCoordinateReferenceSystem("urn:x-mongodb:crs:strictwinding:EPSG:4326"), coords))).find());
     }
 }

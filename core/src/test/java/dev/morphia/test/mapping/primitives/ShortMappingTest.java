@@ -31,7 +31,7 @@ public class ShortMappingTest extends TestBase {
         getDs().save(ent);
         final Shorts loaded = getDs().find(Shorts.class)
                 .filter(eq("_id", ent.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(loaded.id);
 

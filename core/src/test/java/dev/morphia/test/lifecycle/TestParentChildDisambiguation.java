@@ -27,7 +27,7 @@ public class TestParentChildDisambiguation extends TestBase {
                     .update(new UpdateOptions().multi(true).upsert(true),
                             setOnInsert(Map.of("child", new Child("purple"))),
                             setOnInsert(Map.of("name", "Fred")));
-            Parent parent = getDs().find(Parent.class).filter(Filters.eq("name", "Fred")).first();
+            Parent parent = getDs().find(Parent.class).filter(Filters.eq("name", "Fred")).find().first();
 
             Assertions.assertNotNull(parent);
             Assertions.assertNotNull(parent.child);

@@ -32,7 +32,7 @@ public class TestLazyCircularReference extends ProxyTestBase {
 
         getDs().save(asList(root, first, second));
 
-        RootEntity rootEntity = getDs().find(RootEntity.class).iterator().tryNext();
+        RootEntity rootEntity = getDs().find(RootEntity.class).find().iterator().tryNext();
         Assertions.assertEquals(rootEntity.getR().getId(), first.getId());
         Assertions.assertEquals(rootEntity.getSecondReference().getId(), second.getId());
         Assertions.assertEquals(rootEntity.getR().getParent().getId(), root.getId());
@@ -55,7 +55,7 @@ public class TestLazyCircularReference extends ProxyTestBase {
         final Datastore datastore = getDs();
         root = datastore.find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
 
         final ReferencedEntity p = root.r;
 

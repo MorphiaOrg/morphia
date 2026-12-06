@@ -32,6 +32,7 @@ import dev.morphia.annotations.PrePersist;
 import dev.morphia.annotations.Property;
 import dev.morphia.annotations.Reference;
 import dev.morphia.query.CountOptions;
+import dev.morphia.query.Find;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Meta;
 import dev.morphia.query.Query;
@@ -86,10 +87,10 @@ public class TestQuery extends TestBase {
     public void testNativeQuery() {
         dev.morphia.test.models.User user = getDs().save(new dev.morphia.test.models.User("Malcolm 'Mal' Reynolds", now()));
 
-        Assertions.assertEquals(user, getDs().find(dev.morphia.test.models.User.class, new Document("_id", user.getId())).first());
+        Assertions.assertEquals(user, getDs().find(dev.morphia.test.models.User.class, new Document("_id", user.getId())).find().first());
 
         Assertions.assertEquals(user,
-                getDs().find(dev.morphia.test.models.User.class, new Document()).filter(eq("id", user.getId())).first());
+                getDs().find(dev.morphia.test.models.User.class, new Document()).filter(eq("id", user.getId())).find().first());
     }
 
     @Test
@@ -101,9 +102,8 @@ public class TestQuery extends TestBase {
         value.key = keys;
         getDs().save(value);
 
-        Query<GenericKeyValue> query = getDs()
-                .find(GenericKeyValue.class).logQuery()
-                .filter(in("key", keys));
+        Find<GenericKeyValue> query = getDs()
+                .find(GenericKeyValue.class).filter(in("key", keys)).find().logQuery();
         Assertions.assertEquals(value.id, ((GenericKeyValue<String>) query.first()).id);
         String loggedQuery = loggedQuery(query);
         Assertions.assertTrue(loggedQuery.contains("{\"$in\": [\"key1\", \"key2\"]"), loggedQuery);
@@ -114,14 +114,14 @@ public class TestQuery extends TestBase {
         getMapper().map(City.class);
         installData();
 
-        List<String> list = getDs().find(City.class).limit(50)
+        List<String> list = getDs().find(City.class).find().limit(50)
                 .stream()
                 .map(City::getName)
                 .collect(Collectors.toList());
         Assertions.assertEquals(50, list.size());
 
         int sum = getDs().find(City.class)
-                .stream()
+                .find().stream()
                 .mapToInt(c -> 1)
                 .sum();
 
@@ -137,8 +137,7 @@ public class TestQuery extends TestBase {
         value.key = keys;
         getDs().save(value);
 
-        Query<KeyValue> query = getDs().find(KeyValue.class).logQuery()
-                .filter(in("key", keys));
+        Find<KeyValue> query = getDs().find(KeyValue.class).filter(in("key", keys)).find().logQuery();
         KeyValue first = query.first();
         String loggedQuery = loggedQuery(query);
         Assertions.assertTrue(loggedQuery.contains("{\"$in\": [\"key1\", \"key2\"]"), loggedQuery);
@@ -158,7 +157,7 @@ public class TestQuery extends TestBase {
 
         final ReferenceKeyValue byKey = getDs().find(ReferenceKeyValue.class)
                 .filter(eq("_id", key.id))
-                .first();
+                .find().first();
         Assertions.assertEquals(byKey.id, value.id);
     }
 
@@ -167,7 +166,7 @@ public class TestQuery extends TestBase {
         getDs().save(asList(new Rectangle(1, 10), new Rectangle(3, 8), new Rectangle(6, 10), new Rectangle(10, 10), new Rectangle(10, 1)));
 
         Rectangle r1 = getDs().find(Rectangle.class)
-                .sort(ascending("w"))
+                .find().sort(ascending("w"))
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -175,7 +174,7 @@ public class TestQuery extends TestBase {
         Assertions.assertEquals(1, r1.getWidth(), 0);
 
         r1 = getDs().find(Rectangle.class)
-                .sort(descending("w"))
+                .find().sort(descending("w"))
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -314,7 +313,7 @@ public class TestQuery extends TestBase {
 
         Query query = getDs().find(ContainsRenamedFields.class)
                 .filter(eq("last_name", "last"));
-        Assertions.assertEquals(1, query.iterator().toList().size());
+        Assertions.assertEquals(1, query.find().iterator().toList().size());
         Assertions.assertEquals(1, query.count());
         Assertions.assertEquals(2, query.count(new CountOptions()
                 .collation(builder()
@@ -322,11 +321,10 @@ public class TestQuery extends TestBase {
                         .collationStrength(CollationStrength.SECONDARY)
                         .build())));
         Assertions.assertEquals(2, getDs().find(ContainsRenamedFields.class)
-                .collation(builder()
+                .filter(eq("last_name", "last")).find().collation(builder()
                         .locale("en")
                         .collationStrength(CollationStrength.SECONDARY)
                         .build())
-                .filter(eq("last_name", "last"))
                 .iterator()
                 .toList()
                 .size());
@@ -364,7 +362,7 @@ public class TestQuery extends TestBase {
         String expectedComment = "test comment";
 
         getDs().find(Pic.class)
-                .comment(expectedComment)
+                .find().comment(expectedComment)
                 .iterator()
                 .toList();
 
@@ -386,10 +384,9 @@ public class TestQuery extends TestBase {
     public void testComplexElemMatchQuery() {
         Keyword oscar = new Keyword("Oscar", 42);
         getDs().save(new PhotoWithKeywords(oscar, new Keyword("Jim", 12)));
-        Assertions.assertNull(getDs().find(PhotoWithKeywords.class).limit(1)
-                .filter(elemMatch("keywords",
-                        eq("keyword", "Oscar"),
-                        eq("score", 12)))
+        Assertions.assertNull(getDs().find(PhotoWithKeywords.class).filter(elemMatch("keywords",
+                eq("keyword", "Oscar"),
+                eq("score", 12))).find().limit(1)
                 .iterator()
                 .tryNext());
 
@@ -397,7 +394,7 @@ public class TestQuery extends TestBase {
                 .filter(elemMatch("keywords",
                         gt("score", 20),
                         lt("score", 100)))
-                .iterator().toList();
+                .find().iterator().toList();
         Assertions.assertEquals(1, keywords.size());
         Assertions.assertEquals(keywords.get(0).keywords.get(0), oscar);
     }
@@ -413,12 +410,10 @@ public class TestQuery extends TestBase {
         object.setText("hllo");
         getDs().save(object);
 
-        Assertions.assertNotNull(getDs().find(UsesCustomIdObject.class).limit(1)
-                .filter(eq("_id.type", "banker")).iterator()
+        Assertions.assertNotNull(getDs().find(UsesCustomIdObject.class).filter(eq("_id.type", "banker")).find().limit(1).iterator()
                 .tryNext());
 
-        Assertions.assertNotNull(getDs().find(UsesCustomIdObject.class).limit(1)
-                .filter(in("_id", singletonList(cId))).iterator()
+        Assertions.assertNotNull(getDs().find(UsesCustomIdObject.class).filter(in("_id", singletonList(cId))).find().limit(1).iterator()
                 .tryNext());
     }
 
@@ -433,8 +428,7 @@ public class TestQuery extends TestBase {
         object.setText("hllo");
         getDs().save(object);
 
-        Assertions.assertNotNull(getDs().find(UsesCustomIdObject.class).limit(1)
-                .filter(eq("_id.t", "banker")).iterator()
+        Assertions.assertNotNull(getDs().find(UsesCustomIdObject.class).filter(eq("_id.t", "banker")).find().limit(1).iterator()
                 .tryNext());
     }
 
@@ -458,7 +452,7 @@ public class TestQuery extends TestBase {
         getDs().save(asList(new Rectangle(1, 10), new Rectangle(3, 8), new Rectangle(6, 10), new Rectangle(10, 10), new Rectangle(10, 1)));
 
         Rectangle r1 = getDs().find(Rectangle.class)
-                .sort(ascending("width"), descending("height"))
+                .find().sort(ascending("width"), descending("height"))
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -467,7 +461,7 @@ public class TestQuery extends TestBase {
         Assertions.assertEquals(10, r1.getHeight(), 0);
 
         r1 = getDs().find(Rectangle.class)
-                .sort(descending("height"), descending("width"))
+                .find().sort(descending("height"), descending("width"))
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -480,10 +474,10 @@ public class TestQuery extends TestBase {
     public void testDeepQuery() {
         getDs().save(new PhotoWithKeywords(new Keyword("california"), new Keyword("nevada"), new Keyword("arizona")));
         Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class)
-                .filter(eq("keywords.keyword", "california")).iterator()
+                .filter(eq("keywords.keyword", "california")).find().iterator()
                 .tryNext());
         Assertions.assertNull(getDs().find(PhotoWithKeywords.class)
-                .filter(eq("keywords.keyword", "not")).iterator()
+                .filter(eq("keywords.keyword", "not")).find().iterator()
                 .tryNext());
     }
 
@@ -491,13 +485,13 @@ public class TestQuery extends TestBase {
     public void testDeepQueryWithBadArgs() {
         getDs().save(new PhotoWithKeywords(new Keyword("california"), new Keyword("nevada"), new Keyword("arizona")));
         Assertions.assertNull(getDs().find(PhotoWithKeywords.class)
-                .filter(eq("keywords.keyword", 1)).iterator()
+                .filter(eq("keywords.keyword", 1)).find().iterator()
                 .tryNext());
         Assertions.assertNull(getDs().find(PhotoWithKeywords.class)
-                .filter(eq("keywords.keyword", "california".getBytes())).iterator()
+                .filter(eq("keywords.keyword", "california".getBytes())).find().iterator()
                 .tryNext());
         Assertions.assertNull(getDs().find(PhotoWithKeywords.class)
-                .filter(eq("keywords.keyword", null)).iterator()
+                .filter(eq("keywords.keyword", null)).find().iterator()
                 .tryNext());
     }
 
@@ -505,10 +499,10 @@ public class TestQuery extends TestBase {
     public void testDeepQueryWithRenamedFields() {
         getDs().save(new PhotoWithKeywords(new Keyword("california"), new Keyword("nevada"), new Keyword("arizona")));
         Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class)
-                .filter(eq("keywords.keyword", "california")).iterator()
+                .filter(eq("keywords.keyword", "california")).find().iterator()
                 .tryNext());
         Assertions.assertNull(getDs().find(PhotoWithKeywords.class)
-                .filter(eq("keywords.keyword", "not")).iterator()
+                .filter(eq("keywords.keyword", "not")).find().iterator()
                 .tryNext());
     }
 
@@ -538,15 +532,15 @@ public class TestQuery extends TestBase {
         getDs().save(asList(pwk1, pwk2, pwk3, pwk4));
 
         assertListEquals(asList(pwk3, pwk4), getDs().find(PhotoWithKeywords.class)
-                .filter(elemMatch("keywords", eq("keyword", "Scott"))).iterator());
+                .filter(elemMatch("keywords", eq("keyword", "Scott"))).find().iterator());
 
         assertListEquals(singletonList(pwk4), getDs().find(PhotoWithKeywords.class)
-                .filter(elemMatch("keywords", eq("score", 14))).iterator());
+                .filter(elemMatch("keywords", eq("score", 14))).find().iterator());
 
         assertListEquals(asList(pwk1, pwk2), getDs().find(PhotoWithKeywords.class)
                 .filter(elemMatch("keywords", eq("keyword", "Scott"))
                         .not())
-                .iterator());
+                .find().iterator());
     }
 
     @Test
@@ -571,7 +565,7 @@ public class TestQuery extends TestBase {
         query.filter(
                 regex("keywords.keyword", "^ralph").not());
 
-        query.iterator();
+        query.find().iterator();
         Assertions.assertEquals(1, query.count());
     }
 
@@ -592,9 +586,9 @@ public class TestQuery extends TestBase {
     public void testIdFieldNameQuery() {
         getDs().save(new PhotoWithKeywords("scott", "hernandez"));
 
-        Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class).filter(ne("id", "scott")).iterator()
+        Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class).filter(ne("id", "scott")).find().iterator()
                 .next());
-        Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class).filter(eq("id", "scott").not()).iterator()
+        Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class).filter(eq("id", "scott").not()).find().iterator()
                 .next());
     }
 
@@ -618,7 +612,7 @@ public class TestQuery extends TestBase {
 
         Assertions.assertNotNull(getDs()
                 .find(Photo.class)
-                .filter(in("keywords", asList("red", "yellow"))).iterator().next());
+                .filter(in("keywords", asList("red", "yellow"))).find().iterator().next());
     }
 
     @Test
@@ -628,7 +622,7 @@ public class TestQuery extends TestBase {
         final Query<PhotoWithKeywords> query = getDs()
                 .find(PhotoWithKeywords.class)
                 .filter(in("keywords", asList(new Keyword("Scott"), new Keyword("Randy"))));
-        Assertions.assertNotNull(query.iterator().next());
+        Assertions.assertNotNull(query.find().iterator().next());
     }
 
     @Test
@@ -637,8 +631,8 @@ public class TestQuery extends TestBase {
         Query<CappedPic> query = getDs().find(CappedPic.class)
                 .filter(eq("bad.name", "blargle"));
 
-        Assertions.assertThrows(ValidationException.class, () -> query.first());
-        Assertions.assertThrows(ValidationException.class, () -> query.first());
+        Assertions.assertThrows(ValidationException.class, () -> query.find().first());
+        Assertions.assertThrows(ValidationException.class, () -> query.find().first());
 
         getDs().find(CappedPic.class)
                 .disableValidation()
@@ -651,7 +645,7 @@ public class TestQuery extends TestBase {
 
         try {
             getDs().find(ContainsRenamedFields.class)
-                    .projection().include("first_name")
+                    .find().projection().include("first_name")
                     .projection().exclude("last_name")
                     .iterator();
             Assertions.fail("An exception should have been thrown indication a mixed projection");
@@ -661,7 +655,7 @@ public class TestQuery extends TestBase {
 
         try {
             getDs().find(ContainsRenamedFields.class)
-                    .projection().include("first_name", "last_name")
+                    .find().projection().include("first_name", "last_name")
                     .projection().exclude("_id")
                     .iterator();
         } catch (ValidationException e) {
@@ -671,7 +665,7 @@ public class TestQuery extends TestBase {
 
         try {
             getDs().find(ContainsRenamedFields.class)
-                    .projection().exclude("first_name", "last_name")
+                    .find().projection().exclude("first_name", "last_name")
                     .projection().include("_id")
                     .iterator();
             Assertions.fail("An exception should have been thrown indication a mixed projection");
@@ -712,7 +706,7 @@ public class TestQuery extends TestBase {
         query.filter(gte("size", 10),
                 lt("size", 100));
 
-        Map<String, Object> explain = query.explain();
+        Map<String, Object> explain = query.find().explain();
         Map<String, Object> inputStage;
 
         if (explain.get("explainVersion").equals("1")) {
@@ -728,7 +722,7 @@ public class TestQuery extends TestBase {
         getDs().save(asList(new Rectangle(6, 10), new Rectangle(3, 8), new Rectangle(10, 10), new Rectangle(10, 1)));
 
         List<Rectangle> results = getDs().find(Rectangle.class)
-                .sort(naturalAscending())
+                .find().sort(naturalAscending())
                 .iterator()
                 .toList();
 
@@ -757,7 +751,7 @@ public class TestQuery extends TestBase {
         getDs().save(asList(new Rectangle(6, 10), new Rectangle(3, 8), new Rectangle(10, 10), new Rectangle(10, 1)));
 
         List<Rectangle> results = getDs().find(Rectangle.class)
-                .sort(naturalDescending())
+                .find().sort(naturalDescending())
                 .iterator()
                 .toList();
 
@@ -791,7 +785,7 @@ public class TestQuery extends TestBase {
                 new PhotoWithKeywords("3", "4"),
                 new PhotoWithKeywords("5", "6")));
         Assertions.assertEquals(2, getDs().find(PhotoWithKeywords.class)
-                .batchSize(-2)
+                .find().batchSize(-2)
                 .iterator().toList()
                 .size());
     }
@@ -809,7 +803,7 @@ public class TestQuery extends TestBase {
         Query query = getDs().find(ContainsPic.class)
                 .filter(eq("pic", queryPic));
         Assertions.assertFalse(queryPic.isPrePersist());
-        Assertions.assertNotNull(query.iterator()
+        Assertions.assertNotNull(query.find().iterator()
                 .tryNext());
 
         getDs().find(ContainsPic.class)
@@ -819,7 +813,7 @@ public class TestQuery extends TestBase {
 
     @Test
     public void testNonexistentFindGet() {
-        Assertions.assertNull(getDs().find(Student.class).filter(eq("_id", -1)).iterator()
+        Assertions.assertNull(getDs().find(Student.class).filter(eq("_id", -1)).find().iterator()
                 .tryNext());
     }
 
@@ -827,7 +821,7 @@ public class TestQuery extends TestBase {
     public void testNonexistentGet() {
         Assertions.assertNull(getDs().find(Student.class)
                 .filter(eq("_id", -1))
-                .first());
+                .find().first());
     }
 
     @Test
@@ -835,7 +829,7 @@ public class TestQuery extends TestBase {
         getDs().save(new ContainsRenamedFields("Frank", "Zappa"));
 
         ContainsRenamedFields found = getDs().find(ContainsRenamedFields.class)
-                .projection().include("first_name")
+                .find().projection().include("first_name")
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -843,7 +837,7 @@ public class TestQuery extends TestBase {
         Assertions.assertNull(found.lastName);
 
         found = getDs().find(ContainsRenamedFields.class)
-                .projection().include("first_name")
+                .find().projection().include("first_name")
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -853,7 +847,7 @@ public class TestQuery extends TestBase {
         try {
             getDs()
                     .find(ContainsRenamedFields.class)
-                    .projection().include("bad field name")
+                    .find().projection().include("bad field name")
                     .limit(1)
                     .iterator()
                     .tryNext();
@@ -872,20 +866,20 @@ public class TestQuery extends TestBase {
         getDs().save(vector);
 
         Assertions.assertArrayEquals(copy(ints, 0, 4), getDs().find(IntVector.class)
-                .projection().project("scalars", limit(4))
+                .find().projection().project("scalars", limit(4))
                 .limit(1)
                 .iterator().next().scalars);
         Assertions.assertArrayEquals(copy(ints, 5, 4), getDs().find(IntVector.class)
-                .projection()
+                .find().projection()
                 .project("scalars", limit(4).skip(5))
                 .limit(1)
                 .iterator().next().scalars);
         Assertions.assertArrayEquals(copy(ints, ints.length - 10, 6), getDs().find(IntVector.class)
-                .projection().project("scalars", limit(6).skip(-10))
+                .find().projection().project("scalars", limit(6).skip(-10))
                 .limit(1)
                 .iterator().next().scalars);
         Assertions.assertArrayEquals(copy(ints, ints.length - 12, 12), getDs().find(IntVector.class)
-                .projection().project("scalars", limit(-12))
+                .find().projection().project("scalars", limit(-12))
                 .limit(1)
                 .iterator().next().scalars);
     }
@@ -910,7 +904,7 @@ public class TestQuery extends TestBase {
 
         final UsesCustomIdObject ex = new UsesCustomIdObject();
         ex.setText(object.getText());
-        loaded = getDs().queryByExample(ex).iterator()
+        loaded = getDs().queryByExample(ex).find().iterator()
                 .next();
         Assertions.assertNotNull(loaded);
     }
@@ -967,7 +961,7 @@ public class TestQuery extends TestBase {
 
             getDs().find(ContainsPic.class)
                     .filter(eq("pic.name", "foo"))
-                    .first();
+                    .find().first();
         });
     }
 
@@ -984,7 +978,7 @@ public class TestQuery extends TestBase {
 
         Query<Class1> query = getDs().find(Class1.class);
         query.disableValidation().filter(eq("someMap.someKey", "value"));
-        Class1 retrievedValue = query.iterator().next();
+        Class1 retrievedValue = query.find().iterator().next();
         Assertions.assertNotNull(retrievedValue);
         Assertions.assertEquals("foo", retrievedValue.value1);
     }
@@ -1017,15 +1011,14 @@ public class TestQuery extends TestBase {
             cpk.photo = getDs().save(p);
             getDs().save(cpk);
 
-            Query<HasPhotoReference> query = getDs().find(HasPhotoReference.class).logQuery().limit(1)
-                    .filter(eq("photo", p));
+            Find<HasPhotoReference> query = getDs().find(HasPhotoReference.class).filter(eq("photo", p)).find().logQuery().limit(1);
 
             Assertions.assertNotNull(query.first(), query.getLoggedQuery());
 
-            Assertions.assertNotNull(getDs().find(HasPhotoReference.class).limit(1).filter(eq("photo", cpk.photo)).first());
-            Assertions.assertNull(getDs().find(HasPhotoReference.class).limit(1).filter(eq("photo", 1)).first());
+            Assertions.assertNotNull(getDs().find(HasPhotoReference.class).filter(eq("photo", cpk.photo)).find().limit(1).first());
+            Assertions.assertNull(getDs().find(HasPhotoReference.class).filter(eq("photo", 1)).find().limit(1).first());
 
-            Assertions.assertNotNull(getDs().find(HasPhotoReference.class).limit(1).filter(eq("photo.keywords", "foo")).first());
+            Assertions.assertNotNull(getDs().find(HasPhotoReference.class).filter(eq("photo.keywords", "foo")).find().limit(1).first());
         });
     }
 
@@ -1034,10 +1027,10 @@ public class TestQuery extends TestBase {
         getDs().save(new ContainsRenamedFields("Scott", "Bakula"));
 
         Assertions.assertNotNull(getDs().find(ContainsRenamedFields.class)
-                .filter(eq("firstName", "Scott")).iterator()
+                .filter(eq("firstName", "Scott")).find().iterator()
                 .next());
         Assertions.assertNotNull(getDs().find(ContainsRenamedFields.class)
-                .filter(eq("first_name", "Scott")).iterator()
+                .filter(eq("first_name", "Scott")).find().iterator()
                 .next());
     }
 
@@ -1047,7 +1040,7 @@ public class TestQuery extends TestBase {
 
         ContainsRenamedFields found = getDs()
                 .find(ContainsRenamedFields.class)
-                .projection().include("first_name")
+                .find().projection().include("first_name")
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -1056,7 +1049,7 @@ public class TestQuery extends TestBase {
 
         found = getDs()
                 .find(ContainsRenamedFields.class)
-                .projection().include("firstName")
+                .find().projection().include("firstName")
                 .limit(1)
                 .iterator()
                 .tryNext();
@@ -1066,7 +1059,7 @@ public class TestQuery extends TestBase {
         try {
             getDs()
                     .find(ContainsRenamedFields.class)
-                    .projection().include("bad field name")
+                    .find().projection().include("bad field name")
                     .limit(1)
                     .iterator()
                     .tryNext();
@@ -1083,9 +1076,8 @@ public class TestQuery extends TestBase {
         getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
 
         Pic foundItem = getDs().find(Pic.class)
-                .limit(1)
+                .filter(eq("name", "pic2")).find().limit(1)
                 .returnKey(true)
-                .filter(eq("name", "pic2"))
                 .first();
         Assertions.assertNotNull(foundItem);
         assertThat("Name should be populated", foundItem.getName(), is("pic2"));
@@ -1099,7 +1091,7 @@ public class TestQuery extends TestBase {
         getDs().save(asList(new Rectangle(1, 10), new Rectangle(3, 8), new Rectangle(6, 10), new Rectangle(10, 10), new Rectangle(10, 1)));
 
         Rectangle r1 = getDs().find(Rectangle.class)
-                .sort(ascending("width"))
+                .find().sort(ascending("width"))
                 .limit(1)
                 .iterator()
                 .next();
@@ -1107,7 +1099,7 @@ public class TestQuery extends TestBase {
         Assertions.assertEquals(1, r1.getWidth(), 0);
 
         r1 = getDs().find(Rectangle.class)
-                .sort(descending("width"))
+                .find().sort(descending("width"))
                 .limit(1)
                 .iterator()
                 .next();
@@ -1118,8 +1110,7 @@ public class TestQuery extends TestBase {
     @Test
     public void testTailableCursors() {
         final Datastore ds = getDs();
-        final Query<CappedPic> query = ds.find(CappedPic.class)
-                .cursorType(CursorType.Tailable);
+        final Query<CappedPic> query = ds.find(CappedPic.class);
 
         final List<CappedPic> found = new ArrayList<>();
         assertCapped(CappedPic.class, 1000);
@@ -1136,7 +1127,7 @@ public class TestQuery extends TestBase {
                 .atMost(10, TimeUnit.SECONDS)
                 .until(() -> getDs().find(CappedPic.class).count() > 0);
 
-        final Iterator<CappedPic> tail = query.iterator();
+        final Iterator<CappedPic> tail = query.find().cursorType(CursorType.Tailable).iterator();
         Awaitility
                 .await()
                 .pollDelay(500, TimeUnit.MILLISECONDS)
@@ -1169,11 +1160,11 @@ public class TestQuery extends TestBase {
         // NOT:
         // find({ keywords: { $elemMatch: { keyword: "Scott", score: 12 } } })
         Assertions.assertNotNull(getDs().find(PhotoWithKeywords.class)
-                .filter(elemMatch("keywords", eq("keyword", "Scott"))).iterator()
+                .filter(elemMatch("keywords", eq("keyword", "Scott"))).find().iterator()
                 .tryNext());
 
         Assertions.assertNull(getDs().find(PhotoWithKeywords.class)
-                .filter(elemMatch("keywords", eq("keyword", "Randy"))).iterator()
+                .filter(elemMatch("keywords", eq("keyword", "Randy"))).find().iterator()
                 .tryNext());
     }
 

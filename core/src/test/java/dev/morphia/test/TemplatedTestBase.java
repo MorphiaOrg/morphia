@@ -6,6 +6,7 @@ import java.util.function.Function;
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.query.Find;
 import dev.morphia.query.Query;
 import dev.morphia.query.updates.UpdateOperator;
 
@@ -50,7 +51,7 @@ public abstract class TemplatedTestBase extends TestBase {
         new OperatorCaseRunner(this).aggregate(scenario(), pipeline, let);
     }
 
-    public void testQuery(Function<Query<Document>, Query<Document>> function) {
+    public void testQuery(Function<Query<Document>, Find<Document>> function) {
         new OperatorCaseRunner(this).find(scenario(), function);
     }
 

@@ -21,7 +21,7 @@ public class TestCommonTypes extends TestBase {
         money.amount = new BigDecimal("123456.7890");
 
         getDs().save(money);
-        Assertions.assertNotNull(getDs().find(Money.class).first());
+        Assertions.assertNotNull(getDs().find(Money.class).find().first());
 
         MongoCollection<Document> collection = getDs()
                 .getCollection(Money.class)
@@ -31,7 +31,7 @@ public class TestCommonTypes extends TestBase {
                 .append("amount", "123456.7890");
         collection.insertOne(document);
 
-        List<Money> monies = getDs().find(Money.class).iterator().toList();
+        List<Money> monies = getDs().find(Money.class).find().iterator().toList();
 
         Assertions.assertEquals(monies.get(1).amount, monies.get(0).amount);
     }

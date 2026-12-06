@@ -47,7 +47,7 @@ public class FiltersTest extends TemplatedTestBase {
                 parse("{ '_id' : 5, 'category' : 'travel', 'budget': 200, 'spent': 650 }")));
 
         List<Budget> budgets = getDs().find(Budget.class)
-                .filter(expr(ComparisonExpressions.gt("$spent", "$budget"))).iterator()
+                .filter(expr(ComparisonExpressions.gt("$spent", "$budget"))).find().iterator()
                 .toList();
 
         Assertions.assertEquals(3, budgets.size());
@@ -84,7 +84,7 @@ public class FiltersTest extends TemplatedTestBase {
                 }""");
 
         List<Document> inventory = getDs().find(Document.class).collection("inventory").filter(jsonSchema(myschema))
-                .iterator()
+                .find().iterator()
                 .toList();
 
         Assertions.assertFalse(inventory.isEmpty(), "Should find some matches");
@@ -94,7 +94,7 @@ public class FiltersTest extends TemplatedTestBase {
     public void testNor() {
         getDs().find(Budget.class)
                 .filter(nor(lt("budget", 10000), gt("budget", 12)))
-                .iterator();
+                .find().iterator();
     }
 
     @Test
@@ -103,7 +103,7 @@ public class FiltersTest extends TemplatedTestBase {
                 .filter(or(
                         lt("budget", 10000),
                         gt("budget", 12)))
-                .iterator();
+                .find().iterator();
     }
 
     @Test
@@ -146,19 +146,19 @@ public class FiltersTest extends TemplatedTestBase {
                 new User("Janice", LocalDate.now(), "Chandler", "NYC")));
 
         User likes = getDs().find(User.class)
-                .filter(size("likes", 3)).iterator()
+                .filter(size("likes", 3)).find().iterator()
                 .next();
 
         Assertions.assertEquals("John", likes.name);
 
         likes = getDs().find(User.class)
-                .filter(size("likes", 2)).iterator()
+                .filter(size("likes", 2)).find().iterator()
                 .next();
 
         Assertions.assertEquals("Janice", likes.name);
 
         likes = getDs().find(User.class)
-                .filter(size("likes", 20)).iterator()
+                .filter(size("likes", 20)).find().iterator()
                 .tryNext();
 
         Assertions.assertNull(likes);
@@ -173,7 +173,7 @@ public class FiltersTest extends TemplatedTestBase {
 
         Player player = getDs().find(Player.class)
                 .filter(where("return (hex_md5(this.name) == '9b53e667f30cd329dca1ec9e6a83e994')"))
-                .first();
+                .find().first();
 
         Assertions.assertEquals("Anya", player.name);
     }

@@ -20,6 +20,6 @@ public class TestBox extends TemplatedTestBase {
     public void testBoxQueryPredicateOperator() {
         Point bottomLeft = new Point(new Position(0, 0));
         Point upperRight = new Point(new Position(100, 100));
-        testQuery((query) -> query.filter(box("loc", bottomLeft, upperRight)));
+        testQuery((query) -> query.filter(box("loc", bottomLeft, upperRight)).find());
     }
 }

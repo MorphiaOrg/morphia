@@ -22,6 +22,8 @@ import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
+import dev.morphia.query.Find;
+import dev.morphia.query.FindImpl;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.MorphiaQuery;
 import dev.morphia.query.Operations;
@@ -131,13 +133,14 @@ public class OperatorCaseRunner {
      * compared with the page's after the filter, and its sort, skip and limit with the scenario's {@code options}. The
      * reference runs the documented find with the same modifiers.
      */
-    public void find(OperatorCase operatorCase, Function<Query<Document>, Query<Document>> dsl) {
+    public void find(OperatorCase operatorCase, Function<Query<Document>, Find<Document>> dsl) {
         run(operatorCase, "find", Shape.FIND, (action, collection) -> {
-            Query<Document> query = dsl.apply(test.getDs().find(Document.class).collection(collection).disableValidation());
-            FindOptions found = ((MorphiaQuery<Document>) query).options();
+            FindImpl<Document> query = (FindImpl<Document>) dsl
+                    .apply(test.getDs().find(Document.class).collection(collection).disableValidation());
+            FindOptions found = query.options();
             BsonDocument filter = action.getDocument("filter");
             BsonDocument projection = action.getDocument("projection", null);
-            List<Document> emitted = new ArrayList<>(List.of(((MorphiaQuery<Document>) query).toDocument()));
+            List<Document> emitted = new ArrayList<>(List.of(query.query().toDocument()));
             found.projection().disableValidation(true);
             Document mapped = found.projection().map(test.getMapper(), Document.class);
             if (mapped != null || projection != null) {
@@ -213,7 +216,7 @@ public class OperatorCaseRunner {
                         if (read) {
                             return List.of();
                         }
-                        try (var cursor = query.iterator()) {
+                        try (var cursor = query.find().iterator()) {
                             return bson(cursor.toList()).getValues();
                         }
                     });
@@ -269,7 +272,7 @@ public class OperatorCaseRunner {
                         if (read) {
                             return List.of();
                         }
-                        try (var cursor = query.iterator()) {
+                        try (var cursor = query.find().iterator()) {
                             return bson(cursor.toList()).getValues();
                         }
                     });

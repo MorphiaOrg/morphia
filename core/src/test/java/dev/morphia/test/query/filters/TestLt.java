@@ -16,7 +16,7 @@ public class TestLt extends TemplatedTestBase {
     @Test
     @DisplayName("Match Document Fields")
     public void testMatchDocumentFields() {
-        testQuery((query) -> query.filter(lt("quantity", 20)));
+        testQuery((query) -> query.filter(lt("quantity", 20)).find());
     }
 
     /**

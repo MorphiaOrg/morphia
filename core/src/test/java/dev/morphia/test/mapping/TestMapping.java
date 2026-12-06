@@ -153,7 +153,7 @@ public class TestMapping extends TestBase {
 
         getDs().save(of(value, instance));
 
-        ConstructorBased first = getDs().find(ConstructorBased.class).first();
+        ConstructorBased first = getDs().find(ConstructorBased.class).find().first();
         Assertions.assertNotNull(first);
         Assertions.assertEquals(first, instance);
     }
@@ -213,13 +213,13 @@ public class TestMapping extends TestBase {
         getDs().save(cil);
         final ContainsIntegerList cilLoaded = getDs().find(ContainsIntegerList.class)
                 .filter(eq("_id", cil.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(cilLoaded);
         Assertions.assertNotNull(cilLoaded.intList);
         Assertions.assertEquals(cil.intList.size(), cilLoaded.intList.size());
         Assertions.assertEquals(cil.intList.get(0), cilLoaded.intList.get(0));
 
-        final ContainsIntegerListNew cilNew = getDs().find(ContainsIntegerListNew.class).filter(eq("_id", cil.id)).first();
+        final ContainsIntegerListNew cilNew = getDs().find(ContainsIntegerListNew.class).filter(eq("_id", cil.id)).find().first();
         Assertions.assertNotNull(cilNew);
         Assertions.assertNotNull(cilNew.integers);
         Assertions.assertEquals(1, cilNew.integers.size());
@@ -264,7 +264,7 @@ public class TestMapping extends TestBase {
 
         Query<State> query = getDs().find(State.class)
                 .filter(eq("_id", state.id));
-        State loaded = query.first();
+        State loaded = query.find().first();
 
         Assertions.assertEquals(state, loaded);
 
@@ -279,7 +279,7 @@ public class TestMapping extends TestBase {
         final ObjectId savedKey = getDs().save(new ContainsByteArray()).id;
         final ContainsByteArray loaded = getDs().find(ContainsByteArray.class)
                 .filter(eq("_id", savedKey))
-                .first();
+                .find().first();
         Assertions.assertEquals(new String((new ContainsByteArray()).bytes), new String(loaded.bytes));
         Assertions.assertNotNull(loaded.id);
     }
@@ -304,7 +304,7 @@ public class TestMapping extends TestBase {
         final ObjectId savedKey = getDs().save(new ContainsCollection()).id;
         final ContainsCollection loaded = getDs().find(ContainsCollection.class)
                 .filter(eq("_id", savedKey))
-                .first();
+                .find().first();
         Assertions.assertEquals(loaded.coll, (new ContainsCollection()).coll);
         Assertions.assertNotNull(loaded.id);
     }
@@ -323,7 +323,7 @@ public class TestMapping extends TestBase {
     public void testEmbeddedDocument() {
         withConfig(buildConfig(ContainsDocument.class), () -> {
             getDs().save(new ContainsDocument());
-            Assertions.assertNotNull(getDs().find(ContainsDocument.class).iterator()
+            Assertions.assertNotNull(getDs().find(ContainsDocument.class).find().iterator()
                     .next());
         });
     }
@@ -332,7 +332,7 @@ public class TestMapping extends TestBase {
     public void testEmbeddedEntity() {
         getDs().save(new ContainsEmbeddedEntity());
         final ContainsEmbeddedEntity ceeLoaded = getDs().find(ContainsEmbeddedEntity.class)
-                .iterator()
+                .find().iterator()
                 .next();
         Assertions.assertNotNull(ceeLoaded);
         Assertions.assertNotNull(ceeLoaded.id);
@@ -360,7 +360,7 @@ public class TestMapping extends TestBase {
 
         getDs().save(map);
 
-        final ContainsEnum1KeyMap mapLoaded = getDs().find(ContainsEnum1KeyMap.class).filter(eq("_id", map.id)).first();
+        final ContainsEnum1KeyMap mapLoaded = getDs().find(ContainsEnum1KeyMap.class).filter(eq("_id", map.id)).find().first();
 
         Assertions.assertNotNull(mapLoaded);
         Assertions.assertEquals(2, mapLoaded.values.size());
@@ -392,7 +392,7 @@ public class TestMapping extends TestBase {
             holdsUnannotated.embedded.field = "Left";
             getDs().save(holdsUnannotated);
 
-            Assertions.assertEquals(holdsUnannotated, getDs().find(HoldsUnannotated.class).first());
+            Assertions.assertEquals(holdsUnannotated, getDs().find(HoldsUnannotated.class).find().first());
 
         });
 
@@ -415,7 +415,7 @@ public class TestMapping extends TestBase {
             entity.number = 42L;
             getDs().save(entity);
 
-            Assertions.assertEquals(entity, getDs().find(ThirdPartyEntity.class).first());
+            Assertions.assertEquals(entity, getDs().find(ThirdPartyEntity.class).find().first());
         });
     }
 
@@ -433,7 +433,7 @@ public class TestMapping extends TestBase {
 
             Document stored = getDocumentCollection(Hotel.class).find().first();
             Assertions.assertEquals(getMapper().getEntityModel(Hotel.class).discriminator(), stored.get("_t"));
-            Hotel loaded = getDs().find(Hotel.class).first();
+            Hotel loaded = getDs().find(Hotel.class).find().first();
             Assertions.assertSame(Hotel.class, loaded.getClass());
             Assertions.assertEquals("anonymous", loaded.getName());
             Assertions.assertTrue(getMapper().getMappedEntities().stream().noneMatch(m -> m.getType().isAnonymousClass()));
@@ -448,7 +448,7 @@ public class TestMapping extends TestBase {
             getDs().save(stamped);
 
             Assertions.assertEquals(1, stamped.stamps, "the parent's @PrePersist runs once");
-            Assertions.assertEquals(1, getDs().find(Stamped.class).first().stamps);
+            Assertions.assertEquals(1, getDs().find(Stamped.class).find().first().stamps);
         });
     }
 
@@ -491,7 +491,7 @@ public class TestMapping extends TestBase {
                     entity.setNumber(42L);
                     getDs().save(entity);
 
-                    Assertions.assertEquals(entity, getDs().find(ThirdPartyEntity.class).first());
+                    Assertions.assertEquals(entity, getDs().find(ThirdPartyEntity.class).find().first());
                 });
     }
 
@@ -506,7 +506,7 @@ public class TestMapping extends TestBase {
             entity.setCounts(new int[] { 1, 2 });
             getDs().save(entity);
 
-            MethodArrays loaded = getDs().find(MethodArrays.class).first();
+            MethodArrays loaded = getDs().find(MethodArrays.class).find().first();
             Assertions.assertArrayEquals(entity.getNames(), loaded.getNames());
             Assertions.assertArrayEquals(entity.getCounts(), loaded.getCounts());
         });
@@ -527,7 +527,7 @@ public class TestMapping extends TestBase {
                     findFirst(getDs(), Jpg.class, jpg);
                     Query<BlogImage> query = getDs().find(BlogImage.class);
                     Assertions.assertEquals(2, query.count(), query.toString());
-                    assertListEquals(query.iterator().toList(), of(jpg, png));
+                    assertListEquals(query.find().iterator().toList(), of(jpg, png));
                 });
 
     }
@@ -537,7 +537,7 @@ public class TestMapping extends TestBase {
         final ObjectId savedKey = getDs().save(new ContainsFinalField("blah")).id;
         final ContainsFinalField loaded = getDs().find(ContainsFinalField.class)
                 .filter(eq("_id", savedKey))
-                .first();
+                .find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertNotNull(loaded.name);
         Assertions.assertEquals("blah", loaded.name);
@@ -562,7 +562,7 @@ public class TestMapping extends TestBase {
         final long savedKey = getDs().save(new HasFinalFieldId(12)).id;
         final HasFinalFieldId loaded = getDs().find(HasFinalFieldId.class)
                 .filter(eq("_id", savedKey))
-                .first();
+                .find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals(12, loaded.id);
         Assertions.assertEquals("some string", loaded.name);
@@ -578,7 +578,7 @@ public class TestMapping extends TestBase {
 
         getDs().save(map);
 
-        final ContainsXKeyMap<Integer> mapLoaded = getDs().find(ContainsXKeyMap.class).filter(eq("_id", map.id)).first();
+        final ContainsXKeyMap<Integer> mapLoaded = getDs().find(ContainsXKeyMap.class).filter(eq("_id", map.id)).find().first();
 
         Assertions.assertNotNull(mapLoaded);
 
@@ -598,7 +598,7 @@ public class TestMapping extends TestBase {
 
         final ContainsIntKeySetStringMap mapLoaded = getDs().find(ContainsIntKeySetStringMap.class)
                 .filter(eq("_id", map.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(mapLoaded);
         Assertions.assertEquals(2, mapLoaded.values.size());
@@ -622,7 +622,7 @@ public class TestMapping extends TestBase {
 
         final ContainsIntKeyMap mapLoaded = getDs().find(ContainsIntKeyMap.class)
                 .filter(eq("_id", map.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(mapLoaded);
         Assertions.assertEquals(2, mapLoaded.values.size());
@@ -647,7 +647,7 @@ public class TestMapping extends TestBase {
         getDs().save(cil);
         ContainsIntegerList cilLoaded = getDs().find(ContainsIntegerList.class)
                 .filter(eq("_id", cil.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(cilLoaded);
         Assertions.assertNotNull(cilLoaded.intList);
         Assertions.assertEquals(cil.intList.size(), cilLoaded.intList.size());
@@ -657,7 +657,7 @@ public class TestMapping extends TestBase {
         getDs().save(cil);
         cilLoaded = getDs().find(ContainsIntegerList.class)
                 .filter(eq("_id", cil.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(cilLoaded);
         Assertions.assertNotNull(cilLoaded.intList);
         Assertions.assertEquals(0, cilLoaded.intList.size());
@@ -667,7 +667,7 @@ public class TestMapping extends TestBase {
         getDs().save(cil);
         cilLoaded = getDs().find(ContainsIntegerList.class)
                 .filter(eq("_id", cil.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(cilLoaded);
         Assertions.assertNotNull(cilLoaded.intList);
         Assertions.assertEquals(1, cilLoaded.intList.size());
@@ -677,19 +677,19 @@ public class TestMapping extends TestBase {
     @Test
     public void testLoadOnly() {
         getDs().save(new Normal("value"));
-        Normal n = getDs().find(Normal.class).iterator()
+        Normal n = getDs().find(Normal.class).find().iterator()
                 .next();
         Assertions.assertNotNull(n);
         Assertions.assertNotNull(n.name);
         getDs().delete(n);
         getDs().save(new NormalWithLoadOnly());
-        n = getDs().find(Normal.class).iterator()
+        n = getDs().find(Normal.class).find().iterator()
                 .next();
         Assertions.assertNotNull(n);
         Assertions.assertNull(n.name);
         getDs().delete(n);
         getDs().save(new Normal("value21"));
-        final NormalWithLoadOnly notSaved = getDs().find(NormalWithLoadOnly.class).iterator()
+        final NormalWithLoadOnly notSaved = getDs().find(NormalWithLoadOnly.class).find().iterator()
                 .next();
         Assertions.assertNotNull(notSaved);
         // @LoadOnly properties are loaded, just never saved
@@ -699,7 +699,7 @@ public class TestMapping extends TestBase {
     @Test
     public void testLongArrayMapping() {
         getDs().save(new ContainsLongAndStringArray());
-        ContainsLongAndStringArray loaded = getDs().find(ContainsLongAndStringArray.class).iterator()
+        ContainsLongAndStringArray loaded = getDs().find(ContainsLongAndStringArray.class).find().iterator()
                 .next();
         Assertions.assertArrayEquals((new ContainsLongAndStringArray()).longs, loaded.longs);
         Assertions.assertArrayEquals((new ContainsLongAndStringArray()).strings, loaded.strings);
@@ -710,7 +710,7 @@ public class TestMapping extends TestBase {
         getDs().save(array);
         loaded = getDs().find(ContainsLongAndStringArray.class)
                 .filter(eq("_id", array.id))
-                .first();
+                .find().first();
         Assertions.assertArrayEquals(array.longs, loaded.longs);
         Assertions.assertArrayEquals(array.strings, loaded.strings);
 
@@ -724,7 +724,7 @@ public class TestMapping extends TestBase {
         Assertions.assertNotNull(getDs().save(mai));
         Assertions.assertNotNull(getDs().find(MapAsId.class)
                 .filter(eq("_id", new Document("test", "string")))
-                .first());
+                .find().first());
     }
 
     @Test
@@ -732,7 +732,7 @@ public class TestMapping extends TestBase {
         final ContainsMapLike ml = new ContainsMapLike();
         ml.m.put("first", "test");
         getDs().save(ml);
-        final ContainsMapLike mlLoaded = getDs().find(ContainsMapLike.class).iterator()
+        final ContainsMapLike mlLoaded = getDs().find(ContainsMapLike.class).find().iterator()
                 .next();
         Assertions.assertNotNull(mlLoaded);
         Assertions.assertNotNull(mlLoaded.m);
@@ -750,7 +750,7 @@ public class TestMapping extends TestBase {
         getDs().save(aMap);
 
         final ContainsMapWithEmbeddedInterface mapLoaded = getDs().find(ContainsMapWithEmbeddedInterface.class)
-                .iterator()
+                .find().iterator()
                 .next();
 
         Assertions.assertNotNull(mapLoaded);
@@ -784,7 +784,7 @@ public class TestMapping extends TestBase {
 
         getDs().save(map);
 
-        final ContainsObjectIdKeyMap mapLoaded = getDs().find(ContainsObjectIdKeyMap.class).filter(eq("_id", map.id)).first();
+        final ContainsObjectIdKeyMap mapLoaded = getDs().find(ContainsObjectIdKeyMap.class).filter(eq("_id", map.id)).find().first();
 
         Assertions.assertNotNull(mapLoaded);
         Assertions.assertEquals(2, mapLoaded.values.size());
@@ -808,7 +808,7 @@ public class TestMapping extends TestBase {
 
         final ContainsPrimitiveMap primMapLoaded = getDs().find(ContainsPrimitiveMap.class)
                 .filter(eq("_id", primMap.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(primMapLoaded);
         Assertions.assertEquals(2, primMapLoaded.embeddedValues.size());
@@ -826,7 +826,7 @@ public class TestMapping extends TestBase {
 
         final ContainsPrimitiveMap primMapLoaded = getDs().find(ContainsPrimitiveMap.class)
                 .filter(eq("_id", primMap.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(primMapLoaded);
         Assertions.assertEquals(2, primMapLoaded.embeddedValues.size());
@@ -917,7 +917,7 @@ public class TestMapping extends TestBase {
     protected void findFirst(Datastore datastore, Class<?> type, BlogImage expected) {
         Query<?> query = datastore.find(type);
         Assertions.assertEquals(1, query.count(), query.toString());
-        Assertions.assertEquals(expected, query.first(), query.toString());
+        Assertions.assertEquals(expected, query.find().first(), query.toString());
     }
 
     private void validateField(List<PropertyModel> fields, String mapped, String java) {

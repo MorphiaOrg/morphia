@@ -40,7 +40,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         holder.map = new LinkedHashMap<>(Map.of("k", new OwnKeyKind("c")));
         getDs().save(holder);
 
-        OwnKeyHolder loaded = getDs().find(OwnKeyHolder.class).first();
+        OwnKeyHolder loaded = getDs().find(OwnKeyHolder.class).find().first();
         Assertions.assertEquals(new OwnKeyPlain("p"), loaded.plain, "under the configured key");
         Assertions.assertEquals(new OwnKeyKind("a"), loaded.kind);
         Assertions.assertEquals(List.of(new OwnKeyKind("b"), new OwnKeyPlain("q")), loaded.list);
@@ -61,7 +61,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         holder.list = new ArrayList<>(List.of(notADiscriminator, notAString, wrongKey));
         getDs().save(holder);
 
-        OwnKeyHolder loaded = getDs().find(OwnKeyHolder.class).first();
+        OwnKeyHolder loaded = getDs().find(OwnKeyHolder.class).find().first();
         Assertions.assertEquals(List.of(notADiscriminator, notAString, wrongKey), loaded.list);
     }
 
@@ -82,7 +82,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         owner.many = new ArrayList<>(List.of(target));
         getDs().save(owner);
 
-        OwnKeyOwner loaded = getDs().find(OwnKeyOwner.class).first();
+        OwnKeyOwner loaded = getDs().find(OwnKeyOwner.class).find().first();
         Assertions.assertEquals(new OwnKeyKind("t"), loaded.eager.id);
         Assertions.assertEquals("v", loaded.eager.value);
         Assertions.assertEquals("v", loaded.lazy.getValue());
@@ -102,7 +102,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         getDs().save(entity);
         OwnKeyLoadedId.loads = 0;
 
-        OwnKeyLoaded loaded = getDs().find(OwnKeyLoaded.class).first();
+        OwnKeyLoaded loaded = getDs().find(OwnKeyLoaded.class).find().first();
         Assertions.assertEquals(new OwnKeyLoadedId("l"), loaded.id);
         Assertions.assertEquals(1, OwnKeyLoadedId.loads, "@PostLoad runs on the id");
     }
@@ -120,7 +120,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         cycle.self = cycle;
         getDs().save(cycle);
 
-        OwnKeyLifecycleCycle loaded = getDs().find(OwnKeyLifecycleCycle.class).first();
+        OwnKeyLifecycleCycle loaded = getDs().find(OwnKeyLifecycleCycle.class).find().first();
         Assertions.assertEquals(new OwnKeyKind("loop"), loaded.id);
         Assertions.assertSame(loaded, loaded.self, "the cycle closes on the entity being decoded");
     }
@@ -133,7 +133,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         cycle.others = new LinkedHashMap<>(Map.of("me", cycle));
         getDs().save(cycle);
 
-        OwnKeyMapCycle loaded = getDs().find(OwnKeyMapCycle.class).first();
+        OwnKeyMapCycle loaded = getDs().find(OwnKeyMapCycle.class).find().first();
         Assertions.assertSame(loaded, loaded.others.get("me"), "the cycle closes on the entity being decoded");
     }
 
@@ -145,7 +145,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         getDs().save(entity);
         OwnKeyLoadedId.loads = 0;
 
-        OwnKeyPlainOwner loaded = getDs().find(OwnKeyPlainOwner.class).first();
+        OwnKeyPlainOwner loaded = getDs().find(OwnKeyPlainOwner.class).find().first();
         Assertions.assertEquals(new OwnKeyLoadedId("p"), loaded.id);
         Assertions.assertEquals(1, OwnKeyLoadedId.loads, "@PostLoad runs on the id");
     }
@@ -165,7 +165,7 @@ public class TestOwnDiscriminatorKey extends TestBase {
         owner.targets = new ArrayList<>(List.of(target));
         getDs().save(owner);
 
-        OwnKeyListOwner loaded = getDs().find(OwnKeyListOwner.class).first();
+        OwnKeyListOwner loaded = getDs().find(OwnKeyListOwner.class).find().first();
         Assertions.assertEquals(1, loaded.targets.size());
         Assertions.assertEquals("v", loaded.targets.get(0).value);
     }

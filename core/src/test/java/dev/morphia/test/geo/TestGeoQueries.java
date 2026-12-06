@@ -14,7 +14,7 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Indexed;
 import dev.morphia.mapping.IndexDirection;
-import dev.morphia.query.Query;
+import dev.morphia.query.Find;
 import dev.morphia.query.filters.Filters;
 import dev.morphia.test.TestBase;
 
@@ -55,7 +55,7 @@ public class TestGeoQueries extends TestBase {
                         new Position(37.40341208875179, -5.9643941558897495),
                         new Position(37.40297396667302, -5.970452763140202),
                         new Position(37.40759155713022, -5.964911067858338)))))
-                .iterator().toList();
+                .find().iterator().toList();
 
         // then
         assertThat(matchingCity.size(), is(1));
@@ -78,7 +78,7 @@ public class TestGeoQueries extends TestBase {
         List<City> cities = datastore.find(City.class)
                 .filter(near("location", new Point(new Position(latitude, longitude)))
                         .maxDistance(200000.0))
-                .iterator()
+                .find().iterator()
                 .toList();
 
         // then
@@ -92,7 +92,7 @@ public class TestGeoQueries extends TestBase {
         getDs().save(place1);
         final Place found = getDs().find(Place.class)
                 .filter(box("loc", new Point(new Position(0, 0)), new Point(new Position(2, 2))))
-                .iterator()
+                .find().iterator()
                 .next();
         Assertions.assertNotNull(found);
     }
@@ -103,7 +103,7 @@ public class TestGeoQueries extends TestBase {
         getDs().save(place1);
         final Place found = getDs().find(Place.class)
                 .filter(box("loc", new Point(new Position(0, 0)), new Point(new Position(.4, .5))))
-                .iterator()
+                .find().iterator()
                 .tryNext();
         Assertions.assertNull(found);
     }
@@ -118,7 +118,7 @@ public class TestGeoQueries extends TestBase {
                         new Point(new Position(0, 5)),
                         new Point(new Position(2, 3)),
                         new Point(new Position(2, 0))))
-                .iterator()
+                .find().iterator()
                 .next();
         Assertions.assertNotNull(found);
     }
@@ -133,7 +133,7 @@ public class TestGeoQueries extends TestBase {
                         new Point(new Position(0, 5)),
                         new Point(new Position(2, 3)),
                         new Point(new Position(2, 0))))
-                .iterator()
+                .find().iterator()
                 .tryNext();
         Assertions.assertNull(found);
     }
@@ -143,7 +143,7 @@ public class TestGeoQueries extends TestBase {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
         final Place found = getDs().find(Place.class)
-                .filter(center("loc", new Point(new Position(0, 1)), 1.1)).iterator()
+                .filter(center("loc", new Point(new Position(0, 1)), 1.1)).find().iterator()
                 .next();
         Assertions.assertNotNull(found);
     }
@@ -153,7 +153,7 @@ public class TestGeoQueries extends TestBase {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
         final Place found = getDs().find(Place.class)
-                .filter(center("loc", new Point(new Position(0.5, 0.5)), 0.77)).iterator()
+                .filter(center("loc", new Point(new Position(0.5, 0.5)), 0.77)).find().iterator()
                 .next();
         Assertions.assertNotNull(found);
     }
@@ -163,7 +163,7 @@ public class TestGeoQueries extends TestBase {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
         final Place found = getDs().find(Place.class)
-                .filter(centerSphere("loc", new Point(new Position(0, 1)), 1)).iterator()
+                .filter(centerSphere("loc", new Point(new Position(0, 1)), 1)).find().iterator()
                 .next();
         Assertions.assertNotNull(found);
     }
@@ -173,7 +173,7 @@ public class TestGeoQueries extends TestBase {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
         final Place found = getDs().find(Place.class)
-                .filter(near("loc", new Point(new Position(0, 0)))).iterator()
+                .filter(near("loc", new Point(new Position(0, 0)))).find().iterator()
                 .next();
         Assertions.assertNotNull(found);
     }
@@ -182,14 +182,12 @@ public class TestGeoQueries extends TestBase {
     public void testNearMaxDistance() {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
-        Query<Place> query = getDs().find(Place.class).logQuery().limit(1)
-                .filter(near("loc", new Point(new Position(1, 1)))
-                        .maxDistance(2.0));
+        Find<Place> query = getDs().find(Place.class).filter(near("loc", new Point(new Position(1, 1)))
+                .maxDistance(2.0)).find().logQuery().limit(1);
         Assertions.assertNotNull(query.iterator().tryNext(), query.getLoggedQuery());
 
-        query = getDs().find(Place.class).logQuery().limit(1)
-                .filter(near("loc", new Point(new Position(0, 0)))
-                        .maxDistance(1.0));
+        query = getDs().find(Place.class).filter(near("loc", new Point(new Position(0, 0)))
+                .maxDistance(1.0)).find().logQuery().limit(1);
         Assertions.assertNull(query.first(), query.getLoggedQuery());
     }
 
@@ -200,7 +198,7 @@ public class TestGeoQueries extends TestBase {
             final Place place1 = new Place("place1", new double[] { 1, 1 });
             getDs().save(place1);
             Place found = getDs().find(Place.class)
-                    .filter(near("loc", new Point(new Position(0, 0)))).iterator()
+                    .filter(near("loc", new Point(new Position(0, 0)))).find().iterator()
                     .tryNext();
             Assertions.assertNull(found);
         });
@@ -211,7 +209,7 @@ public class TestGeoQueries extends TestBase {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
         final Place found = getDs().find(Place.class)
-                .filter(center("loc", new Point(new Position(2, 2)), 0.4)).iterator()
+                .filter(center("loc", new Point(new Position(2, 2)), 0.4)).find().iterator()
                 .tryNext();
         Assertions.assertNull(found);
     }
@@ -233,13 +231,13 @@ public class TestGeoQueries extends TestBase {
                 .filter(near("location", searchPoint)
                         .maxDistance(200000D)
                         .minDistance(195000D))
-                .iterator().toList().size(), is(0));
+                .find().iterator().toList().size(), is(0));
 
         assertThat(datastore.find(City.class)
                 .filter(nearSphere("location", searchPoint)
                         .maxDistance(200000D)
                         .minDistance(195000D))
-                .iterator().toList().size(), is(0));
+                .find().iterator().toList().size(), is(0));
     }
 
     @Entity

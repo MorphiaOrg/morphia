@@ -32,7 +32,7 @@ public class CharacterMappingTest extends TestBase {
 
         final Characters loaded = getDs().find(Characters.class)
                 .filter(eq("_id", entity.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(loaded.id);
         Assertions.assertArrayEquals(entity.listWrapperArray.get(0), loaded.listWrapperArray.get(0));
         Assertions.assertArrayEquals(entity.listPrimitiveArray.get(0), loaded.listPrimitiveArray.get(0));

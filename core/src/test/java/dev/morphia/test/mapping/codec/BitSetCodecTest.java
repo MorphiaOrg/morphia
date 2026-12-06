@@ -41,7 +41,7 @@ public class BitSetCodecTest extends TestBase {
         getDs().save(testClass);
         getMapper().map(ClassWithBitSet.class);
 
-        ClassWithBitSet found = getDs().find(ClassWithBitSet.class).filter(Filters.eq("id", testClass.id)).first();
+        ClassWithBitSet found = getDs().find(ClassWithBitSet.class).filter(Filters.eq("id", testClass.id)).find().first();
         Assertions.assertEquals(false, found.bits.get(3));
         Assertions.assertEquals(true, found.bits.get(4));
         Assertions.assertEquals(false, found.bits.get(5));
@@ -56,7 +56,7 @@ public class BitSetCodecTest extends TestBase {
         getDs().save(testClass);
         getMapper().map(ClassWithBitSet.class);
 
-        ClassWithBitSet found = getDs().find(ClassWithBitSet.class).filter(Filters.eq("id", testClass.id)).first();
+        ClassWithBitSet found = getDs().find(ClassWithBitSet.class).filter(Filters.eq("id", testClass.id)).find().first();
         for (int i = 0; i < found.bits.size(); ++i) {
             Assertions.assertEquals(false, found.bits.get(i));
         }
@@ -68,7 +68,7 @@ public class BitSetCodecTest extends TestBase {
         getDs().save(testClass);
         getMapper().map(ClassWithBitSet.class);
 
-        ClassWithBitSet found = getDs().find(ClassWithBitSet.class).filter(Filters.eq("id", testClass.id)).first();
+        ClassWithBitSet found = getDs().find(ClassWithBitSet.class).filter(Filters.eq("id", testClass.id)).find().first();
         Assertions.assertNotNull(found);
         Assertions.assertNull(found.bits);
     }
@@ -84,7 +84,7 @@ public class BitSetCodecTest extends TestBase {
         insert("ClassWithBitSet", of(Document.parse(containingObject)));
 
         // retrieve document, make sure it's still the same
-        ClassWithBitSet result = getDs().find(ClassWithBitSet.class).filter(Filters.eq("_id", 2L)).first();
+        ClassWithBitSet result = getDs().find(ClassWithBitSet.class).filter(Filters.eq("_id", 2L)).find().first();
         Assertions.assertNotNull(result);
         Assertions.assertEquals(false, result.bits.get(3));
         Assertions.assertEquals(true, result.bits.get(4));

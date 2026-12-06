@@ -19,7 +19,7 @@ open class TestKotlinMapping :
     @Test
     open fun dataClasses() {
         val myClass = ds.save(MyClass(ObjectId(), 42))
-        val loaded = ds.find(MyClass::class.java).first()
+        val loaded = ds.find(MyClass::class.java).find().first()
 
         assertEquals(myClass, loaded)
     }
@@ -27,7 +27,7 @@ open class TestKotlinMapping :
     @Test
     fun versioning() {
         val versioned = ds.save(VersionedDataClass(null, "temp"))
-        val loaded = ds.find(VersionedDataClass::class.java).first()
+        val loaded = ds.find(VersionedDataClass::class.java).find().first()
 
         assertEquals(versioned, loaded)
         assertEquals(1L, loaded?.version)
@@ -38,7 +38,7 @@ open class TestKotlinMapping :
         val delegated = DelegatedNull()
         delegated.status = "I'm all set"
         ds.save(delegated)
-        val first = ds.find(DelegatedNull::class.java).first()
+        val first = ds.find(DelegatedNull::class.java).find().first()
 
         assertNotNull(first)
         assertEquals(delegated.status, first?.status)

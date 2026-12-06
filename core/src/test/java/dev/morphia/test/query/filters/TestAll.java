@@ -20,7 +20,7 @@ public class TestAll extends TemplatedTestBase {
     @Test
     @DisplayName("Use ``$all`` to Match Values")
     public void testUseAllToMatchValues() {
-        testQuery((query) -> query.filter(all("tags", List.of("appliance", "school", "book"))));
+        testQuery((query) -> query.filter(all("tags", List.of("appliance", "school", "book"))).find());
     }
 
     /**
@@ -31,7 +31,7 @@ public class TestAll extends TemplatedTestBase {
     @DisplayName("Use ``$all`` with ``$elemMatch``")
     public void testUseAllWithElemMatch() {
         testQuery((query) -> query.filter(all("qty",
-                List.of(elemMatch(eq("size", "M"), gt("num", 50)), elemMatch(eq("num", 100), eq("color", "green"))))));
+                List.of(elemMatch(eq("size", "M"), gt("num", 50)), elemMatch(eq("num", 100), eq("color", "green"))))).find());
     }
 
     /**
@@ -40,7 +40,7 @@ public class TestAll extends TemplatedTestBase {
     @Test
     @DisplayName("Match an Embedded Value with $all")
     public void testMatchAnEmbeddedValueWithAll() {
-        testQuery((query) -> query.filter(all("qty.num", List.of(50))));
+        testQuery((query) -> query.filter(all("qty.num", List.of(50))).find());
     }
 
     /**
@@ -49,7 +49,7 @@ public class TestAll extends TemplatedTestBase {
     @Test
     @DisplayName("Match an Embedded Value by Equality")
     public void testMatchAnEmbeddedValueByEquality() {
-        testQuery((query) -> query.filter(eq("qty.num", 50)));
+        testQuery((query) -> query.filter(eq("qty.num", 50)).find());
     }
 
 }

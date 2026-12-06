@@ -104,7 +104,7 @@ public class TestDatastore extends TestBase {
 
         Book first = getDs().find(Book.class).collection(alternateName)
                 .filter(eq("_id", book.id))
-                .first();
+                .find().first();
         Assertions.assertEquals(book, first);
 
         getDs().find(Book.class)
@@ -150,7 +150,7 @@ public class TestDatastore extends TestBase {
                         .collection(alternateName),
                         set("copies", 42));
 
-        book = getDs().find(Book.class).collection(alternateName).first();
+        book = getDs().find(Book.class).collection(alternateName).find().first();
 
         Assertions.assertEquals(42, book.copies);
 
@@ -192,7 +192,7 @@ public class TestDatastore extends TestBase {
         getDs().save(new CurrentStatus("Kinda Bad"));
         Assertions.assertEquals(1, query.count());
 
-        Assertions.assertTrue(query.iterator()
+        Assertions.assertTrue(query.find().iterator()
                 .next().message.contains("Bad"));
 
         getDs().save(new CurrentStatus("Kinda Bad2"));
@@ -217,7 +217,7 @@ public class TestDatastore extends TestBase {
                 .codecProviders(List.of(new AlwaysFailingCodecProvider())), () -> {
                     Assertions.assertThrows(QueryException.class,
                             () -> getDs().save(new User("John \"J.D.\" Dorian", LocalDate.of(1974, Month.APRIL, 6))));
-                    Assertions.assertThrows(QueryException.class, () -> getDs().find(User.class).first());
+                    Assertions.assertThrows(QueryException.class, () -> getDs().find(User.class).find().first());
 
                     Assertions.assertThrows(QueryException.class, () -> getDs().getCodecRegistry()
                             .get(String.class)
@@ -250,11 +250,11 @@ public class TestDatastore extends TestBase {
         DeleteResult delete = getDs().find(City.class).delete();
         Assertions.assertEquals(1, delete.getDeletedCount(), "Should only delete 1");
 
-        City first = getDs().find(City.class).first();
+        City first = getDs().find(City.class).find().first();
         delete = getDs().delete(first);
         Assertions.assertEquals(1, delete.getDeletedCount(), "Should only delete 1");
 
-        first = getDs().find(City.class).first();
+        first = getDs().find(City.class).find().first();
         delete = getDs().delete(first, new DeleteOptions().multi(true));
         Assertions.assertEquals(1, delete.getDeletedCount(), "Should only delete 1");
 
@@ -274,7 +274,7 @@ public class TestDatastore extends TestBase {
         // then
         Assertions.assertNull(getDs().find(FacebookUser.class)
                 .filter(eq("_id", key))
-                .first(), "Shouldn't exist after delete");
+                .find().first(), "Shouldn't exist after delete");
     }
 
     @Test
@@ -297,7 +297,7 @@ public class TestDatastore extends TestBase {
 
         final Hotel hotelLoaded = getDs().find(Hotel.class)
                 .filter(eq("_id", borg.getId()))
-                .first();
+                .find().first();
         Assertions.assertEquals(hotelLoaded.getName(), borg.getName());
         Assertions.assertEquals(hotelLoaded.getAddress().getPostCode(), borg.getAddress().getPostCode());
     }
@@ -318,7 +318,7 @@ public class TestDatastore extends TestBase {
                         .collationStrength(SECONDARY)
                         .build());
         Assertions.assertNotNull(query.findAndDelete(options));
-        Assertions.assertNull(query.iterator().tryNext());
+        Assertions.assertNull(query.find().iterator().tryNext());
     }
 
     @Test
@@ -338,13 +338,13 @@ public class TestDatastore extends TestBase {
 
         FacebookUser modified = query.modify(inc("loginCount"));
         Assertions.assertEquals(0, modified.loginCount);
-        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).first().loginCount);
-        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).first().loginCount);
+        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).find().first().loginCount);
+        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).find().first().loginCount);
 
         modified = query.modify(new ModifyOptions().returnDocument(AFTER), inc("loginCount"));
         Assertions.assertEquals(2, modified.loginCount);
-        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).first().loginCount);
-        Assertions.assertEquals(2, getDs().find(FacebookUser.class).filter(eq("id", 2)).first().loginCount);
+        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).find().first().loginCount);
+        Assertions.assertEquals(2, getDs().find(FacebookUser.class).filter(eq("id", 2)).find().first().loginCount);
 
         Assertions.assertNull(getDs().find(FacebookUser.class)
                 .filter(eq("id", 3L),
@@ -354,7 +354,7 @@ public class TestDatastore extends TestBase {
                         .upsert(true),
                         inc("loginCount", 4)));
 
-        FacebookUser user = getDs().find(FacebookUser.class).filter(eq("id", 3)).first();
+        FacebookUser user = getDs().find(FacebookUser.class).filter(eq("id", 3)).find().first();
         Assertions.assertEquals(4, user.loginCount);
         Assertions.assertEquals("Jon Snow", user.username);
 
@@ -368,7 +368,7 @@ public class TestDatastore extends TestBase {
         Assertions.assertEquals(1, results.loginCount);
         Assertions.assertEquals("Ron Swanson", results.username);
 
-        user = getDs().find(FacebookUser.class).filter(eq("id", 4)).iterator().next();
+        user = getDs().find(FacebookUser.class).filter(eq("id", 4)).find().iterator().next();
         Assertions.assertEquals(1, user.loginCount);
         Assertions.assertEquals("Ron Swanson", user.username);
     }
@@ -382,9 +382,9 @@ public class TestDatastore extends TestBase {
                 .filter(eq("username", "john doe"))
                 .modify(inc("loginCount"));
 
-        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).iterator()
+        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).find().iterator()
                 .next().loginCount);
-        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).iterator()
+        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).find().iterator()
                 .next().loginCount);
         Assertions.assertEquals(0, result.loginCount);
 
@@ -397,10 +397,10 @@ public class TestDatastore extends TestBase {
                                 .collationStrength(SECONDARY)
                                 .build()),
                         inc("loginCount"));
-        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 1)).iterator()
+        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 1)).find().iterator()
                 .next().loginCount);
         Assertions.assertEquals(0, result.loginCount);
-        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).iterator()
+        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).find().iterator()
                 .next().loginCount);
 
         result = getDs().find(FacebookUser.class)
@@ -412,7 +412,7 @@ public class TestDatastore extends TestBase {
                         inc("loginCount"));
 
         Assertions.assertNull(result);
-        FacebookUser user = getDs().find(FacebookUser.class).filter(eq("id", 3)).iterator()
+        FacebookUser user = getDs().find(FacebookUser.class).filter(eq("id", 3)).find().iterator()
                 .next();
         Assertions.assertEquals(1, user.loginCount);
         Assertions.assertEquals("Jon Snow", user.username);
@@ -426,7 +426,7 @@ public class TestDatastore extends TestBase {
                         inc("loginCount"));
 
         Assertions.assertNotNull(result);
-        user = getDs().find(FacebookUser.class).filter(eq("id", 4)).iterator()
+        user = getDs().find(FacebookUser.class).filter(eq("id", 4)).find().iterator()
                 .next();
         Assertions.assertEquals(1, result.loginCount);
         Assertions.assertEquals("Ron Swanson", result.username);
@@ -466,13 +466,13 @@ public class TestDatastore extends TestBase {
 
         bob.setLikes(List.of("burgers"));
         getDs().replace(bob);
-        Assertions.assertEquals(List.of("burgers"), getDs().find(User.class).first().getLikes());
+        Assertions.assertEquals(List.of("burgers"), getDs().find(User.class).find().first().getLikes());
 
         bob.setLikes(List.of("burgers", "linda"));
         linda.setLikes(List.of("bob", "tina", "gene", "louise"));
         getDs().replace(List.of(bob, linda));
 
-        for (User user : getDs().find(User.class)) {
+        for (User user : getDs().find(User.class).find()) {
             if (user.name.equals("bob")) {
                 Assertions.assertEquals(List.of("burgers", "linda"), user.getLikes());
             } else {
@@ -531,7 +531,7 @@ public class TestDatastore extends TestBase {
 
         final LifecycleTestObj loaded = datastore.find(LifecycleTestObj.class)
                 .filter(eq("_id", life1.id))
-                .first();
+                .find().first();
         Assertions.assertTrue(loaded.preLoad);
         Assertions.assertTrue(loaded.preLoadWithParam);
         Assertions.assertTrue(loaded.postLoad);
@@ -552,7 +552,7 @@ public class TestDatastore extends TestBase {
 
         Assertions.assertThrows(ValidationException.class, () -> query.modify(inc("some.field", 2)));
 
-        query.first();
+        query.find().first();
     }
 
     @Test
@@ -602,8 +602,8 @@ public class TestDatastore extends TestBase {
         UpdateResult results = query.update(inc("loginCount"));
 
         Assertions.assertEquals(1, results.getModifiedCount());
-        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).iterator().next().loginCount);
-        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).iterator()
+        Assertions.assertEquals(0, getDs().find(FacebookUser.class).filter(eq("id", 1)).find().iterator().next().loginCount);
+        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 2)).find().iterator()
                 .next().loginCount);
 
         results = query.update(new UpdateOptions()
@@ -614,9 +614,9 @@ public class TestDatastore extends TestBase {
                         .build()),
                 inc("loginCount"));
         Assertions.assertEquals(2, results.getModifiedCount());
-        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 1)).iterator()
+        Assertions.assertEquals(1, getDs().find(FacebookUser.class).filter(eq("id", 1)).find().iterator()
                 .next().loginCount);
-        Assertions.assertEquals(2, getDs().find(FacebookUser.class).filter(eq("id", 2)).iterator()
+        Assertions.assertEquals(2, getDs().find(FacebookUser.class).filter(eq("id", 2)).find().iterator()
                 .next().loginCount);
     }
 

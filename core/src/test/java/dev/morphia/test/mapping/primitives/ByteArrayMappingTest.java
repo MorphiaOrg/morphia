@@ -19,7 +19,7 @@ public class ByteArrayMappingTest extends TestBase {
         getDs().save(entity);
         final ContainsByteArray loaded = getDs().find(ContainsByteArray.class)
                 .filter(eq("_id", entity.id))
-                .first();
+                .find().first();
 
         for (int i = 0; i < entity.ba.length; i++) {
             Assertions.assertEquals(entity.ba[i], loaded.ba[i]);

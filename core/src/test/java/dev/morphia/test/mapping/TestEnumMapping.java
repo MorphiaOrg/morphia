@@ -27,7 +27,7 @@ public class TestEnumMapping extends TestBase {
 
         getMapper().map(Class1.class);
 
-        entity = getDs().find(Class1.class).first();
+        entity = getDs().find(Class1.class).find().first();
         Assertions.assertNotNull(entity.map.get("key"));
     }
 
@@ -40,7 +40,7 @@ public class TestEnumMapping extends TestBase {
         getDs().save(customer);
         Customer loaded = getDs().find(Customer.class)
                 .filter(eq("_id", customer.id))
-                .first();
+                .find().first();
         Assertions.assertEquals(customer.map, loaded.map);
     }
 
@@ -68,7 +68,7 @@ public class TestEnumMapping extends TestBase {
                     final Datastore datastore1 = getDs();
                     CustomerWithArrayList loaded = datastore1.find(CustomerWithArrayList.class)
                             .filter(eq("_id", customer.id))
-                            .first();
+                            .find().first();
 
                     Assertions.assertEquals(customer.mapWithArrayList, loaded.mapWithArrayList);
                 });
@@ -100,7 +100,7 @@ public class TestEnumMapping extends TestBase {
                     final Datastore datastore1 = getDs();
                     CustomerWithList loaded = datastore1.find(CustomerWithList.class)
                             .filter(eq("_id", customer.id))
-                            .first();
+                            .find().first();
 
                     Assertions.assertEquals(customer.mapWithList, loaded.mapWithList);
                 });

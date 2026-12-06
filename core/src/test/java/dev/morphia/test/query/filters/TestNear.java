@@ -19,7 +19,7 @@ public class TestNear extends TemplatedTestBase {
     @DisplayName("Query on GeoJSON Data")
     public void testQueryOnGeoJsonData() {
         testQuery((query) -> query.filter(
-                near("location", new Point(new Position(-73.9667, 40.78))).minDistance(1000.0).maxDistance(5000.0)));
+                near("location", new Point(new Position(-73.9667, 40.78))).minDistance(1000.0).maxDistance(5000.0)).find());
     }
 
 }

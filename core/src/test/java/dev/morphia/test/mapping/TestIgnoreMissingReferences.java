@@ -23,7 +23,7 @@ public class TestIgnoreMissingReferences extends TestBase {
         getDs().save(c);
         getDs().save(c.refs[0]);
 
-        Container reloadedContainer = getDs().find(Container.class).iterator()
+        Container reloadedContainer = getDs().find(Container.class).find().iterator()
                 .tryNext();
         Assertions.assertNotNull(reloadedContainer);
         Assertions.assertNotNull(reloadedContainer.refs);
@@ -31,12 +31,12 @@ public class TestIgnoreMissingReferences extends TestBase {
 
         reloadedContainer = getDs().find(Container.class)
                 .filter(eq("_id", c.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(reloadedContainer);
         Assertions.assertNotNull(reloadedContainer.refs);
         Assertions.assertEquals(1, reloadedContainer.refs.length);
 
-        final List<Container> cs = getDs().find(Container.class).iterator().toList();
+        final List<Container> cs = getDs().find(Container.class).find().iterator().toList();
         Assertions.assertNotNull(cs);
         Assertions.assertEquals(1, cs.size());
 

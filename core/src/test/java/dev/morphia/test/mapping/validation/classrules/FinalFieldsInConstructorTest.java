@@ -75,7 +75,7 @@ public class FinalFieldsInConstructorTest extends TestBase {
         FinalNotInConstructor entity = new FinalNotInConstructor("stored");
         getDs().save(entity);
 
-        FinalNotInConstructor loaded = getDs().find(FinalNotInConstructor.class).filter(eq("_id", entity.id)).first();
+        FinalNotInConstructor loaded = getDs().find(FinalNotInConstructor.class).filter(eq("_id", entity.id)).find().first();
         assertEquals("stored", loaded.name);
     }
 
@@ -95,7 +95,7 @@ public class FinalFieldsInConstructorTest extends TestBase {
         entity.count = 42;
         getDs().save(entity);
 
-        FinalInConstructor loaded = getDs().find(FinalInConstructor.class).filter(eq("_id", entity.id)).first();
+        FinalInConstructor loaded = getDs().find(FinalInConstructor.class).filter(eq("_id", entity.id)).find().first();
         assertEquals("final", loaded.name);
         assertEquals(42, loaded.count);
     }
@@ -108,7 +108,7 @@ public class FinalFieldsInConstructorTest extends TestBase {
         entity.b = 2;
         getDs().save(entity);
 
-        ConstructorChoice loaded = getDs().find(ConstructorChoice.class).filter(eq("_id", entity.id)).first();
+        ConstructorChoice loaded = getDs().find(ConstructorChoice.class).filter(eq("_id", entity.id)).find().first();
         assertEquals("final", loaded.name);
         assertEquals(1, loaded.a);
         assertEquals(2, loaded.b);
@@ -123,7 +123,7 @@ public class FinalFieldsInConstructorTest extends TestBase {
             getMapper().map(IgnoredFinal.class);
             IgnoredFinal entity = new IgnoredFinal(42, 7);
             getDs().save(entity);
-            IgnoredFinal loaded = getDs().find(IgnoredFinal.class).filter(eq("_id", entity.id)).first();
+            IgnoredFinal loaded = getDs().find(IgnoredFinal.class).filter(eq("_id", entity.id)).find().first();
             assertEquals(42, loaded.count);
             assertEquals(7, loaded.other);
 
@@ -132,7 +132,7 @@ public class FinalFieldsInConstructorTest extends TestBase {
             ObjectId id = new ObjectId();
             getDs().getCollection(FinalNotInConstructor.class).withDocumentClass(Document.class)
                     .insertOne(new Document("_id", id).append("name", "stored"));
-            FinalNotInConstructor old = getDs().find(FinalNotInConstructor.class).filter(eq("_id", id)).first();
+            FinalNotInConstructor old = getDs().find(FinalNotInConstructor.class).filter(eq("_id", id)).find().first();
             assertNull(old.name);
         });
     }

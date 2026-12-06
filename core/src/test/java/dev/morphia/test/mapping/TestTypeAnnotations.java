@@ -65,7 +65,7 @@ public class TestTypeAnnotations extends TestBase {
             entity.name = "keyed by its interface";
             getDs().save(entity);
 
-            KeyedEntity loaded = getDs().find(KeyedEntity.class).filter(eq("_id", "key-1")).first();
+            KeyedEntity loaded = getDs().find(KeyedEntity.class).filter(eq("_id", "key-1")).find().first();
             Assertions.assertNotNull(loaded);
             Assertions.assertEquals(entity.name, loaded.name);
         });
@@ -82,7 +82,7 @@ public class TestTypeAnnotations extends TestBase {
             KeyedWithId entity = new KeyedWithId();
             entity.key = "key-1";
             getDs().save(entity);
-            Assertions.assertEquals("key-1", getDs().find(KeyedWithId.class).filter(eq("_id", entity.id)).first().key);
+            Assertions.assertEquals("key-1", getDs().find(KeyedWithId.class).filter(eq("_id", entity.id)).find().first().key);
         });
     }
 
@@ -104,7 +104,7 @@ public class TestTypeAnnotations extends TestBase {
             CollectedEntity entity = new CollectedEntity();
             entity.name = "mapped by its interface";
             getDs().save(entity);
-            Assertions.assertEquals(entity.name, getDs().find(CollectedEntity.class).filter(eq("_id", entity.id)).first().name);
+            Assertions.assertEquals(entity.name, getDs().find(CollectedEntity.class).filter(eq("_id", entity.id)).find().first().name);
         });
     }
 

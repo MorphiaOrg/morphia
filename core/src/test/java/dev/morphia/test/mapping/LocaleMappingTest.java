@@ -29,7 +29,7 @@ public class LocaleMappingTest extends TestBase {
         final Datastore datastore = getDs();
         e = datastore.find(E.class)
                 .filter(eq("_id", e.id))
-                .first();
+                .find().first();
 
         Assertions.assertEquals(Locale.CANADA_FRENCH, e.l1);
 

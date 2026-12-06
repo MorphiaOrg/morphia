@@ -19,21 +19,23 @@ public class TestNe extends TemplatedTestBase {
     @Test
     @DisplayName("Match Document Fields That Are Not Equal")
     public void testMatchDocumentFieldsThatAreNotEqual() {
-        testQuery((query) -> query.filter(ne("quantity", 20)));
+        testQuery((query) -> query.filter(ne("quantity", 20)).find());
     }
 
     @Test
     @DisplayName("Use a Scalar Comparison")
     public void testUseAScalarComparison() {
-        testQuery((query) -> query.filter(ne("genres", "Drama"), gt("runtime", 1000)).projection().include("title", "genres").projection()
+        testQuery((query) -> query.filter(ne("genres", "Drama"), gt("runtime", 1000)).find().projection().include("title", "genres")
+                .projection()
                 .exclude("_id"));
     }
 
     @Test
     @DisplayName("Use an Exact Array Comparison")
     public void testUseAnExactArrayComparison() {
-        testQuery((query) -> query.filter(ne("genres", List.of("Drama")), gt("runtime", 1000)).projection().include("title", "genres")
-                .projection().exclude("_id"));
+        testQuery(
+                (query) -> query.filter(ne("genres", List.of("Drama")), gt("runtime", 1000)).find().projection().include("title", "genres")
+                        .projection().exclude("_id"));
     }
 
     /**

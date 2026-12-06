@@ -39,7 +39,7 @@ public class DiscriminantLifecycleTest extends TestBase {
     @MethodSource("classes")
     public void testCorrectEntity(Class<?> baseClass, Class<?> childClass) {
         ObjectId id = saveChildEntity(childClass);
-        Child saved = (Child) getDs().find(baseClass).filter(Filters.eq("_id", id)).first();
+        Child saved = (Child) getDs().find(baseClass).filter(Filters.eq("_id", id)).find().first();
         Assertions.assertTrue(childClass.isInstance(saved));
         Assertions.assertTrue(saved.getAudited());
         Assertions.assertEquals(saved.getEmbed().embeddedValue, "embedded");
@@ -51,7 +51,7 @@ public class DiscriminantLifecycleTest extends TestBase {
         Assertions.assertThrows(CodecConfigurationException.class, () -> {
             Document entity = new Document("_t", "Nonsense");
             ObjectId id = getDatabase().getCollection("entity").insertOne(entity).getInsertedId().asObjectId().getValue();
-            getDs().find(baseClass).filter(Filters.eq("_id", id)).first();
+            getDs().find(baseClass).filter(Filters.eq("_id", id)).find().first();
         });
     }
 
@@ -60,7 +60,7 @@ public class DiscriminantLifecycleTest extends TestBase {
     public void testNonEntityDiscriminator(Class<?> baseClass, Class<?> childClass) {
         Assertions.assertThrows(CodecConfigurationException.class, () -> {
             ObjectId id = saveChildEntity(NonEntity.class);
-            getDs().find(baseClass).filter(Filters.eq("_id", id)).first();
+            getDs().find(baseClass).filter(Filters.eq("_id", id)).find().first();
         });
     }
 

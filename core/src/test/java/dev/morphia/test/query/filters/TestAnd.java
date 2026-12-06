@@ -26,7 +26,7 @@ public class TestAnd extends TemplatedTestBase {
     @Test
     @DisplayName("``AND`` Queries With Multiple Expressions Specifying the Same Field")
     public void testAndQueriesWithMultipleExpressionsSpecifyingTheSameField() {
-        testQuery((query) -> query.filter(and(ne("price", 1.99), exists("price"))));
+        testQuery((query) -> query.filter(and(ne("price", 1.99), exists("price"))).find());
     }
 
     /**
@@ -35,30 +35,30 @@ public class TestAnd extends TemplatedTestBase {
     @Test
     @DisplayName("``AND`` Queries With Multiple Expressions Specifying the Same Operator")
     public void testAndQueriesWithMultipleExpressionsSpecifyingTheSameOperator() {
-        testQuery((query) -> query.filter(and(or(lt("qty", 10), gt("qty", 50)), or(eq("sale", true), lt("price", 5)))));
+        testQuery((query) -> query.filter(and(or(lt("qty", 10), gt("qty", 50)), or(eq("sale", true), lt("price", 5)))).find());
     }
 
     @Test
     @DisplayName("Combine Conditions on One Field")
     public void testCombineConditionsOnOneField() {
-        testQuery((query) -> query.filter(ne("price", 1.99), exists("price")));
+        testQuery((query) -> query.filter(ne("price", 1.99), exists("price")).find());
     }
 
     @Test
     @DisplayName("Exclude Values with $nin")
     public void testExcludeValuesWithNin() {
-        testQuery((query) -> query.filter(nin("status", List.of("closed", "archived"))));
+        testQuery((query) -> query.filter(nin("status", List.of("closed", "archived"))).find());
     }
 
     @Test
     @DisplayName("Match Either Value with $in")
     public void testMatchEitherValueWithIn() {
-        testQuery((query) -> query.filter(in("status", List.of("new", "processing"))));
+        testQuery((query) -> query.filter(in("status", List.of("new", "processing"))).find());
     }
 
     @Test
     @DisplayName("Require Both Values with $all")
     public void testRequireBothValuesWithAll() {
-        testQuery((query) -> query.filter(all("status", List.of("new", "processing"))));
+        testQuery((query) -> query.filter(all("status", List.of("new", "processing"))).find());
     }
 }

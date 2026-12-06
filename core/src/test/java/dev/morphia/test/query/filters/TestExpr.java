@@ -16,7 +16,7 @@ public class TestExpr extends TemplatedTestBase {
     @Test
     @DisplayName("Compare Two Fields from a Single Document")
     public void testCompareTwoFieldsFromASingleDocument() {
-        testQuery((query) -> query.filter(expr(gt("$tomatoes.viewer.rating", "$tomatoes.critic.rating"))).projection().exclude("_id")
+        testQuery((query) -> query.filter(expr(gt("$tomatoes.viewer.rating", "$tomatoes.critic.rating"))).find().projection().exclude("_id")
                 .projection()
                 .include("title", "tomatoes.viewer.rating", "tomatoes.critic.rating")
 

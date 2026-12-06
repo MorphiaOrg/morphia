@@ -77,7 +77,7 @@ public class EntityModelTest extends TestBase {
         leaf.setLeafValue(42);
         getDs().save(leaf);
 
-        GenericLeaf found = getDs().find(GenericLeaf.class).first();
+        GenericLeaf found = getDs().find(GenericLeaf.class).find().first();
         Assertions.assertNotNull(found);
         Assertions.assertEquals(LocalDate.of(2024, 6, 1), found.getBaseField());
         Assertions.assertEquals("hello", found.getMidField());

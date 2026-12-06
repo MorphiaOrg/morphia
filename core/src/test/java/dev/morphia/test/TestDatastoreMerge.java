@@ -27,14 +27,14 @@ public class TestDatastoreMerge extends TestBase {
         test1.name = "foobar";
         ds.save(test1);
 
-        Test2 test2 = ds.find(Test2.class).first();
+        Test2 test2 = ds.find(Test2.class).find().first();
         Assertions.assertNotNull(test2.id);
         test2.blarg = "barfoo";
         long version = test2.version;
         ds.merge(test2);
 
         Assertions.assertEquals(test2.version, version + 1);
-        test1 = ds.find(Test1.class).filter(eq("_id", test1.id)).first();
+        test1 = ds.find(Test1.class).filter(eq("_id", test1.id)).find().first();
 
         Assertions.assertNotNull(test1.name);
     }
@@ -97,7 +97,7 @@ public class TestDatastoreMerge extends TestBase {
                         set("loadOnlyValue", "My Value"));
         LoadOnlyEntity updatedEntity1 = ds.find(LoadOnlyEntity.class)
                 .filter(Filters.eq("_id", entity.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(updatedEntity1.loadOnlyValue); // PASSES
 
         // Updates the name value using the datastore's "merge()" method:
@@ -105,7 +105,7 @@ public class TestDatastoreMerge extends TestBase {
         ds.merge(entity, new InsertOneOptions().unsetMissing(true));
         LoadOnlyEntity updatedEntity2 = ds.find(LoadOnlyEntity.class)
                 .filter(Filters.eq("_id", entity.id))
-                .first();
+                .find().first();
         Assertions.assertNotNull(updatedEntity2.loadOnlyValue); // FAILS
     }
 

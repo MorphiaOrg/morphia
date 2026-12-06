@@ -31,7 +31,7 @@ public class MapWithNonStringKeyAndReferenceValueTest extends ProxyTestBase {
 
         getDs().save(asList(ce1, ce2, pe));
 
-        final ParentEntity fetched = getDs().find(ParentEntity.class).filter(eq("_id", pe.getId())).first();
+        final ParentEntity fetched = getDs().find(ParentEntity.class).filter(eq("_id", pe.getId())).find().first();
         Assertions.assertNotNull(fetched);
         Assertions.assertNotNull(fetched.childMap);
         Assertions.assertEquals(2, fetched.childMap.size());
@@ -60,7 +60,7 @@ public class MapWithNonStringKeyAndReferenceValueTest extends ProxyTestBase {
 
         final ParentEntity fetched = getDs().find(ParentEntity.class)
                 .filter(eq("_id", pe.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(fetched);
         assertIsProxy(fetched.lazyChildMap);
         assertNotFetched(fetched.lazyChildMap);

@@ -56,13 +56,13 @@ public class TestTransactions extends TestBase {
                         .build())
                 .build(), session -> {
 
-                    Assertions.assertNotNull(datastore.find(Rectangle.class).first());
-                    Assertions.assertNotNull(session.find(Rectangle.class).first());
+                    Assertions.assertNotNull(datastore.find(Rectangle.class).find().first());
+                    Assertions.assertNotNull(session.find(Rectangle.class).find().first());
 
                     session.delete(rectangle);
 
-                    Assertions.assertNotNull(datastore.find(Rectangle.class).first());
-                    Assertions.assertNull(session.find(Rectangle.class).first());
+                    Assertions.assertNotNull(datastore.find(Rectangle.class).find().first());
+                    Assertions.assertNull(session.find(Rectangle.class).find().first());
                     return null;
                 });
 
@@ -75,13 +75,13 @@ public class TestTransactions extends TestBase {
         getDs().withTransaction(session -> {
             session.insert(rectangle);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
             Assertions.assertEquals(1, session.find(Rectangle.class).count());
 
             return null;
         });
 
-        Assertions.assertNotNull(getDs().find(Rectangle.class).first());
+        Assertions.assertNotNull(getDs().find(Rectangle.class).find().first());
     }
 
     @Test
@@ -92,8 +92,8 @@ public class TestTransactions extends TestBase {
         getDs().withTransaction(session -> {
             session.insert(rectangles);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
-            Assertions.assertEquals(rectangles, session.find(Rectangle.class).iterator().toList());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
+            Assertions.assertEquals(rectangles, session.find(Rectangle.class).find().iterator().toList());
 
             return null;
         });
@@ -114,10 +114,10 @@ public class TestTransactions extends TestBase {
 
                 session.save(new User("transactions", LocalDate.now()));
 
-                Assertions.assertNull(getDs().find(Rectangle.class).first());
-                Assertions.assertNull(getDs().find(User.class).first());
-                Assertions.assertNotNull(session.find(Rectangle.class).first());
-                Assertions.assertNotNull(session.find(User.class).first());
+                Assertions.assertNull(getDs().find(Rectangle.class).find().first());
+                Assertions.assertNull(getDs().find(User.class).find().first());
+                Assertions.assertNotNull(session.find(Rectangle.class).find().first());
+                Assertions.assertNotNull(session.find(User.class).find().first());
 
                 session.commitTransaction();
                 success = true;
@@ -132,8 +132,8 @@ public class TestTransactions extends TestBase {
             }
         }
 
-        Assertions.assertNotNull(getDs().find(Rectangle.class).first());
-        Assertions.assertNotNull(getDs().find(User.class).first());
+        Assertions.assertNotNull(getDs().find(Rectangle.class).find().first());
+        Assertions.assertNotNull(getDs().find(User.class).find().first());
     }
 
     @Test
@@ -145,19 +145,19 @@ public class TestTransactions extends TestBase {
 
         getDs().withTransaction(session -> {
 
-            Assertions.assertEquals(new Rectangle(1, 1), getDs().find(Rectangle.class).first());
-            Assertions.assertEquals(new Rectangle(1, 1), session.find(Rectangle.class).first());
+            Assertions.assertEquals(new Rectangle(1, 1), getDs().find(Rectangle.class).find().first());
+            Assertions.assertEquals(new Rectangle(1, 1), session.find(Rectangle.class).find().first());
 
             rectangle.setWidth(20);
             session.merge(rectangle);
 
-            Assertions.assertEquals(1, getDs().find(Rectangle.class).first().getWidth(), 0.5);
-            Assertions.assertEquals(20, session.find(Rectangle.class).first().getWidth(), 0.5);
+            Assertions.assertEquals(1, getDs().find(Rectangle.class).find().first().getWidth(), 0.5);
+            Assertions.assertEquals(20, session.find(Rectangle.class).find().first().getWidth(), 0.5);
 
             return null;
         });
 
-        Assertions.assertEquals(20, getDs().find(Rectangle.class).first().getWidth(), 0.5);
+        Assertions.assertEquals(20, getDs().find(Rectangle.class).find().first().getWidth(), 0.5);
     }
 
     @Test
@@ -194,20 +194,20 @@ public class TestTransactions extends TestBase {
         getDs().withTransaction(session -> {
             session.save(rectangle);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
 
             Rectangle modified = session.find(Rectangle.class)
                     .modify(inc("width", 13));
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
             Assertions.assertEquals(modified.getWidth(), rectangle.getWidth(), 0.5);
             Assertions.assertEquals(session.find(Rectangle.class)
-                    .first().getWidth(), rectangle.getWidth() + 13, 0.5);
+                    .find().first().getWidth(), rectangle.getWidth() + 13, 0.5);
 
             return null;
         });
 
-        Assertions.assertEquals(rectangle.getWidth() + 13, getDs().find(Rectangle.class).first().getWidth(), 0.5);
+        Assertions.assertEquals(rectangle.getWidth() + 13, getDs().find(Rectangle.class).find().first().getWidth(), 0.5);
     }
 
     @Test
@@ -217,18 +217,18 @@ public class TestTransactions extends TestBase {
 
         getDs().withTransaction(session -> {
 
-            Assertions.assertNotNull(getDs().find(Rectangle.class).first());
-            Assertions.assertNotNull(session.find(Rectangle.class).first());
+            Assertions.assertNotNull(getDs().find(Rectangle.class).find().first());
+            Assertions.assertNotNull(session.find(Rectangle.class).find().first());
 
             session.find(Rectangle.class)
                     .delete();
 
-            Assertions.assertNotNull(getDs().find(Rectangle.class).first());
-            Assertions.assertNull(session.find(Rectangle.class).first());
+            Assertions.assertNotNull(getDs().find(Rectangle.class).find().first());
+            Assertions.assertNull(session.find(Rectangle.class).find().first());
             return null;
         });
 
-        Assertions.assertNull(getDs().find(Rectangle.class).first());
+        Assertions.assertNull(getDs().find(Rectangle.class).find().first());
     }
 
     @Test
@@ -238,19 +238,19 @@ public class TestTransactions extends TestBase {
         getDs().withTransaction(session -> {
             session.save(rectangle);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
-            Assertions.assertNotNull(session.find(Rectangle.class).first());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
+            Assertions.assertNotNull(session.find(Rectangle.class).find().first());
 
             rectangle.setWidth(42);
             session.save(rectangle);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
-            Assertions.assertEquals(42, session.find(Rectangle.class).first().getWidth(), 0.5);
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
+            Assertions.assertEquals(42, session.find(Rectangle.class).find().first().getWidth(), 0.5);
 
             return null;
         });
 
-        Assertions.assertNotNull(getDs().find(Rectangle.class).first());
+        Assertions.assertNotNull(getDs().find(Rectangle.class).find().first());
     }
 
     @Test
@@ -261,7 +261,7 @@ public class TestTransactions extends TestBase {
         getDs().withTransaction(session -> {
             session.save(rectangles);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
             Assertions.assertEquals(2, session.find(Rectangle.class).count());
 
             return null;
@@ -284,7 +284,7 @@ public class TestTransactions extends TestBase {
             employee.company = company;
             session.save(employee);
 
-            var list = session.find(Employee.class).iterator().toList();
+            var list = session.find(Employee.class).find().iterator().toList();
 
             Assertions.assertEquals(1, list.size());
 
@@ -307,8 +307,8 @@ public class TestTransactions extends TestBase {
                 session.save(employee);
             }
 
-            assertCompany(session.find(Employee.class).first());
-            session.find(Employee.class).iterator().toList().forEach(TestTransactions::assertCompany);
+            assertCompany(session.find(Employee.class).find().first());
+            session.find(Employee.class).find().iterator().toList().forEach(TestTransactions::assertCompany);
             session.aggregate(Employee.class)
                     .pipeline(Match.match(Filters.eq("email", "first@test.com")))
                     .toList()
@@ -337,18 +337,18 @@ public class TestTransactions extends TestBase {
         getDs().withTransaction(session -> {
             session.save(rectangle);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
 
             session.find(Rectangle.class)
                     .update(inc("width", 13));
 
-            Assertions.assertEquals(rectangle.getWidth() + 13, session.find(Rectangle.class).first().getWidth(), 0.5);
+            Assertions.assertEquals(rectangle.getWidth() + 13, session.find(Rectangle.class).find().first().getWidth(), 0.5);
 
-            Assertions.assertNull(getDs().find(Rectangle.class).first());
+            Assertions.assertNull(getDs().find(Rectangle.class).find().first());
             return null;
         });
 
-        Assertions.assertEquals(rectangle.getWidth() + 13, getDs().find(Rectangle.class).first().getWidth(), 0.5);
+        Assertions.assertEquals(rectangle.getWidth() + 13, getDs().find(Rectangle.class).find().first().getWidth(), 0.5);
     }
 
     @Test
@@ -365,7 +365,7 @@ public class TestTransactions extends TestBase {
         final ObjectId refId = getDs().save(ref).getId();
         final ObjectId rootId = getDs().save(root).getId();
 
-        root = getDs().find(RootEntity.class).filter(Filters.eq("_id", rootId)).first();
+        root = getDs().find(RootEntity.class).filter(Filters.eq("_id", rootId)).find().first();
 
         final DeleteResult deleteResult = getDs().withTransaction((session) -> session.find(RootEntity.class).delete());
         Assertions.assertEquals(1, deleteResult.getDeletedCount());

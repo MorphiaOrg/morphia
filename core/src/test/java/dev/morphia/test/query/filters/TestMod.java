@@ -15,7 +15,7 @@ public class TestMod extends TemplatedTestBase {
     @Test
     @DisplayName("Use ``$mod`` to Select Documents")
     public void testUseModToSelectDocuments() {
-        testQuery((query) -> query.filter(mod("qty", 4, 0)));
+        testQuery((query) -> query.filter(mod("qty", 4, 0)).find());
     }
 
     /**
@@ -24,7 +24,7 @@ public class TestMod extends TemplatedTestBase {
     @Test
     @DisplayName("Floating Point Arguments")
     public void testFloatingPointArguments() {
-        testQuery((query) -> query.filter(mod("qty", 4.0, 0.0)));
+        testQuery((query) -> query.filter(mod("qty", 4.0, 0.0)).find());
     }
 
 }

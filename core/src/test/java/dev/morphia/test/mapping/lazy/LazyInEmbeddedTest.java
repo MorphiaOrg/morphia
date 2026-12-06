@@ -34,10 +34,10 @@ public class LazyInEmbeddedTest extends TestBase {
 
         otherEntity = getDs().find(OtherEntity.class)
                 .filter(eq("_id", otherEntity.getId()))
-                .first();
+                .find().first();
         containerWithRefInField = getDs().find(ContainerWithRefInField.class)
                 .filter(eq("_id", containerWithRefInField.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(otherEntity);
         Assertions.assertNotNull(containerWithRefInField);
 
@@ -49,7 +49,7 @@ public class LazyInEmbeddedTest extends TestBase {
 
         Assertions.assertNotNull(getDs().find(ContainerWithRefInField.class)
                 .filter(eq("_id", containerWithRefInField.getId()))
-                .first());
+                .find().first());
 
     }
 
@@ -67,10 +67,10 @@ public class LazyInEmbeddedTest extends TestBase {
 
         otherEntity = getDs().find(OtherEntity.class)
                 .filter(eq("_id", otherEntity.getId()))
-                .first();
+                .find().first();
         containerWithRefInList = getDs().find(ContainerWithRefList.class)
                 .filter(eq("_id", containerWithRefInList.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(otherEntity);
         Assertions.assertNotNull(containerWithRefInList);
 
@@ -82,11 +82,11 @@ public class LazyInEmbeddedTest extends TestBase {
 
         containerWithRefInList = getDs().find(ContainerWithRefList.class)
                 .filter(eq("_id", containerWithRefInList.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(containerWithRefInList);
 
         final Query<ContainerWithRefList> createQuery = getDs().find(ContainerWithRefList.class);
-        containerWithRefInList = createQuery.iterator().tryNext();
+        containerWithRefInList = createQuery.find().iterator().tryNext();
         Assertions.assertNotNull(containerWithRefInList);
 
     }
@@ -105,10 +105,10 @@ public class LazyInEmbeddedTest extends TestBase {
 
         otherEntity = getDs().find(OtherEntityChild.class)
                 .filter(eq("_id", otherEntity.getId()))
-                .first();
+                .find().first();
         ContainerWithRefInField reload = getDs().find(ContainerWithRefInField.class)
                 .filter(eq("_id", containerWithRefInField.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(otherEntity);
         Assertions.assertNotNull(reload);
 
@@ -119,10 +119,10 @@ public class LazyInEmbeddedTest extends TestBase {
         getDs().save(reload);
         getDs().find(ContainerWithRefInField.class)
                 .filter(eq("_id", reload.getId()))
-                .first();
+                .find().first();
         containerWithRefInField = getDs().find(ContainerWithRefInField.class)
                 .filter(eq("_id", containerWithRefInField.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(containerWithRefInField);
 
     }
@@ -141,10 +141,10 @@ public class LazyInEmbeddedTest extends TestBase {
 
         otherEntity = getDs().find(OtherEntityChild.class)
                 .filter(eq("_id", otherEntity.getId()))
-                .first();
+                .find().first();
         final ContainerWithRefList reload = getDs().find(ContainerWithRefList.class)
                 .filter(eq("_id", containerWithRefInList.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(otherEntity);
         Assertions.assertNotNull(reload);
 
@@ -156,10 +156,10 @@ public class LazyInEmbeddedTest extends TestBase {
 
         containerWithRefInList = getDs().find(ContainerWithRefList.class)
                 .filter(eq("_id", reload.getId()))
-                .first();
+                .find().first();
         Assertions.assertNotNull(containerWithRefInList);
         final Query<ContainerWithRefList> createQuery = getDs().find(ContainerWithRefList.class);
-        containerWithRefInList = createQuery.iterator().tryNext();
+        containerWithRefInList = createQuery.find().iterator().tryNext();
         Assertions.assertNotNull(containerWithRefInList);
 
     }

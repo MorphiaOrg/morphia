@@ -38,13 +38,13 @@ public class TestFunction extends TemplatedTestBase {
                 function() {
                    return (hex_md5(this.name) == "15b0a220baa16331e8d80e15367677ad")
                 }""";
-        testQuery((query) -> query.filter(where(predicate)));
+        testQuery((query) -> query.filter(where(predicate)).find());
     }
 
     @Test
     @DisplayName("Find a Player by Name Hash with $function")
     public void testFindAPlayerByNameHashWithFunction() {
         String body = "function(name) { return hex_md5(name) == \"15b0a220baa16331e8d80e15367677ad\"; }";
-        testQuery((query) -> query.filter(expr(function(body, "$name"))));
+        testQuery((query) -> query.filter(expr(function(body, "$name"))).find());
     }
 }

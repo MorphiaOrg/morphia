@@ -60,8 +60,7 @@ public class ConstructorCreatorTest extends TestBase {
         getDs().save(invoice);
 
         MorphiaCursor<Invoice> criteria1 = getDs().find(Invoice.class)
-                .sort(ascending("addresses"))
-                .filter(lte("orderDate", LocalDateTime.now().plusDays(5)))
+                .filter(lte("orderDate", LocalDateTime.now().plusDays(5))).find().sort(ascending("addresses"))
                 .iterator();
         List<Invoice> list = criteria1.toList();
         Assertions.assertEquals("NYC", list.get(0).getAddresses().get(0).getCity(),
@@ -69,7 +68,7 @@ public class ConstructorCreatorTest extends TestBase {
         Assertions.assertEquals(invoice, list.get(0), list.stream().map(Invoice::getId).collect(Collectors.toList()).toString());
 
         MorphiaCursor<Invoice> criteria2 = getDs().find(Invoice.class)
-                .sort(descending("addresses"))
+                .find().sort(descending("addresses"))
                 .iterator();
         Assertions.assertEquals("New York City", criteria2.toList().get(0).getAddresses().get(0).getCity());
     }
@@ -134,7 +133,7 @@ public class ConstructorCreatorTest extends TestBase {
                         .append("tags", asList("b", "a"))
                         .append("note", "not in the constructor"));
 
-        NormalizingEntity loaded = getDs().find(NormalizingEntity.class).first();
+        NormalizingEntity loaded = getDs().find(NormalizingEntity.class).find().first();
 
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals(id, loaded.id);
@@ -158,7 +157,7 @@ public class ConstructorCreatorTest extends TestBase {
                 .insertOne(document);
         Assertions.assertEquals("2", ((BsonString) result.getInsertedId()).getValue());
 
-        var first = getDs().find(MyEntity.class).first();
+        var first = getDs().find(MyEntity.class).find().first();
         Assertions.assertEquals(2L, first.id);
         Assertions.assertEquals(1234L, first.embedded.myId);
 

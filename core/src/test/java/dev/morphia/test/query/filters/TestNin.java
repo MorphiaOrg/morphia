@@ -18,7 +18,7 @@ public class TestNin extends TemplatedTestBase {
     @Test
     @DisplayName("Select on Unmatching Documents")
     public void testSelectOnUnmatchingDocuments() {
-        testQuery((query) -> query.filter(nin("quantity", List.of(5, 15))).projection().exclude("_id"));
+        testQuery((query) -> query.filter(nin("quantity", List.of(5, 15))).find().projection().exclude("_id"));
     }
 
     /**

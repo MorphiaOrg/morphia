@@ -13,6 +13,6 @@ public class TestMeta extends TemplatedTestBase {
     @Test
     @DisplayName("$meta: \"textScore\"")
     public void testMetaTextScore() {
-        testQuery((query) -> query.filter(text("cake")).projection().project(Meta.textScore("score")));
+        testQuery((query) -> query.filter(text("cake")).find().projection().project(Meta.textScore("score")));
     }
 }

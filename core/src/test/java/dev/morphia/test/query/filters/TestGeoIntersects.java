@@ -22,7 +22,7 @@ public class TestGeoIntersects extends TemplatedTestBase {
     @DisplayName("Intersects a Polygon")
     public void testIntersectsAPolygon() {
         testQuery((query) -> query.filter(geoIntersects("loc",
-                new Polygon(of(new Position(0, 0), new Position(3, 6), new Position(6, 1), new Position(0, 0))))));
+                new Polygon(of(new Position(0, 0), new Position(3, 6), new Position(6, 1), new Position(0, 0))))).find());
     }
 
     /**
@@ -34,6 +34,6 @@ public class TestGeoIntersects extends TemplatedTestBase {
         var exterior = new PolygonCoordinates(of(new Position(-100, 60), new Position(-100, 0), new Position(-100, -60),
                 new Position(100, -60), new Position(100, 60), new Position(-100, 60)));
         testQuery((query) -> query.filter(geoIntersects("loc", new Polygon(
-                new NamedCoordinateReferenceSystem("urn:x-mongodb:crs:strictwinding:EPSG:4326"), exterior))));
+                new NamedCoordinateReferenceSystem("urn:x-mongodb:crs:strictwinding:EPSG:4326"), exterior))).find());
     }
 }

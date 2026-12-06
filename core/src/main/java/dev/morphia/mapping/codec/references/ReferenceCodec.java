@@ -415,7 +415,7 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
         var query = id instanceof DBRef
                 ? datastore.find(mapper.getClassFromCollection(((DBRef) id).getCollectionName()))
                 : datastore.find(entityModel.getType());
-        try (var cursor = query.filter(eq("_id", stripDbRef(id))).iterator()) {
+        try (var cursor = query.filter(eq("_id", stripDbRef(id))).find().iterator()) {
             Object result = cursor.tryNext();
             if (result == null && !ignoreMissing) {
                 throw new ReferenceException(Sofia.missingReferencedEntity(entityModel.getType().getSimpleName()));
@@ -463,7 +463,7 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
             boolean ignoreMissing) {
         Map<RefKey, Object> idMap = new HashMap<>();
         try (MongoCursor<?> cursor = datastore.find(mapper.getClassFromCollection(collection)).disableValidation()
-                .filter(in("_id", collectionIds)).iterator()) {
+                .filter(in("_id", collectionIds)).find().iterator()) {
             while (cursor.hasNext()) {
                 Object entity = cursor.next();
                 idMap.put(new RefKey(collection, mapper.getId(entity)), entity);
@@ -501,7 +501,7 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
                     ? (DBRef) entry.getValue()
                     : new DBRef(entityModel.collectionName(), entry.getValue());
             try (MongoCursor<Object> cursor = (MongoCursor<Object>) datastore.find(mapper.getClassFromCollection(dbRef.getCollectionName()))
-                    .filter(eq("_id", dbRef.getId())).iterator()) {
+                    .filter(eq("_id", dbRef.getId())).find().iterator()) {
                 values.put(entry.getKey(), cursor.next());
             }
         }

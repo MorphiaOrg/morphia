@@ -13,7 +13,7 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.config.MorphiaConfig;
 import dev.morphia.mapping.codec.pojo.EntityModel;
-import dev.morphia.query.Query;
+import dev.morphia.query.Find;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -141,8 +141,7 @@ public class TestMappingOptions extends TestBase {
 
         getDs().save(List.of(entityDiscriminator, entityDiscriminator2));
 
-        Query<EntityDiscriminator2> query = getDs().find(EntityDiscriminator2.class).logQuery()
-                .filter(ne("name", "hi"));
+        Find<EntityDiscriminator2> query = getDs().find(EntityDiscriminator2.class).filter(ne("name", "hi")).find().logQuery();
         List<EntityDiscriminator2> list = query.iterator().toList();
         Assertions.assertEquals(1, list.size(), query.getLoggedQuery());
     }
@@ -229,7 +228,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hl);
         final Document document = getDocumentCollection(HasList.class).find().first();
         Assertions.assertTrue(document.containsKey("names"), "Should find the field");
-        Assertions.assertEquals(expected, datastore.find(HasList.class).first().names);
+        Assertions.assertEquals(expected, datastore.find(HasList.class).find().first().names);
         cleanup();
     }
 
@@ -238,7 +237,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hl);
         document = getDocumentCollection(HasMap.class).find().first();
         Assertions.assertTrue(document.containsKey("properties"), "Should find the field");
-        Assertions.assertEquals(expected, datastore.find(HasMap.class).iterator()
+        Assertions.assertEquals(expected, datastore.find(HasMap.class).find().iterator()
                 .tryNext().properties);
         cleanup();
     }
@@ -250,7 +249,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hm);
         document = getDocumentCollection(HasCollectionValuedMap.class).find().first();
         Assertions.assertTrue(document.containsKey("properties"), "Should find the field");
-        Assertions.assertEquals(expected, datastore.find(HasCollectionValuedMap.class).first().properties);
+        Assertions.assertEquals(expected, datastore.find(HasCollectionValuedMap.class).find().first().properties);
         cleanup();
     }
 
@@ -259,7 +258,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hm);
         document = getDocumentCollection(HasComplexObjectValuedMap.class).find().first();
         Assertions.assertTrue(document.containsKey("properties"), "Should find the field");
-        Assertions.assertEquals(expected, datastore.find(HasComplexObjectValuedMap.class).first().properties);
+        Assertions.assertEquals(expected, datastore.find(HasComplexObjectValuedMap.class).find().first().properties);
         cleanup();
     }
 
@@ -267,7 +266,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hm);
         Document document = getDocumentCollection(HasCollectionValuedMap.class).find().first();
         Assertions.assertFalse(document.containsKey("properties"), "field should not exist, value = " + document.get("properties"));
-        Assertions.assertNull(datastore.find(HasCollectionValuedMap.class).first().properties);
+        Assertions.assertNull(datastore.find(HasCollectionValuedMap.class).find().first().properties);
         cleanup();
     }
 
@@ -275,7 +274,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hl);
         Document document = getDocumentCollection(HasMap.class).find().first();
         Assertions.assertFalse(document.containsKey("properties"), "field should not exist, value = " + document.get("properties"));
-        Assertions.assertNull(datastore.find(HasMap.class).first().properties);
+        Assertions.assertNull(datastore.find(HasMap.class).find().first().properties);
         cleanup();
     }
 
@@ -283,7 +282,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hm);
         Document document = getDocumentCollection(HasComplexObjectValuedMap.class).find().first();
         Assertions.assertFalse(document.containsKey("properties"), "field should not exist, value = " + document.get("properties"));
-        Assertions.assertNull(datastore.find(HasComplexObjectValuedMap.class).first().properties);
+        Assertions.assertNull(datastore.find(HasComplexObjectValuedMap.class).find().first().properties);
         cleanup();
     }
 
@@ -291,7 +290,7 @@ public class TestMappingOptions extends TestBase {
         datastore.save(hl);
         Document document = getDocumentCollection(HasList.class).find().first();
         Assertions.assertFalse(document.containsKey("names"), "field should not exist, value = " + document.get("names"));
-        HasList hasList = datastore.find(HasList.class).iterator()
+        HasList hasList = datastore.find(HasList.class).find().iterator()
                 .tryNext();
         Assertions.assertNull(hasList.names);
         cleanup();

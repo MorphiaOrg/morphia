@@ -1,7 +1,9 @@
 # Driver-style options for find and aggregate
 
-Status: **spiked** (#3284). The decisions below are implemented on this branch to see how the API reads; the migration
-work (rewrite recipes, migration guides) waits until the API is final.
+Status: **spiked** (#3284), twice. Branch `3284-driver-style-options` puts the find options on `Query`. Branch
+`3284-query-find` (this one) builds on it and separates the filter from the find, as described in
+[Separating the filter from the find](#separating-the-filter-from-the-find). The migration work (rewrite recipes,
+migration guides) waits until the API is final.
 
 ## Problem
 
@@ -130,6 +132,56 @@ the arguments they are, like the driver's.
 - **Converting this repo's tests** was mostly mechanical: about 40 files moved an inline options chain from the
   argument onto the call. A handful built options in a variable and reused it, and were rewritten by hand, which is
   the case the rewrite recipe can't do.
+
+## Separating the filter from the find
+
+Putting the find options on `Query` leaves `Query` with two ways to take options: setters for the find, and an
+argument for `update`, `delete`, `modify`, `findAndDelete` and `count`. The driver draws the same line (a lazy
+`FindIterable` gets setters, a call that runs at once takes an options argument), but its filter and its find are
+separate objects, so the line falls between two types. Moving every operation's options onto `Query` doesn't work:
+`sort`, `projection`, `limit`, `skip`, `hint`, `collation`, `comment`, `let` and `maxTime` are also on the
+per-operation types and mean something different to each (`query.limit(10).count()` would start counting up to ten,
+`query.sort(...).modify(...)` would pick up the find's sort), and `multi`, `upsert` and `returnDocument` belong to one
+or two operations.
+
+This branch separates them instead. `Query` is the filter and the operations on it; `query.find()` returns a new
+`Find`, the lazy, `Iterable` find that the cursor options configure:
+
+```java
+List<Hotel> hotels = datastore.find(Hotel.class)
+        .filter(eq("city", "Paris"))
+        .find()
+        .sort(descending("stars"))
+        .limit(10)
+        .projection().include("name", "stars")
+        .toList();
+
+datastore.find(Hotel.class).filter(eq("city", "Paris")).update(new UpdateOptions().multi(true), set("open", true));
+```
+
+- **`Query`** keeps `filter`, `disableValidation`/`enableValidation`, `collection`, `count`, `delete`, `update`,
+  `modify`, `findAndDelete`, and gains `find()`. It's no longer `Iterable`.
+- **`Find`** has every cursor option (`sort`, `limit`, `skip`, `projection()`, `hint`, `readPreference`, ...) and the
+  terminals `iterator`, `toList`, `first`, `stream`, `explain` and `getLoggedQuery`. It's `Iterable`.
+- Each `find()` starts a fresh find with default options. `collection` stays on `Query`, since every operation uses it.
+
+What converting this repo showed:
+
+- **Most finds have no options.** About 600 lines in the tests gained a `.find()`. About 410 of them are
+  `.find().first()`, `.find().iterator()`, `.find().toList()` or `.find().stream()` with nothing in between, and about 140
+  are `datastore.find(X.class).find()`, which reads badly. The extra step buys nothing in the common case.
+- **A filter has to come before any option.** `find(X.class).limit(1).filter(...)` doesn't compile any more; the
+  filter moves in front of `.find()`.
+- **Per-find state moves with it.** `logQuery()` and `getLoggedQuery()` are on the `Find`, so code that kept a `Query`
+  and called `query.find().first()` then `query.find().getLoggedQuery()` asks a fresh, unrun find for its log, which
+  throws. The tests that did this now keep the `Find` in a variable.
+- **Iterating a query needs `.find()`.** `for (User u : datastore.find(User.class))` stops compiling, and so does
+  Kotlin's `datastore.find(X::class.java).first()`, since `first()` moved to `Find`. Had `Query` stayed `Iterable`, that
+  Kotlin call would instead have silently switched to the standard library's `Iterable.first()`, which throws on an
+  empty result where Morphia's returns null.
+- **The operator test harness** takes a `Function<Query, Find>`: lambdas that only filter end in `.find()`.
+- **Naming.** `datastore.find(X.class)...find()` says "find" twice. Renaming the entry point (`datastore.query(X.class)`)
+  would fix that, at the cost of changing the most-used method in the API; `Find` itself is a placeholder name.
 
 ## Migration
 

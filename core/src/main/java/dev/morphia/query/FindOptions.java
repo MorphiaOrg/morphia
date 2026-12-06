@@ -614,7 +614,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
-     * @return the projection, created if needed. Its methods return its owning query, set by {@link #projection(Query)}.
+     * @return the projection, created if needed. Its methods return its owning query, set by {@link #projection(Find)}.
      * @hidden
      * @morphia.internal
      */
@@ -634,7 +634,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
      * @morphia.internal
      */
     @MorphiaInternal
-    public <T> Projection<T> projection(Query<T> owner) {
+    public <T> Projection<T> projection(Find<T> owner) {
         return projection().owner(owner);
     }
 

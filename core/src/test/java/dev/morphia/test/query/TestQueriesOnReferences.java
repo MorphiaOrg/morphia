@@ -29,7 +29,7 @@ public class TestQueriesOnReferences extends TestBase {
         cpk.setPic(p);
         getDs().save(List.of(p, cpk));
 
-        Assertions.assertNotNull(getDs().find(ContainsPic.class).filter(Filters.eq("pic", p)).first());
+        Assertions.assertNotNull(getDs().find(ContainsPic.class).filter(Filters.eq("pic", p)).find().first());
     }
 
     @Test
@@ -45,9 +45,9 @@ public class TestQueriesOnReferences extends TestBase {
         e2_input.setReference(e1_input);
         getDs().save(e2_input);
 
-        var e1 = getDs().find(Entity1.class).first();
-        var e2 = getDs().find(Entity2.class).filter(Filters.eq("reference", e1)).first();
-        var e2_i = getDs().find(Entity2.class).filter(Filters.eq("reference", e1.getId())).first();
+        var e1 = getDs().find(Entity1.class).find().first();
+        var e2 = getDs().find(Entity2.class).filter(Filters.eq("reference", e1)).find().first();
+        var e2_i = getDs().find(Entity2.class).filter(Filters.eq("reference", e1.getId())).find().first();
 
         Assertions.assertNotNull(e1, "e1");
         Assertions.assertNotNull(e2, "e2");
@@ -64,17 +64,15 @@ public class TestQueriesOnReferences extends TestBase {
         getDs().save(cpk);
 
         Assertions.assertNotNull(getDs().find(ContainsPic.class)
-                .projection()
+                .filter(exists("pic")).find().projection()
                 .include("pic")
                 .limit(1)
-                .filter(exists("pic"))
                 .iterator()
                 .tryNext());
         Assertions.assertNull(getDs().find(ContainsPic.class)
-                .projection()
+                .filter(exists("pic").not()).find().projection()
                 .include("pic")
                 .limit(1)
-                .filter(exists("pic").not())
                 .iterator()
                 .tryNext());
     }
@@ -92,7 +90,7 @@ public class TestQueriesOnReferences extends TestBase {
         e2_input.setReference(e1_input);
         getDs().save(e2_input);
 
-        var e1 = getDs().find(Entity1.class).first();
+        var e1 = getDs().find(Entity1.class).find().first();
         var e2 = getDs().aggregate(Entity2.class)
                 .pipeline(match(Filters.eq("reference", e1)))
                 .iterator()
@@ -119,7 +117,7 @@ public class TestQueriesOnReferences extends TestBase {
 
             getDs().delete(p);
 
-            getDs().find(ContainsPic.class).iterator().toList();
+            getDs().find(ContainsPic.class).find().iterator().toList();
         });
     }
 
@@ -136,11 +134,11 @@ public class TestQueriesOnReferences extends TestBase {
         getDs().save(cpk);
 
         Query<ContainsPic> query = getDs().find(ContainsPic.class);
-        Assertions.assertNotNull(query.filter(eq("lazyPic", p)).iterator()
+        Assertions.assertNotNull(query.filter(eq("lazyPic", p)).find().iterator()
                 .tryNext());
 
         query = getDs().find(ContainsPic.class);
-        Assertions.assertNotNull(query.filter(eq("lazyObjectIdPic", withObjectId)).iterator()
+        Assertions.assertNotNull(query.filter(eq("lazyObjectIdPic", withObjectId)).find().iterator()
                 .tryNext());
     }
 
@@ -154,7 +152,7 @@ public class TestQueriesOnReferences extends TestBase {
         getDs().save(cpk);
 
         final Query<ContainsPic> query = getDs().find(ContainsPic.class);
-        final ContainsPic object = query.filter(eq("pic", p)).iterator()
+        final ContainsPic object = query.filter(eq("pic", p)).find().iterator()
                 .tryNext();
         Assertions.assertNotNull(object);
 

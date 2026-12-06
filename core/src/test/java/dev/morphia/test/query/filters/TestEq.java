@@ -17,7 +17,7 @@ public class TestEq extends TemplatedTestBase {
     @Test
     @DisplayName("Equals a Specified Value")
     public void testEqualsASpecifiedValue() {
-        testQuery((query) -> query.filter(eq("qty", 20)));
+        testQuery((query) -> query.filter(eq("qty", 20)).find());
     }
 
     /**
@@ -27,7 +27,7 @@ public class TestEq extends TemplatedTestBase {
     @Test
     @DisplayName("Field in Embedded Document Equals a Value")
     public void testFieldInEmbeddedDocumentEqualsAValue() {
-        testQuery((query) -> query.filter(eq("item.name", "ab")));
+        testQuery((query) -> query.filter(eq("item.name", "ab")).find());
     }
 
     /**
@@ -37,7 +37,7 @@ public class TestEq extends TemplatedTestBase {
     @Test
     @DisplayName("Array Element Equals a Value")
     public void testArrayElementEqualsAValue() {
-        testQuery((query) -> query.filter(eq("tags", "B")));
+        testQuery((query) -> query.filter(eq("tags", "B")).find());
     }
 
     /**
@@ -49,30 +49,30 @@ public class TestEq extends TemplatedTestBase {
     public void testEqualsAnArrayValue() {
         testQuery((query) -> query.filter(eq("tags", List.of("A", "B"))
 
-        ));
+        ).find());
     }
 
     @Test
     @DisplayName("Match a Quantity Exactly")
     public void testMatchAQuantityExactly() {
-        testQuery((query) -> query.filter(eq("qty", 20)));
+        testQuery((query) -> query.filter(eq("qty", 20)).find());
     }
 
     @Test
     @DisplayName("Match an Array Exactly")
     public void testMatchAnArrayExactly() {
-        testQuery((query) -> query.filter(eq("tags", List.of("A", "B"))));
+        testQuery((query) -> query.filter(eq("tags", List.of("A", "B"))).find());
     }
 
     @Test
     @DisplayName("Match an Embedded Field with Dot Notation")
     public void testMatchAnEmbeddedFieldWithDotNotation() {
-        testQuery((query) -> query.filter(eq("item.name", "ab")));
+        testQuery((query) -> query.filter(eq("item.name", "ab")).find());
     }
 
     @Test
     @DisplayName("Match One Array Element")
     public void testMatchOneArrayElement() {
-        testQuery((query) -> query.filter(eq("tags", "B")));
+        testQuery((query) -> query.filter(eq("tags", "B")).find());
     }
 }

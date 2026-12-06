@@ -50,7 +50,7 @@ public class TestLazyProxyReuse extends ProxyTestBase {
             for (int i = 0; i < THREADS; i++) {
                 futures.add(executor.submit(() -> {
                     start.await();
-                    return datastore.find(Holder.class).filter(eq("_id", holder.getId())).first();
+                    return datastore.find(Holder.class).filter(eq("_id", holder.getId())).find().first();
                 }));
             }
             start.countDown();
@@ -60,7 +60,7 @@ public class TestLazyProxyReuse extends ProxyTestBase {
         } finally {
             executor.shutdownNow();
         }
-        decoded.add(datastore.find(Holder.class).filter(eq("_id", holder.getId())).first());
+        decoded.add(datastore.find(Holder.class).filter(eq("_id", holder.getId())).find().first());
 
         Class<?> singleProxy = decoded.get(0).single.getClass();
         Class<?> manyProxy = decoded.get(0).many.getClass();

@@ -19,7 +19,7 @@ public class TestIn extends TemplatedTestBase {
     @Test
     @DisplayName("Use the ``$in`` Operator to Match Values")
     public void testUseTheInOperatorToMatchValues() {
-        testQuery((query) -> query.filter(in("quantity", List.of(5, 15))).projection().exclude("_id"));
+        testQuery((query) -> query.filter(in("quantity", List.of(5, 15))).find().projection().exclude("_id"));
     }
 
     /**
@@ -38,13 +38,14 @@ public class TestIn extends TemplatedTestBase {
     @Test
     @DisplayName("Use the ``$in`` Operator with a Regular Expression")
     public void testUseTheInOperatorWithARegularExpression() {
-        testQuery((query) -> query.filter(in("tags", List.of(Pattern.compile("^be"), Pattern.compile("^st")))));
+        testQuery((query) -> query.filter(in("tags", List.of(Pattern.compile("^be"), Pattern.compile("^st")))).find());
     }
 
     @Test
     @DisplayName("Match Values")
     public void testMatchValues() {
-        testQuery((query) -> query.filter(in("rated", List.of("G", "TV-G"))).projection().include("title").projection().exclude("_id"));
+        testQuery((query) -> query.filter(in("rated", List.of("G", "TV-G"))).find().projection().include("title").projection()
+                .exclude("_id"));
     }
 
     @Test
@@ -60,7 +61,7 @@ public class TestIn extends TemplatedTestBase {
     @Test
     @DisplayName("Use $in with a Regular Expression")
     public void testUseInWithARegularExpression() {
-        testQuery((query) -> query.filter(in("plot", List.of(Pattern.compile("^Alien"), Pattern.compile("sci-fi")))).projection()
+        testQuery((query) -> query.filter(in("plot", List.of(Pattern.compile("^Alien"), Pattern.compile("sci-fi")))).find().projection()
                 .include("title", "plot").projection().exclude("_id"));
     }
 }

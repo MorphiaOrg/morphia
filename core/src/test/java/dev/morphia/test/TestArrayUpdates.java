@@ -34,8 +34,8 @@ public class TestArrayUpdates extends TestBase {
                 .filter(eq("_id", 1L),
                         eq("grades.marks", 90));
 
-        Assertions.assertNotNull(grade80.iterator().tryNext());
-        Assertions.assertNotNull(grade90.iterator().tryNext());
+        Assertions.assertNotNull(grade80.find().iterator().tryNext());
+        Assertions.assertNotNull(grade90.find().iterator().tryNext());
 
         Query<Student> student = datastore.find(Student.class).filter(eq("_id", 1L));
 
@@ -43,25 +43,25 @@ public class TestArrayUpdates extends TestBase {
                 .arrayFilter(lt("elem.marks", 90)),
                 inc("grades.$[elem].marks", 5));
 
-        Assertions.assertNull(grade80.iterator().tryNext());
-        Assertions.assertNotNull(grade90.iterator().tryNext());
+        Assertions.assertNull(grade80.find().iterator().tryNext());
+        Assertions.assertNotNull(grade90.find().iterator().tryNext());
 
         Assertions.assertNotNull(datastore.find(Student.class)
                 .filter(eq("_id", 1L),
                         eq("grades.marks", 85))
-                .iterator()
+                .find().iterator()
                 .tryNext());
-        Assertions.assertNotNull(grade90.iterator().tryNext());
+        Assertions.assertNotNull(grade90.find().iterator().tryNext());
 
         student.update(new UpdateOptions()
                 .arrayFilter(lt("elem.marks", 90).not()),
                 inc("grades.$[elem].marks", 5));
 
-        Assertions.assertNull(grade90.iterator().tryNext());
+        Assertions.assertNull(grade90.find().iterator().tryNext());
         Assertions.assertNotNull(datastore.find(Student.class)
                 .filter(eq("_id", 1L),
                         eq("grades.marks", 95))
-                .iterator()
+                .find().iterator()
                 .tryNext());
 
     }
@@ -83,7 +83,7 @@ public class TestArrayUpdates extends TestBase {
                 .update(new UpdateOptions().arrayFilter(gte("elem.marks", 80), lt("elem.marks", 90)),
                         inc("grades.$[elem].marks", 1));
         for (int marks : List.of(81, 86, 95)) {
-            Assertions.assertNotNull(datastore.find(Student.class).filter(eq("_id", 2L), eq("grades.marks", marks)).first(),
+            Assertions.assertNotNull(datastore.find(Student.class).filter(eq("_id", 2L), eq("grades.marks", marks)).find().first(),
                     "marks " + marks);
         }
     }

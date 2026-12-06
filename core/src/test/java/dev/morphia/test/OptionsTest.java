@@ -22,8 +22,8 @@ import dev.morphia.ReplaceOptions;
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.query.CountOptions;
+import dev.morphia.query.Find;
 import dev.morphia.query.FindAndDeleteOptions;
-import dev.morphia.query.Query;
 
 import org.bson.BsonValue;
 import org.bson.Document;
@@ -72,7 +72,7 @@ public class OptionsTest extends TestBase {
     @Test
     public void findOptions() {
         checkMinDriverVersion("5.2.0");
-        beanScan(FindIterable.class, Query.class, List.of("explain", "filter", "projection"));
+        beanScan(FindIterable.class, Find.class, List.of("explain", "filter", "projection"));
     }
 
     @Test

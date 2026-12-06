@@ -31,7 +31,7 @@ public class TestLazyIdOnlyIgnoreMissing extends ProxyTestBase {
         references.list = List.of(entity1, entity2, entity1);
         getDs().save(references);
 
-        ListReferences first = getDs().find(ListReferences.class).first();
+        ListReferences first = getDs().find(ListReferences.class).find().first();
 
         Assertions.assertEquals(references, first);
     }
@@ -53,7 +53,7 @@ public class TestLazyIdOnlyIgnoreMissing extends ProxyTestBase {
 
         root = datastore.find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
 
         final ReferencedEntity p = root.r;
 
@@ -67,7 +67,7 @@ public class TestLazyIdOnlyIgnoreMissing extends ProxyTestBase {
         // Re-Fetch root entity from DB
         root = datastore.find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
 
         root.setBar("baz");
         datastore.save(root);

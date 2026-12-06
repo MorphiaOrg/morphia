@@ -19,7 +19,7 @@ public class TestWhere extends TemplatedTestBase {
         testQuery((query) -> query.filter(where("""
                 function() {
                    return (hex_md5(this.name) == "9b53e667f30cd329dca1ec9e6a83e994")
-                }""")));
+                }""")).find());
     }
 
     /**
@@ -29,6 +29,6 @@ public class TestWhere extends TemplatedTestBase {
     @DisplayName("Match a Name Hash with $function")
     public void testMatchANameHashWithFunction() {
         testQuery((query) -> query.filter(expr(function(
-                "function(name) { return hex_md5(name) == \"9b53e667f30cd329dca1ec9e6a83e994\"; }", "$name"))));
+                "function(name) { return hex_md5(name) == \"9b53e667f30cd329dca1ec9e6a83e994\"; }", "$name"))).find());
     }
 }

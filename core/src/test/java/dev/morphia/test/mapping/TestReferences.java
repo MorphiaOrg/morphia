@@ -75,13 +75,13 @@ public class TestReferences extends ProxyTestBase {
         // this query throws a NullPointerException
         Assertions.assertNotNull(getDs().find(Sets.class)
                 .filter(eq("refs", ref))
-                .first());
+                .find().first());
 
         final MapOfSet map = new MapOfSet();
         map.strings = new HashMap<>();
         map.strings.put("name", new TreeSet<>(asList("one", "two", "three")));
         getDs().save(map);
-        final MapOfSet first = getDs().find(MapOfSet.class).first();
+        final MapOfSet first = getDs().find(MapOfSet.class).find().first();
         Assertions.assertEquals(first, map);
     }
 
@@ -141,7 +141,7 @@ public class TestReferences extends ProxyTestBase {
 
         getDs().find(ArrayOfReferences.class)
                 .filter(eq("_id", a.getId()))
-                .first();
+                .find().first();
     }
 
     @Test
@@ -159,7 +159,7 @@ public class TestReferences extends ProxyTestBase {
 
         root = getDs().find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
 
         final ReferencedEntity p = root.r;
 
@@ -194,7 +194,7 @@ public class TestReferences extends ProxyTestBase {
 
         ComplexParent loaded = getDs().find(ComplexParent.class)
                 .filter(eq("_id", parent.id))
-                .first();
+                .find().first();
         Assertions.assertEquals(parent, loaded);
     }
 
@@ -210,10 +210,10 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(parent);
 
         Set<Class<?>> proxyClasses = new HashSet<>();
-        proxyClasses.add(getDs().find(ComplexParent.class).filter(eq("_id", parent.id)).first().lazyList.getClass());
+        proxyClasses.add(getDs().find(ComplexParent.class).filter(eq("_id", parent.id)).find().first().lazyList.getClass());
         for (int i = 0; i < 5; i++) {
             try (var session = getDs().startSession()) {
-                List<Complex> lazyList = session.find(ComplexParent.class).filter(eq("_id", parent.id)).first().lazyList;
+                List<Complex> lazyList = session.find(ComplexParent.class).filter(eq("_id", parent.id)).find().first().lazyList;
                 Assertions.assertInstanceOf(MorphiaProxy.class, lazyList);
                 proxyClasses.add(lazyList.getClass());
             }
@@ -240,7 +240,7 @@ public class TestReferences extends ProxyTestBase {
     public void testEqWithNull() {
         getDs().find(Container.class)
                 .filter(eq("singleRef", null))
-                .iterator();
+                .find().iterator();
     }
 
     @Test
@@ -253,7 +253,7 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(container);
 
         Assertions.assertNotNull(getDs().find(Container.class)
-                .filter(eq("singleRef", ref)).iterator()
+                .filter(eq("singleRef", ref)).find().iterator()
                 .next());
     }
 
@@ -270,7 +270,7 @@ public class TestReferences extends ProxyTestBase {
                     .find().first().containsKey("r"));
             Assertions.assertNotNull(getDs().find(RenamedReference.class)
                     .filter(eq("ref", ref))
-                    .first(), "a filter on a reference stored under @Reference(\"r\") should match");
+                    .find().first(), "a filter on a reference stored under @Reference(\"r\") should match");
         });
     }
 
@@ -285,7 +285,7 @@ public class TestReferences extends ProxyTestBase {
 
             Assertions.assertNotNull(getDs().find(Container.class)
                     .filter(eq("singleRef", ref))
-                    .first(), "a filter on a reference stored as single_ref should match");
+                    .find().first(), "a filter on a reference stored as single_ref should match");
         });
     }
 
@@ -304,7 +304,7 @@ public class TestReferences extends ProxyTestBase {
 
         RootEntity loaded = getDs().find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
 
         final ReferencedEntity p = loaded.r;
 
@@ -358,7 +358,7 @@ public class TestReferences extends ProxyTestBase {
         Entity1 entity1 = new Entity1("entity1");
         datastore.save(List.of(entity1, new Entity2("entity2", entity1)));
 
-        var entities = datastore.find(Entity2.class).iterator().toList();
+        var entities = datastore.find(Entity2.class).find().iterator().toList();
 
         Assertions.assertNotNull(entities.get(0));
         Entity1 reference = entities.get(0).getReference();
@@ -380,7 +380,7 @@ public class TestReferences extends ProxyTestBase {
 
                     getDs().save(List.of(friend, user));
 
-                    MethodMappedUser loaded = getDs().find(MethodMappedUser.class).first();
+                    MethodMappedUser loaded = getDs().find(MethodMappedUser.class).find().first();
                     Assertions.assertNotNull(loaded.getFriends());
                     Assertions.assertEquals(friend, loaded.getFriend());
                     Assertions.assertEquals(friend, loaded.getFriends().get(0));
@@ -396,7 +396,7 @@ public class TestReferences extends ProxyTestBase {
 
             getDs().save(source);
 
-            getDs().find(Source.class).iterator().toList();
+            getDs().find(Source.class).find().iterator().toList();
         });
     }
 
@@ -407,7 +407,7 @@ public class TestReferences extends ProxyTestBase {
             e.setLazy(new Target());
 
             getDs().save(e);
-            Source source = getDs().find(Source.class).first();
+            Source source = getDs().find(Source.class).find().first();
             Assertions.assertNull(source.getLazy().getFoo());
         });
     }
@@ -420,7 +420,7 @@ public class TestReferences extends ProxyTestBase {
 
             getDs().save(e); // does not fail due to pre-initialized Ids
 
-            Source source = getDs().find(Source.class).first();
+            Source source = getDs().find(Source.class).find().first();
             source.getIgnoreMissing().getFoo();
         });
     }
@@ -441,7 +441,7 @@ public class TestReferences extends ProxyTestBase {
 
         Assertions.assertEquals(getDs().find(MultiDimArrayOfReferences.class)
                 .filter(eq("_id", a.getId()))
-                .first(), a);
+                .find().first(), a);
     }
 
     @Test
@@ -465,31 +465,31 @@ public class TestReferences extends ProxyTestBase {
         testSecondDatastore(ds2);
 
         for (int i = 1; i <= 4; i++) {
-            Assertions.assertNull(getDs().find(FacebookUser.class).filter(eq("id", i)).first());
+            Assertions.assertNull(getDs().find(FacebookUser.class).filter(eq("id", i)).find().first());
         }
         getMongoClient().getDatabase("db1").drop();
         getMongoClient().getDatabase("db2").drop();
     }
 
     private void testFirstDatastore(Datastore datastore) {
-        final FacebookUser user = datastore.find(FacebookUser.class).filter(eq("id", 1)).first();
+        final FacebookUser user = datastore.find(FacebookUser.class).filter(eq("id", 1)).find().first();
         Assertions.assertNotNull(user);
-        Assertions.assertNotNull(datastore.find(FacebookUser.class).filter(eq("id", 3)).first());
+        Assertions.assertNotNull(datastore.find(FacebookUser.class).filter(eq("id", 3)).find().first());
 
         Assertions.assertEquals(1, user.friends.size(), "Should find 1 friend");
         Assertions.assertEquals(3, user.friends.get(0).id, "Should find the right friend");
 
-        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 2)).first());
-        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 4)).first());
+        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 2)).find().first());
+        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 4)).find().first());
     }
 
     private void testSecondDatastore(Datastore datastore) {
-        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 1)).first());
-        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 3)).first());
+        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 1)).find().first());
+        Assertions.assertNull(datastore.find(FacebookUser.class).filter(eq("id", 3)).find().first());
 
-        final FacebookUser db2FoundUser = datastore.find(FacebookUser.class).filter(eq("id", 2)).first();
+        final FacebookUser db2FoundUser = datastore.find(FacebookUser.class).filter(eq("id", 2)).find().first();
         Assertions.assertNotNull(db2FoundUser);
-        Assertions.assertNotNull(datastore.find(FacebookUser.class).filter(eq("id", 4)).first());
+        Assertions.assertNotNull(datastore.find(FacebookUser.class).filter(eq("id", 4)).find().first());
         Assertions.assertEquals(1, db2FoundUser.friends.size(), "Should find 1 friend");
         Assertions.assertEquals(4, db2FoundUser.friends.get(0).id, "Should find the right friend");
     }
@@ -509,7 +509,7 @@ public class TestReferences extends ProxyTestBase {
         entity.sibling = sibling;
         getDs().save(entity);
 
-        Assertions.assertEquals(getDs().find(entity.getClass()).filter(eq("_id", entity.id)).first(), entity);
+        Assertions.assertEquals(getDs().find(entity.getClass()).filter(eq("_id", entity.id)).find().first(), entity);
     }
 
     @Test
@@ -521,7 +521,7 @@ public class TestReferences extends ProxyTestBase {
         cycle.self = cycle;
         getDs().save(cycle);
 
-        KindCycle loaded = getDs().find(KindCycle.class).first();
+        KindCycle loaded = getDs().find(KindCycle.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals(cycle.id, loaded.id);
         Assertions.assertSame(loaded, loaded.self, "the cycle closes on the entity being decoded");
@@ -536,11 +536,11 @@ public class TestReferences extends ProxyTestBase {
         parent1.children.add(child1);
         getDs().save(parent1);
 
-        List<Parent> parentList = getDs().find(Parent.class).iterator().toList();
+        List<Parent> parentList = getDs().find(Parent.class).find().iterator().toList();
         Assertions.assertEquals(1, parentList.size());
 
         withConfig(buildConfig(), () -> {
-            Assertions.assertEquals(1, getDs().find(Parent.class).iterator().toList().size());
+            Assertions.assertEquals(1, getDs().find(Parent.class).find().iterator().toList().size());
         });
     }
 
@@ -561,7 +561,7 @@ public class TestReferences extends ProxyTestBase {
 
         root = getDs().find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
         Assertions.assertSame(root.secondReference, root.r);
     }
 
@@ -600,7 +600,7 @@ public class TestReferences extends ProxyTestBase {
 
         root = getDs().find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
 
         ReferencedEntity referenced = root.r;
 
@@ -616,7 +616,7 @@ public class TestReferences extends ProxyTestBase {
 
         root = getDs().find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
-                .first();
+                .find().first();
         assertNotFetched(root.r);
         assertNotFetched(root.secondReference);
     }
@@ -1458,7 +1458,7 @@ public class TestReferences extends ProxyTestBase {
         container.ref2 = shared;
         getDs().save(container);
 
-        TwoRefContainer loaded = getDs().find(TwoRefContainer.class).first();
+        TwoRefContainer loaded = getDs().find(TwoRefContainer.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertSame(loaded.ref1, loaded.ref2, "Both ref fields should point to the same Ref instance");
     }
@@ -1478,14 +1478,14 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(holder);
 
         // deliberately not closed
-        MorphiaCursor<Cached> leaked = getDs().find(Cached.class).iterator();
+        MorphiaCursor<Cached> leaked = getDs().find(Cached.class).find().iterator();
         Assertions.assertNotNull(leaked.next());
         Assertions.assertNull(DecodeSession.current(), "a decode session outlived the decode that installed it");
 
         getDs().getDatabase().getCollection(getMapper().getEntityModel(Cached.class).collectionName())
                 .updateOne(new Document("_id", cached.id), new Document("$set", new Document("name", "v2")));
 
-        CachedHolder loaded = getDs().find(CachedHolder.class).first();
+        CachedHolder loaded = getDs().find(CachedHolder.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals("v2", loaded.ref.name, "reference was resolved from a stale decode session");
     }
@@ -1520,10 +1520,10 @@ public class TestReferences extends ProxyTestBase {
         // load the target first, in the same session as the holder, so it is cached when the holder decodes
         DecodeSession session = new DecodeSession();
         session.decoding(() -> {
-            Cached preloaded = getDs().find(Cached.class).first();
+            Cached preloaded = getDs().find(Cached.class).find().first();
             Assertions.assertNotNull(preloaded);
 
-            LazyCachedHolder loaded = getDs().find(LazyCachedHolder.class).first();
+            LazyCachedHolder loaded = getDs().find(LazyCachedHolder.class).find().first();
             Assertions.assertNotNull(loaded);
             assertIsProxy(loaded.ref);
             assertNotFetched(loaded.ref);
@@ -1552,7 +1552,7 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(a);
         getDs().save(b);
 
-        LifecycleNodeA loaded = getDs().find(LifecycleNodeA.class).filter(eq("_id", a.id)).first();
+        LifecycleNodeA loaded = getDs().find(LifecycleNodeA.class).filter(eq("_id", a.id)).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertNotNull(loaded.partner);
         Assertions.assertEquals("beta", loaded.partner.name);
@@ -1574,7 +1574,7 @@ public class TestReferences extends ProxyTestBase {
             getDs().save(holder);
         }
 
-        List<CachedHolder> holders = getDs().find(CachedHolder.class).iterator().toList();
+        List<CachedHolder> holders = getDs().find(CachedHolder.class).find().iterator().toList();
         Assertions.assertEquals(3, holders.size());
         Assertions.assertSame(holders.get(0).ref, holders.get(1).ref);
         Assertions.assertSame(holders.get(1).ref, holders.get(2).ref);
@@ -1617,7 +1617,7 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(a);
         getDs().save(b);
 
-        NodeA loaded = getDs().find(NodeA.class).filter(eq("_id", a.id)).first();
+        NodeA loaded = getDs().find(NodeA.class).filter(eq("_id", a.id)).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertNotNull(loaded.partner);
         Assertions.assertEquals("beta", loaded.partner.name);
@@ -1639,7 +1639,7 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(a);
         getDs().save(b);
 
-        IdOnlyNodeA loaded = getDs().find(IdOnlyNodeA.class).filter(eq("_id", a.id)).first();
+        IdOnlyNodeA loaded = getDs().find(IdOnlyNodeA.class).filter(eq("_id", a.id)).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertNotNull(loaded.partner);
         Assertions.assertEquals("beta", loaded.partner.name);
@@ -1664,7 +1664,7 @@ public class TestReferences extends ProxyTestBase {
 
         // "b" decodes first, without its age, before "a" resolves its reference to it
         List<Buddy> loaded = getDs().find(Buddy.class)
-                .sort(Sort.descending("name"))
+                .find().sort(Sort.descending("name"))
                 .projection().include("name", "buddy")
                 .iterator()
                 .toList();
@@ -1697,7 +1697,7 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(kennel);
 
         // favorite decodes first, so the dog is in the session by the time the list is resolved
-        Kennel loaded = getDs().find(Kennel.class).first();
+        Kennel loaded = getDs().find(Kennel.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals(2, loaded.animals.size());
         Assertions.assertInstanceOf(Dog.class, loaded.animals.get(0));
@@ -1721,7 +1721,7 @@ public class TestReferences extends ProxyTestBase {
             Fussy.failIn = phase;
             try {
                 session.decoding(() -> Assertions.assertThrows(RuntimeException.class,
-                        () -> getDs().find(Fussy.class).first(), phase + "load should have failed"));
+                        () -> getDs().find(Fussy.class).find().first(), phase + "load should have failed"));
             } finally {
                 Fussy.failIn = null;
             }
@@ -1745,7 +1745,7 @@ public class TestReferences extends ProxyTestBase {
                         new Document("_id", b).append("name", "b").append("next", a)));
 
         MappingException thrown = Assertions.assertThrows(MappingException.class,
-                () -> getDs().find(LinkRecord.class).filter(eq("_id", a)).first());
+                () -> getDs().find(LinkRecord.class).filter(eq("_id", a)).find().first());
         Assertions.assertTrue(thrown.getMessage().contains("Cyclic reference"), thrown.getMessage());
     }
 
@@ -1761,7 +1761,7 @@ public class TestReferences extends ProxyTestBase {
         grid.cells = new Grid[][] { new Grid[] { grid } };
         getDs().save(grid);
 
-        Grid loaded = getDs().find(Grid.class).first();
+        Grid loaded = getDs().find(Grid.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertSame(loaded, loaded.cells[0][0]);
     }
@@ -1788,7 +1788,7 @@ public class TestReferences extends ProxyTestBase {
 
         // "b" has no buddy, so it sorts first in the index and is decoded before "a" resolves its reference to it
         List<Buddy> loaded = getDs().find(Buddy.class)
-                .hint(keys)
+                .find().hint(keys)
                 .returnKey(true)
                 .iterator()
                 .toList();
@@ -1818,13 +1818,12 @@ public class TestReferences extends ProxyTestBase {
 
         DecodeSession session = new DecodeSession();
         session.decoding(() -> {
-            Buddy partial = getDs().find(Buddy.class).projection().include("name")
-                    .filter(eq("name", "b"))
+            Buddy partial = getDs().find(Buddy.class).filter(eq("name", "b")).find().projection().include("name")
                     .first();
             Assertions.assertNotNull(partial);
             Assertions.assertEquals(0, partial.age, "the projection should have left out the age");
 
-            Buddy loaded = getDs().find(Buddy.class).filter(eq("name", "a")).first();
+            Buddy loaded = getDs().find(Buddy.class).filter(eq("name", "a")).find().first();
             Assertions.assertNotNull(loaded);
             Assertions.assertNotNull(loaded.buddy);
             Assertions.assertEquals(2, loaded.buddy.age, "the reference resolved to the projected, partial entity");
@@ -1853,7 +1852,7 @@ public class TestReferences extends ProxyTestBase {
 
         // "b" decodes first, without its age, before "a" resolves its reference to it
         List<Veteran> loaded = getDs().find(Veteran.class)
-                .sort(Sort.descending("name"))
+                .find().sort(Sort.descending("name"))
                 .projection().knownFields()
                 .iterator()
                 .toList();
@@ -1887,7 +1886,7 @@ public class TestReferences extends ProxyTestBase {
         holder.both = List.of(first, second);
         getDs().save(holder);
 
-        DocIdHolder loaded = getDs().find(DocIdHolder.class).first();
+        DocIdHolder loaded = getDs().find(DocIdHolder.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals("first", loaded.first.name);
         Assertions.assertEquals("second", loaded.second.name, "the reference resolved to the entity with the reordered id");
@@ -1914,7 +1913,7 @@ public class TestReferences extends ProxyTestBase {
         holder.both = List.of(first, second);
         getDs().save(holder);
 
-        DocIdHolder loaded = getDs().find(DocIdHolder.class).first();
+        DocIdHolder loaded = getDs().find(DocIdHolder.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertEquals(List.of("first", "second"), loaded.both.stream().map(t -> t.name).toList());
     }
@@ -1926,8 +1925,7 @@ public class TestReferences extends ProxyTestBase {
     public void testProjectedResultsDeduplicateReferences() {
         Pair pair = savePair();
 
-        Pair loaded = getDs().find(Pair.class).projection().include("left", "right")
-                .filter(eq("_id", pair.id))
+        Pair loaded = getDs().find(Pair.class).filter(eq("_id", pair.id)).find().projection().include("left", "right")
                 .first();
 
         Assertions.assertNotNull(loaded);
@@ -1979,7 +1977,7 @@ public class TestReferences extends ProxyTestBase {
         holder.second = target;
         getDs().save(holder);
 
-        CharHolder loaded = getDs().find(CharHolder.class).first();
+        CharHolder loaded = getDs().find(CharHolder.class).find().first();
         Assertions.assertNotNull(loaded);
         Assertions.assertNotNull(loaded.first);
         Assertions.assertSame(loaded.first, loaded.second);

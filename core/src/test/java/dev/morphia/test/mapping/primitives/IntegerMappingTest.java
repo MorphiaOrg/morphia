@@ -33,7 +33,7 @@ public class IntegerMappingTest extends TestBase {
 
         final Integers loaded = getDs().find(Integers.class)
                 .filter(eq("_id", ent.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(loaded.id);
 

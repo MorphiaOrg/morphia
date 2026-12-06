@@ -17,7 +17,7 @@ public class TestDiscriminatorLookup extends TestBase {
             getDs().save(entity);
         });
 
-        final SomeEntity entity = getDs().find(SomeEntity.class).first();
+        final SomeEntity entity = getDs().find(SomeEntity.class).find().first();
         Assertions.assertNotNull(entity);
         Assertions.assertTrue(Shape.Square.class.isInstance(entity.getShape()));
     }

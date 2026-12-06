@@ -97,7 +97,7 @@ public class TestPropertyModel extends TestBase {
 
         Assertions.assertEquals(getDs().find(TestEntity.class)
                 .filter(eq("_id", testEntity.id))
-                .first().listOfListOfString, list);
+                .find().first().listOfListOfString, list);
     }
 
     @Test

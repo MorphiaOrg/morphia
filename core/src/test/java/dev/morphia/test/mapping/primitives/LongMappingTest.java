@@ -31,7 +31,7 @@ public class LongMappingTest extends TestBase {
         getDs().save(ent);
         final Longs loaded = getDs().find(Longs.class)
                 .filter(eq("_id", ent.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(loaded.id);
 

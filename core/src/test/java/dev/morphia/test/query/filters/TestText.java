@@ -20,7 +20,7 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("``$text`` with a Single Word")
     public void testTextWithASingleWord() {
-        testQuery((query) -> query.filter(text("coffee")));
+        testQuery((query) -> query.filter(text("coffee")).find());
     }
 
     /**
@@ -31,7 +31,7 @@ public class TestText extends TemplatedTestBase {
     public void testMatchAnyOfTheSearchTerms() {
         testQuery((query) -> query.filter(text("bake coffee cake")
 
-        ));
+        ).find());
     }
 
     /**
@@ -42,7 +42,7 @@ public class TestText extends TemplatedTestBase {
     public void testTextWithAnExactString() {
         testQuery((query) -> query.filter(text("\"coffee shop\"")
 
-        ));
+        ).find());
     }
 
     /**
@@ -53,7 +53,7 @@ public class TestText extends TemplatedTestBase {
     public void testExcludeDocumentsThatContainATerm() {
         testQuery((query) -> query.filter(text("coffee -shop")
 
-        ));
+        ).find());
     }
 
     /**
@@ -62,7 +62,7 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("Query a Different Language")
     public void testQueryADifferentLanguage() {
-        testQuery((query) -> query.filter(text("leche").language("es")));
+        testQuery((query) -> query.filter(text("leche").language("es")).find());
     }
 
     /**
@@ -71,7 +71,7 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("Case and Diacritic Insensitivity")
     public void testCaseAndDiacriticInsensitivity() {
-        testQuery((query) -> query.filter(text("сы́рники CAFÉS")));
+        testQuery((query) -> query.filter(text("сы́рники CAFÉS")).find());
     }
 
     /**
@@ -80,7 +80,7 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("Case Sensitivity")
     public void testCaseSensitivity() {
-        testQuery((query) -> query.filter(text("Coffee").caseSensitive(true)));
+        testQuery((query) -> query.filter(text("Coffee").caseSensitive(true)).find());
     }
 
     /**
@@ -89,58 +89,58 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("Relevance Score Examples")
     public void testRelevanceScoreExamples() {
-        testQuery((query) -> query.filter(text("cake")).projection().project(textScore("score")));
+        testQuery((query) -> query.filter(text("cake")).find().projection().project(textScore("score")));
     }
 
     @Test
     @DisplayName("Case-Sensitive Exact String Search")
     public void testCaseSensitiveExactStringSearch() {
-        testQuery((query) -> query.filter(text("\"Caf\u00e9 Con Leche\"").caseSensitive(true)));
+        testQuery((query) -> query.filter(text("\"Caf\u00e9 Con Leche\"").caseSensitive(true)).find());
     }
 
     @Test
     @DisplayName("Case-Sensitive Negated Term Search")
     public void testCaseSensitiveNegatedTermSearch() {
-        testQuery((query) -> query.filter(text("Coffee -shop").caseSensitive(true)));
+        testQuery((query) -> query.filter(text("Coffee -shop").caseSensitive(true)).find());
     }
 
     @Test
     @DisplayName("Diacritic-Sensitive Negated Term Search")
     public void testDiacriticSensitiveNegatedTermSearch() {
-        testQuery((query) -> query.filter(text("leches -caf\u00e9s").diacriticSensitive(true)));
+        testQuery((query) -> query.filter(text("leches -caf\u00e9s").diacriticSensitive(true)).find());
     }
 
     @Test
     @DisplayName("Diacritic-Sensitive Term Search")
     public void testDiacriticSensitiveTermSearch() {
-        testQuery((query) -> query.filter(text("CAF\u00c9").diacriticSensitive(true)));
+        testQuery((query) -> query.filter(text("CAF\u00c9").diacriticSensitive(true)).find());
     }
 
     @Test
     @DisplayName("Match Any Search Term")
     public void testMatchAnySearchTerm() {
-        testQuery((query) -> query.filter(text("baseball colorado"), gt("runtime", 1000)).projection()
+        testQuery((query) -> query.filter(text("baseball colorado"), gt("runtime", 1000)).find().projection()
                 .include("title", "year", "runtime", "fullplot").projection().exclude("_id"));
     }
 
     @Test
     @DisplayName("Search for a Single Word")
     public void testSearchForASingleWord() {
-        testQuery((query) -> query.filter(text("baseball"), gt("runtime", 1000)).projection().include("title", "year", "runtime")
+        testQuery((query) -> query.filter(text("baseball"), gt("runtime", 1000)).find().projection().include("title", "year", "runtime")
                 .projection().exclude("_id"));
     }
 
     @Test
     @DisplayName("Search for One Exact Phrase")
     public void testSearchForOneExactPhrase() {
-        testQuery((query) -> query.filter(text("\"ken burns\""), gt("runtime", 1000)).projection()
+        testQuery((query) -> query.filter(text("\"ken burns\""), gt("runtime", 1000)).find().projection()
                 .include("title", "year", "runtime", "fullplot").projection().exclude("_id"));
     }
 
     @Test
     @DisplayName("Search for Two Exact Phrases")
     public void testSearchForTwoExactPhrases() {
-        testQuery((query) -> query.filter(text("'ken burns' 'centennial'"), gt("runtime", 1000)).projection()
+        testQuery((query) -> query.filter(text("'ken burns' 'centennial'"), gt("runtime", 1000)).find().projection()
                 .include("title", "year", "runtime", "fullplot").projection().exclude("_id"));
     }
 
@@ -151,7 +151,7 @@ public class TestText extends TemplatedTestBase {
     @DisplayName("Sort Articles by Their Text Score")
     public void testSortArticlesByTheirTextScore() {
         // sort(Meta) would also project the score, which the page leaves out.
-        testQuery((query) -> query.filter(text("cake")).sort(Sort.meta(textScore("score"))));
+        testQuery((query) -> query.filter(text("cake")).find().sort(Sort.meta(textScore("score"))));
     }
 
     /**
@@ -161,7 +161,7 @@ public class TestText extends TemplatedTestBase {
     @DisplayName("Sort by Relevance Score")
     public void testSortByRelevanceScore() {
         // sort(Meta) would project the score under the sort's name, not the projection's.
-        testQuery((query) -> query.filter(text("cake")).projection().project(textScore("score"))
+        testQuery((query) -> query.filter(text("cake")).find().projection().project(textScore("score"))
                 .sort(Sort.meta(textScore("ignoredName"))));
     }
 
@@ -171,7 +171,7 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("Return the Relevance Score")
     public void testReturnTheRelevanceScore() {
-        testQuery((query) -> query.filter(text("baseball"), gt("runtime", 1000)).projection().include("title", "year").projection()
+        testQuery((query) -> query.filter(text("baseball"), gt("runtime", 1000)).find().projection().include("title", "year").projection()
                 .exclude("_id")
                 .projection().project(textScore("score")));
     }
@@ -182,7 +182,8 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("Return Top 2 Matching Documents")
     public void testReturnTop2MatchingDocuments() {
-        testQuery((query) -> query.filter(text("baseball colorado"), gt("runtime", 1000)).projection().include("title", "year").projection()
+        testQuery((query) -> query.filter(text("baseball colorado"), gt("runtime", 1000)).find().projection().include("title", "year")
+                .projection()
                 .exclude("_id")
                 .sort(textScore("score")).limit(2));
     }
@@ -193,7 +194,8 @@ public class TestText extends TemplatedTestBase {
     @Test
     @DisplayName("Combine $text with Other Query and Sort Operations")
     public void testCombineTextWithOtherQueryAndSortOperations() {
-        testQuery((query) -> query.filter(gt("runtime", 1000), text("baseball colorado")).projection().include("title", "year").projection()
+        testQuery((query) -> query.filter(gt("runtime", 1000), text("baseball colorado")).find().projection().include("title", "year")
+                .projection()
                 .exclude("_id")
                 .projection().project(textScore("score"))
                 .sort(ascending("year"), Sort.meta(textScore("score"))));

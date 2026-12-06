@@ -35,7 +35,7 @@ public class BooleanMappingTest extends TestBase {
 
         final Booleans loaded = getDs().find(Booleans.class)
                 .filter(eq("_id", ent.id))
-                .first();
+                .find().first();
 
         Assertions.assertNotNull(loaded.id);
 

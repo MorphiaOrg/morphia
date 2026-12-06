@@ -49,7 +49,7 @@ public class TestLifecycles extends TestBase {
 
             getDs().save(simpleBean);
 
-            SimpleBean reloaded = getDs().find(SimpleBean.class).first();
+            SimpleBean reloaded = getDs().find(SimpleBean.class).find().first();
 
             Assertions.assertEquals(simpleBean.ldt.getHour(), reloaded.ldt.getHour(), format("'%s' vs '%s'", reloaded.ldt, simpleBean.ldt));
             Assertions.assertEquals(simpleBean.date, reloaded.date, format("'%s' vs '%s'", reloaded.date, simpleBean.date));
@@ -109,7 +109,7 @@ public class TestLifecycles extends TestBase {
         Assertions.assertTrue(a.bs.get(0).isPrePersist());
 
         a = getDs().find(LifecyleA.class)
-                .filter(eq("_id", a.id)).iterator()
+                .filter(eq("_id", a.id)).find().iterator()
                 .tryNext();
 
         Assertions.assertTrue(a.isPostLoad());
@@ -136,7 +136,7 @@ public class TestLifecycles extends TestBase {
         getDs().save(entity);
         Assertions.assertTrue(entity.isPersistent());
         final SomeEntity reloaded = getDs().find(SomeEntity.class)
-                .filter(eq("id", entity.getId())).iterator()
+                .filter(eq("id", entity.getId())).find().iterator()
                 .tryNext();
         Assertions.assertTrue(reloaded.isPersistent());
     }
@@ -148,7 +148,7 @@ public class TestLifecycles extends TestBase {
         getDs().save(new HoldsPolygon(ObjectId.get(), polygon));
 
         Assertions.assertFalse(HoldsPolygon.lifecycle);
-        Assertions.assertNotNull(getDs().find(HoldsPolygon.class).first());
+        Assertions.assertNotNull(getDs().find(HoldsPolygon.class).find().first());
         Assertions.assertTrue(HoldsPolygon.lifecycle);
     }
 

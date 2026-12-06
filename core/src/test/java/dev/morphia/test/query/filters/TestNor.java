@@ -18,7 +18,7 @@ public class TestNor extends TemplatedTestBase {
     @Test
     @DisplayName("``$nor`` Query with Two Expressions")
     public void testNorQueryWithTwoExpressions() {
-        testQuery((query) -> query.filter(nor(eq("price", 1.99), eq("sale", true))));
+        testQuery((query) -> query.filter(nor(eq("price", 1.99), eq("sale", true))).find());
     }
 
     /**
@@ -27,7 +27,7 @@ public class TestNor extends TemplatedTestBase {
     @Test
     @DisplayName("``$nor`` and Additional Comparisons")
     public void testNorAndAdditionalComparisons() {
-        testQuery((query) -> query.filter(nor(eq("price", 1.99), lt("qty", 20), eq("sale", true))));
+        testQuery((query) -> query.filter(nor(eq("price", 1.99), lt("qty", 20), eq("sale", true))).find());
     }
 
     /**
@@ -39,6 +39,6 @@ public class TestNor extends TemplatedTestBase {
         testQuery((query) -> query
                 .filter(nor(eq("price", 1.99), exists("price").not(), eq("sale", true), exists("sale").not())
 
-                ));
+                ).find());
     }
 }

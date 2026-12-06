@@ -65,7 +65,7 @@ public class TestQueryDiscriminators extends TestBase {
         withTestConfig(buildConfig().enablePolymorphicQueries(false), List.of(Solo.class), () -> {
             getDatabase().getCollection("solos").insertOne(new Document("name", "written elsewhere"));
 
-            Solo found = getDs().find(Solo.class).first();
+            Solo found = getDs().find(Solo.class).find().first();
             Assertions.assertNotNull(found, "a document with no discriminator should still load as the only type mapped there");
             Assertions.assertEquals("written elsewhere", found.name);
         });
