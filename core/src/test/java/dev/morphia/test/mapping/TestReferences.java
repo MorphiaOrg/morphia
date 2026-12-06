@@ -213,11 +213,11 @@ public class TestReferences extends ProxyTestBase {
         Set<Class<?>> proxyClasses = new HashSet<>();
         proxyClasses.add(getDs().find(ComplexParent.class).filter(eq("_id", parent.id)).first().lazyList.getClass());
         for (int i = 0; i < 5; i++) {
-            try (var session = getDs().startSession()) {
+            getDs().withSession(session -> {
                 List<Complex> lazyList = session.find(ComplexParent.class).filter(eq("_id", parent.id)).first().lazyList;
                 Assertions.assertInstanceOf(MorphiaProxy.class, lazyList);
-                proxyClasses.add(lazyList.getClass());
-            }
+                return proxyClasses.add(lazyList.getClass());
+            });
         }
         Assertions.assertEquals(1, proxyClasses.size(), proxyClasses::toString);
     }

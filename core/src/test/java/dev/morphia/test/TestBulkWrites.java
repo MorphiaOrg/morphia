@@ -22,7 +22,6 @@ import dev.morphia.annotations.Indexes;
 import dev.morphia.annotations.PrePersist;
 import dev.morphia.annotations.Transient;
 import dev.morphia.annotations.Version;
-import dev.morphia.transactions.MorphiaSession;
 
 import org.awaitility.Awaitility;
 import org.bson.Document;
@@ -452,7 +451,7 @@ public class TestBulkWrites extends TestBase {
             Note n2 = new Note();
             List<Object> list = List.of(new Reading("a"), new Reading("k"), n1, n2);
 
-            try (MorphiaSession session = getDs().startSession()) {
+            getDs().withSession(session -> {
                 session.startTransaction();
                 MorphiaBulkWriteException e = assertThrows(MorphiaBulkWriteException.class,
                         () -> session.insert(list, new InsertManyOptions().ordered(false)));
@@ -461,7 +460,8 @@ public class TestBulkWrites extends TestBase {
                 if (session.hasActiveTransaction()) {
                     session.abortTransaction();
                 }
-            }
+                return null;
+            });
             assertEquals(0, count("notes"));
             assertEquals(1, count("readings"));
         });
@@ -580,13 +580,14 @@ public class TestBulkWrites extends TestBase {
             VersionedReading stale = staleCopy("s");
             VersionedReading fresh = new VersionedReading("f");
 
-            try (MorphiaSession session = getDs().startSession()) {
+            getDs().withSession(session -> {
                 session.startTransaction();
                 assertThrows(MorphiaBulkWriteException.class, () -> session.save(List.of(fresh, stale)));
                 // a version conflict doesn't abort the transaction, so what was saved can still commit
                 assertNotNull(fresh.id);
                 session.commitTransaction();
-            }
+                return null;
+            });
             assertEquals(1, getDatabase().getCollection("vreadings").countDocuments(new Document("key", "f")));
         });
     }
@@ -601,13 +602,14 @@ public class TestBulkWrites extends TestBase {
             Reading clash = getDs().save(new Reading("b"));
             clash.key = "a";
 
-            try (MorphiaSession session = getDs().startSession()) {
+            getDs().withSession(session -> {
                 session.startTransaction();
                 assertThrows(MorphiaBulkWriteException.class, () -> session.save(List.of(versioned, clash)));
                 if (session.hasActiveTransaction()) {
                     session.abortTransaction();
                 }
-            }
+                return null;
+            });
             assertEquals(version, versioned.version);
         });
     }
@@ -647,7 +649,7 @@ public class TestBulkWrites extends TestBase {
             Reading contested = getDs().save(new Reading("c"));
             VersionedReading fresh = new VersionedReading("f");
 
-            try (MorphiaSession session = getDs().startSession()) {
+            getDs().withSession(session -> {
                 session.startTransaction();
                 // pin the transaction's snapshot, then change the document outside it so the save inside conflicts
                 session.find(Reading.class).first();
@@ -661,7 +663,8 @@ public class TestBulkWrites extends TestBase {
                 if (session.hasActiveTransaction()) {
                     session.abortTransaction();
                 }
-            }
+                return null;
+            });
             assertNull(fresh.id);
             assertNull(fresh.version);
         });
@@ -677,13 +680,14 @@ public class TestBulkWrites extends TestBase {
             Reading clash = getDs().save(new Reading("b"));
             clash.key = "a";
 
-            try (MorphiaSession session = getDs().startSession()) {
+            getDs().withSession(session -> {
                 session.startTransaction();
                 assertThrows(MorphiaBulkWriteException.class, () -> session.save(List.of(versioned, versioned, clash)));
                 if (session.hasActiveTransaction()) {
                     session.abortTransaction();
                 }
-            }
+                return null;
+            });
             assertEquals(version, versioned.version);
         });
     }

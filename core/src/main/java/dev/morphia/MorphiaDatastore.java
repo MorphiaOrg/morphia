@@ -12,6 +12,7 @@ import java.util.Map.Entry;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.mongodb.ClientSessionOptions;
@@ -87,6 +88,7 @@ import dev.morphia.query.QueryFactory;
 import dev.morphia.query.UpdateException;
 import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.sofia.Sofia;
+import dev.morphia.transactions.MorphiaSession;
 import dev.morphia.transactions.MorphiaTransaction;
 import dev.morphia.transactions.SessionDatastore;
 
@@ -991,18 +993,22 @@ public class MorphiaDatastore implements Datastore {
     }
 
     @Override
-    public SessionDatastore startSession() {
-        return new SessionDatastore(this, mongoClient.startSession());
+    public <T> T withSession(Function<MorphiaSession, T> body) {
+        try (SessionDatastore session = new SessionDatastore(this, mongoClient.startSession())) {
+            return body.apply(session);
+        }
     }
 
     @Override
-    public SessionDatastore startSession(ClientSessionOptions options) {
-        return new SessionDatastore(this, mongoClient.startSession(options));
+    public <T> T withSession(ClientSessionOptions options, Function<MorphiaSession, T> body) {
+        try (SessionDatastore session = new SessionDatastore(this, mongoClient.startSession(options))) {
+            return body.apply(session);
+        }
     }
 
     @Override
     public <T> T withTransaction(MorphiaTransaction<T> body) {
-        return doTransaction(startSession(), body);
+        return doTransaction(new SessionDatastore(this, mongoClient.startSession()), body);
     }
 
     /**
@@ -1020,7 +1026,7 @@ public class MorphiaDatastore implements Datastore {
 
     @Override
     public <T> T withTransaction(ClientSessionOptions options, MorphiaTransaction<T> transaction) {
-        return doTransaction(startSession(options), transaction);
+        return doTransaction(new SessionDatastore(this, mongoClient.startSession(options)), transaction);
     }
 
     /**
