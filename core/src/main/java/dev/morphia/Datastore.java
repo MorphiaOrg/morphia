@@ -574,8 +574,8 @@ public interface Datastore {
      * @return the new session reference
      * @since 2.0
      * @deprecated use {@link #withTransaction(MorphiaTransaction)} instead. It starts, commits and retries the
-     *             transaction and closes the session for you. This method is removed in 3.0, where {@code withSession(..)} covers a
-     *             session without a transaction.
+     *             transaction and closes the session for you. This method is removed in 3.0, and the replacement
+     *             for a session without a transaction will be in 3.0.
      *
      *             <pre>
      * <code>
@@ -600,8 +600,8 @@ public interface Datastore {
      * @return the new session reference
      * @since 2.0
      * @deprecated use {@link #withTransaction(ClientSessionOptions, MorphiaTransaction)} instead. It starts, commits and retries the
-     *             transaction and closes the session for you. This method is removed in 3.0, where {@code withSession(..)} covers a
-     *             session without a transaction.
+     *             transaction and closes the session for you. This method is removed in 3.0, and the replacement
+     *             for a session without a transaction will be in 3.0.
      *
      *             <pre>
      * <code>
