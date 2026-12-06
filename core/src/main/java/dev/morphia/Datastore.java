@@ -99,6 +99,19 @@ public interface Datastore {
     <S, T> Aggregation<T> aggregate(@Nullable Class<S> source, Class<T> target, AggregationOptions options);
 
     /**
+     * Returns a new database-level aggregation: the pipeline runs without a source collection, as {@code {aggregate: 1}} does. Use it
+     * for stages that don't read a collection, such as {@code $documents}. It runs on this datastore's database unless
+     * {@link AggregationOptions#database(String)} names another, such as {@code admin} for {@code $currentOp}.
+     *
+     * @param target  the class to map the results to
+     * @param options the aggregation options; {@link AggregationOptions#collection(String)} must not be set
+     * @param <T>     the target type
+     * @return the aggregation pipeline
+     * @since 3.0
+     */
+    <T> Aggregation<T> aggregateDatabase(Class<T> target, AggregationOptions options);
+
+    /**
      * Deletes the given entity (by @Id)
      *
      * @param <T>    the type to delete

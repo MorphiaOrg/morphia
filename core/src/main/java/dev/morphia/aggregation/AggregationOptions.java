@@ -8,6 +8,7 @@ import com.mongodb.ReadPreference;
 import com.mongodb.WriteConcern;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.client.model.Collation;
 import com.mongodb.lang.Nullable;
@@ -32,6 +33,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     private Collation collation;
     private String collection;
     private String comment;
+    private String database;
     private Document hint;
     private Document let;
     private Long maxAwaitTime;
@@ -125,6 +127,30 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     @MorphiaInternal
     public String collection() {
         return collection;
+    }
+
+    /**
+     * Specify an alternate database for {@link dev.morphia.Datastore#aggregateDatabase(Class, AggregationOptions)} to run on rather
+     * than the datastore's own, such as {@code admin} for {@code $currentOp}. A collection aggregation rejects it.
+     *
+     * @param database the name of the database to use
+     * @return this
+     * @since 3.0
+     */
+    public AggregationOptions database(@Nullable String database) {
+        this.database = database;
+        return this;
+    }
+
+    /**
+     * @return the alternate database, if any
+     * @hidden
+     * @morphia.internal
+     */
+    @Nullable
+    @MorphiaInternal
+    public String database() {
+        return database;
     }
 
     /**
@@ -333,7 +359,36 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     <S, T> AggregateIterable<T> apply(List<Document> pipeline,
             MorphiaDatastore datastore, MongoCollection<T> collection, Class<S> resultType) {
         MongoCollection<T> preparedCollection = datastore.configureCollection(this, collection);
-        AggregateIterable<T> aggregate = datastore.operations().aggregate(preparedCollection, pipeline, resultType);
+        return configure(datastore.operations().aggregate(preparedCollection, pipeline, resultType));
+    }
+
+    /**
+     * Applies the configured options to a database-level aggregation.
+     *
+     * @param <T>        the result type
+     * @param pipeline   the pipeline
+     * @param datastore  the datastore
+     * @param database   the database to aggregate on
+     * @param resultType the result type
+     * @return the aggregate iterable
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    <T> AggregateIterable<T> apply(List<Document> pipeline, MorphiaDatastore datastore, MongoDatabase database, Class<T> resultType) {
+        if (readConcern != null) {
+            database = database.withReadConcern(readConcern);
+        }
+        if (readPreference != null) {
+            database = database.withReadPreference(readPreference);
+        }
+        if (writeConcern != null) {
+            database = database.withWriteConcern(writeConcern);
+        }
+        return configure(datastore.operations().aggregate(database, pipeline, resultType));
+    }
+
+    private <T> AggregateIterable<T> configure(AggregateIterable<T> aggregate) {
         aggregate
                 .allowDiskUse(allowDiskUse)
                 .bypassDocumentValidation(bypassDocumentValidation);

@@ -423,6 +423,14 @@ public class MorphiaDatastore implements Datastore {
     }
 
     @Override
+    public <T> Aggregation<T> aggregateDatabase(Class<T> target, AggregationOptions options) {
+        MongoDatabase db = options.database() != null
+                ? getMongoClient().getDatabase(options.database()).withCodecRegistry(codecRegistry)
+                : getDatabase();
+        return new AggregationImpl<>(this, db, target, options);
+    }
+
+    @Override
     public <T> DeleteResult delete(T entity) {
         return delete(entity, new DeleteOptions());
     }
@@ -1212,6 +1220,11 @@ public class MorphiaDatastore implements Datastore {
         }
 
         @Override
+        public <T> AggregateIterable<T> aggregate(MongoDatabase database, List<Document> pipeline, Class<T> resultType) {
+            return database.aggregate(pipeline, resultType);
+        }
+
+        @Override
         public <T> long countDocuments(MongoCollection<T> collection, Document query, CountOptions options) {
             return collection.countDocuments(query, options);
         }
@@ -1326,6 +1339,17 @@ public class MorphiaDatastore implements Datastore {
          * @morphia.internal
          */
         public abstract <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline);
+
+        /**
+         * @param database   the database to run a database-level aggregation on
+         * @param pipeline   the aggregation pipeline
+         * @param resultType the result type class
+         * @param <T>        the result type
+         * @return the aggregate iterable
+         * @hidden
+         * @morphia.internal
+         */
+        public abstract <T> AggregateIterable<T> aggregate(MongoDatabase database, List<Document> pipeline, Class<T> resultType);
 
         /**
          * Counts the number of documents in the collection according to the given options.
