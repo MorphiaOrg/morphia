@@ -647,11 +647,13 @@ public class DatastoreImpl implements AdvancedDatastore {
     }
 
     @Override
+    @Deprecated(since = "2.4.22", forRemoval = true)
     public MorphiaSessionImpl startSession() {
         return new MorphiaSessionImpl(this, mongoClient.startSession());
     }
 
     @Override
+    @Deprecated(since = "2.4.22", forRemoval = true)
     public MorphiaSessionImpl startSession(ClientSessionOptions options) {
         return new MorphiaSessionImpl(this, mongoClient.startSession(options));
     }
@@ -675,12 +677,12 @@ public class DatastoreImpl implements AdvancedDatastore {
 
     @Override
     public <T> T withTransaction(MorphiaTransaction<T> body) {
-        return doTransaction(startSession(), body);
+        return doTransaction(new MorphiaSessionImpl(this, mongoClient.startSession()), body);
     }
 
     @Override
     public <T> T withTransaction(ClientSessionOptions options, MorphiaTransaction<T> transaction) {
-        return doTransaction(startSession(options), transaction);
+        return doTransaction(new MorphiaSessionImpl(this, mongoClient.startSession(options)), transaction);
     }
 
     @Override
