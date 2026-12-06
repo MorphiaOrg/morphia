@@ -138,6 +138,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns a new aggregation bound to the kind (a specific <a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-sync/com/mongodb/client/MongoCollection.html" title="class or interface in com.mongodb.client" class="external-link"><code>MongoCollection</code></a>).</div>
 </dd>
+<dt><a href="dev/morphia/Datastore.html#aggregateDatabase(java.lang.Class,dev.morphia.aggregation.AggregationOptions)" class="member-name-link">aggregateDatabase(Class&lt;T&gt;, AggregationOptions)</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
+<dd>
+<div class="block">Returns a new database-level aggregation: the pipeline runs without a source collection, as <code>{aggregate: 1}</code> does.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/Aggregation.html" class="type-name-link" title="interface in dev.morphia.aggregation">Aggregation</a>&lt;<a href="dev/morphia/aggregation/Aggregation.html" title="type parameter in Aggregation">T</a>&gt; - Interface in <a href="dev/morphia/aggregation/package-summary.html">dev.morphia.aggregation</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/AggregationException.html" class="type-name-link" title="class in dev.morphia.aggregation">AggregationException</a> - Exception in <a href="dev/morphia/aggregation/package-summary.html">dev.morphia.aggregation</a></dt>
@@ -868,6 +872,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/config/MorphiaConfig.html#database()" class="member-name-link">database()</a> - Method in interface dev.morphia.config.<a href="dev/morphia/config/MorphiaConfig.html" title="interface in dev.morphia.config">MorphiaConfig</a></dt>
 <dd>
 <div class="block">The database name that Morphia should use.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/AggregationOptions.html#database(java.lang.String)" class="member-name-link">database(String)</a> - Method in class dev.morphia.aggregation.<a href="dev/morphia/aggregation/AggregationOptions.html" title="class in dev.morphia.aggregation">AggregationOptions</a></dt>
+<dd>
+<div class="block">Specify an alternate database for <a href="dev/morphia/Datastore.html#aggregateDatabase(java.lang.Class,dev.morphia.aggregation.AggregationOptions)"><code>Datastore.aggregateDatabase(Class, AggregationOptions)</code></a> to run on rather
+ than the datastore's own, such as <code>admin</code> for <code>$currentOp</code>.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/stages/Out.html#database(java.lang.String)" class="member-name-link">database(String)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Out.html" title="class in dev.morphia.aggregation.stages">Out</a></dt>
 <dd>
@@ -4581,6 +4590,10 @@ the order they are declared.</div>
 </dl>
 <h2 class="title" id="I:W">W</h2>
 <dl class="index">
+<dt><a href="dev/morphia/Datastore.html#watch(java.lang.Class,dev.morphia.aggregation.stages.Stage...)" class="member-name-link">watch(Class&lt;T&gt;, Stage...)</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
+<dd>
+<div class="block">Opens a change stream on the collection mapped for a type.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/expressions/DateExpressions.html#week(java.lang.Object)" class="member-name-link">week(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/DateExpressions.html" title="class in dev.morphia.aggregation.expressions">DateExpressions</a></dt>
 <dd>
 <div class="block">Returns the week number for a date as a number between 0 (the partial week that precedes the first Sunday of the year) and 53

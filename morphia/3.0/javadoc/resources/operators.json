@@ -1,7 +1,7 @@
 {
   "schemaVersion" : 1,
   "version" : "3.0.0-SNAPSHOT",
-  "commit" : "1b7f8e06ea0b1900b851450c84f7db9076037d9c",
+  "commit" : "7dcd84269d567429d5bde851a56cbdfdb29bfaa7",
   "types" : {
     "expressions" : [
       {
@@ -3942,7 +3942,9 @@
             "javadoc" : "dev/morphia/aggregation/stages/CurrentOp.html#currentOp()"
           }
         ],
-        "tests" : [ ]
+        "tests" : [
+          "core/src/test/java/dev/morphia/test/aggregation/stages/TestCurrentOp.java"
+        ]
       },
       {
         "operator" : "$densify",
@@ -5188,7 +5190,6 @@
         "operator" : "$jsonSchema",
         "manual" : [
           {
-            "context" : "filter",
             "url" : "https://www.mongodb.com/docs/manual/reference/operator/query/jsonSchema/"
           }
         ],
@@ -5198,7 +5199,9 @@
             "javadoc" : "dev/morphia/query/filters/Filters.html#jsonSchema(org.bson.Document)"
           }
         ],
-        "tests" : [ ]
+        "tests" : [
+          "core/src/test/java/dev/morphia/test/query/FiltersTest.java"
+        ]
       },
       {
         "operator" : "$lt",
