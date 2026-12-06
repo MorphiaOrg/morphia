@@ -6,6 +6,7 @@ import com.mongodb.ClientSessionOptions;
 import com.mongodb.ServerAddress;
 import com.mongodb.TransactionOptions;
 import com.mongodb.client.AggregateIterable;
+import com.mongodb.client.ChangeStreamIterable;
 import com.mongodb.client.ClientSession;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
@@ -216,6 +217,11 @@ public class SessionDatastore extends MorphiaDatastore implements MorphiaSession
         @Override
         public <T> AggregateIterable<T> aggregate(MongoCollection<?> collection, List<Document> pipeline, Class<?> resultType) {
             return (AggregateIterable<T>) collection.aggregate(session, pipeline, resultType);
+        }
+
+        @Override
+        public <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline) {
+            return collection.watch(session, pipeline);
         }
 
         @Override

@@ -1,6 +1,7 @@
 package dev.morphia;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -22,6 +23,7 @@ import com.mongodb.MongoWriteException;
 import com.mongodb.WriteConcern;
 import com.mongodb.bulk.BulkWriteError;
 import com.mongodb.client.AggregateIterable;
+import com.mongodb.client.ChangeStreamIterable;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
@@ -40,6 +42,7 @@ import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.AggregationOptions;
 import dev.morphia.aggregation.codecs.AggregationCodecProvider;
+import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.annotations.CappedAt;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Reference;
@@ -409,6 +412,14 @@ public class MorphiaDatastore implements Datastore {
     @Override
     public <S, T> Aggregation<T> aggregate(@Nullable Class<S> source, Class<T> target, AggregationOptions options) {
         return new AggregationImpl(this, source, target, options);
+    }
+
+    @Override
+    public <T> ChangeStreamIterable<T> watch(Class<T> type, Stage... pipeline) {
+        List<Document> stages = Arrays.stream(pipeline)
+                .map(stage -> DocumentWriter.encode(stage, mapper, codecRegistry))
+                .toList();
+        return operations.watch(getCollection(type), stages);
     }
 
     @Override
@@ -1196,6 +1207,11 @@ public class MorphiaDatastore implements Datastore {
         }
 
         @Override
+        public <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline) {
+            return collection.watch(pipeline);
+        }
+
+        @Override
         public <T> long countDocuments(MongoCollection<T> collection, Document query, CountOptions options) {
             return collection.countDocuments(query, options);
         }
@@ -1300,6 +1316,16 @@ public class MorphiaDatastore implements Datastore {
          * @morphia.internal
          */
         public abstract <T> AggregateIterable<T> aggregate(MongoCollection<?> collection, List<Document> pipeline, Class<?> resultType);
+
+        /**
+         * @param collection the collection to watch
+         * @param pipeline   the stages to apply to the change events
+         * @param <T>        the document type
+         * @return the change stream
+         * @hidden
+         * @morphia.internal
+         */
+        public abstract <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline);
 
         /**
          * Counts the number of documents in the collection according to the given options.
