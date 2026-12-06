@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.ServiceLoader;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -66,6 +67,7 @@ import dev.morphia.query.QueryFactory;
 import dev.morphia.query.Update;
 import dev.morphia.query.UpdateException;
 import dev.morphia.sofia.Sofia;
+import dev.morphia.transactions.MorphiaSession;
 import dev.morphia.transactions.MorphiaSessionImpl;
 import dev.morphia.transactions.MorphiaTransaction;
 
@@ -647,13 +649,29 @@ public class DatastoreImpl implements AdvancedDatastore {
     }
 
     @Override
+    @Deprecated(since = "2.4.22", forRemoval = true)
     public MorphiaSessionImpl startSession() {
         return new MorphiaSessionImpl(this, mongoClient.startSession());
     }
 
     @Override
+    @Deprecated(since = "2.4.22", forRemoval = true)
     public MorphiaSessionImpl startSession(ClientSessionOptions options) {
         return new MorphiaSessionImpl(this, mongoClient.startSession(options));
+    }
+
+    @Override
+    public <T> T withSession(Function<MorphiaSession, T> body) {
+        try (MorphiaSessionImpl session = new MorphiaSessionImpl(this, mongoClient.startSession())) {
+            return body.apply(session);
+        }
+    }
+
+    @Override
+    public <T> T withSession(ClientSessionOptions options, Function<MorphiaSession, T> body) {
+        try (MorphiaSessionImpl session = new MorphiaSessionImpl(this, mongoClient.startSession(options))) {
+            return body.apply(session);
+        }
     }
 
     @Override
@@ -675,12 +693,12 @@ public class DatastoreImpl implements AdvancedDatastore {
 
     @Override
     public <T> T withTransaction(MorphiaTransaction<T> body) {
-        return doTransaction(startSession(), body);
+        return doTransaction(new MorphiaSessionImpl(this, mongoClient.startSession()), body);
     }
 
     @Override
     public <T> T withTransaction(ClientSessionOptions options, MorphiaTransaction<T> transaction) {
-        return doTransaction(startSession(options), transaction);
+        return doTransaction(new MorphiaSessionImpl(this, mongoClient.startSession(options)), transaction);
     }
 
     @Override
