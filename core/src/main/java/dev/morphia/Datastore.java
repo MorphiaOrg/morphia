@@ -3,7 +3,6 @@ package dev.morphia;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 
 import com.mongodb.ClientSessionOptions;
 import com.mongodb.WriteConcern;
@@ -581,9 +580,9 @@ public interface Datastore {
      *
      * @return the new session reference
      * @since 2.0
-     * @deprecated use {@link #withTransaction(MorphiaTransaction)} to run a transaction, or
-     *             {@link #withSession(Function)} for a session that manages its own transactions or needs none. Both
-     *             close the session for you. This method is removed in 3.0.
+     * @deprecated use {@link #withTransaction(MorphiaTransaction)} instead. It starts, commits and retries the
+     *             transaction and closes the session for you. This method is removed in 3.0, where {@code withSession(..)} covers a
+     *             session without a transaction.
      *
      *             <pre>
      * <code>
@@ -607,9 +606,9 @@ public interface Datastore {
      * @param options the options to apply
      * @return the new session reference
      * @since 2.0
-     * @deprecated use {@link #withTransaction(ClientSessionOptions, MorphiaTransaction)} to run a transaction, or
-     *             {@link #withSession(ClientSessionOptions, Function)} for a session that manages its own transactions or needs none. Both
-     *             close the session for you. This method is removed in 3.0.
+     * @deprecated use {@link #withTransaction(ClientSessionOptions, MorphiaTransaction)} instead. It starts, commits and retries the
+     *             transaction and closes the session for you. This method is removed in 3.0, where {@code withSession(..)} covers a
+     *             session without a transaction.
      *
      *             <pre>
      * <code>
@@ -626,34 +625,6 @@ public interface Datastore {
      */
     @Deprecated(since = "2.5.4", forRemoval = true)
     MorphiaSession startSession(ClientSessionOptions options);
-
-    /**
-     * Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
-     * started: use this for a causally consistent session, such as reads that must see the session's own earlier writes. The body may
-     * still start, commit and abort transactions on the session itself; one left open when the body ends is aborted when the session
-     * closes. For a transaction that is started, committed and retried for you, use {@link #withTransaction(MorphiaTransaction)}.
-     *
-     * @param body the work to run with the session
-     * @param <T>  the return type
-     * @return the body's return value
-     * @since 2.5.4
-     */
-    @Nullable
-    <T> T withSession(Function<MorphiaSession, T> body);
-
-    /**
-     * Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
-     * started.
-     *
-     * @param options the session options to apply
-     * @param body    the work to run with the session
-     * @param <T>     the return type
-     * @return the body's return value
-     * @see #withSession(Function)
-     * @since 2.5.4
-     */
-    @Nullable
-    <T> T withSession(ClientSessionOptions options, Function<MorphiaSession, T> body);
 
     /**
      * Updates all entities found with the operations; this is an atomic operation per entity
