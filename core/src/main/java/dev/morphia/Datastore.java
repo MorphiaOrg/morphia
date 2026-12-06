@@ -435,7 +435,7 @@ public interface Datastore {
      * @param body the work to run with the session
      * @param <T>  the return type
      * @return the body's return value
-     * @since 2.4.22
+     * @since 3.0
      */
     @Nullable
     <T> T withSession(Function<MorphiaSession, T> body);
@@ -449,7 +449,7 @@ public interface Datastore {
      * @param <T>     the return type
      * @return the body's return value
      * @see #withSession(Function)
-     * @since 2.4.22
+     * @since 3.0
      */
     @Nullable
     <T> T withSession(ClientSessionOptions options, Function<MorphiaSession, T> body);
