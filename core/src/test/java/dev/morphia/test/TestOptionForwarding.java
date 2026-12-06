@@ -79,6 +79,7 @@ public class TestOptionForwarding extends TestBase {
 
     @Test
     public void firstKeepsTimeoutMode() {
+        checkMinDriverVersion("5.2.0");
         seed();
         // the driver refuses a timeout mode without timeoutMS, so the error shows the mode reached it
         Assertions.assertThrows(IllegalArgumentException.class,
@@ -87,6 +88,7 @@ public class TestOptionForwarding extends TestBase {
 
     @Test
     public void aggregationTimeoutModeIsSent() {
+        checkMinDriverVersion("5.2.0");
         seed();
         Assertions.assertThrows(IllegalArgumentException.class,
                 () -> getDs().aggregate(aggregation().timeoutMode(TimeoutMode.ITERATION))
