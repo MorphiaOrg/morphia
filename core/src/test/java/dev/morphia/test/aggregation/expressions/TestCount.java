@@ -11,7 +11,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.Group.group;
 import static dev.morphia.aggregation.stages.SetWindowFields.Output.output;
 import static dev.morphia.aggregation.stages.SetWindowFields.setWindowFields;
@@ -40,7 +39,7 @@ public class TestCount extends TestBase {
     @Test
     @DisplayName("Use in ``$group`` Stage")
     public void testUseInGroupStage() {
-        List<Document> actual = getDs().aggregate(aggregationOptions().collection("cakeSales"))
+        List<Document> actual = getDs().aggregate(Document.class).collection("cakeSales")
                 .pipeline(group(Group.id("$state")).field("countNumberOfDocumentsForState", AccumulatorExpressions.count()))
                 .toList();
 
@@ -52,7 +51,7 @@ public class TestCount extends TestBase {
     @Test
     @DisplayName("Use in ``$setWindowFields`` Stage")
     public void testUseInSetWindowFieldsStage() {
-        List<Document> actual = getDs().aggregate(aggregationOptions().collection("cakeSales"))
+        List<Document> actual = getDs().aggregate(Document.class).collection("cakeSales")
                 .pipeline(setWindowFields().partitionBy("$state").sortBy(ascending("orderDate"))
                         .output(output("countNumberOfDocumentsForState").operator(AccumulatorExpressions.count()).window()
                                 .documents("unbounded", "current")))

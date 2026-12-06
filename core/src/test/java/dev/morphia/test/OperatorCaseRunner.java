@@ -45,7 +45,6 @@ import org.bson.json.JsonWriterSettings;
 import org.bson.types.ObjectId;
 import org.semver4j.Semver;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -99,19 +98,19 @@ public class OperatorCaseRunner {
 
     /**
      * Runs an aggregation case whose page passes {@code let}: Morphia's aggregation takes {@code let} through
-     * {@link dev.morphia.aggregation.AggregationOptions#let}, compared with the scenario's {@code options}, and the
+     * {@link Aggregation#let}, compared with the scenario's {@code options}, and the
      * reference runs the documented pipeline with the documented {@code let}.
      */
     public void aggregate(OperatorCase operatorCase, Function<Aggregation<Document>, Aggregation<Document>> dsl,
             @Nullable Document let) {
         run(operatorCase, "aggregate", Shape.PIPELINE, (action, collection) -> {
-            var options = aggregationOptions().collection(collection);
+            Aggregation<Document> base = test.getDs().aggregate(Document.class).collection(collection);
             BsonDocument sent = new BsonDocument();
             if (let != null) {
-                options.let(let);
+                base.let(let);
                 sent.put("let", let.toBsonDocument(BsonDocument.class, test.getDs().getCodecRegistry()));
             }
-            Aggregation<Document> aggregation = dsl.apply(test.getDs().aggregate(options));
+            Aggregation<Document> aggregation = dsl.apply(base);
             List<BsonDocument> pipeline = action.getArray("pipeline").getValues().stream().map(BsonValue::asDocument).toList();
             BsonDocument documentedOptions = action.getDocument("options", new BsonDocument());
             return new Execution(bson(((AggregationImpl<Document>) aggregation).pipeline()), sent,
@@ -128,20 +127,14 @@ public class OperatorCaseRunner {
 
     /**
      * Runs a query case: the documented filter runs through the driver, and Morphia's query as {@code dsl} builds it.
+     * When the page documents a projection or cursor modifiers, {@code dsl} sets them on the query: its projection is
+     * compared with the page's after the filter, and its sort, skip and limit with the scenario's {@code options}. The
+     * reference runs the documented find with the same modifiers.
      */
     public void find(OperatorCase operatorCase, Function<Query<Document>, Query<Document>> dsl) {
-        find(operatorCase, dsl, new FindOptions());
-    }
-
-    /**
-     * Runs a query case whose page documents a projection or cursor modifiers: Morphia's projection is
-     * {@code options}', compared with the page's after the filter, and its sort, skip and limit are compared with the
-     * scenario's {@code options}. The reference runs the documented find with the same modifiers.
-     */
-    public void find(OperatorCase operatorCase, Function<Query<Document>, Query<Document>> dsl, FindOptions options) {
         run(operatorCase, "find", Shape.FIND, (action, collection) -> {
-            FindOptions found = new FindOptions().copy(options).collection(collection);
-            Query<Document> query = dsl.apply(test.getDs().find(Document.class, found).disableValidation());
+            Query<Document> query = dsl.apply(test.getDs().find(Document.class).collection(collection).disableValidation());
+            FindOptions found = ((MorphiaQuery<Document>) query).options();
             BsonDocument filter = action.getDocument("filter");
             BsonDocument projection = action.getDocument("projection", null);
             List<Document> emitted = new ArrayList<>(List.of(((MorphiaQuery<Document>) query).toDocument()));
@@ -190,7 +183,7 @@ public class OperatorCaseRunner {
             UpdateOperator... operators) {
         run(operatorCase, "update", Shape.UPDATE, (action, collection) -> {
             Query<Document> query = dsl
-                    .apply(test.getDs().find(Document.class, new FindOptions().collection(collection)).disableValidation());
+                    .apply(test.getDs().find(Document.class).collection(collection).disableValidation());
             Document updates = new Operations(test.getDs(), null, List.of(operators), false).toDocument(test.getDs());
             BsonDocument filter = action.getDocument("filter");
             boolean multi = action.getBoolean("multi").getValue();
@@ -236,7 +229,7 @@ public class OperatorCaseRunner {
             Stage first, Stage... stages) {
         run(operatorCase, "update", Shape.UPDATE, (action, collection) -> {
             Query<Document> query = dsl
-                    .apply(test.getDs().find(Document.class, new FindOptions().collection(collection)).disableValidation());
+                    .apply(test.getDs().find(Document.class).collection(collection).disableValidation());
             BsonArray updates = new BsonArray();
             Stream.concat(Stream.of(first), Arrays.stream(stages)).forEach(stage -> {
                 DocumentWriter writer = new DocumentWriter(test.getMapper().getConfig());

@@ -37,7 +37,6 @@ import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.CountOptions;
 import dev.morphia.query.FindAndDeleteOptions;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.query.QueryException;
 import dev.morphia.query.ValidationException;
@@ -103,8 +102,7 @@ public class TestDatastore extends TestBase {
         Book book = getDs().save(new Book(), new InsertOneOptions()
                 .collection(alternateName));
 
-        Book first = getDs().find(Book.class,
-                new FindOptions().collection(alternateName))
+        Book first = getDs().find(Book.class).collection(alternateName)
                 .filter(eq("_id", book.id))
                 .first();
         Assertions.assertEquals(book, first);
@@ -147,12 +145,12 @@ public class TestDatastore extends TestBase {
 
         Assertions.assertEquals(10, modify.copies);
 
-        getDs().find(Book.class, new FindOptions().collection(alternateName))
+        getDs().find(Book.class).collection(alternateName)
                 .update(new UpdateOptions()
                         .collection(alternateName),
                         set("copies", 42));
 
-        book = getDs().find(Book.class, new FindOptions().collection(alternateName)).first();
+        book = getDs().find(Book.class).collection(alternateName).first();
 
         Assertions.assertEquals(42, book.copies);
 

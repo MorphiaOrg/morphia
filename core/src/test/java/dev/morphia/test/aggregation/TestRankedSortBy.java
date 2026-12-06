@@ -9,7 +9,6 @@ import dev.morphia.test.TestBase;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.bottom;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.topN;
 import static dev.morphia.aggregation.stages.Group.group;
@@ -29,7 +28,7 @@ public class TestRankedSortBy extends TestBase {
                 new Document("_id", 1).append("game", "G1").append("score", 10).append("player", "b"),
                 new Document("_id", 2).append("game", "G1").append("score", 10).append("player", "a"),
                 new Document("_id", 3).append("game", "G1").append("score", 5).append("player", "c")));
-        Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection("scores"))
+        Aggregation<Document> aggregation = getDs().aggregate(Document.class).collection("scores")
                 .pipeline(group(id("$game"))
                         .field("best", topN(2, "$player", descending("score"), ascending("player")))
                         .field("worst", bottom("$player", descending("score"), ascending("player"))));

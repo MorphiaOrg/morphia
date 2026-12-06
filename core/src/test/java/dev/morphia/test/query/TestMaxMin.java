@@ -11,7 +11,6 @@ import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Index;
 import dev.morphia.annotations.IndexOptions;
 import dev.morphia.annotations.Indexes;
-import dev.morphia.query.FindOptions;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -34,10 +33,9 @@ public class TestMaxMin extends TestBase {
     @Test
     public void testExceptionForIndexMismatch() {
         Assertions.assertThrows(MongoException.class, () -> {
-            getDs().find(IndexedEntity.class,
-                    new FindOptions()
-                            .limit(1)
-                            .min(new Document("doesNotExist", 1)))
+            getDs().find(IndexedEntity.class)
+                    .limit(1)
+                    .min(new Document("doesNotExist", 1))
                     .iterator()
                     .next();
         });
@@ -56,18 +54,16 @@ public class TestMaxMin extends TestBase {
         ds.save(c);
 
         ds.applyIndexes();
-        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(descending("id"))
-                        .hint("testField")
-                        .max(new Document("testField", "c")))
+        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class)
+                .sort(descending("id"))
+                .hint("testField")
+                .max(new Document("testField", "c"))
                 .iterator()
                 .next().id, "last");
-        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(descending("id"))
-                        .hint("testField")
-                        .max(new Document("testField", "c")))
+        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class)
+                .sort(descending("id"))
+                .hint("testField")
+                .max(new Document("testField", "c"))
                 .iterator()
                 .next().id, "last");
     }
@@ -90,24 +86,22 @@ public class TestMaxMin extends TestBase {
         ds.save(c1);
         ds.save(c2);
 
-        List<IndexedEntity> l = ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(ascending("testField"), ascending("id"))
-                        .hint(new Document("testField", 1)
-                                .append("_id", 1))
-                        .max(new Document("testField", "b").append("_id", b2.id)))
+        List<IndexedEntity> l = ds.find(IndexedEntity.class)
+                .sort(ascending("testField"), ascending("id"))
+                .hint(new Document("testField", 1)
+                        .append("_id", 1))
+                .max(new Document("testField", "b").append("_id", b2.id))
                 .iterator()
                 .toList();
 
         Assertions.assertEquals(3, l.size(), "size");
         Assertions.assertEquals(b1.id, l.get(2).id, "item");
 
-        l = ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(ascending("testField"), ascending("id"))
-                        .hint(new Document("testField", 1)
-                                .append("_id", 1))
-                        .max(new Document("testField", "b").append("_id", b2.id)))
+        l = ds.find(IndexedEntity.class)
+                .sort(ascending("testField"), ascending("id"))
+                .hint(new Document("testField", 1)
+                        .append("_id", 1))
+                .max(new Document("testField", "b").append("_id", b2.id))
                 .iterator()
                 .toList();
 
@@ -127,19 +121,17 @@ public class TestMaxMin extends TestBase {
         ds.save(b);
         ds.save(c);
 
-        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(ascending("id"))
-                        .hint("testField")
-                        .min(new Document("testField", "b")))
+        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class)
+                .sort(ascending("id"))
+                .hint("testField")
+                .min(new Document("testField", "b"))
                 .iterator()
                 .next().id, "last");
 
-        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(ascending("id"))
-                        .hint("testField")
-                        .min(new Document("testField", "b")))
+        Assertions.assertEquals(b.id, ds.find(IndexedEntity.class)
+                .sort(ascending("id"))
+                .hint("testField")
+                .min(new Document("testField", "b"))
                 .iterator()
                 .next().id, "last");
     }
@@ -162,24 +154,22 @@ public class TestMaxMin extends TestBase {
         ds.save(c1);
         ds.save(c2);
 
-        List<IndexedEntity> l = ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(ascending("testField"), ascending("id"))
-                        .hint(new Document("testField", 1)
-                                .append("_id", 1))
-                        .min(new Document("testField", "b").append("_id", b1.id)))
+        List<IndexedEntity> l = ds.find(IndexedEntity.class)
+                .sort(ascending("testField"), ascending("id"))
+                .hint(new Document("testField", 1)
+                        .append("_id", 1))
+                .min(new Document("testField", "b").append("_id", b1.id))
                 .iterator()
                 .toList();
 
         Assertions.assertEquals(4, l.size(), "size");
         Assertions.assertEquals(b1.id, l.get(0).id, "item");
 
-        l = ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(ascending("testField"), ascending("id"))
-                        .hint(new Document("testField", 1)
-                                .append("_id", 1))
-                        .min(new Document("testField", "b").append("_id", b1.id)))
+        l = ds.find(IndexedEntity.class)
+                .sort(ascending("testField"), ascending("id"))
+                .hint(new Document("testField", 1)
+                        .append("_id", 1))
+                .min(new Document("testField", "b").append("_id", b1.id))
                 .iterator()
                 .toList();
 

@@ -20,7 +20,6 @@ import org.bson.codecs.EncoderContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.ChangeStream.changeStream;
 import static java.time.LocalDateTime.now;
 
@@ -33,7 +32,7 @@ public class TestChangeStream extends TemplatedTestBase {
                 "{ '_id': 3, 'name': 'Michael Scott' }", "{ '_id': 4, 'name': 'Dwight Schrute' }").map(Document::parse).toList();
         MongoCollection<Document> collection = getDatabase().getCollection(EXAMPLE_TEST_COLLECTION);
 
-        try (MorphiaCursor<Document> cursor = getDs().aggregate(aggregationOptions().collection(EXAMPLE_TEST_COLLECTION))
+        try (MorphiaCursor<Document> cursor = getDs().aggregate(Document.class).collection(EXAMPLE_TEST_COLLECTION)
                 .pipeline(changeStream())
                 .iterator()) {
             for (Document inserted : input) {

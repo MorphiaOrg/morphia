@@ -16,7 +16,6 @@ import dev.morphia.test.TestBase;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.ChangeStream.changeStream;
 import static dev.morphia.aggregation.stages.ChangeStreamSplitLargeEvent.changeStreamSplitLargeEvent;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,7 +29,7 @@ public class TestChangeStreamSplitLargeEvent extends TestBase {
 
     @Test
     public void testChangeStreamSplitLargeEvent() {
-        Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection(COLLECTION))
+        Aggregation<Document> aggregation = getDs().aggregate(Document.class).collection(COLLECTION)
                 .pipeline(changeStream()
                         .fullDocument(FullDocument.REQUIRED)
                         .fullDocumentBeforeChange(FullDocumentBeforeChange.REQUIRED),

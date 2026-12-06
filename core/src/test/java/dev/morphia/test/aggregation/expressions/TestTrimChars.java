@@ -9,7 +9,6 @@ import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.StringExpressions.concat;
 import static dev.morphia.aggregation.expressions.StringExpressions.ltrim;
 import static dev.morphia.aggregation.expressions.StringExpressions.rtrim;
@@ -32,7 +31,7 @@ public class TestTrimChars extends TestBase {
 
     @Test
     public void charsFromAnExpression() {
-        List<Document> actual = getDs().aggregate(aggregationOptions().collection("padded"))
+        List<Document> actual = getDs().aggregate(Document.class).collection("padded")
                 .pipeline(sort().ascending("_id"),
                         project().suppressId()
                                 .include("trimmed", trim("$value").chars(concat("$left", "$right")))
@@ -47,7 +46,7 @@ public class TestTrimChars extends TestBase {
 
     @Test
     public void charsFromAString() {
-        List<Document> actual = getDs().aggregate(aggregationOptions().collection("padded"))
+        List<Document> actual = getDs().aggregate(Document.class).collection("padded")
                 .pipeline(sort().ascending("_id"),
                         project().suppressId().include("trimmed", trim("$value").chars("-*")))
                 .toList();

@@ -10,7 +10,6 @@ import dev.morphia.test.TestBase;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.ListLocalSessions.listLocalSessions;
 import static java.util.List.of;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,7 +55,7 @@ public class TestListLocalSessions extends TestBase {
     }
 
     private List<Document> run(Stage stage, String expected) {
-        var aggregation = (AggregationImpl<Document>) getDs().aggregateDatabase(Document.class, aggregationOptions()).pipeline(stage);
+        var aggregation = (AggregationImpl<Document>) getDs().aggregateDatabase(Document.class).pipeline(stage);
         assertEquals(of(Document.parse(expected)), aggregation.pipeline());
         return aggregation.iterator().toList();
     }

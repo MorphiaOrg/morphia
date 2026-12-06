@@ -7,14 +7,21 @@ import java.util.Objects;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.StringJoiner;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import com.mongodb.CursorType;
 import com.mongodb.ExplainVerbosity;
+import com.mongodb.ReadConcern;
+import com.mongodb.ReadPreference;
 import com.mongodb.WriteConcern;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
+import com.mongodb.client.cursor.TimeoutMode;
+import com.mongodb.client.model.Collation;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.mongodb.lang.NonNull;
@@ -36,6 +43,7 @@ import dev.morphia.query.internal.DeferredDecoding;
 import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.sofia.Sofia;
 
+import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
@@ -46,7 +54,6 @@ import static dev.morphia.mapping.codec.CodecHelper.coalesce;
 import static dev.morphia.mapping.codec.CodecHelper.document;
 import static java.lang.String.format;
 import static java.util.Arrays.asList;
-import static java.util.stream.Collectors.toList;
 
 /**
  * @param <T> the type
@@ -87,6 +94,17 @@ public class MorphiaQuery<T> implements Query<T> {
         mapper = this.datastore.getMapper();
         // a lazy reference's proxy class maps as its entity
         model = mapper.mapEntity(type);
+    }
+
+    // resolved on first use, so collection(String) can still change it, and an unmapped type can name one
+    private MongoCollection<T> collection() {
+        if (collection == null) {
+            resolveCollection();
+        }
+        return collection;
+    }
+
+    private void resolveCollection() {
         if (options.collection() != null) {
             collection = datastore.getDatabase().getCollection(options.collection(), type);
             WriteConcern concern = model != null ? model.writeConcern() : null;
@@ -117,13 +135,13 @@ public class MorphiaQuery<T> implements Query<T> {
 
     @Override
     public long count(CountOptions options) {
-        MongoCollection<T> collection = datastore.configureCollection(options, this.collection);
+        MongoCollection<T> collection = datastore.configureCollection(options, collection());
         return datastore.operations().countDocuments(collection, getQueryDocument(), options);
     }
 
     @Override
     public DeleteResult delete(DeleteOptions options) {
-        MongoCollection<T> collection = datastore.configureCollection(options, this.collection);
+        MongoCollection<T> collection = datastore.configureCollection(options, collection());
         if (options.multi()) {
             return datastore.operations().deleteMany(collection, getQueryDocument(), options);
         } else {
@@ -145,12 +163,19 @@ public class MorphiaQuery<T> implements Query<T> {
 
     @Override
     public Map<String, Object> explain() {
-        return iterable(options, collection).explain();
+        return explainable().explain();
     }
 
     @Override
     public Map<String, Object> explain(ExplainVerbosity verbosity) {
-        return iterable(options, collection).explain(verbosity);
+        return explainable().explain(verbosity);
+    }
+
+    private FindIterable<T> explainable() {
+        // a copy, so a logged query's id survives: applying the options starts a new one
+        FindOptions explained = options.copy();
+        explained.disableValidation(!isValidate());
+        return explained.apply(iterable(explained, collection()), mapper, type);
     }
 
     @Override
@@ -178,7 +203,7 @@ public class MorphiaQuery<T> implements Query<T> {
 
     @Override
     public T findAndDelete(FindAndDeleteOptions options) {
-        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection);
+        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection());
         if (DeferredDecoding.required(datastore)) {
             return DeferredDecoding.decode(mongoCollection.getCodecRegistry(), mongoCollection.getDocumentClass(),
                     datastore.operations().findOneAndDelete(DeferredDecoding.raw(mongoCollection), getQueryDocument(), options));
@@ -203,7 +228,7 @@ public class MorphiaQuery<T> implements Query<T> {
 
         Operations value = new Operations(datastore, entityModel, coalesce(first, updates), validate);
 
-        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection);
+        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection());
         if (DeferredDecoding.required(datastore)) {
             return DeferredDecoding.decode(mongoCollection.getCodecRegistry(), mongoCollection.getDocumentClass(),
                     datastore.operations().findOneAndUpdate(DeferredDecoding.raw(mongoCollection), toDocument(),
@@ -229,10 +254,10 @@ public class MorphiaQuery<T> implements Query<T> {
                 : DecodeSession.forConfig(datastore.getMapper().getConfig());
         if (DeferredDecoding.required(datastore)) {
             return new MorphiaCursor<>(session,
-                    () -> DeferredDecoding.cursor(prepareCursor(options, DeferredDecoding.raw(collection)),
-                            collection.getCodecRegistry(), collection.getDocumentClass()));
+                    () -> DeferredDecoding.cursor(prepareCursor(options, DeferredDecoding.raw(collection())),
+                            collection().getCodecRegistry(), collection().getDocumentClass()));
         }
-        return new MorphiaCursor<>(session, () -> prepareCursor(options, collection));
+        return new MorphiaCursor<>(session, () -> prepareCursor(options, collection()));
     }
 
     @Override
@@ -269,7 +294,7 @@ public class MorphiaQuery<T> implements Query<T> {
             queryObject.put(entityModel.discriminatorKey(), entityModel.discriminator());
         }
 
-        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection);
+        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection());
 
         return options.multi() ? datastore.operations().updateMany(mongoCollection, queryObject, updateOperations, options)
                 : datastore.operations().updateOne(mongoCollection, queryObject, updateOperations, options);
@@ -288,10 +313,10 @@ public class MorphiaQuery<T> implements Query<T> {
                     codec.encode(writer, update, EncoderContext.builder().build());
                     return writer.getDocument();
                 })
-                .collect(toList());
+                .collect(Collectors.toList());
         final Document queryObject = toDocument();
 
-        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection);
+        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection());
         return options.multi()
                 ? datastore.operations().updateMany(mongoCollection, queryObject, updateOperations, options)
                 : datastore.operations().updateOne(mongoCollection, queryObject, updateOperations, options);
@@ -325,6 +350,7 @@ public class MorphiaQuery<T> implements Query<T> {
     }
 
     private String getCollectionName() {
+        collection();
         return collectionName;
     }
 
@@ -405,4 +431,193 @@ public class MorphiaQuery<T> implements Query<T> {
         }
     }
 
+    /**
+     * @return the options this query's find runs with
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public FindOptions options() {
+        return options;
+    }
+
+    @Override
+    public Query<T> collection(String collection) {
+        options.collection(collection);
+        this.collection = null;
+        return this;
+    }
+
+    @Override
+    public Projection<T> projection() {
+        return options.projection(this);
+    }
+
+    @Override
+    public Query<T> allowDiskUse(Boolean allowDiskUse) {
+        options.allowDiskUse(allowDiskUse);
+        return this;
+    }
+
+    @Override
+    public Query<T> batchSize(int batchSize) {
+        options.batchSize(batchSize);
+        return this;
+    }
+
+    @Override
+    public Query<T> collation(Collation collation) {
+        options.collation(collation);
+        return this;
+    }
+
+    @Override
+    public Query<T> comment(String comment) {
+        options.comment(comment);
+        return this;
+    }
+
+    @Override
+    public Query<T> comment(BsonValue comment) {
+        options.comment(comment);
+        return this;
+    }
+
+    @Override
+    public Query<T> cursorType(CursorType cursorType) {
+        options.cursorType(cursorType);
+        return this;
+    }
+
+    @Override
+    public Query<T> hint(Document hint) {
+        options.hint(hint);
+        return this;
+    }
+
+    @Override
+    public Query<T> hint(String hint) {
+        options.hintString(hint);
+        return this;
+    }
+
+    @Override
+    public Query<T> hintString(String hint) {
+        options.hintString(hint);
+        return this;
+    }
+
+    @Override
+    public Query<T> let(Document variables) {
+        options.let(variables);
+        return this;
+    }
+
+    @Override
+    public Query<T> limit(int limit) {
+        options.limit(limit);
+        return this;
+    }
+
+    @Override
+    public Query<T> logQuery() {
+        options.logQuery();
+        return this;
+    }
+
+    @Override
+    public Query<T> max(Document max) {
+        options.max(max);
+        return this;
+    }
+
+    @Override
+    public Query<T> maxAwaitTime(long maxAwaitTime, TimeUnit timeUnit) {
+        options.maxAwaitTime(maxAwaitTime, timeUnit);
+        return this;
+    }
+
+    @Override
+    public Query<T> maxTime(long maxTime, TimeUnit timeUnit) {
+        options.maxTime(maxTime, timeUnit);
+        return this;
+    }
+
+    @Override
+    public Query<T> min(Document min) {
+        options.min(min);
+        return this;
+    }
+
+    @Override
+    public Query<T> noCursorTimeout(boolean noCursorTimeout) {
+        options.noCursorTimeout(noCursorTimeout);
+        return this;
+    }
+
+    @Override
+    public Query<T> partial(boolean partial) {
+        options.partial(partial);
+        return this;
+    }
+
+    @Override
+    public Query<T> readConcern(ReadConcern readConcern) {
+        options.readConcern(readConcern);
+        return this;
+    }
+
+    @Override
+    public Query<T> readPreference(ReadPreference readPreference) {
+        options.readPreference(readPreference);
+        return this;
+    }
+
+    @Override
+    public Query<T> returnKey(boolean returnKey) {
+        options.returnKey(returnKey);
+        return this;
+    }
+
+    @Override
+    public Query<T> showRecordId(boolean showRecordId) {
+        options.showRecordId(showRecordId);
+        return this;
+    }
+
+    @Override
+    public Query<T> skip(int skip) {
+        options.skip(skip);
+        return this;
+    }
+
+    @Override
+    public Query<T> sort(Sort... sorts) {
+        options.sort(sorts);
+        return this;
+    }
+
+    @Override
+    public Query<T> sort(Document sort) {
+        options.sort(sort);
+        return this;
+    }
+
+    @Override
+    public Query<T> sort(Meta meta) {
+        options.sort(meta);
+        return this;
+    }
+
+    @Override
+    public Query<T> sort(Meta meta, Sort... sorts) {
+        options.sort(meta, sorts);
+        return this;
+    }
+
+    @Override
+    public Query<T> timeoutMode(TimeoutMode timeoutMode) {
+        options.timeoutMode(timeoutMode);
+        return this;
+    }
 }

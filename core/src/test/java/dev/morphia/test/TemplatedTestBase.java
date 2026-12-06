@@ -6,7 +6,6 @@ import java.util.function.Function;
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.stages.Stage;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.query.updates.UpdateOperator;
 
@@ -53,14 +52,6 @@ public abstract class TemplatedTestBase extends TestBase {
 
     public void testQuery(Function<Query<Document>, Query<Document>> function) {
         new OperatorCaseRunner(this).find(scenario(), function);
-    }
-
-    /**
-     * @param function the query
-     * @param options  the find options carrying the documented projection
-     */
-    public void testQuery(Function<Query<Document>, Query<Document>> function, FindOptions options) {
-        new OperatorCaseRunner(this).find(scenario(), function, options);
     }
 
     public void testUpdate(Function<Query<Document>, Query<Document>> function, UpdateOperator... operators) {

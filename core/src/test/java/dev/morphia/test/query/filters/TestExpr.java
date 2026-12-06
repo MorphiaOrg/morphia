@@ -1,6 +1,5 @@
 package dev.morphia.test.query.filters;
 
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Sort;
 import dev.morphia.test.TemplatedTestBase;
 
@@ -17,11 +16,11 @@ public class TestExpr extends TemplatedTestBase {
     @Test
     @DisplayName("Compare Two Fields from a Single Document")
     public void testCompareTwoFieldsFromASingleDocument() {
-        testQuery((query) -> query.filter(expr(gt("$tomatoes.viewer.rating", "$tomatoes.critic.rating"))),
-                new FindOptions().projection().exclude("_id").projection()
-                        .include("title", "tomatoes.viewer.rating", "tomatoes.critic.rating")
+        testQuery((query) -> query.filter(expr(gt("$tomatoes.viewer.rating", "$tomatoes.critic.rating"))).projection().exclude("_id")
+                .projection()
+                .include("title", "tomatoes.viewer.rating", "tomatoes.critic.rating")
 
-                        .sort(Sort.descending("tomatoes.viewer.rating"))
-                        .limit(3));
+                .sort(Sort.descending("tomatoes.viewer.rating"))
+                .limit(3));
     }
 }

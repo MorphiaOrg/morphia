@@ -34,7 +34,6 @@ import dev.morphia.mapping.PropertyDiscovery;
 import dev.morphia.mapping.codec.DecodeSession;
 import dev.morphia.mapping.codec.references.MorphiaProxy;
 import dev.morphia.mapping.lazy.proxy.ReferenceException;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.Sort;
 import dev.morphia.test.models.Author;
@@ -1664,9 +1663,9 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(a);
 
         // "b" decodes first, without its age, before "a" resolves its reference to it
-        List<Buddy> loaded = getDs().find(Buddy.class, new FindOptions()
+        List<Buddy> loaded = getDs().find(Buddy.class)
                 .sort(Sort.descending("name"))
-                .projection().include("name", "buddy"))
+                .projection().include("name", "buddy")
                 .iterator()
                 .toList();
 
@@ -1788,9 +1787,9 @@ public class TestReferences extends ProxyTestBase {
         getDs().getCollection(Buddy.class).createIndex(keys);
 
         // "b" has no buddy, so it sorts first in the index and is decoded before "a" resolves its reference to it
-        List<Buddy> loaded = getDs().find(Buddy.class, new FindOptions()
+        List<Buddy> loaded = getDs().find(Buddy.class)
                 .hint(keys)
-                .returnKey(true))
+                .returnKey(true)
                 .iterator()
                 .toList();
 
@@ -1819,7 +1818,7 @@ public class TestReferences extends ProxyTestBase {
 
         DecodeSession session = new DecodeSession();
         session.decoding(() -> {
-            Buddy partial = getDs().find(Buddy.class, new FindOptions().projection().include("name"))
+            Buddy partial = getDs().find(Buddy.class).projection().include("name")
                     .filter(eq("name", "b"))
                     .first();
             Assertions.assertNotNull(partial);
@@ -1853,9 +1852,9 @@ public class TestReferences extends ProxyTestBase {
                 .updateMany(new Document(), new Document("$rename", new Document("age", "years")));
 
         // "b" decodes first, without its age, before "a" resolves its reference to it
-        List<Veteran> loaded = getDs().find(Veteran.class, new FindOptions()
+        List<Veteran> loaded = getDs().find(Veteran.class)
                 .sort(Sort.descending("name"))
-                .projection().knownFields())
+                .projection().knownFields()
                 .iterator()
                 .toList();
 
@@ -1927,7 +1926,7 @@ public class TestReferences extends ProxyTestBase {
     public void testProjectedResultsDeduplicateReferences() {
         Pair pair = savePair();
 
-        Pair loaded = getDs().find(Pair.class, new FindOptions().projection().include("left", "right"))
+        Pair loaded = getDs().find(Pair.class).projection().include("left", "right")
                 .filter(eq("_id", pair.id))
                 .first();
 

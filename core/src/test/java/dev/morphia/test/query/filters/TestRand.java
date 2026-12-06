@@ -1,6 +1,5 @@
 package dev.morphia.test.query.filters;
 
-import dev.morphia.query.FindOptions;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -19,7 +18,7 @@ public class TestRand extends TemplatedTestBase {
     @Test
     @DisplayName("Select Random Items From a Collection")
     public void testSelectRandomItemsFromACollection() {
-        testQuery((query) -> query.filter(eq("district", 3), expr(lt(0.5, rand()))),
-                new FindOptions().projection().include("name", "registered").projection().exclude("_id"));
+        testQuery((query) -> query.filter(eq("district", 3), expr(lt(0.5, rand()))).projection().include("name", "registered").projection()
+                .exclude("_id"));
     }
 }

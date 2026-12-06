@@ -20,10 +20,10 @@ import dev.morphia.InsertOneOptions;
 import dev.morphia.ModifyOptions;
 import dev.morphia.ReplaceOptions;
 import dev.morphia.UpdateOptions;
-import dev.morphia.aggregation.AggregationOptions;
+import dev.morphia.aggregation.Aggregation;
 import dev.morphia.query.CountOptions;
 import dev.morphia.query.FindAndDeleteOptions;
-import dev.morphia.query.FindOptions;
+import dev.morphia.query.Query;
 
 import org.bson.BsonValue;
 import org.bson.Document;
@@ -36,7 +36,7 @@ public class OptionsTest extends TestBase {
     @Test
     public void aggregationOptions() {
         checkMinDriverVersion("5.2.0");
-        beanScan(AggregateIterable.class, AggregationOptions.class, List.of("builder",
+        beanScan(AggregateIterable.class, Aggregation.class, List.of("builder",
                 "cursor",
                 "explain",
                 "getAllowDiskUse",
@@ -72,7 +72,7 @@ public class OptionsTest extends TestBase {
     @Test
     public void findOptions() {
         checkMinDriverVersion("5.2.0");
-        beanScan(FindIterable.class, FindOptions.class, List.of("explain", "filter", "projection"));
+        beanScan(FindIterable.class, Query.class, List.of("explain", "filter", "projection"));
     }
 
     @Test

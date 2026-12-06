@@ -14,7 +14,6 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Indexed;
 import dev.morphia.mapping.IndexDirection;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.query.filters.Filters;
 import dev.morphia.test.TestBase;
@@ -183,15 +182,12 @@ public class TestGeoQueries extends TestBase {
     public void testNearMaxDistance() {
         final Place place1 = new Place("place1", new double[] { 1, 1 });
         getDs().save(place1);
-        FindOptions options = new FindOptions()
-                .logQuery()
-                .limit(1);
-        Query<Place> query = getDs().find(Place.class, options)
+        Query<Place> query = getDs().find(Place.class).logQuery().limit(1)
                 .filter(near("loc", new Point(new Position(1, 1)))
                         .maxDistance(2.0));
         Assertions.assertNotNull(query.iterator().tryNext(), query.getLoggedQuery());
 
-        query = getDs().find(Place.class, options)
+        query = getDs().find(Place.class).logQuery().limit(1)
                 .filter(near("loc", new Point(new Position(0, 0)))
                         .maxDistance(1.0));
         Assertions.assertNull(query.first(), query.getLoggedQuery());

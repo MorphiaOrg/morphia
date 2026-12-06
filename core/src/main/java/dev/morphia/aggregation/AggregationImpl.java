@@ -4,13 +4,20 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.mongodb.ReadConcern;
+import com.mongodb.ReadPreference;
+import com.mongodb.WriteConcern;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.cursor.TimeoutMode;
+import com.mongodb.client.model.Collation;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.MorphiaDatastore;
@@ -80,11 +87,13 @@ public class AggregationImpl<T> implements Aggregation<T> {
     private final Class<T> source;
 
     private final AggregationOptions options;
-    private final MongoCollection<T> collection;
+    // resolved when the aggregation runs, so collection(String) can still change it
+    @Nullable
+    private MongoCollection<T> collection;
 
     // set, instead of collection, for a database-level aggregation
     @Nullable
-    private final MongoDatabase database;
+    private MongoDatabase database;
 
     private final List<Stage> stages = new ArrayList<>();
 
@@ -113,16 +122,10 @@ public class AggregationImpl<T> implements Aggregation<T> {
     @MorphiaInternal
     @SuppressWarnings("unchecked")
     public AggregationImpl(MorphiaDatastore datastore, @Nullable Class<T> source, Class<T> targetType, AggregationOptions options) {
-        if (options.database() != null) {
-            throw new IllegalArgumentException(Sofia.aggregationCollectionDatabase(options.database()));
-        }
         this.datastore = datastore;
         this.source = source;
         this.options = options;
         this.targetType = targetType;
-        this.collection = source != null && options.collection() == null
-                ? datastore.getCollection(source)
-                : (MongoCollection<T>) datastore.getDatabase().getCollection(options.collection());
         this.database = null;
     }
 
@@ -138,9 +141,6 @@ public class AggregationImpl<T> implements Aggregation<T> {
      */
     @MorphiaInternal
     public AggregationImpl(MorphiaDatastore datastore, MongoDatabase database, Class<T> targetType, AggregationOptions options) {
-        if (options.collection() != null) {
-            throw new IllegalArgumentException(Sofia.aggregationDatabaseCollection(options.collection()));
-        }
         this.datastore = datastore;
         this.database = database;
         this.source = null;
@@ -251,7 +251,7 @@ public class AggregationImpl<T> implements Aggregation<T> {
                 iterator = new MorphiaCursor<>(session, () -> {
                     MongoCursor<RawBsonDocument> raw = (MongoCursor<RawBsonDocument>) (MongoCursor<?>) run(pipeline,
                             RawBsonDocument.class).iterator();
-                    CodecRegistry registry = database != null ? database.getCodecRegistry() : collection.getCodecRegistry();
+                    CodecRegistry registry = database != null ? database.getCodecRegistry() : collection().getCodecRegistry();
                     return (MongoCursor<T>) DeferredDecoding.cursor(raw, registry, targetType);
                 });
             } else {
@@ -266,7 +266,121 @@ public class AggregationImpl<T> implements Aggregation<T> {
     private AggregateIterable<?> run(List<Document> pipeline, Class<?> resultType) {
         return database != null
                 ? options.apply(pipeline, datastore, database, resultType)
-                : options.apply(pipeline, datastore, collection, resultType);
+                : options.apply(pipeline, datastore, collection(), resultType);
+    }
+
+    @SuppressWarnings("unchecked")
+    private MongoCollection<T> collection() {
+        if (collection == null) {
+            if (options.collection() != null) {
+                collection = (MongoCollection<T>) datastore.getDatabase().getCollection(options.collection());
+            } else if (source != null && datastore.getMapper().mapEntity(source) != null) {
+                collection = datastore.getCollection(source);
+            } else {
+                throw new IllegalStateException(Sofia.aggregationCollectionName());
+            }
+        }
+        return collection;
+    }
+
+    private Aggregation<T> configure(Consumer<AggregationOptions> setter) {
+        if (terminated != null) {
+            throw new IllegalStateException(Sofia.aggregationExecuted(terminated));
+        }
+        setter.accept(options);
+        return this;
+    }
+
+    @Override
+    public Aggregation<T> allowDiskUse(boolean allowDiskUse) {
+        return configure(o -> o.allowDiskUse(allowDiskUse));
+    }
+
+    @Override
+    public Aggregation<T> batchSize(int batchSize) {
+        return configure(o -> o.batchSize(batchSize));
+    }
+
+    @Override
+    public Aggregation<T> bypassDocumentValidation(boolean bypassDocumentValidation) {
+        return configure(o -> o.bypassDocumentValidation(bypassDocumentValidation));
+    }
+
+    @Override
+    public Aggregation<T> collation(Collation collation) {
+        return configure(o -> o.collation(collation));
+    }
+
+    @Override
+    public Aggregation<T> collection(String collection) {
+        if (database != null) {
+            throw new IllegalArgumentException(Sofia.aggregationDatabaseCollection(collection));
+        }
+        return configure(o -> {
+            o.collection(collection);
+            this.collection = null;
+        });
+    }
+
+    @Override
+    public Aggregation<T> comment(String comment) {
+        return configure(o -> o.comment(comment));
+    }
+
+    @Override
+    public Aggregation<T> database(String database) {
+        if (this.database == null) {
+            throw new IllegalArgumentException(Sofia.aggregationCollectionDatabase(database));
+        }
+        return configure(o -> {
+            o.database(database);
+            this.database = datastore.getDatabase(database);
+        });
+    }
+
+    @Override
+    public Aggregation<T> hint(String hint) {
+        return configure(o -> o.hint(hint));
+    }
+
+    @Override
+    public Aggregation<T> hint(Document hint) {
+        return configure(o -> o.hint(hint));
+    }
+
+    @Override
+    public Aggregation<T> let(Document variables) {
+        return configure(o -> o.let(variables));
+    }
+
+    @Override
+    public Aggregation<T> maxAwaitTime(long maxAwaitTime, TimeUnit timeUnit) {
+        return configure(o -> o.maxAwaitTime(maxAwaitTime, timeUnit));
+    }
+
+    @Override
+    public Aggregation<T> maxTime(long maxTime, TimeUnit timeUnit) {
+        return configure(o -> o.maxTime(maxTime, timeUnit));
+    }
+
+    @Override
+    public Aggregation<T> readConcern(ReadConcern readConcern) {
+        return configure(o -> o.readConcern(readConcern));
+    }
+
+    @Override
+    public Aggregation<T> readPreference(ReadPreference readPreference) {
+        return configure(o -> o.readPreference(readPreference));
+    }
+
+    @Override
+    public Aggregation<T> timeoutMode(TimeoutMode timeoutMode) {
+        return configure(o -> o.timeoutMode(timeoutMode));
+    }
+
+    @Override
+    public Aggregation<T> writeConcern(WriteConcern writeConcern) {
+        return configure(o -> o.writeConcern(writeConcern));
     }
 
     /**

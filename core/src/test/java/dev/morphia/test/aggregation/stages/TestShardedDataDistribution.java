@@ -11,7 +11,6 @@ import dev.morphia.test.TestBase;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.ShardedDataDistribution.shardedDataDistribution;
 import static java.util.List.of;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestShardedDataDistribution extends TestBase {
     @Test
     public void testShardedDataDistribution() {
-        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(aggregationOptions().collection("unused"))
+        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(Document.class).collection("unused")
                 .pipeline(shardedDataDistribution())).pipeline();
         assertEquals(of(Document.parse("{ $shardedDataDistribution: { } }")), pipeline);
 

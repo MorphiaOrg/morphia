@@ -14,7 +14,6 @@ import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.semver4j.Semver;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.QueryStats.queryStats;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -82,7 +81,7 @@ public class TestQueryStats extends TestBase {
     }
 
     private List<Document> pipeline(Stage stage, String expected) {
-        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(aggregationOptions().collection("unused"))
+        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(Document.class).collection("unused")
                 .pipeline(stage)).pipeline();
         // the pipeline holds the key as a BsonBinary and the parsed document as a Binary, so compare their JSON
         assertEquals(1, pipeline.size());

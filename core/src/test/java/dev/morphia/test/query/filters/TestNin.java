@@ -2,7 +2,6 @@ package dev.morphia.test.query.filters;
 
 import java.util.List;
 
-import dev.morphia.query.FindOptions;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -19,7 +18,7 @@ public class TestNin extends TemplatedTestBase {
     @Test
     @DisplayName("Select on Unmatching Documents")
     public void testSelectOnUnmatchingDocuments() {
-        testQuery((query) -> query.filter(nin("quantity", List.of(5, 15))), new FindOptions().projection().exclude("_id"));
+        testQuery((query) -> query.filter(nin("quantity", List.of(5, 15))).projection().exclude("_id"));
     }
 
     /**

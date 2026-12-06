@@ -5,7 +5,6 @@ import java.util.List;
 
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.stages.Set;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Sort;
 import dev.morphia.query.filters.Filters;
 
@@ -172,15 +171,13 @@ public class OperatorCaseRunnerTest extends TestBase {
     @Test
     public void aFindsSortSkipAndLimitRunOnBothSides() {
         // Only the sort, then the skip, then the limit leave the 80: an unsorted or unlimited find returns others.
-        runner.find(SORTED, (query) -> query.filter(Filters.gt("score", 65)),
-                new FindOptions().sort(Sort.descending("score")).skip(1).limit(1));
+        runner.find(SORTED, (query) -> query.filter(Filters.gt("score", 65)).sort(Sort.descending("score")).skip(1).limit(1));
     }
 
     @Test
     public void aMissingLimitFailsTheOptionsCheck() {
         AssertionFailedError failure = assertThrows(AssertionFailedError.class,
-                () -> runner.find(SORTED, (query) -> query.filter(Filters.gt("score", 65)),
-                        new FindOptions().sort(Sort.descending("score")).skip(1)));
+                () -> runner.find(SORTED, (query) -> query.filter(Filters.gt("score", 65)).sort(Sort.descending("score")).skip(1)));
         assertTrue(failure.getMessage().contains("options differ"), failure.getMessage());
     }
 
@@ -203,8 +200,7 @@ public class OperatorCaseRunnerTest extends TestBase {
     public void optionsOutOfOrderAreNotSupported() {
         AssertionFailedError failure = assertThrows(AssertionFailedError.class,
                 () -> runner.find(OperatorCase.of("/dev/morphia/test/runner/findOptionsOutOfOrder/scenario.json"),
-                        (query) -> query.filter(Filters.gt("score", 65)),
-                        new FindOptions().sort(Sort.descending("score")).limit(1)));
+                        (query) -> query.filter(Filters.gt("score", 65)).sort(Sort.descending("score")).limit(1)));
         assertTrue(failure.getMessage().contains("not supported by this runner: [options"), failure.getMessage());
     }
 

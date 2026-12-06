@@ -16,7 +16,6 @@ import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.first;
 import static dev.morphia.aggregation.stages.AddFields.addFields;
 import static dev.morphia.aggregation.stages.GeoNear.geoNear;
@@ -147,7 +146,7 @@ public class TestFilterMapping extends TestBase {
     public void testCollectionAggregation() {
         // without an entity type there's nothing to map
         AggregationImpl<Document> aggregation = (AggregationImpl<Document>) getDs()
-                .aggregate(aggregationOptions().collection("books"))
+                .aggregate(Document.class).collection("books")
                 .pipeline(match(gte("title", "Dune")));
 
         assertEquals(Document.parse("{ $match: { title: { $gte: 'Dune' } } }"), aggregation.pipeline().get(0));

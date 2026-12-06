@@ -7,7 +7,6 @@ import dev.morphia.annotations.Id;
 import dev.morphia.annotations.IdGetter;
 import dev.morphia.annotations.Reference;
 import dev.morphia.mapping.lazy.proxy.ReferenceException;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.query.filters.Filters;
 import dev.morphia.test.TestBase;
@@ -64,19 +63,17 @@ public class TestQueriesOnReferences extends TestBase {
         getDs().save(p);
         getDs().save(cpk);
 
-        Assertions.assertNotNull(getDs().find(ContainsPic.class,
-                new FindOptions()
-                        .projection()
-                        .include("pic")
-                        .limit(1))
+        Assertions.assertNotNull(getDs().find(ContainsPic.class)
+                .projection()
+                .include("pic")
+                .limit(1)
                 .filter(exists("pic"))
                 .iterator()
                 .tryNext());
-        Assertions.assertNull(getDs().find(ContainsPic.class,
-                new FindOptions()
-                        .projection()
-                        .include("pic")
-                        .limit(1))
+        Assertions.assertNull(getDs().find(ContainsPic.class)
+                .projection()
+                .include("pic")
+                .limit(1)
                 .filter(exists("pic").not())
                 .iterator()
                 .tryNext());

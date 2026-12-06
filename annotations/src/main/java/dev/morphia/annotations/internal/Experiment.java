@@ -36,8 +36,7 @@ public enum Experiment {
     HYBRID_SCORING,
 
     /**
-     * Queries given as raw query documents, for example copied from the shell or Compass: {@code Datastore.find(Class, Document)} and
-     * its {@code FindOptions} overload.
+     * Queries given as raw query documents, for example copied from the shell or Compass: {@code Datastore.find(Class, Document)}.
      */
     NATIVE_QUERIES,
 

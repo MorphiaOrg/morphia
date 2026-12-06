@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.MergeOptions.WhenMatched.KEEP_EXISTING;
 import static com.mongodb.client.model.MergeOptions.WhenNotMatched.INSERT;
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.push;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
 import static dev.morphia.aggregation.expressions.DateExpressions.year;
@@ -88,7 +87,7 @@ public class TestMerge extends TemplatedTestBase {
                 new Document("_id", 2).append("value", "new")));
         getDatabase().getCollection("mergeTarget").insertOne(new Document("_id", 1).append("value", "old"));
 
-        getDs().aggregate(aggregationOptions().collection("mergeSource"))
+        getDs().aggregate(Document.class).collection("mergeSource")
                 .pipeline(merge("mergeTarget").on("_id").whenMatched(KEEP_EXISTING).whenNotMatched(INSERT))
                 .toList();
 

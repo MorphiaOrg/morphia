@@ -25,7 +25,6 @@ import java.time.temporal.ChronoUnit;
 import dev.morphia.Datastore;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.test.TestBase;
 
@@ -96,7 +95,7 @@ public class Java8EntityTest extends TestBase {
     }
 
     private void compare(Datastore datastore, Java8Entity entity, String field, Object value) {
-        Query<Java8Entity> query = datastore.find(Java8Entity.class, new FindOptions().logQuery().limit(1))
+        Query<Java8Entity> query = datastore.find(Java8Entity.class).logQuery().limit(1)
                 .filter(eq(field, value));
         Assertions.assertEquals(entity, query.first(), query.getLoggedQuery());
     }

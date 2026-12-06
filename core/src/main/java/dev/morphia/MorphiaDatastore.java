@@ -40,7 +40,6 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
-import dev.morphia.aggregation.AggregationOptions;
 import dev.morphia.aggregation.codecs.AggregationCodecProvider;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.annotations.CappedAt;
@@ -98,6 +97,7 @@ import org.bson.codecs.configuration.CodecRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static dev.morphia.sofia.Sofia.noDocumentsUpdated;
@@ -410,8 +410,8 @@ public class MorphiaDatastore implements Datastore {
     }
 
     @Override
-    public <S, T> Aggregation<T> aggregate(@Nullable Class<S> source, Class<T> target, AggregationOptions options) {
-        return new AggregationImpl(this, source, target, options);
+    public <S, T> Aggregation<T> aggregate(Class<S> source, Class<T> target) {
+        return new AggregationImpl(this, source, target, aggregationOptions());
     }
 
     @Override
@@ -423,11 +423,8 @@ public class MorphiaDatastore implements Datastore {
     }
 
     @Override
-    public <T> Aggregation<T> aggregateDatabase(Class<T> target, AggregationOptions options) {
-        MongoDatabase db = options.database() != null
-                ? getMongoClient().getDatabase(options.database()).withCodecRegistry(codecRegistry)
-                : getDatabase();
-        return new AggregationImpl<>(this, db, target, options);
+    public <T> Aggregation<T> aggregateDatabase(Class<T> target) {
+        return new AggregationImpl<>(this, getDatabase(), target, aggregationOptions());
     }
 
     @Override
@@ -449,18 +446,13 @@ public class MorphiaDatastore implements Datastore {
     }
 
     @Override
-    public <T> Query<T> find(Class<T> type, FindOptions options) {
-        return queryFactory.createQuery(this, type, options);
+    public <T> Query<T> find(Class<T> type) {
+        return queryFactory.createQuery(this, type, new FindOptions());
     }
 
     @Override
     public <T> Query<T> find(Class<T> type, Document nativeQuery) {
-        return find(type, nativeQuery, new FindOptions());
-    }
-
-    @Override
-    public <T> Query<T> find(Class<T> type, Document nativeQuery, FindOptions options) {
-        return queryFactory.createQuery(this, type, options, nativeQuery);
+        return queryFactory.createQuery(this, type, new FindOptions(), nativeQuery);
     }
 
     @Override
@@ -766,7 +758,7 @@ public class MorphiaDatastore implements Datastore {
             throw new UpdateException(Sofia.noMatchingDocuments());
         }
 
-        try (var cursor = find(entity.getClass(), new FindOptions().limit(1)).filter(eq("_id", id)).iterator()) {
+        try (var cursor = find(entity.getClass()).limit(1).filter(eq("_id", id)).iterator()) {
             return (T) cursor.next();
         }
     }
@@ -1188,6 +1180,17 @@ public class MorphiaDatastore implements Datastore {
      */
     public DatastoreOperations operations() {
         return operations;
+    }
+
+    /**
+     * @param name the database name
+     * @return the named database, with this datastore's codecs
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public MongoDatabase getDatabase(String name) {
+        return getMongoClient().getDatabase(name).withCodecRegistry(codecRegistry);
     }
 
     protected MongoClient getMongoClient() {
