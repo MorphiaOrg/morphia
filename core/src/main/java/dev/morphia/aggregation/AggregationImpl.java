@@ -7,8 +7,10 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
+import com.mongodb.client.MongoDatabase;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.MorphiaDatastore;
@@ -46,6 +48,7 @@ import dev.morphia.sofia.Sofia;
 
 import org.bson.Document;
 import org.bson.RawBsonDocument;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,6 +82,10 @@ public class AggregationImpl<T> implements Aggregation<T> {
     private final AggregationOptions options;
     private final MongoCollection<T> collection;
 
+    // set, instead of collection, for a database-level aggregation
+    @Nullable
+    private final MongoDatabase database;
+
     private final List<Stage> stages = new ArrayList<>();
 
     private MorphiaCursor<T> iterator;
@@ -89,6 +96,7 @@ public class AggregationImpl<T> implements Aggregation<T> {
 
     public AggregationImpl() {
         collection = null;
+        database = null;
         source = null;
         options = null;
         datastore = null;
@@ -112,6 +120,32 @@ public class AggregationImpl<T> implements Aggregation<T> {
         this.collection = source != null && options.collection() == null
                 ? datastore.getCollection(source)
                 : (MongoCollection<T>) datastore.getDatabase().getCollection(options.collection());
+        this.database = null;
+    }
+
+    /**
+     * Creates a database-level aggregation: one with no source collection.
+     *
+     * @param datastore  the datastore to use
+     * @param database   the database to aggregate on
+     * @param targetType the result type
+     * @param options    the aggregation options
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public AggregationImpl(MorphiaDatastore datastore, MongoDatabase database, Class<T> targetType, AggregationOptions options) {
+        if (options.collection() != null) {
+            throw new IllegalArgumentException(Sofia.aggregationDatabaseCollection(options.collection()));
+        }
+        this.datastore = datastore;
+        this.database = database;
+        this.source = null;
+        this.collection = null;
+        this.options = options;
+        this.targetType = targetType;
+        // no collection means no entity whose names the filters could map
+        this.entityShaped = false;
     }
 
     @Override
@@ -127,7 +161,7 @@ public class AggregationImpl<T> implements Aggregation<T> {
             } else if (entityShaped) {
                 mapFilters(stage);
             }
-            entityShaped &= keepsShape(stage);
+            entityShaped = entityShaped && keepsShape(stage);
         }
         return this;
     }
@@ -212,17 +246,24 @@ public class AggregationImpl<T> implements Aggregation<T> {
             DecodeSession session = DecodeSession.forPartialResults(datastore.getMapper().getConfig());
             if (DeferredDecoding.required(datastore)) {
                 iterator = new MorphiaCursor<>(session, () -> {
-                    MongoCursor<RawBsonDocument> raw = (MongoCursor<RawBsonDocument>) (MongoCursor<?>) options
-                            .apply(pipeline, datastore, collection, RawBsonDocument.class).iterator();
-                    return (MongoCursor<T>) DeferredDecoding.cursor(raw, collection.getCodecRegistry(), targetType);
+                    MongoCursor<RawBsonDocument> raw = (MongoCursor<RawBsonDocument>) (MongoCursor<?>) run(pipeline,
+                            RawBsonDocument.class).iterator();
+                    CodecRegistry registry = database != null ? database.getCodecRegistry() : collection.getCodecRegistry();
+                    return (MongoCursor<T>) DeferredDecoding.cursor(raw, registry, targetType);
                 });
             } else {
-                iterator = new MorphiaCursor<>(session, () -> options.apply(pipeline, datastore, collection, targetType).iterator());
+                iterator = new MorphiaCursor<>(session, () -> (MongoCursor<T>) run(pipeline, targetType).iterator());
             }
         }
         MorphiaCursor<T> cursor = iterator;
         iterator = null;
         return cursor;
+    }
+
+    private AggregateIterable<?> run(List<Document> pipeline, Class<?> resultType) {
+        return database != null
+                ? options.apply(pipeline, datastore, database, resultType)
+                : options.apply(pipeline, datastore, collection, resultType);
     }
 
     /**

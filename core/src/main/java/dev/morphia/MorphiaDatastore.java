@@ -420,6 +420,11 @@ public class MorphiaDatastore implements Datastore {
                 .map(stage -> DocumentWriter.encode(stage, mapper, codecRegistry))
                 .toList();
         return operations.watch(getCollection(type), stages);
+}
+
+@Override
+    public <T> Aggregation<T> aggregateDatabase(String database, Class<T> target, AggregationOptions options) {
+        return new AggregationImpl<>(this, getMongoClient().getDatabase(database).withCodecRegistry(codecRegistry), target, options);
     }
 
     @Override
@@ -1209,6 +1214,11 @@ public class MorphiaDatastore implements Datastore {
         @Override
         public <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline) {
             return collection.watch(pipeline);
+    }
+
+    @Override
+        public <T> AggregateIterable<T> aggregate(MongoDatabase database, List<Document> pipeline, Class<T> resultType) {
+            return database.aggregate(pipeline, resultType);
         }
 
         @Override
@@ -1326,6 +1336,17 @@ public class MorphiaDatastore implements Datastore {
          * @morphia.internal
          */
         public abstract <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline);
+
+        /**
+         * @param database   the database to run a database-level aggregation on
+         * @param pipeline   the aggregation pipeline
+         * @param resultType the result type class
+         * @param <T>        the result type
+         * @return the aggregate iterable
+         * @hidden
+         * @morphia.internal
+         */
+        public abstract <T> AggregateIterable<T> aggregate(MongoDatabase database, List<Document> pipeline, Class<T> resultType);
 
         /**
          * Counts the number of documents in the collection according to the given options.

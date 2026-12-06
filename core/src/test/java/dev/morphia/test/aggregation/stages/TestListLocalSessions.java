@@ -1,6 +1,5 @@
 package dev.morphia.test.aggregation.stages;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import dev.morphia.aggregation.AggregationException;
@@ -20,9 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@code $listLocalSessions} runs only as the first stage of a database-level aggregation ({@code aggregate: 1}), which
- * Morphia's collection-bound aggregations don't issue, so each test checks the stage's BSON and then runs that BSON through the
- * driver's database-level aggregate.
+ * {@code $listLocalSessions} runs only as the first stage of a database-level aggregation ({@code aggregate: 1}), so each test checks the
+ * stage's BSON and then runs it with {@code Datastore.aggregateDatabase}.
  */
 public class TestListLocalSessions extends TestBase {
     @Test
@@ -58,9 +56,8 @@ public class TestListLocalSessions extends TestBase {
     }
 
     private List<Document> run(Stage stage, String expected) {
-        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(aggregationOptions().collection("unused"))
-                .pipeline(stage)).pipeline();
-        assertEquals(of(Document.parse(expected)), pipeline);
-        return getDatabase().aggregate(pipeline).into(new ArrayList<>());
+        var aggregation = (AggregationImpl<Document>) getDs().aggregateDatabase(Document.class, aggregationOptions()).pipeline(stage);
+        assertEquals(of(Document.parse(expected)), aggregation.pipeline());
+        return aggregation.iterator().toList();
     }
 }
