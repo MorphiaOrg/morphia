@@ -2,7 +2,6 @@ package dev.morphia.test.query.filters;
 
 import java.util.List;
 
-import dev.morphia.query.FindOptions;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -26,15 +25,15 @@ public class TestNe extends TemplatedTestBase {
     @Test
     @DisplayName("Use a Scalar Comparison")
     public void testUseAScalarComparison() {
-        testQuery((query) -> query.filter(ne("genres", "Drama"), gt("runtime", 1000)),
-                new FindOptions().projection().include("title", "genres").projection().exclude("_id"));
+        testQuery((query) -> query.filter(ne("genres", "Drama"), gt("runtime", 1000)).projection().include("title", "genres").projection()
+                .exclude("_id"));
     }
 
     @Test
     @DisplayName("Use an Exact Array Comparison")
     public void testUseAnExactArrayComparison() {
-        testQuery((query) -> query.filter(ne("genres", List.of("Drama")), gt("runtime", 1000)),
-                new FindOptions().projection().include("title", "genres").projection().exclude("_id"));
+        testQuery((query) -> query.filter(ne("genres", List.of("Drama")), gt("runtime", 1000)).projection().include("title", "genres")
+                .projection().exclude("_id"));
     }
 
     /**

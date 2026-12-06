@@ -27,7 +27,6 @@ import dev.morphia.annotations.Indexed;
 import dev.morphia.annotations.PreLoad;
 import dev.morphia.internal.PathTarget;
 import dev.morphia.mapping.Mapper;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Operations;
 import dev.morphia.query.Query;
 import dev.morphia.query.ValidationException;
@@ -300,7 +299,7 @@ public class TestUpdateOperations extends TestBase {
         query.update(new UpdateOptions().upsert(true),
                 inc("rad", 1D));
 
-        Document shapes = getDs().find(Document.class, new FindOptions().collection("shapes"))
+        Document shapes = getDs().find(Document.class).collection("shapes")
                 .first();
         Assertions.assertTrue(shapes.containsKey("rad"));
     }
@@ -323,9 +322,8 @@ public class TestUpdateOperations extends TestBase {
                 .filter(eq("values", new Integer[] { 4, 5, 7 }))
                 .update(new UpdateOptions().upsert(true), addToSet("values", 6)));
 
-        query = getDs().find(ContainsIntArray.class,
-                new FindOptions()
-                        .logQuery())
+        query = getDs().find(ContainsIntArray.class)
+                .logQuery()
                 .filter(eq("values", new Integer[] { 4, 5, 7, 6 }));
         Assertions.assertNotNull(query.first(), query.getLoggedQuery());
     }

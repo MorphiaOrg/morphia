@@ -11,7 +11,6 @@ import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.Expressions.meta;
 import static dev.morphia.aggregation.expressions.MathExpressions.multiply;
 import static dev.morphia.aggregation.expressions.MetadataKeyword.SCORE;
@@ -50,7 +49,7 @@ public class TestScore extends TestBase {
                 .insertMany(List.of(Document.parse("{ _id: 1, x: 1 }"), Document.parse("{ _id: 2, x: 5 }"),
                         Document.parse("{ _id: 3, x: 3 }")));
 
-        List<Document> results = getDs().aggregate(aggregationOptions().collection(COLLECTION))
+        List<Document> results = getDs().aggregate(Document.class).collection(COLLECTION)
                 .pipeline(score(multiply("$x", 2)).normalization(MIN_MAX_SCALER).weight(0.5),
                         project().include("score", meta(SCORE)),
                         sort().ascending("_id"))

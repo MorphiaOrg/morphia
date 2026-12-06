@@ -20,7 +20,6 @@ import dev.morphia.annotations.Index;
 import dev.morphia.annotations.IndexOptions;
 import dev.morphia.annotations.Indexes;
 import dev.morphia.query.FindAndDeleteOptions;
-import dev.morphia.query.FindOptions;
 
 import org.awaitility.Awaitility;
 import org.bson.Document;
@@ -95,7 +94,7 @@ public class TestEntityWriteConcernWrites extends TestBase {
             getDs().insert(entity, options);
             // acknowledged, the duplicate _id would throw
             getDs().insert(entity, options);
-            assertFalse(getDs().find(Unacknowledged.class, new FindOptions().collection("unack_alt"))
+            assertFalse(getDs().find(Unacknowledged.class).collection("unack_alt")
                     .delete().wasAcknowledged());
         });
     }

@@ -1,7 +1,6 @@
 package dev.morphia;
 
 import java.util.List;
-import java.util.Objects;
 
 import com.mongodb.ClientSessionOptions;
 import com.mongodb.client.ChangeStreamIterable;
@@ -11,20 +10,15 @@ import com.mongodb.client.result.DeleteResult;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.Aggregation;
-import dev.morphia.aggregation.AggregationOptions;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
-import dev.morphia.sofia.Sofia;
 import dev.morphia.transactions.MorphiaSession;
 import dev.morphia.transactions.MorphiaTransaction;
 
 import org.bson.Document;
-
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 
 /**
  * Datastore interface to get/delete/save objects
@@ -32,21 +26,8 @@ import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 @SuppressWarnings({ "UnusedReturnValue", "unused", "removal" })
 public interface Datastore {
     /**
-     * Returns a new aggregation bound without an initial type. Calls to this method define the collection to be used via the options
-     * passed.
-     *
-     * @param options the aggregation options including the collection name
-     * @return the aggregation pipeline
-     * @since 3.0
-     * @see AggregationOptions#collection(String)
-     */
-    default Aggregation<Document> aggregate(AggregationOptions options) {
-        Objects.requireNonNull(options.collection(), Sofia.aggregationCollectionName());
-        return aggregate(Document.class, Document.class, options);
-    }
-
-    /**
-     * Returns a new query bound to the kind (a specific {@link MongoCollection})
+     * Returns a new aggregation on the type's collection. To aggregate another collection, call
+     * {@link Aggregation#collection(String)}; for one with no mapped type, pass {@code Document.class}.
      *
      * @param source The class to create aggregation against
      * @param <S>    the source type
@@ -54,24 +35,12 @@ public interface Datastore {
      * @since 2.0
      */
     default <S> Aggregation<S> aggregate(Class<S> source) {
-        return aggregate(source, source, aggregationOptions());
+        return aggregate(source, source);
     }
 
     /**
-     * Returns a new aggregation bound to the kind (a specific {@link MongoCollection})
-     *
-     * @param source  The class to create aggregation against
-     * @param options the aggregation options
-     * @param <S>     the source type
-     * @return the aggregation pipeline
-     * @since 3.0
-     */
-    default <S> Aggregation<S> aggregate(Class<S> source, AggregationOptions options) {
-        return aggregate(source, source, options);
-    }
-
-    /**
-     * Returns a new query bound to the kind (a specific {@link MongoCollection})
+     * Returns a new aggregation on the source type's collection, mapping its results to the target type. To aggregate another
+     * collection, call {@link Aggregation#collection(String)}; for one with no mapped type, pass {@code Document.class} as the source.
      *
      * @param source The class to create aggregation against
      * @param target The class to use as the result type
@@ -80,36 +49,19 @@ public interface Datastore {
      * @return the aggregation pipeline
      * @since 3.0
      */
-    default <S, T> Aggregation<T> aggregate(Class<S> source, Class<T> target) {
-        return aggregate(source, target, aggregationOptions());
-    }
-
-    /**
-     * Returns a new aggregation bound to the kind (a specific {@link MongoCollection}). To specify an alternate collection as the
-     * source collection use {@link AggregationOptions#collection(String)}.
-     *
-     * @param source  The source type to aggregate. May be null if an alternate collection is being used.
-     * @param target  The class to use as the result type
-     * @param options the aggregation options
-     * @param <S>     the source type
-     * @param <T>     the target type
-     * @return the aggregation pipeline
-     * @since 3.0
-     */
-    <S, T> Aggregation<T> aggregate(@Nullable Class<S> source, Class<T> target, AggregationOptions options);
+    <S, T> Aggregation<T> aggregate(Class<S> source, Class<T> target);
 
     /**
      * Returns a new database-level aggregation: the pipeline runs without a source collection, as {@code {aggregate: 1}} does. Use it
      * for stages that don't read a collection, such as {@code $documents}. It runs on this datastore's database unless
-     * {@link AggregationOptions#database(String)} names another, such as {@code admin} for {@code $currentOp}.
+     * {@link Aggregation#database(String)} names another, such as {@code admin} for {@code $currentOp}.
      *
-     * @param target  the class to map the results to
-     * @param options the aggregation options; {@link AggregationOptions#collection(String)} must not be set
-     * @param <T>     the target type
+     * @param target the class to map the results to
+     * @param <T>    the target type
      * @return the aggregation pipeline
      * @since 3.0
      */
-    <T> Aggregation<T> aggregateDatabase(Class<T> target, AggregationOptions options);
+    <T> Aggregation<T> aggregateDatabase(Class<T> target);
 
     /**
      * Deletes the given entity (by @Id)
@@ -132,26 +84,14 @@ public interface Datastore {
     <T> DeleteResult delete(T entity, DeleteOptions options);
 
     /**
-     * Find instances of a type
+     * Find instances of a type. The returned query takes its options, such as {@link Query#limit(int)} or
+     * {@link Query#collection(String)}, through its own methods.
      *
      * @param type the class to use for mapping the results
      * @param <T>  the type to query
      * @return the query
      */
-    default <T> Query<T> find(Class<T> type) {
-        return find(type, new FindOptions());
-    }
-
-    /**
-     * Find instances of a type
-     *
-     * @param type    the class to use for mapping the results
-     * @param options the options to apply to the query
-     * @param <T>     the type to query
-     * @return the query
-     * @since 2.5
-     */
-    <T> Query<T> find(Class<T> type, FindOptions options);
+    <T> Query<T> find(Class<T> type);
 
     /**
      * Find instances of a type using a native query. This method is intended as an aid when copying queries from external sources such
@@ -166,21 +106,6 @@ public interface Datastore {
      */
     @MorphiaExperimental(Experiment.NATIVE_QUERIES)
     <T> Query<T> find(Class<T> type, Document nativeQuery);
-
-    /**
-     * Find instances of a type using a native query. This method is intended as an aid when copying queries from external sources such
-     * as the shell or Compass whose structure is already in json form.
-     *
-     * @param <T>         the type to query
-     * @param type        the class to use for mapping the results
-     * @param nativeQuery the full query structure to use for this Query
-     * @param options     the options to apply
-     * @return the query
-     * @morphia.experimental
-     * @since 2.3
-     */
-    @MorphiaExperimental(Experiment.NATIVE_QUERIES)
-    <T> Query<T> find(Class<T> type, Document nativeQuery, FindOptions options);
 
     /**
      * @param type the type look up

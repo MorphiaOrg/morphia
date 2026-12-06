@@ -26,7 +26,6 @@ import dev.morphia.mapping.PropertyDiscovery;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
 import dev.morphia.mapping.validation.ConstraintViolationException;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.query.Sort;
 import dev.morphia.test.models.TestEntity;
@@ -342,9 +341,8 @@ public class TestVersioning extends TestBase {
         UpdateResult results = ds.find(VersionedType.class)
                 .update(set("text", "some new value"));
         Assertions.assertEquals(1, results.getModifiedCount());
-        List<VersionedType> postUpdate = ds.find(VersionedType.class,
-                new FindOptions()
-                        .sort(Sort.ascending("_id")))
+        List<VersionedType> postUpdate = ds.find(VersionedType.class)
+                .sort(Sort.ascending("_id"))
                 .filter(eq("text", "some new value"))
                 .iterator()
                 .toList();

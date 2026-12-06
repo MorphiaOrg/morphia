@@ -82,7 +82,8 @@ public class TestDiscriminatorResolution {
     @EnumSource(MapperType.class)
     public void projectionsIncludeTheModelsDiscriminatorKey(MapperType type) {
         Mapper mapper = mapper(type);
-        FindOptions options = new FindOptions().projection().include("name");
+        FindOptions options = new FindOptions();
+        options.projection().include("name");
 
         Document projection = options.projection().map(mapper, Gadget.class);
 
@@ -94,7 +95,8 @@ public class TestDiscriminatorResolution {
     public void externalEntityProjectionsIncludeTheirDiscriminatorKey(MapperType type) {
         Mapper mapper = mapper(type);
         mapper.getEntityModel(ThirdPartyEntityProxy.class);
-        FindOptions options = new FindOptions().projection().include("field");
+        FindOptions options = new FindOptions();
+        options.projection().include("field");
 
         Assertions.assertEquals(new Document("field", 1).append("_xt", 1), options.projection().map(mapper, ThirdPartyEntity.class));
     }
@@ -103,7 +105,8 @@ public class TestDiscriminatorResolution {
     @EnumSource(MapperType.class)
     public void projectionsWithoutADiscriminatorAddNone(MapperType type) {
         Mapper mapper = mapper(type);
-        FindOptions options = new FindOptions().projection().include("name");
+        FindOptions options = new FindOptions();
+        options.projection().include("name");
 
         Assertions.assertEquals(new Document("name", 1), options.projection().map(mapper, Undiscriminated.class));
     }

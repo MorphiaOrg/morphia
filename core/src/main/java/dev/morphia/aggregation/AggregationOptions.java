@@ -22,9 +22,13 @@ import dev.morphia.internal.WriteConfigurable;
 import org.bson.Document;
 
 /**
- * Defines options to be applied to an aggregation pipeline.
+ * Defines options to be applied to an aggregation pipeline. Set them through {@link Aggregation}.
+ *
+ * @hidden
+ * @morphia.internal
  */
 @SuppressWarnings("unused")
+@MorphiaInternal
 public class AggregationOptions implements ReadConfigurable<AggregationOptions>, WriteConfigurable<AggregationOptions>,
         CollectionConfigurable<AggregationOptions> {
     private boolean allowDiskUse;
@@ -35,6 +39,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     private String comment;
     private String database;
     private Document hint;
+    private String hintString;
     private Document let;
     private Long maxAwaitTime;
     private Long maxTimeMS;
@@ -174,7 +179,9 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
      * @mongodb.server.release 3.6
      */
     public AggregationOptions hint(String hint) {
-        return hint(new Document("hint", hint));
+        this.hintString = hint;
+        this.hint = null;
+        return this;
     }
 
     /**
@@ -187,6 +194,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
      */
     public AggregationOptions hint(Document hint) {
         this.hint = hint;
+        this.hintString = null;
         return this;
     }
 
@@ -406,6 +414,12 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
         }
         if (hint != null) {
             aggregate.hint(hint);
+        }
+        if (hintString != null) {
+            aggregate.hintString(hintString);
+        }
+        if (timeoutMode != null) {
+            aggregate.timeoutMode(timeoutMode);
         }
         if (let != null) {
             aggregate.let(let);

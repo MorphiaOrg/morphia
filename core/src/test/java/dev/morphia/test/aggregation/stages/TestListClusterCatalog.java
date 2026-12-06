@@ -16,7 +16,6 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.ListClusterCatalog.listClusterCatalog;
 import static dev.morphia.mapping.ShardKeyType.HASHED;
 import static java.util.List.of;
@@ -73,7 +72,7 @@ public class TestListClusterCatalog extends TestBase {
     }
 
     private List<Document> run(Stage stage, String expected) {
-        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(aggregationOptions().collection("unused"))
+        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(Document.class).collection("unused")
                 .pipeline(stage)).pipeline();
         assertEquals(of(Document.parse(expected)), pipeline);
         return getDatabase().aggregate(pipeline).into(new ArrayList<>());

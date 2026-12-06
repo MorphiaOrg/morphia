@@ -9,7 +9,6 @@ import org.bson.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.CurrentOp.currentOp;
 import static dev.morphia.aggregation.stages.Match.match;
 import static dev.morphia.query.filters.Filters.eq;
@@ -25,7 +24,7 @@ public class TestCurrentOp extends TestBase {
     @Test
     @DisplayName("Inactive Sessions")
     public void testInactiveSessions() {
-        var aggregation = (AggregationImpl<Document>) getDs().aggregateDatabase(Document.class, aggregationOptions().database("admin"))
+        var aggregation = (AggregationImpl<Document>) getDs().aggregateDatabase(Document.class).database("admin")
                 .pipeline(currentOp().allUsers(true).idleSessions(true),
                         match(eq("type", "idleSession")));
 
@@ -40,7 +39,7 @@ public class TestCurrentOp extends TestBase {
     @Test
     public void testSeesItself() {
         // the aggregate running $currentOp is itself in progress, so it reports at least that operation
-        List<Document> ops = getDs().aggregateDatabase(Document.class, aggregationOptions().database("admin"))
+        List<Document> ops = getDs().aggregateDatabase(Document.class).database("admin")
                 .pipeline(currentOp().allUsers(true).localOps(true))
                 .iterator()
                 .toList();

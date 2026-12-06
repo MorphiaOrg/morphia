@@ -1,9 +1,16 @@
 package dev.morphia.query;
 
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
+import com.mongodb.CursorType;
 import com.mongodb.ExplainVerbosity;
+import com.mongodb.ReadConcern;
+import com.mongodb.ReadPreference;
+import com.mongodb.client.cursor.TimeoutMode;
+import com.mongodb.client.model.Collation;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.mongodb.lang.Nullable;
@@ -14,6 +21,9 @@ import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.query.updates.UpdateOperator;
+
+import org.bson.BsonValue;
+import org.bson.Document;
 
 /**
  * @param <T> The java type to query against
@@ -214,4 +224,290 @@ public interface Query<T> extends Iterable<T> {
      * @since 2.3
      */
     UpdateResult update(UpdateOptions options, Stage first, Stage... updates);
+
+    // The options below shape the find (iterator, stream, toList, first and explain) and are ignored by count, delete,
+    // update, modify and findAndDelete, except collection, which every operation on this query uses.
+
+    /**
+     * Enables writing to temporary files on the server while running the find.
+     *
+     * @param allowDiskUse true to allow disk use
+     * @return this
+     * @since 3.0
+     */
+    Query<T> allowDiskUse(Boolean allowDiskUse);
+
+    /**
+     * Sets the number of documents to return per batch.
+     *
+     * @param batchSize the batch size
+     * @return this
+     * @since 3.0
+     */
+    Query<T> batchSize(int batchSize);
+
+    /**
+     * Sets the collation to use.
+     *
+     * @param collation the collation
+     * @return this
+     * @since 3.0
+     */
+    Query<T> collation(Collation collation);
+
+    /**
+     * Runs this query, and any write made through it, against the named collection instead of the entity's.
+     *
+     * @param collection the collection name
+     * @return this
+     * @since 3.0
+     */
+    Query<T> collection(String collection);
+
+    /**
+     * Sets the comment to attach to the query.
+     *
+     * @param comment the comment
+     * @return this
+     * @since 3.0
+     */
+    Query<T> comment(String comment);
+
+    /**
+     * Sets the comment to attach to the query.
+     *
+     * @param comment the comment
+     * @return this
+     * @since 3.0
+     */
+    Query<T> comment(BsonValue comment);
+
+    /**
+     * Sets the cursor type.
+     *
+     * @param cursorType the cursor type
+     * @return this
+     * @since 3.0
+     */
+    Query<T> cursorType(CursorType cursorType);
+
+    /**
+     * Sets the index to use, as an index specification.
+     *
+     * @param hint the index specification
+     * @return this
+     * @since 3.0
+     */
+    Query<T> hint(Document hint);
+
+    /**
+     * Sets the index to use, by name.
+     *
+     * @param hint the index name
+     * @return this
+     * @since 3.0
+     */
+    Query<T> hintString(String hint);
+
+    /**
+     * Sets the index to use, by name. The same as {@link #hintString(String)}.
+     *
+     * @param hint the index name
+     * @return this
+     * @since 3.0
+     */
+    Query<T> hint(String hint);
+
+    /**
+     * Sets the variables the query can refer to with {@code $$}.
+     *
+     * @param variables the variables
+     * @return this
+     * @since 3.0
+     */
+    Query<T> let(Document variables);
+
+    /**
+     * Sets the maximum number of documents to return.
+     *
+     * @param limit the limit
+     * @return this
+     * @since 3.0
+     */
+    Query<T> limit(int limit);
+
+    /**
+     * Records the query sent to the server so {@link #getLoggedQuery()} can return it. Turns on profiling while the query runs.
+     *
+     * @return this
+     * @since 3.0
+     */
+    Query<T> logQuery();
+
+    /**
+     * Sets the exclusive upper bound for a specific index.
+     *
+     * @param max the upper bound
+     * @return this
+     * @since 3.0
+     */
+    Query<T> max(Document max);
+
+    /**
+     * Sets how long the server waits for new documents on a tailable await cursor.
+     *
+     * @param maxAwaitTime the time
+     * @param timeUnit     the time unit
+     * @return this
+     * @since 3.0
+     */
+    Query<T> maxAwaitTime(long maxAwaitTime, TimeUnit timeUnit);
+
+    /**
+     * Sets the maximum execution time on the server.
+     *
+     * @param maxTime  the time
+     * @param timeUnit the time unit
+     * @return this
+     * @since 3.0
+     */
+    Query<T> maxTime(long maxTime, TimeUnit timeUnit);
+
+    /**
+     * Sets the inclusive lower bound for a specific index.
+     *
+     * @param min the lower bound
+     * @return this
+     * @since 3.0
+     */
+    Query<T> min(Document min);
+
+    /**
+     * Stops the server timing out idle cursors.
+     *
+     * @param noCursorTimeout true to keep idle cursors open
+     * @return this
+     * @since 3.0
+     */
+    Query<T> noCursorTimeout(boolean noCursorTimeout);
+
+    /**
+     * Returns partial results from a sharded cluster if some shards are down.
+     *
+     * @param partial true to allow partial results
+     * @return this
+     * @since 3.0
+     */
+    Query<T> partial(boolean partial);
+
+    /**
+     * Sets the read concern for the find. Writes and counts made through this query don't use it.
+     *
+     * @param readConcern the read concern
+     * @return this
+     * @since 3.0
+     */
+    Query<T> readConcern(ReadConcern readConcern);
+
+    /**
+     * Sets the read preference for the find. Writes and counts made through this query don't use it.
+     *
+     * @param readPreference the read preference
+     * @return this
+     * @since 3.0
+     */
+    Query<T> readPreference(ReadPreference readPreference);
+
+    /**
+     * Returns only the index keys of the matched documents.
+     *
+     * @param returnKey true to return only the keys
+     * @return this
+     * @since 3.0
+     */
+    Query<T> returnKey(boolean returnKey);
+
+    /**
+     * Adds a {@code $recordId} field to each returned document.
+     *
+     * @param showRecordId true to add the record id
+     * @return this
+     * @since 3.0
+     */
+    Query<T> showRecordId(boolean showRecordId);
+
+    /**
+     * Sets the number of documents to skip.
+     *
+     * @param skip the number to skip
+     * @return this
+     * @since 3.0
+     */
+    Query<T> skip(int skip);
+
+    /**
+     * Sets the sort order.
+     *
+     * @param sorts the sort keys
+     * @return this
+     * @since 3.0
+     */
+    Query<T> sort(Sort... sorts);
+
+    /**
+     * Sets the sort order as a document.
+     *
+     * @param sort the sort document
+     * @return this
+     * @since 3.0
+     */
+    Query<T> sort(Document sort);
+
+    /**
+     * Sorts by a metadata value, adding it to the projection.
+     *
+     * @param meta the metadata to sort by
+     * @return this
+     * @since 3.0
+     */
+    Query<T> sort(Meta meta);
+
+    /**
+     * Sorts by a metadata value and then the given keys, adding the metadata to the projection.
+     *
+     * @param meta  the metadata to sort by
+     * @param sorts the remaining sort keys
+     * @return this
+     * @since 3.0
+     */
+    Query<T> sort(Meta meta, Sort... sorts);
+
+    /**
+     * Sets the timeout mode.
+     *
+     * @param timeoutMode the timeout mode
+     * @return this
+     * @since 3.0
+     */
+    Query<T> timeoutMode(TimeoutMode timeoutMode);
+
+    /**
+     * Sets the fields to return. The projection's methods return this query.
+     *
+     * @return the projection
+     * @since 3.0
+     */
+    Projection<T> projection();
+
+    /**
+     * Runs the query and collects the results.
+     *
+     * @return the results
+     * @since 3.0
+     */
+    default List<T> toList() {
+        try (MorphiaCursor<T> cursor = iterator()) {
+            return cursor.toList();
+        }
+    }
 }

@@ -13,7 +13,6 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.config.MorphiaConfig;
 import dev.morphia.mapping.codec.pojo.EntityModel;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.test.TestBase;
 
@@ -142,7 +141,7 @@ public class TestMappingOptions extends TestBase {
 
         getDs().save(List.of(entityDiscriminator, entityDiscriminator2));
 
-        Query<EntityDiscriminator2> query = getDs().find(EntityDiscriminator2.class, new FindOptions().logQuery())
+        Query<EntityDiscriminator2> query = getDs().find(EntityDiscriminator2.class).logQuery()
                 .filter(ne("name", "hi"));
         List<EntityDiscriminator2> list = query.iterator().toList();
         Assertions.assertEquals(1, list.size(), query.getLoggedQuery());

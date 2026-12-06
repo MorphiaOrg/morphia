@@ -29,7 +29,6 @@ import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.codec.MorphiaInstanceCreator;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.internal.ConstructorCreator;
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.test.TestBase;
 
@@ -60,9 +59,8 @@ public class ConstructorCreatorTest extends TestBase {
 
         getDs().save(invoice);
 
-        MorphiaCursor<Invoice> criteria1 = getDs().find(Invoice.class,
-                new FindOptions()
-                        .sort(ascending("addresses")))
+        MorphiaCursor<Invoice> criteria1 = getDs().find(Invoice.class)
+                .sort(ascending("addresses"))
                 .filter(lte("orderDate", LocalDateTime.now().plusDays(5)))
                 .iterator();
         List<Invoice> list = criteria1.toList();
@@ -70,9 +68,8 @@ public class ConstructorCreatorTest extends TestBase {
                 list.stream().map(Invoice::getId).collect(Collectors.toList()).toString());
         Assertions.assertEquals(invoice, list.get(0), list.stream().map(Invoice::getId).collect(Collectors.toList()).toString());
 
-        MorphiaCursor<Invoice> criteria2 = getDs().find(Invoice.class,
-                new FindOptions()
-                        .sort(descending("addresses")))
+        MorphiaCursor<Invoice> criteria2 = getDs().find(Invoice.class)
+                .sort(descending("addresses"))
                 .iterator();
         Assertions.assertEquals("New York City", criteria2.toList().get(0).getAddresses().get(0).getCity());
     }

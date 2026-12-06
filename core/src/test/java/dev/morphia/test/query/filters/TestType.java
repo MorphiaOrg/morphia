@@ -1,6 +1,5 @@
 package dev.morphia.test.query.filters;
 
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Type;
 import dev.morphia.test.TemplatedTestBase;
 
@@ -43,21 +42,21 @@ public class TestType extends TemplatedTestBase {
     @Test
     @DisplayName("Match Several Types by Alias")
     public void testMatchSeveralTypesByAlias() {
-        testQuery((query) -> query.filter(type("imdb.rating", Type.STRING, Type.DOUBLE), gt("runtime", 1000)),
-                new FindOptions().projection().include("title", "runtime", "imdb.rating").projection().exclude("_id"));
+        testQuery((query) -> query.filter(type("imdb.rating", Type.STRING, Type.DOUBLE), gt("runtime", 1000)).projection()
+                .include("title", "runtime", "imdb.rating").projection().exclude("_id"));
     }
 
     @Test
     @DisplayName("Match String Ratings by Type Alias")
     public void testMatchStringRatingsByTypeAlias() {
-        testQuery((query) -> query.filter(type("imdb.rating", Type.STRING), eq("year", 2013)),
-                new FindOptions().projection().include("title", "year", "imdb.rating").projection().exclude("_id"));
+        testQuery((query) -> query.filter(type("imdb.rating", Type.STRING), eq("year", 2013)).projection()
+                .include("title", "year", "imdb.rating").projection().exclude("_id"));
     }
 
     @Test
     @DisplayName("Querying by Array Type")
     public void testQueryingByArrayType() {
-        testQuery((query) -> query.filter(type("genres", Type.ARRAY), gt("runtime", 1000)),
-                new FindOptions().projection().include("title", "genres").projection().exclude("_id"));
+        testQuery((query) -> query.filter(type("genres", Type.ARRAY), gt("runtime", 1000)).projection().include("title", "genres")
+                .projection().exclude("_id"));
     }
 }

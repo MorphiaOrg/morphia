@@ -13,7 +13,6 @@ import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
 import static dev.morphia.aggregation.expressions.Expressions.meta;
 import static dev.morphia.aggregation.expressions.MathExpressions.multiply;
@@ -78,7 +77,7 @@ public class TestScoreFusion extends TestBase {
                         Document.parse("{ _id: 3, x: 3 }")));
 
         // document 1 isn't in pipeline b, so its b score is 0
-        List<Document> results = getDs().aggregate(aggregationOptions().collection(COLLECTION))
+        List<Document> results = getDs().aggregate(Document.class).collection(COLLECTION)
                 .pipeline(scoreFusion(NONE)
                         .pipeline("a", match(gte("x", 1)), score("$x"))
                         .pipeline("b", match(gt("x", 1)), score(multiply("$x", 2)))

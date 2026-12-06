@@ -89,8 +89,8 @@ public class Sort {
 
     /**
      * Creates a sort by query metadata, such as a {@code $text} search's score: {@code { score: { $meta: "textScore" } }}.
-     * Unlike {@link FindOptions#sort(Meta)}, it doesn't add the metadata to the projection, and it can sit anywhere
-     * among the other keys of {@link FindOptions#sort(Sort...)}. Only a find's sort takes it.
+     * Unlike {@link Query#sort(Meta)}, it doesn't add the metadata to the projection, and it can sit anywhere
+     * among the other keys of {@link Query#sort(Sort...)}. Only a find's sort takes it.
      *
      * @param meta the metadata to sort by, named by its field
      * @return the new sort

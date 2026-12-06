@@ -9,7 +9,6 @@ import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.Expressions.document;
 import static dev.morphia.aggregation.stages.Documents.documents;
 import static dev.morphia.aggregation.stages.Match.match;
@@ -26,7 +25,7 @@ public class TestDatabaseAggregation extends TestBase {
     @Test
     public void testDocuments() {
         // the server rejects $documents on a collection: "'$documents' can only be run with {aggregate: 1}"
-        List<Document> results = getDs().aggregateDatabase(Document.class, aggregationOptions())
+        List<Document> results = getDs().aggregateDatabase(Document.class)
                 .pipeline(documents(document("x", 10), document("x", 2), document("x", 5)),
                         match(gt("x", 4)))
                 .iterator()
@@ -37,7 +36,7 @@ public class TestDatabaseAggregation extends TestBase {
 
     @Test
     public void testMapsToTargetType() {
-        List<Population> results = getDs().aggregateDatabase(Population.class, aggregationOptions())
+        List<Population> results = getDs().aggregateDatabase(Population.class)
                 .pipeline(documents(document("_id", "NY").field("totalPop", 100L)))
                 .iterator()
                 .toList();
@@ -50,7 +49,7 @@ public class TestDatabaseAggregation extends TestBase {
     @Test
     public void testInTransaction() {
         checkForReplicaSet();
-        List<Document> results = getDs().withTransaction(session -> session.aggregateDatabase(Document.class, aggregationOptions())
+        List<Document> results = getDs().withTransaction(session -> session.aggregateDatabase(Document.class)
                 .pipeline(documents(document("x", 1)))
                 .iterator()
                 .toList());
@@ -61,12 +60,12 @@ public class TestDatabaseAggregation extends TestBase {
     @Test
     public void testRejectsCollection() {
         assertThrows(IllegalArgumentException.class,
-                () -> getDs().aggregateDatabase(Document.class, aggregationOptions().collection("cities")));
+                () -> getDs().aggregateDatabase(Document.class).collection("cities"));
     }
 
     @Test
     public void testRejectsDatabaseOnCollectionAggregation() {
         assertThrows(IllegalArgumentException.class,
-                () -> getDs().aggregate(Population.class, aggregationOptions().database("admin")));
+                () -> getDs().aggregate(Population.class).database("admin"));
     }
 }

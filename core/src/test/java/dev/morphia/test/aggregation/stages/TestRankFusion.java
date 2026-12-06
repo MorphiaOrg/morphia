@@ -13,7 +13,6 @@ import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.Limit.limit;
 import static dev.morphia.aggregation.stages.Match.match;
 import static dev.morphia.aggregation.stages.RankFusion.rankFusion;
@@ -59,7 +58,7 @@ public class TestRankFusion extends TestBase {
                         Document.parse("{ _id: 3, x: 3 }")));
 
         // ascending ranks 1, 3, 2 and descending ranks 2, 3: with weights 2 and 1, document 3 has the highest fused score
-        List<Object> ids = getDs().aggregate(aggregationOptions().collection(COLLECTION))
+        List<Object> ids = getDs().aggregate(Document.class).collection(COLLECTION)
                 .pipeline(rankFusion()
                         .pipeline("ascending", sort().ascending("x"))
                         .pipeline("descending", match(gt("x", 1)), sort().descending("x"))

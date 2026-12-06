@@ -1,6 +1,5 @@
 package dev.morphia.test.aggregation.expressions;
 
-import dev.morphia.query.FindOptions;
 import dev.morphia.query.Meta;
 import dev.morphia.test.TemplatedTestBase;
 
@@ -14,7 +13,6 @@ public class TestMeta extends TemplatedTestBase {
     @Test
     @DisplayName("$meta: \"textScore\"")
     public void testMetaTextScore() {
-        testQuery((query) -> query.filter(text("cake")),
-                new FindOptions().projection().project(Meta.textScore("score")));
+        testQuery((query) -> query.filter(text("cake")).projection().project(Meta.textScore("score")));
     }
 }

@@ -42,7 +42,7 @@ public class TestTextSearching extends TestBase {
         getDs().save(new Greeting("buenas tardes", "spanish"));
         getDs().save(new Greeting("buenos noches", "spanish"));
 
-        List<Greeting> good = getDs().find(Greeting.class, new FindOptions().sort(ascending("_id")))
+        List<Greeting> good = getDs().find(Greeting.class).sort(ascending("_id"))
                 .filter(text("good"))
                 .iterator()
                 .toList();
@@ -52,7 +52,7 @@ public class TestTextSearching extends TestBase {
         Assertions.assertEquals("good night", good.get(2).value);
         Assertions.assertEquals("good riddance", good.get(3).value);
 
-        good = getDs().find(Greeting.class, new FindOptions().sort(ascending("_id")))
+        good = getDs().find(Greeting.class).sort(ascending("_id"))
                 .filter(text("good")
                         .language("english"))
                 .iterator()
@@ -86,8 +86,7 @@ public class TestTextSearching extends TestBase {
                 new Book("The Odyssey", "Homer"),
                 new Book("Iliad", "Homer")));
 
-        List<Book> books = getDs().find(Book.class,
-                new FindOptions().sort(Meta.textScore("score")))
+        List<Book> books = getDs().find(Book.class).sort(Meta.textScore("score"))
                 .filter(text("Dante Comedy"))
                 .iterator()
                 .toList();
@@ -109,7 +108,8 @@ public class TestTextSearching extends TestBase {
         // The metadata sorts beside another key, in the order given, and isn't projected.
         FindOptions options = new FindOptions().sort(ascending("authorString"), Sort.meta(Meta.textScore("score")));
         Assertions.assertNull(options.projection().map(getMapper(), Book.class));
-        List<Book> books = getDs().find(Book.class, options)
+        List<Book> books = getDs().find(Book.class)
+                .sort(ascending("authorString"), Sort.meta(Meta.textScore("score")))
                 .filter(text("Dante Comedy"))
                 .iterator()
                 .toList();
@@ -135,8 +135,7 @@ public class TestTextSearching extends TestBase {
                 new Book("The Odyssey", "Homer"),
                 new Book("Iliad", "Homer")));
 
-        List<Book> books = getDs().find(Book.class,
-                new FindOptions().sort(Meta.textScore("score")))
+        List<Book> books = getDs().find(Book.class).sort(Meta.textScore("score"))
                 .filter(text("Dante"))
                 .iterator()
                 .toList();

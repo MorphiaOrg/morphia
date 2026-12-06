@@ -14,7 +14,6 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.Miscellaneous.createObjectId;
 import static dev.morphia.aggregation.stages.GraphLookup.graphLookup;
 import static dev.morphia.aggregation.stages.Projection.project;
@@ -47,7 +46,7 @@ public class TestCreateObjectId extends TemplatedTestBase {
     @Test
     @DisplayName("Create identifiers for a view")
     public void testCreateIdentifiersForAView() {
-        Aggregation<Document> withId = getDs().aggregate(aggregationOptions().collection("moviesView"))
+        Aggregation<Document> withId = getDs().aggregate(Document.class).collection("moviesView")
                 .pipeline(project()
                         .include("_id", createObjectId())
                         .include("title")
@@ -69,7 +68,7 @@ public class TestCreateObjectId extends TemplatedTestBase {
         movies.forEach(movie -> ids.add(assertInstanceOf(ObjectId.class, movie.get("_id"))));
         assertEquals(3, ids.size());
 
-        List<Document> related = getDs().aggregate(aggregationOptions().collection("movies"))
+        List<Document> related = getDs().aggregate(Document.class).collection("movies")
                 .pipeline(graphLookup("moviesViewWithId")
                         .startWith("$cast")
                         .connectFromField("cast")

@@ -28,13 +28,16 @@ import org.bson.Document;
 import org.bson.types.ObjectId;
 
 /**
- * The options to apply to a find operation (also commonly referred to as a query).
+ * The options to apply to a find operation (also commonly referred to as a query). Set them through {@link Query}.
  *
+ * @hidden
+ * @morphia.internal
  * @mongodb.driver.manual tutorial/query-documents/ Find
  * @mongodb.driver.manual ../meta-driver/latest/legacy/mongodb-wire-protocol/#op-query OP_QUERY
  * @since 1.3
  */
 @SuppressWarnings("deprecation")
+@MorphiaInternal
 public final class FindOptions implements ReadConfigurable<FindOptions>, CollectionConfigurable<FindOptions> {
     private Boolean allowDiskUse;
     private int batchSize;
@@ -67,7 +70,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
 
     private boolean partial;
 
-    private Projection projection;
+    private Projection<?> projection;
 
     private String queryLogId;
 
@@ -283,6 +286,8 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
         this.readPreference = original.readPreference;
         this.projection = original.projection;
         this.queryLogId = original.queryLogId;
+        this.variables = original.variables;
+        this.timeoutMode = original.timeoutMode;
 
         return this;
     }
@@ -609,22 +614,28 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
-     * Starts or continues this find's projection, which limits the fields the server returns. Each projection method returns
-     * these options, so the call can be chained:
-     *
-     * <pre>{@code
-     * datastore.find(Hotel.class, new FindOptions().projection().include("name", "city"))
-     * }</pre>
-     *
-     * @return the projection
-     * @see <a href="https://www.mongodb.com/docs/manual/tutorial/project-fields-from-query-results/">Project Fields to Return
-     *      from Query</a>
+     * @return the projection, created if needed. Its methods return its owning query, set by {@link #projection(Query)}.
+     * @hidden
+     * @morphia.internal
      */
-    public Projection projection() {
+    @MorphiaInternal
+    public Projection<?> projection() {
         if (projection == null) {
-            projection = new Projection(this);
+            projection = new Projection<>();
         }
         return projection;
+    }
+
+    /**
+     * @param owner the query the projection's methods return
+     * @param <T>   the query's type
+     * @return the projection
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public <T> Projection<T> projection(Query<T> owner) {
+        return projection().owner(owner);
     }
 
     /**

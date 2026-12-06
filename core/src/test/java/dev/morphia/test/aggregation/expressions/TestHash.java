@@ -14,7 +14,6 @@ import org.bson.types.Binary;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.HashAlgorithm.MD5;
 import static dev.morphia.aggregation.expressions.HashAlgorithm.SHA256;
 import static dev.morphia.aggregation.expressions.HashAlgorithm.XXH64;
@@ -39,7 +38,7 @@ public class TestHash extends TestBase {
                 new Document("_id", 1).append("filename", "report.pdf").append("data", new Binary("hello".getBytes(UTF_8))),
                 new Document("_id", 2)));
 
-        Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection("files"))
+        Aggregation<Document> aggregation = getDs().aggregate(Document.class).collection("files")
                 .pipeline(project()
                         .include("filename")
                         .include("sha256", hash("$filename", SHA256))

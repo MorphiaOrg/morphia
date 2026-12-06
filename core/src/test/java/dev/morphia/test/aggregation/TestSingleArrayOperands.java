@@ -10,7 +10,6 @@ import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.ArrayExpressions.array;
 import static dev.morphia.aggregation.expressions.ArrayExpressions.concatArrays;
 import static dev.morphia.aggregation.expressions.Expressions.literal;
@@ -40,7 +39,7 @@ public class TestSingleArrayOperands extends TestBase {
     @Test
     public void windowFunctionsCombineTheArraysThemselves() {
         checkMinServerVersion("8.1.0");
-        List<Document> results = getDs().aggregate(aggregationOptions().collection("genres"))
+        List<Document> results = getDs().aggregate(Document.class).collection("genres")
                 .pipeline(setWindowFields().sortBy(ascending("_id"))
                         .output(output("concatenated").operator(concatArrays("$g")).window().documents("unbounded", "current"),
                                 output("union").operator(setUnion("$g")).window().documents("unbounded", "current")))
@@ -53,7 +52,7 @@ public class TestSingleArrayOperands extends TestBase {
     @Test
     public void groupAccumulatorsCombineTheArraysThemselves() {
         checkMinServerVersion("8.1.0");
-        Document grouped = getDs().aggregate(aggregationOptions().collection("genres"))
+        Document grouped = getDs().aggregate(Document.class).collection("genres")
                 .pipeline(group(id("$year")).field("concatenated", concatArrays("$g")).field("union", setUnion("$g")))
                 .toList().get(0);
         assertEquals(Set.of("a", "b", "c"), new HashSet<>(grouped.getList("union", String.class)));
@@ -63,7 +62,7 @@ public class TestSingleArrayOperands extends TestBase {
     @Test
     public void bucketOutputsCombineTheArraysThemselves() {
         checkMinServerVersion("8.1.0");
-        Document bucket = getDs().aggregate(aggregationOptions().collection("genres"))
+        Document bucket = getDs().aggregate(Document.class).collection("genres")
                 .pipeline(autoBucket().groupBy("$year").buckets(1).outputField("union", setUnion("$g")))
                 .toList().get(0);
         assertEquals(Set.of("a", "b", "c"), new HashSet<>(bucket.getList("union", String.class)));
@@ -72,14 +71,14 @@ public class TestSingleArrayOperands extends TestBase {
     @Test
     public void anArrayLiteralIsTheArrayAccumulated() {
         checkMinServerVersion("8.1.0");
-        List<Document> windowed = getDs().aggregate(aggregationOptions().collection("genres"))
+        List<Document> windowed = getDs().aggregate(Document.class).collection("genres")
                 .pipeline(setWindowFields().sortBy(ascending("_id"))
                         .output(output("concatenated").operator(concatArrays(array("x", "y"))).window().documents("unbounded",
                                 "current")))
                 .toList();
         assertEquals(List.of("x", "y", "x", "y"), windowed.get(1).getList("concatenated", String.class));
         // A $group accumulator rejects an array operand; a constant array goes through $literal.
-        Document grouped = getDs().aggregate(aggregationOptions().collection("genres"))
+        Document grouped = getDs().aggregate(Document.class).collection("genres")
                 .pipeline(group(id("$year")).field("union", setUnion(literal(List.of("x", "y")))))
                 .toList().get(0);
         assertEquals(Set.of("x", "y"), new HashSet<>(grouped.getList("union", String.class)));
@@ -87,7 +86,7 @@ public class TestSingleArrayOperands extends TestBase {
 
     @Test
     public void anArrayLiteralIsStillOneArray() {
-        Document projected = getDs().aggregate(aggregationOptions().collection("genres"))
+        Document projected = getDs().aggregate(Document.class).collection("genres")
                 .pipeline(project().suppressId().include("literal", concatArrays(array("x", "y"))).include("union",
                         setUnion(array("x", "x"))))
                 .toList().get(0);
@@ -98,7 +97,7 @@ public class TestSingleArrayOperands extends TestBase {
     @Test
     public void aJavaArrayOrIterableIsStillOneArray() {
         Iterable<String> iterable = () -> List.of("x", "y").iterator();
-        Document projected = getDs().aggregate(aggregationOptions().collection("genres"))
+        Document projected = getDs().aggregate(Document.class).collection("genres")
                 .pipeline(project().suppressId().include("array", concatArrays(new String[] { "x", "y" }))
                         .include("set", setUnion(Set.of("x"))).include("iterable", concatArrays(iterable)))
                 .toList().get(0);

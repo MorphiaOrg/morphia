@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test;
 
 import static com.mongodb.ClientSessionOptions.builder;
 import static com.mongodb.WriteConcern.MAJORITY;
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.query.updates.UpdateOperators.inc;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static org.bson.Document.parse;
@@ -181,7 +180,7 @@ public class TestTransactions extends TestBase {
                 parse("{'_id' : 3, 'inventory_docs' : [{ '_id' : 5, 'sku' : null, 'description' : 'Incomplete' }, { '_id' : 6 }]}"));
 
         List<Document> actual = getDs().withTransaction(session -> session
-                .aggregate(aggregationOptions().collection("orders"))
+                .aggregate(Document.class).collection("orders")
                 .pipeline(Lookup.lookup("inventory").localField("item").foreignField("sku").as("inventory_docs"))
                 .toList());
 

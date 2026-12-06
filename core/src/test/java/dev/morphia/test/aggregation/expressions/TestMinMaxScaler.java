@@ -9,7 +9,6 @@ import dev.morphia.test.TestBase;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.WindowExpressions.minMaxScaler;
 import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.aggregation.stages.SetWindowFields.Output.output;
@@ -30,7 +29,7 @@ public class TestMinMaxScaler extends TestBase {
                 new Document("_id", 2).append("a", 5),
                 new Document("_id", 3).append("a", 13),
                 new Document("_id", 4).append("a", 21)));
-        Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection("example"))
+        Aggregation<Document> aggregation = getDs().aggregate(Document.class).collection("example")
                 .pipeline(setWindowFields()
                         .sortBy(ascending("a"))
                         .output(output("scaled").operator(minMaxScaler("$a")),
@@ -58,7 +57,7 @@ public class TestMinMaxScaler extends TestBase {
                 new Document("_id", 1).append("a", 1),
                 new Document("_id", 2).append("a", 5),
                 new Document("_id", 3).append("a", 13)));
-        Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection("example"))
+        Aggregation<Document> aggregation = getDs().aggregate(Document.class).collection("example")
                 .pipeline(setWindowFields()
                         .sortBy(ascending("a"))
                         .output(output("scaled").operator(minMaxScaler("$a")).window().documents(-1, 0)),

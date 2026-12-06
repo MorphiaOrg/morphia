@@ -17,9 +17,11 @@ import org.bson.Document;
 
 /**
  * Defines a query projection
+ *
+ * @param <T> the query's type
  */
-public class Projection {
-    private final FindOptions options;
+public class Projection<T> {
+    private Query<T> owner;
 
     private boolean disableValidation;
 
@@ -30,8 +32,13 @@ public class Projection {
     private Meta meta;
     private Boolean knownFields;
 
-    Projection(FindOptions options) {
-        this.options = options;
+    Projection() {
+    }
+
+    @SuppressWarnings("unchecked")
+    <O> Projection<O> owner(Query<O> owner) {
+        this.owner = (Query<T>) owner;
+        return (Projection<O>) this;
     }
 
     /**
@@ -52,13 +59,13 @@ public class Projection {
      * @return this
      * @see <a href="https://docs.mongodb.com/manual/tutorial/project-fields-from-query-results/">Project Fields to Return from Query</a>
      */
-    public FindOptions exclude(String... fields) {
+    public Query<T> exclude(String... fields) {
         if (excludes == null) {
             excludes = new ArrayList<>();
         }
         excludes.addAll(List.of(fields));
         validateProjections();
-        return options;
+        return owner;
     }
 
     /**
@@ -80,13 +87,13 @@ public class Projection {
      * @return this
      * @see <a href="https://docs.mongodb.com/manual/tutorial/project-fields-from-query-results/">Project Fields to Return from Query</a>
      */
-    public FindOptions include(String... fields) {
+    public Query<T> include(String... fields) {
         if (includes == null) {
             includes = new ArrayList<>();
         }
         includes.addAll(List.of(fields));
         validateProjections();
-        return options;
+        return owner;
     }
 
     /**
@@ -94,9 +101,9 @@ public class Projection {
      *
      * @return this
      */
-    public FindOptions knownFields() {
+    public Query<T> knownFields() {
         knownFields = true;
-        return options;
+        return owner;
     }
 
     /**
@@ -195,11 +202,11 @@ public class Projection {
      * @mongodb.driver.manual /reference/operator/projection/slice/ $slice
      * @see <a href="https://docs.mongodb.com/manual/tutorial/project-fields-from-query-results/">Project Fields to Return from Query</a>
      */
-    public FindOptions project(String field, ArraySlice slice) {
+    public Query<T> project(String field, ArraySlice slice) {
         this.arrayField = field;
         this.slice = slice;
         validateProjections();
-        return options;
+        return owner;
     }
 
     /**
@@ -210,10 +217,10 @@ public class Projection {
      * @mongodb.driver.manual reference/operator/projection/meta/ $meta
      * @see <a href="https://docs.mongodb.com/manual/tutorial/project-fields-from-query-results/">Project Fields to Return from Query</a>
      */
-    public FindOptions project(Meta meta) {
+    public Query<T> project(Meta meta) {
         this.meta = meta;
         validateProjections();
-        return options;
+        return owner;
     }
 
     @Override

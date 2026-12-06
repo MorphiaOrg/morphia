@@ -12,7 +12,6 @@ import org.bson.types.Binary;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.TypeExpressions.subtype;
 import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.aggregation.stages.Sort.sort;
@@ -35,7 +34,7 @@ public class TestSubtype extends TestBase {
                 new Document("_id", 3).append("data", null),
                 new Document("_id", 4)));
 
-        Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection("files"))
+        Aggregation<Document> aggregation = getDs().aggregate(Document.class).collection("files")
                 .pipeline(project()
                         .include("subtype", subtype("$data"))
                         .include("literal", subtype(new Binary((byte) 0, bytes))),

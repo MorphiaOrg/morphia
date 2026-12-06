@@ -20,7 +20,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.ListSessions.listSessions;
 import static java.util.List.of;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,7 +75,7 @@ public class TestListSessions extends TestBase {
     }
 
     private List<Document> run(Stage stage, String expected) {
-        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(aggregationOptions().collection("unused"))
+        List<Document> pipeline = ((AggregationImpl<Document>) getDs().aggregate(Document.class).collection("unused")
                 .pipeline(stage)).pipeline();
         assertEquals(of(Document.parse(expected)), pipeline);
         return sessions().aggregate(pipeline).into(new ArrayList<>());

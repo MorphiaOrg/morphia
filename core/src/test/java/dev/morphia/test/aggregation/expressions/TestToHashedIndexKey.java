@@ -10,7 +10,6 @@ import org.bson.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.Miscellaneous.toHashedIndexKey;
 import static dev.morphia.aggregation.stages.AddFields.addFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +24,7 @@ public class TestToHashedIndexKey extends TestBase {
     public void testHashAString() {
         getDatabase().getCollection("values").insertOne(new Document("_id", 1).append("val", "string to hash"));
 
-        Aggregation<Document> aggregation = getDs().aggregate(aggregationOptions().collection("values"))
+        Aggregation<Document> aggregation = getDs().aggregate(Document.class).collection("values")
                 .pipeline(addFields().field("hashedVal", toHashedIndexKey("$val")));
 
         assertEquals(List.of(Document.parse("{$addFields: {hashedVal: {$toHashedIndexKey: '$val'}}}")),
