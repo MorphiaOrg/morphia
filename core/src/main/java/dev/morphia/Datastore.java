@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.mongodb.ClientSessionOptions;
+import com.mongodb.client.ChangeStreamIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.result.DeleteResult;
@@ -11,6 +12,7 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationOptions;
+import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
@@ -445,4 +447,24 @@ public interface Datastore {
      */
     @Nullable
     <T> T withTransaction(ClientSessionOptions options, MorphiaTransaction<T> transaction);
+
+    /**
+     * Opens a change stream on the collection mapped for a type. Each event's {@code fullDocument} and {@code fullDocumentBeforeChange}
+     * are decoded as that type. The returned iterable takes the change stream's options (such as
+     * {@link ChangeStreamIterable#fullDocument}, {@link ChangeStreamIterable#resumeAfter}, {@link ChangeStreamIterable#startAfter},
+     * {@link ChangeStreamIterable#startAtOperationTime}, {@link ChangeStreamIterable#batchSize} and
+     * {@link ChangeStreamIterable#maxAwaitTime}) before it is iterated, and its cursor gives the resume token of each event.
+     * <p>
+     * The stages, if any, run on the change events after the {@code $changeStream} stage, so their field names are those of the
+     * events, such as {@code operationType} or {@code fullDocument.name}, and are sent as given. The server allows only some stages
+     * there, such as {@code $match}, {@code $project}, {@code $addFields}, {@code $set}, {@code $unset}, {@code $replaceRoot},
+     * {@code $replaceWith} and {@code $redact}.
+     *
+     * @param type     the type whose collection to watch
+     * @param pipeline the stages to apply to the change events
+     * @param <T>      the type of the watched documents
+     * @return the change stream
+     * @since 3.0
+     */
+    <T> ChangeStreamIterable<T> watch(Class<T> type, Stage... pipeline);
 }
