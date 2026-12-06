@@ -33,6 +33,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     private Collation collation;
     private String collection;
     private String comment;
+    private String database;
     private Document hint;
     private Document let;
     private Long maxAwaitTime;
@@ -126,6 +127,30 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     @MorphiaInternal
     public String collection() {
         return collection;
+    }
+
+    /**
+     * Specify an alternate database for {@link dev.morphia.Datastore#aggregateDatabase(Class, AggregationOptions)} to run on rather
+     * than the datastore's own, such as {@code admin} for {@code $currentOp}. A collection aggregation rejects it.
+     *
+     * @param database the name of the database to use
+     * @return this
+     * @since 3.0
+     */
+    public AggregationOptions database(@Nullable String database) {
+        this.database = database;
+        return this;
+    }
+
+    /**
+     * @return the alternate database, if any
+     * @hidden
+     * @morphia.internal
+     */
+    @Nullable
+    @MorphiaInternal
+    public String database() {
+        return database;
     }
 
     /**

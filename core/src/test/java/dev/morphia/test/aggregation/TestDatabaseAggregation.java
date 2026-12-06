@@ -63,4 +63,10 @@ public class TestDatabaseAggregation extends TestBase {
         assertThrows(IllegalArgumentException.class,
                 () -> getDs().aggregateDatabase(Document.class, aggregationOptions().collection("cities")));
     }
+
+    @Test
+    public void testRejectsDatabaseOnCollectionAggregation() {
+        assertThrows(IllegalArgumentException.class,
+                () -> getDs().aggregate(Population.class, aggregationOptions().database("admin")));
+    }
 }

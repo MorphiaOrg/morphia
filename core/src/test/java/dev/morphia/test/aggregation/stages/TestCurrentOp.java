@@ -25,7 +25,7 @@ public class TestCurrentOp extends TestBase {
     @Test
     @DisplayName("Inactive Sessions")
     public void testInactiveSessions() {
-        var aggregation = (AggregationImpl<Document>) getDs().aggregateDatabase("admin", Document.class, aggregationOptions())
+        var aggregation = (AggregationImpl<Document>) getDs().aggregateDatabase(Document.class, aggregationOptions().database("admin"))
                 .pipeline(currentOp().allUsers(true).idleSessions(true),
                         match(eq("type", "idleSession")));
 
@@ -40,7 +40,7 @@ public class TestCurrentOp extends TestBase {
     @Test
     public void testSeesItself() {
         // the aggregate running $currentOp is itself in progress, so it reports at least that operation
-        List<Document> ops = getDs().aggregateDatabase("admin", Document.class, aggregationOptions())
+        List<Document> ops = getDs().aggregateDatabase(Document.class, aggregationOptions().database("admin"))
                 .pipeline(currentOp().allUsers(true).localOps(true))
                 .iterator()
                 .toList();

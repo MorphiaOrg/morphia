@@ -223,9 +223,9 @@ public class SessionDatastore extends MorphiaDatastore implements MorphiaSession
         @Override
         public <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline) {
             return collection.watch(session, pipeline);
-    }
+        }
 
-    @Override
+        @Override
         public <T> AggregateIterable<T> aggregate(MongoDatabase database, List<Document> pipeline, Class<T> resultType) {
             return database.aggregate(session, pipeline, resultType);
         }

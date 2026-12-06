@@ -420,11 +420,14 @@ public class MorphiaDatastore implements Datastore {
                 .map(stage -> DocumentWriter.encode(stage, mapper, codecRegistry))
                 .toList();
         return operations.watch(getCollection(type), stages);
-}
+    }
 
-@Override
-    public <T> Aggregation<T> aggregateDatabase(String database, Class<T> target, AggregationOptions options) {
-        return new AggregationImpl<>(this, getMongoClient().getDatabase(database).withCodecRegistry(codecRegistry), target, options);
+    @Override
+    public <T> Aggregation<T> aggregateDatabase(Class<T> target, AggregationOptions options) {
+        MongoDatabase db = options.database() != null
+                ? getMongoClient().getDatabase(options.database()).withCodecRegistry(codecRegistry)
+                : getDatabase();
+        return new AggregationImpl<>(this, db, target, options);
     }
 
     @Override
@@ -1214,9 +1217,9 @@ public class MorphiaDatastore implements Datastore {
         @Override
         public <T> ChangeStreamIterable<T> watch(MongoCollection<T> collection, List<Document> pipeline) {
             return collection.watch(pipeline);
-    }
+        }
 
-    @Override
+        @Override
         public <T> AggregateIterable<T> aggregate(MongoDatabase database, List<Document> pipeline, Class<T> resultType) {
             return database.aggregate(pipeline, resultType);
         }

@@ -113,6 +113,9 @@ public class AggregationImpl<T> implements Aggregation<T> {
     @MorphiaInternal
     @SuppressWarnings("unchecked")
     public AggregationImpl(MorphiaDatastore datastore, @Nullable Class<T> source, Class<T> targetType, AggregationOptions options) {
+        if (options.database() != null) {
+            throw new IllegalArgumentException(Sofia.aggregationCollectionDatabase(options.database()));
+        }
         this.datastore = datastore;
         this.source = source;
         this.options = options;
