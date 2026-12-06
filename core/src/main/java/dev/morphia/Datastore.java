@@ -2,6 +2,7 @@ package dev.morphia;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 import com.mongodb.ClientSessionOptions;
 import com.mongodb.client.ChangeStreamIterable;
@@ -426,21 +427,32 @@ public interface Datastore {
     void shardCollections();
 
     /**
-     * Starts a new session on the server.
+     * Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
+     * started: use this for a causally consistent session, such as reads that must see the session's own earlier writes. The body may
+     * still start, commit and abort transactions on the session itself; one left open when the body ends is aborted when the session
+     * closes. For a transaction that is started, committed and retried for you, use {@link #withTransaction(MorphiaTransaction)}.
      *
-     * @return the new session reference
-     * @since 2.0
+     * @param body the work to run with the session
+     * @param <T>  the return type
+     * @return the body's return value
+     * @since 2.4.22
      */
-    MorphiaSession startSession();
+    @Nullable
+    <T> T withSession(Function<MorphiaSession, T> body);
 
     /**
-     * Starts a new session on the server.
+     * Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
+     * started.
      *
-     * @param options the options to apply
-     * @return the new session reference
-     * @since 2.0
+     * @param options the session options to apply
+     * @param body    the work to run with the session
+     * @param <T>     the return type
+     * @return the body's return value
+     * @see #withSession(Function)
+     * @since 2.4.22
      */
-    MorphiaSession startSession(ClientSessionOptions options);
+    @Nullable
+    <T> T withSession(ClientSessionOptions options, Function<MorphiaSession, T> body);
 
     /**
      * @param transaction the transaction wrapper

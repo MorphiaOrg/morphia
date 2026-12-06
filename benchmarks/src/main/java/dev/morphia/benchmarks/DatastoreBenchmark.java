@@ -31,7 +31,7 @@ import org.openjdk.jmh.annotations.TearDown;
 import org.openjdk.jmh.annotations.Warmup;
 
 /**
- * The per-session cost: {@code startSession()} and {@code withTransaction()} build a {@code SessionDatastore} through
+ * The per-session cost: {@code withSession()} and {@code withTransaction()} build a {@code SessionDatastore} through
  * the {@link MorphiaDatastore} copy constructor, which copies the mapper and rebuilds the codec registry. Starting a real
  * {@code ClientSession} needs a server, so this measures the copy constructor directly.
  */
