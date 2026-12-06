@@ -6,6 +6,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import com.mongodb.MongoCommandException;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.IndexOptions;
+
 import dev.morphia.InsertOneOptions;
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationOptions;
@@ -173,6 +177,24 @@ public class TestAggregation extends TestBase {
         Human human = execute.get(0);
         assertEquals(human.id, martian.id);
         assertEquals(human.name, martian.name);
+    }
+
+    @Test
+    public void testHintNamesAnIndex() {
+        MongoCollection<Document> hinted = getDatabase().getCollection("hinted");
+        hinted.insertMany(List.of(new Document("name", "a"), new Document("name", "c")));
+        hinted.createIndex(new Document("name", 1), new IndexOptions().name("by_name"));
+
+        List<Document> found = getDs().aggregate(Martian.class)
+                .match(gte("name", "b"))
+                .execute(Document.class, new AggregationOptions().collection("hinted").hint("by_name"))
+                .toList();
+        assertEquals(found.size(), 1);
+
+        Assert.assertThrows(MongoCommandException.class, () -> getDs().aggregate(Martian.class)
+                .match(gte("name", "b"))
+                .execute(Document.class, new AggregationOptions().collection("hinted").hint("no_such_index"))
+                .toList());
     }
 
     @Test
