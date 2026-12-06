@@ -20,6 +20,9 @@ import dev.morphia.internal.WriteConfigurable;
 
 import org.bson.Document;
 
+import static dev.morphia.internal.MorphiaInternals.DriverVersion.v4_4_0;
+import static dev.morphia.internal.MorphiaInternals.tryInvoke;
+
 /**
  * Defines options to be applied to an aggregation pipeline.
  */
@@ -93,8 +96,9 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
             aggregate.maxTime(maxTime(TimeUnit.MILLISECONDS), TimeUnit.MILLISECONDS);
         }
         if (hint != null) {
-            // hint(String) is the only setter and stores {hint: name}: send the name, not a key pattern on a field called "hint"
-            aggregate.hintString(hint.getString("hint"));
+            // hint(String) is the only setter and stores {hint: name}: send the name, not a key pattern on a field called "hint".
+            // Drivers before 4.4 can't name an index, and keep sending the document.
+            tryInvoke(v4_4_0, () -> aggregate.hintString(hint.getString("hint")), () -> aggregate.hint(hint));
         }
 
         return aggregate;

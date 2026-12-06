@@ -181,6 +181,7 @@ public class TestAggregation extends TestBase {
 
     @Test
     public void testHintNamesAnIndex() {
+        checkMinDriverVersion(4.4);
         MongoCollection<Document> hinted = getDatabase().getCollection("hinted");
         hinted.insertMany(List.of(new Document("name", "a"), new Document("name", "c")));
         hinted.createIndex(new Document("name", 1), new IndexOptions().name("by_name"));
