@@ -283,6 +283,8 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
         this.readPreference = original.readPreference;
         this.projection = original.projection;
         this.queryLogId = original.queryLogId;
+        this.variables = original.variables;
+        this.timeoutMode = original.timeoutMode;
 
         return this;
     }

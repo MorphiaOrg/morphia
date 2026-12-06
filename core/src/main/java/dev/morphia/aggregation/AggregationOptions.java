@@ -35,6 +35,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     private String comment;
     private String database;
     private Document hint;
+    private String hintString;
     private Document let;
     private Long maxAwaitTime;
     private Long maxTimeMS;
@@ -167,14 +168,16 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     }
 
     /**
-     * Sets the hint for which index to use. A null value means no hint is set.
+     * Sets the name of the index to use. Replaces a hint set with {@link #hint(Document)}. A null value means no hint is set.
      *
-     * @param hint the hint
+     * @param hint the index name
      * @return this
      * @mongodb.server.release 3.6
      */
     public AggregationOptions hint(String hint) {
-        return hint(new Document("hint", hint));
+        this.hintString = hint;
+        this.hint = null;
+        return this;
     }
 
     /**
@@ -187,6 +190,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
      */
     public AggregationOptions hint(Document hint) {
         this.hint = hint;
+        this.hintString = null;
         return this;
     }
 
@@ -316,8 +320,8 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     @MorphiaInternal
     public String toString() {
         return ("AggregationOptions{allowDiskUse=%s, batchSize=%d, bypassDocumentValidation=%s, collation=%s, maxTimeMS=%d, " +
-                "readPreference=%s, readConcern=%s, writeConcern=%s, hint=%s}").formatted(allowDiskUse, batchSize,
-                        bypassDocumentValidation, collation, maxTimeMS, readPreference, readConcern, writeConcern, hint);
+                "readPreference=%s, readConcern=%s, writeConcern=%s, hint=%s, hintString=%s}").formatted(allowDiskUse, batchSize,
+                        bypassDocumentValidation, collation, maxTimeMS, readPreference, readConcern, writeConcern, hint, hintString);
     }
 
     /**
@@ -406,6 +410,12 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
         }
         if (hint != null) {
             aggregate.hint(hint);
+        }
+        if (hintString != null) {
+            aggregate.hintString(hintString);
+        }
+        if (timeoutMode != null) {
+            aggregate.timeoutMode(timeoutMode);
         }
         if (let != null) {
             aggregate.let(let);

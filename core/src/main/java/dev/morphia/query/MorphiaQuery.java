@@ -145,12 +145,19 @@ public class MorphiaQuery<T> implements Query<T> {
 
     @Override
     public Map<String, Object> explain() {
-        return iterable(options, collection).explain();
+        return explainable().explain();
     }
 
     @Override
     public Map<String, Object> explain(ExplainVerbosity verbosity) {
-        return iterable(options, collection).explain(verbosity);
+        return explainable().explain(verbosity);
+    }
+
+    private FindIterable<T> explainable() {
+        // a copy, so a logged query's id survives: applying the options starts a new one
+        FindOptions explained = options.copy();
+        explained.disableValidation(!isValidate());
+        return explained.apply(iterable(explained, collection), mapper, type);
     }
 
     @Override
