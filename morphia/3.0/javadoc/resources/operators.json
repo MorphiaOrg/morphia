@@ -1,7 +1,7 @@
 {
   "schemaVersion" : 1,
   "version" : "3.0.0-SNAPSHOT",
-  "commit" : "603fe9bd8bbf2585cc5fcfb9a8575fc86ba61b9d",
+  "commit" : "1b7f8e06ea0b1900b851450c84f7db9076037d9c",
   "types" : {
     "expressions" : [
       {
@@ -5599,7 +5599,9 @@
             "javadoc" : "dev/morphia/query/filters/Filters.html#where(java.lang.String)"
           }
         ],
-        "tests" : [ ]
+        "tests" : [
+          "core/src/test/java/dev/morphia/test/query/filters/TestWhere.java"
+        ]
       }
     ],
     "updates" : [
