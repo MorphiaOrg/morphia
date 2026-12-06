@@ -16348,17 +16348,6 @@
     }
   }, {
     "context" : "query/filters",
-    "examples" : [ ],
-    "includes" : [ ],
-    "operator" : "jsonSchema",
-    "pageBlob" : "3d6169733aaa5cbb60867fecad8c76b796a8eb42",
-    "problems" : [ "GROUP_COUNT_DROP: Observed 0 reference groups, expected at least 1" ],
-    "source" : {
-      "commit" : "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
-      "path" : "content/manual/manual/source/reference/operator/query/jsonSchema.txt"
-    }
-  }, {
-    "context" : "query/filters",
     "examples" : [ {
       "blocks" : [ {
         "role" : "DATA",
@@ -19407,10 +19396,10 @@
     "detail" : "no operator directive",
     "path" : "reference/operator/aggregation/interface.txt"
   }, {
-    "detail" : "no examples section",
+    "detail" : "no examples section with code",
     "path" : "reference/operator/aggregation/max.txt"
   }, {
-    "detail" : "no examples section",
+    "detail" : "no examples section with code",
     "path" : "reference/operator/aggregation/score.txt"
   }, {
     "detail" : "no operator directive",
@@ -19419,19 +19408,22 @@
     "detail" : "no operator directive",
     "path" : "reference/operator/aggregation/searchMeta.txt"
   }, {
-    "detail" : "no examples section",
+    "detail" : "no examples section with code",
     "path" : "reference/operator/aggregation/vectorSearch.txt"
   }, {
-    "detail" : "no examples section",
+    "detail" : "no examples section with code",
     "path" : "reference/operator/query/geometry.txt"
   }, {
-    "detail" : "no examples section",
+    "detail" : "no examples section with code",
+    "path" : "reference/operator/query/jsonSchema.txt"
+  }, {
+    "detail" : "no examples section with code",
     "path" : "reference/operator/query/not.txt"
   }, {
-    "detail" : "no examples section",
+    "detail" : "no examples section with code",
     "path" : "reference/operator/query/or.txt"
   }, {
-    "detail" : "no examples section",
+    "detail" : "no examples section with code",
     "path" : "reference/operator/query/size.txt"
   } ],
   "sourceRepository" : "mongodb/docs",
@@ -19441,8 +19433,8 @@
     "examples.unnamed" : 1,
     "examples.unowned" : 35,
     "examples.unsupported" : 48,
-    "pages" : 334,
-    "pages.skipped" : 10,
+    "pages" : 333,
+    "pages.skipped" : 11,
     "reviews.stale" : 0
   }
 }

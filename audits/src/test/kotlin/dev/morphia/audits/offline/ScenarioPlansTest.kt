@@ -95,4 +95,44 @@ class ScenarioPlansTest {
             rules.filter { it.id == "aggregation/expressions/maxN" }.map { it.page },
         )
     }
+
+    @Test
+    fun anExamplesSectionWithoutCodeGetsNoRule() {
+        val (_, document) =
+            pages()
+                .apply {
+                    operator("where", "query", folder = "query") {
+                        listOf(
+                            section(
+                                "Example",
+                                node(
+                                    "paragraph",
+                                    children = listOf(node("text", text = "See below.")),
+                                ),
+                            ),
+                            section("Examples", code("db.c.find({})")),
+                        )
+                    }
+                    operator("jsonSchema", "query", folder = "query") {
+                        listOf(
+                            section(
+                                "Examples",
+                                node(
+                                    "paragraph",
+                                    children = listOf(node("text", text = "See another page.")),
+                                ),
+                            )
+                        )
+                    }
+                }
+                .build()
+        val rules = ScenarioPlans.draft(document, "f".repeat(64)).pages
+        assertEquals(emptyList<String>(), rules.filter { it.id == "query/filters/jsonSchema" })
+        // A later examples section with code is the one the rule reads.
+        assertEquals(listOf("examples"), rules.single { it.id == "query/filters/where" }.sections)
+        assertEquals(
+            listOf("aggregation/expressions/maxN"),
+            rules.map { it.id }.filter { it.endsWith("maxN") },
+        )
+    }
 }

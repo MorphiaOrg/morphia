@@ -10066,40 +10066,6 @@
     "sections" : [ "examples" ]
   }, {
     "destination" : {
-      "resourceDirectory" : "dev/morphia/test/generated/query/filters/jsonSchema",
-      "testClass" : "TestJsonSchema"
-    },
-    "dialect" : "MONGOSH",
-    "excludedSections" : [ ],
-    "foreignLanguages" : [ "csharp", "python", "java", "go", "rust", "kotlin", "php", "ruby", "swift", "c", "cpp", "sql" ],
-    "foreignTabs" : [ "csharp", "nodejs", "python", "java-sync", "go", "php", "ruby", "rust", "kotlin", "swift", "c", "cpp", "motor", "scala", "perl", "compass" ],
-    "id" : "query/filters/jsonSchema",
-    "minimumReferenceGroups" : 1,
-    "page" : "reference/operator/query/jsonSchema.txt",
-    "referenceLanguages" : [ "javascript", "shell" ],
-    "referenceTabs" : [ "shell" ],
-    "resultOrder" : "ORDERED",
-    "scope" : {
-      "capability" : {
-        "facet" : null,
-        "key" : {
-          "context" : "QUERY_PREDICATE",
-          "product" : "mongodb",
-          "token" : "$jsonSchema"
-        }
-      },
-      "language" : "mongosh"
-    },
-    "sectionAssembly" : {
-      "additionalShellLanguages" : [ ],
-      "layout" : "COMMANDS_THEN_RESULT",
-      "scenarioTabs" : [ ],
-      "sharedSetupSections" : [ ],
-      "unlabeledLanguage" : "javascript"
-    },
-    "sections" : [ "examples" ]
-  }, {
-    "destination" : {
       "resourceDirectory" : "dev/morphia/test/generated/query/filters/lt",
       "testClass" : "TestLt"
     },
