@@ -103,25 +103,58 @@ public class TestTransactions extends TestBase {
     }
 
     @Test
+    public void withSession() {
+        MorphiaSession used = getDs().withSession(builder().causallyConsistent(false).build(), session -> {
+            // false isn't the driver's default, so this shows the options reached the session
+            Assertions.assertFalse(session.isCausallyConsistent());
+            Assertions.assertFalse(session.hasActiveTransaction());
+            session.save(new Rectangle(1, 1));
+            // no transaction, so the write is visible outside the session at once
+            Assertions.assertNotNull(getDs().find(Rectangle.class).first());
+            Assertions.assertNotNull(session.find(Rectangle.class).first());
+            return session;
+        });
+
+        // the driver refuses any use of a closed session
+        Assertions.assertThrows(IllegalStateException.class, used::getServerSession);
+    }
+
+    @Test
+    public void withSessionAbortsOpenTransactionWhenBodyThrows() {
+        MorphiaSession[] used = new MorphiaSession[1];
+        Assertions.assertThrows(IllegalArgumentException.class, () -> getDs().withSession(session -> {
+            used[0] = session;
+            session.startTransaction();
+            session.save(new Rectangle(1, 1));
+            throw new IllegalArgumentException("body failed");
+        }));
+
+        Assertions.assertNull(getDs().find(Rectangle.class).first());
+        Assertions.assertThrows(IllegalStateException.class, used[0]::getServerSession);
+    }
+
+    @Test
     public void manual() {
         boolean success = false;
         int count = 0;
         while (!success && count < 5) {
-            try (MorphiaSession session = getDs().startSession()) {
-                session.startTransaction();
+            try {
+                success = getDs().withSession(session -> {
+                    session.startTransaction();
 
-                Rectangle rectangle = new Rectangle(1, 1);
-                session.save(rectangle);
+                    Rectangle rectangle = new Rectangle(1, 1);
+                    session.save(rectangle);
 
-                session.save(new User("transactions", LocalDate.now()));
+                    session.save(new User("transactions", LocalDate.now()));
 
-                Assertions.assertNull(getDs().find(Rectangle.class).first());
-                Assertions.assertNull(getDs().find(User.class).first());
-                Assertions.assertNotNull(session.find(Rectangle.class).first());
-                Assertions.assertNotNull(session.find(User.class).first());
+                    Assertions.assertNull(getDs().find(Rectangle.class).first());
+                    Assertions.assertNull(getDs().find(User.class).first());
+                    Assertions.assertNotNull(session.find(Rectangle.class).first());
+                    Assertions.assertNotNull(session.find(User.class).first());
 
-                session.commitTransaction();
-                success = true;
+                    session.commitTransaction();
+                    return true;
+                });
             } catch (MongoQueryException e) {
                 if (e.getErrorCode() == 251 && e.getErrorMessage().contains("has been aborted")) {
                     count++;

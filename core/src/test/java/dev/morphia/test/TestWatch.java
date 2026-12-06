@@ -11,7 +11,6 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
 import dev.morphia.test.models.User;
-import dev.morphia.transactions.MorphiaSession;
 
 import org.bson.BsonDocument;
 import org.bson.types.ObjectId;
@@ -78,23 +77,27 @@ public class TestWatch extends TestBase {
 
     @Test
     public void watchesInSession() {
-        try (MorphiaSession session = getDs().startSession();
-                MongoChangeStreamCursor<ChangeStreamDocument<User>> cursor = session.watch(User.class).cursor()) {
-            session.save(new User("Angela Martin", LocalDate.of(2005, 3, 24)));
-            Assertions.assertEquals("Angela Martin", cursor.next().getFullDocument().name);
-        }
+        getDs().withSession(session -> {
+            try (MongoChangeStreamCursor<ChangeStreamDocument<User>> cursor = session.watch(User.class).cursor()) {
+                session.save(new User("Angela Martin", LocalDate.of(2005, 3, 24)));
+                Assertions.assertEquals("Angela Martin", cursor.next().getFullDocument().name);
+            }
+            return null;
+        });
     }
 
     @Test
     public void resolvesReferencesInSession() {
         Company company = getDs().save(new Company());
-        try (MorphiaSession session = getDs().startSession();
-                MongoChangeStreamCursor<ChangeStreamDocument<Employee>> cursor = session.watch(Employee.class).cursor()) {
-            Employee employee = new Employee();
-            employee.company = company;
-            session.save(employee);
-            Assertions.assertEquals(company.id, cursor.next().getFullDocument().company.id);
-        }
+        getDs().withSession(session -> {
+            try (MongoChangeStreamCursor<ChangeStreamDocument<Employee>> cursor = session.watch(Employee.class).cursor()) {
+                Employee employee = new Employee();
+                employee.company = company;
+                session.save(employee);
+                Assertions.assertEquals(company.id, cursor.next().getFullDocument().company.id);
+            }
+            return null;
+        });
     }
 
     @Entity
