@@ -580,7 +580,24 @@ public interface Datastore {
      *
      * @return the new session reference
      * @since 2.0
+     * @deprecated use {@link #withTransaction(MorphiaTransaction)} instead. It starts, commits and retries the
+     *             transaction and closes the session for you. This method is removed in 3.0, and the replacement
+     *             for a session without a transaction will be in 3.0.
+     *
+     *             <pre>
+     * <code>
+     * // before
+     * try (MorphiaSession session = datastore.startSession()) {
+     *     session.startTransaction();
+     *     session.save(entity);
+     *     session.commitTransaction();
+     * }
+     * // after
+     * datastore.withTransaction(session -&gt; session.save(entity));
+     * </code>
+     *             </pre>
      */
+    @Deprecated(since = "2.5.4", forRemoval = true)
     MorphiaSession startSession();
 
     /**
@@ -589,7 +606,24 @@ public interface Datastore {
      * @param options the options to apply
      * @return the new session reference
      * @since 2.0
+     * @deprecated use {@link #withTransaction(ClientSessionOptions, MorphiaTransaction)} instead. It starts, commits and retries the
+     *             transaction and closes the session for you. This method is removed in 3.0, and the replacement
+     *             for a session without a transaction will be in 3.0.
+     *
+     *             <pre>
+     * <code>
+     * // before
+     * try (MorphiaSession session = datastore.startSession(options)) {
+     *     session.startTransaction();
+     *     session.save(entity);
+     *     session.commitTransaction();
+     * }
+     * // after
+     * datastore.withTransaction(options, session -&gt; session.save(entity));
+     * </code>
+     *             </pre>
      */
+    @Deprecated(since = "2.5.4", forRemoval = true)
     MorphiaSession startSession(ClientSessionOptions options);
 
     /**
