@@ -280,7 +280,14 @@ class PropertyReader(
                 concreteClass(member)?.takeUnless { isContainer(it) && isContainer(member.type) }
                     ?: member.type
             )
-        fun link(element: TypeMirror?) = element?.let(::bound)?.let { target(it, member, owner) }
+        fun link(element: TypeMirror?): String? {
+            val type = element?.let(::bound) ?: return null
+            // an element type inferred through a container subclass, not yet generated
+            if (unresolved(type)) {
+                throw UnresolvedTypeException(member.name)
+            }
+            return target(type, member, owner)
+        }
         return when {
             type is ArrayType ->
                 if (type.componentType.kind == TypeKind.BYTE) Shape.VALUE to null
@@ -346,6 +353,11 @@ class PropertyReader(
     private fun target(type: TypeMirror, member: Member, owner: TypeElement): String? {
         val element =
             (type as? DeclaredType)?.let { types.asElement(it) as? TypeElement } ?: return null
+        // a collection or map class is stored as an array or a document of its entries, whatever it
+        // is annotated with
+        if (isContainer(type)) {
+            return null
+        }
         val mapped = hierarchy.isMapped(element)
         if (mapped && local(element)) {
             return criteriaClass(element)
@@ -388,6 +400,11 @@ class PropertyReader(
                 ?.entries
                 ?.firstOrNull { it.key.simpleName.contentEquals(member) }
                 ?.value
-        return value?.value as? TypeMirror
+        val held = value?.value
+        if (held != null && held !is TypeMirror) {
+            // the compiler stands "<error>" in for a class it can't resolve yet
+            throw UnresolvedTypeException(member)
+        }
+        return held as? TypeMirror
     }
 }

@@ -139,7 +139,12 @@ class CriteriaProcessor : AbstractProcessor() {
         return standIns
             .mapNotNull { processingEnv.elementUtils.getTypeElement(it) }
             .mapNotNull { standIn ->
-                reader.standInTarget(standIn)?.let { it.qualifiedName.toString() to standIn }
+                try {
+                    reader.standInTarget(standIn)?.let { it.qualifiedName.toString() to standIn }
+                } catch (e: UnresolvedTypeException) {
+                    null // its target isn't generated yet; the stand-in itself waits for the next
+                    // round
+                }
             }
             .groupBy({ it.first }, { it.second })
     }

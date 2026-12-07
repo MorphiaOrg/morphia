@@ -100,6 +100,15 @@ class ContainersTest {
                             java.util.List<? extends Late> bounded;
                             @Property(concreteClass = Late.class) Object thing;
                         }""",
+                    // each alone in its entity, so that nothing else defers the type
+                    "a/Lates.java" to
+                        "package a; public class Lates extends java.util.ArrayList<Late> { }",
+                    "a/ViaSubclass.java" to
+                        "package a; @dev.morphia.annotations.Entity public class ViaSubclass { Lates lates; }",
+                    "a/ViaConcrete.java" to
+                        """
+                        package a; import dev.morphia.annotations.*;
+                        @Entity public class ViaConcrete { @Property(concreteClass = Late.class) Object thing; }""",
                     "a/Child.java" to
                         "package a; @dev.morphia.annotations.Entity public class Child extends LateBase { }",
                 ),
@@ -107,7 +116,32 @@ class ContainersTest {
             )
         assertTrue(r.success, r.errors.toString())
         assertEquals("inherited", r.path("a.ChildCriteria", "inherited"))
+        assertEquals("lates.city", r.path("a.ViaSubclassCriteria", "lates", "city"))
+        assertEquals("thing.city", r.path("a.ViaConcreteCriteria", "thing", "city"))
         assertEquals("bounded.city", r.path("a.EarlyCriteria", "bounded", "city"))
         assertEquals("thing.city", r.path("a.EarlyCriteria", "thing", "city"))
+    }
+
+    @Test
+    fun mappedContainerClass() {
+        // a collection class is stored as an array even when it is annotated: its fields are not in
+        // the document
+        val r =
+            compile(
+                mapOf(
+                    "a/Address.java" to
+                        "package a; @dev.morphia.annotations.Entity public class Address { String city; }",
+                    "a/Addresses.java" to
+                        "package a; @dev.morphia.annotations.Entity public class Addresses extends java.util.ArrayList<Address> { int count; }",
+                    "a/Invoice.java" to
+                        "package a; @dev.morphia.annotations.Entity public class Invoice { java.util.List<Addresses> nested; Addresses direct; }",
+                )
+            )
+        assertTrue(r.success, r.errors.toString())
+        assertEquals(
+            "dev.morphia.criteria.ListPropertyPath",
+            r.returnType("a.InvoiceCriteria", "nested"),
+        )
+        assertEquals("a.AddressCriteria\$ListNode", r.returnType("a.InvoiceCriteria", "direct"))
     }
 }
