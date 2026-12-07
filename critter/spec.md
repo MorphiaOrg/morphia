@@ -1,7 +1,6 @@
 * this file is the ultimate source of truth for the critter module.
   * if you should be given a clarification on any of the items below, this file should be updated to reflect that clarification.
   * any updates to this file should offered for review before writing to this file
-* consider ~/dev/morphia-dev/critter as a reference implementation for the critter processor class.
 * the mojo should have unit tests and integration tests to verify its functionality.
 * the mojo should use any existing morphia-config.properties in the resources folder for either src/main or src/test depending on which 
   set of elements is being processed.
