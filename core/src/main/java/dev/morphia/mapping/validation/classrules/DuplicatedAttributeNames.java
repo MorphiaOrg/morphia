@@ -21,8 +21,8 @@ public class DuplicatedAttributeNames implements ClassConstraint {
         final Set<String> foundNames = new HashSet<>();
         for (PropertyModel model : entityModel.getProperties()) {
             // queries accept either name, so a mapped name that is another property's java name is ambiguous
-            if (entityModel.getProperties().stream()
-                    .anyMatch(other -> other != model && model.getMappedName().equals(other.getName()))) {
+            PropertyModel other = entityModel.getPropertyByName(model.getMappedName());
+            if (other != null && other != model) {
                 ve.add(new ConstraintViolation(Level.FATAL, entityModel, model, getClass(),
                         Sofia.propertyMappedToFieldName(entityModel.getName(), model.getName())));
             }
