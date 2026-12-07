@@ -14,6 +14,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <kotlin.version>2.3.21</kotlin.version>
         <kotlin.compiler.jvmTarget>17</kotlin.compiler.jvmTarget>
+        <!-- compile in-process: a daemon shared with other builds makes this test flaky -->
+        <kotlin.compiler.daemon>false</kotlin.compiler.daemon>
     </properties>
 
     <dependencies>

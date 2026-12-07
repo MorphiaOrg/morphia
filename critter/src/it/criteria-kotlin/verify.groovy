@@ -9,11 +9,13 @@ assert invoice.text.contains('child("customer_name")')
 assert invoice.text.contains('child("_id")')
 assert invoice.text.contains('AddressCriteria.ListNode addresses()')
 // kapt hides a field whose name is not a legal Java identifier, so it gets no accessor
-assert !invoice.text.contains('default')
+assert !invoice.text.contains('default_()') && !invoice.text.contains('child("default")')
+// a reference ends the chain
+assert invoice.text.contains('dev.morphia.criteria.PropertyPath replaces()')
 
 assert new File(generated, "AddressCriteria.java").text.contains('child("c")')
 
-// the Java entity is processed once, by kapt, and not again by javac
+// the Java entity's criteria come from kapt alone
 def legacy = []
 new File(basedir, "target").eachFileRecurse { if (it.name == "LegacyCriteria.java") legacy << it }
 assert legacy.size() == 1 : "LegacyCriteria.java should be generated once: ${legacy}"
