@@ -464,8 +464,9 @@ What that phase has to add, and decide:
 
 1. `PropertyPath` in core; the processor in `morphia-critter` on the shared discovery rules, with config loading; an
    invoker test asserting each `.path()` string for an entity with a renamed property, an embedded type, a list, a
-   map and a naming strategy. The old repo's `tests/maven/java/.../JavaCriteriaTest.java` (see the baseline) shows the
-   queries the old output supported and is worth porting to `.path()` alongside.
+   map and a naming strategy. The old repo's `tests/maven/java/.../JavaCriteriaTest.java` (see the baseline) is not
+   ported: its `paths()` case is what these tests assert, and its database-backed cases exercised the generated
+   operators, which no longer exist. A path is an ordinary field name, which core's query tests already cover.
 2. Collections, maps, inheritance, stand-ins.
 3. Kotlin through kapt: the parity corpus and a mixed-language invoker test.
 4. Remove the stub mojo; docs.
