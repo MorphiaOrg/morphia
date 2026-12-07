@@ -7,6 +7,7 @@ import dev.morphia.critter.criteria.fixtures.Keyed
 import dev.morphia.critter.criteria.fixtures.Line
 import dev.morphia.critter.criteria.fixtures.LineBox
 import dev.morphia.critter.criteria.fixtures.Order
+import dev.morphia.critter.criteria.fixtures.RawBox
 import dev.morphia.critter.criteria.fixtures.Shadowing
 import dev.morphia.critter.maven.fixtures.AbstractAnimal
 import dev.morphia.critter.maven.fixtures.Cat
@@ -21,7 +22,6 @@ import dev.morphia.mapping.PropertyDiscovery
 import dev.morphia.mapping.ReflectiveMapper
 import dev.morphia.mapping.codec.pojo.EntityModel
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -46,6 +46,7 @@ class CriteriaParityTest {
             Order::class.java,
             Keyed::class.java,
             LineBox::class.java,
+            RawBox::class.java,
             Shadowing::class.java,
         )
 
@@ -136,7 +137,16 @@ class CriteriaParityTest {
             } else if (mapper.isMappable(target)) {
                 assertEquals("${target.name}Criteria\$$container", returned, where)
             } else {
-                assertFalse(returned.endsWith("Node"), "$where returns $returned")
+                // a plain path, list or map; the corpus has no nested containers, which
+                // ContainersTest covers
+                val plain =
+                    when {
+                        container == "MapNode" -> "MapPropertyPath"
+                        container == "ListNode" && property.type != ByteArray::class.java ->
+                            "ListPropertyPath"
+                        else -> "PropertyPath"
+                    }
+                assertEquals("dev.morphia.criteria.$plain", returned, where)
             }
         }
     }

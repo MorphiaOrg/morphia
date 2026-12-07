@@ -99,7 +99,9 @@ class PropertyReader(
         val members =
             if (config.config.propertyDiscovery() == PropertyDiscovery.FIELDS) fields(type)
             else accessors(type)
-        members.firstOrNull { unresolved(it.type) }?.let { throw UnresolvedTypeException(it.name) }
+        members
+            .firstOrNull { unresolved(it.type) || concreteClass(it)?.let(::unresolved) == true }
+            ?.let { throw UnresolvedTypeException(it.name) }
         val idField =
             hierarchy.declaring(type, IdField::class.java)?.getAnnotation(IdField::class.java)
         val idProperty =
@@ -164,6 +166,43 @@ class PropertyReader(
      */
     private fun chain(type: TypeElement) = listOf(type) + hierarchy.superclasses(type)
 
+    /**
+     * The superclasses whose members the type sees erased, because it, or a class between them,
+     * extends a generic class without type arguments.
+     */
+    private fun erased(type: TypeElement): Set<TypeElement> {
+        val erased = mutableSetOf<TypeElement>()
+        var raw = false
+        var current = type
+        while (true) {
+            val mirror = current.superclass as? DeclaredType ?: break
+            current = types.asElement(mirror) as? TypeElement ?: break
+            raw = raw || (current.typeParameters.isNotEmpty() && mirror.typeArguments.isEmpty())
+            if (raw) {
+                erased += current
+            }
+        }
+        return erased
+    }
+
+    /**
+     * A member's type as the mapped type sees it, with the superclasses' type arguments filled in.
+     * Through a raw superclass the compiler would erase it, where the mappers keep the declared
+     * type and treat its type variables as `Object`; so does this.
+     */
+    private fun memberType(
+        type: TypeElement,
+        owner: TypeElement,
+        member: Element,
+        declared: TypeMirror,
+    ): TypeMirror {
+        if (owner in erased(type)) {
+            return declared
+        }
+        val resolved = types.asMemberOf(type.asType() as DeclaredType, member)
+        return if (resolved is ExecutableType) resolved.returnType else resolved
+    }
+
     private fun fields(type: TypeElement): List<Member> {
         val declared = mutableMapOf<String, TypeElement>()
         val members = mutableListOf<Member>()
@@ -186,11 +225,7 @@ class PropertyReader(
                     )
                 }
                 members +=
-                    Member(
-                        name,
-                        types.asMemberOf(type.asType() as DeclaredType, field),
-                        listOf(field),
-                    )
+                    Member(name, memberType(type, owner, field, field.asType()), listOf(field))
             }
         }
         return members
@@ -211,10 +246,12 @@ class PropertyReader(
                     { flags(it) },
                 )) {
                 members.computeIfAbsent(pair.property()) {
-                    val getter =
-                        types.asMemberOf(type.asType() as DeclaredType, pair.getter())
-                            as ExecutableType
-                    Member(it, getter.returnType, listOf(pair.getter(), pair.setter()))
+                    val getter = pair.getter()
+                    Member(
+                        it,
+                        memberType(type, owner, getter, getter.returnType),
+                        listOf(getter, pair.setter()),
+                    )
                 }
             }
         }
@@ -228,6 +265,8 @@ class PropertyReader(
     private fun unresolved(type: TypeMirror): Boolean =
         type.kind == TypeKind.ERROR ||
             (type is DeclaredType && type.typeArguments.any(::unresolved)) ||
+            (type is WildcardType &&
+                listOfNotNull(type.extendsBound, type.superBound).any(::unresolved)) ||
             (type is ArrayType && unresolved(type.componentType))
 
     private fun flags(element: Element): Int =
@@ -242,15 +281,7 @@ class PropertyReader(
         if (member.annotation(Reference::class.java) != null) {
             return Shape.VALUE to null
         }
-        val concrete =
-            member.elements
-                .firstNotNullOfOrNull { classMember(it, Property::class.java, "concreteClass") }
-                ?.takeUnless {
-                    (types.asElement(it) as? TypeElement)
-                        ?.qualifiedName
-                        ?.contentEquals("java.lang.Object") == true
-                }
-        val type = bound(concrete ?: member.type)
+        val type = bound(concreteClass(member)?.takeUnless(::isContainer) ?: member.type)
         fun link(element: TypeMirror?) = element?.let(::bound)?.let { target(it, member, owner) }
         return when {
             type is ArrayType ->
@@ -259,15 +290,40 @@ class PropertyReader(
                     link(type.componentType)?.let { Shape.ENTITY_LIST to it }
                         ?: (Shape.VALUE_LIST to null)
             type !is DeclaredType -> Shape.VALUE to null
-            types.isAssignable(types.erasure(type), types.erasure(collection.asType())) ->
+            isA(type, collection) ->
                 link(argument(type, collection, 0))?.let { Shape.ENTITY_LIST to it }
                     ?: (Shape.VALUE_LIST to null)
-            types.isAssignable(types.erasure(type), types.erasure(map.asType())) ->
+            isA(type, map) ->
                 link(argument(type, map, 1))?.let { Shape.ENTITY_MAP to it }
                     ?: (Shape.VALUE_MAP to null)
             else -> target(type, member, owner)?.let { Shape.ENTITY to it } ?: (Shape.VALUE to null)
         }
     }
+
+    /**
+     * The type `@Property(concreteClass = ...)` gives a property, or null if it gives none. As in
+     * the mappers, a setter's `@Property` replaces the getter's whole.
+     */
+    private fun concreteClass(member: Member): TypeMirror? =
+        member.elements
+            .asReversed()
+            .firstOrNull { it.getAnnotation(Property::class.java) != null }
+            ?.let { classMember(it, Property::class.java, "concreteClass") }
+            ?.takeUnless {
+                (types.asElement(it) as? TypeElement)
+                    ?.qualifiedName
+                    ?.contentEquals("java.lang.Object") == true
+            }
+
+    /**
+     * A concrete collection or map class says how to build the container, not what is in it: the
+     * declared type still names the elements.
+     */
+    private fun isContainer(type: TypeMirror) = isA(type, collection) || isA(type, map)
+
+    private fun isA(type: TypeMirror, generic: TypeElement) =
+        type is DeclaredType &&
+            types.isAssignable(types.erasure(type), types.erasure(generic.asType()))
 
     /** A wildcard's upper bound; any other type as it is. An unbounded wildcard is `Object`. */
     private fun bound(type: TypeMirror): TypeMirror =

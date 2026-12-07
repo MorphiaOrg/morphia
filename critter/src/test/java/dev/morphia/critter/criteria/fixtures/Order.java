@@ -1,5 +1,6 @@
 package dev.morphia.critter.criteria.fixtures;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +36,9 @@ public class Order {
     private Line[] lineArray;
     private Map<String, Line> linesByKey;
     private List<String> tags;
+    private Map<String, Integer> counts;
+    @Property(concreteClass = ArrayList.class)
+    private List<Line> concreteLines;
     private String path;
 
     @Id

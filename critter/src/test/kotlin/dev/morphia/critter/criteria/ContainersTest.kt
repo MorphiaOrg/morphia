@@ -63,4 +63,45 @@ class ContainersTest {
         assertEquals("a.AddressCriteria\$ListNode", r.returnType(c, "concrete"))
         assertEquals("a.AddressCriteria\$MapNode", r.returnType(c, "sorted"))
     }
+
+    @Test
+    fun elementTypeGeneratedByAnotherProcessor() {
+        val generator =
+            object : javax.annotation.processing.AbstractProcessor() {
+                var done = false
+
+                override fun getSupportedAnnotationTypes() = setOf("*")
+
+                override fun process(
+                    a: MutableSet<out javax.lang.model.element.TypeElement>,
+                    r: javax.annotation.processing.RoundEnvironment,
+                ): Boolean {
+                    if (!done) {
+                        done = true
+                        processingEnv.filer.createSourceFile("a.Late").openWriter().use {
+                            it.write(
+                                "package a; @dev.morphia.annotations.Entity public class Late { String city; }"
+                            )
+                        }
+                    }
+                    return false
+                }
+            }
+        val r =
+            compile(
+                mapOf(
+                    "a/Early.java" to
+                        """
+                        package a; import dev.morphia.annotations.*;
+                        @Entity public class Early {
+                            java.util.List<? extends Late> bounded;
+                            @Property(concreteClass = Late.class) Object thing;
+                        }"""
+                ),
+                processors = listOf(generator),
+            )
+        assertTrue(r.success, r.errors.toString())
+        assertEquals("bounded.city", r.path("a.EarlyCriteria", "bounded", "city"))
+        assertEquals("thing.city", r.path("a.EarlyCriteria", "thing", "city"))
+    }
 }
