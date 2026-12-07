@@ -47,7 +47,7 @@ object CriteriaWriter {
             """
             |
             |    public static class Node extends $PATH {
-            |        public Node(String path) {
+            |        public Node(java.lang.String path) {
             |            super(path);
             |        }
             |
@@ -72,7 +72,7 @@ object CriteriaWriter {
             |    }
             |
             |    public static class ListNode extends Node {
-            |        public ListNode(String path) {
+            |        public ListNode(java.lang.String path) {
             |            super(path);
             |        }
             |
@@ -88,17 +88,17 @@ object CriteriaWriter {
             |            return new Node(new $LIST(path()).each().path());
             |        }
             |
-            |        public Node filtered(String identifier) {
+            |        public Node filtered(java.lang.String identifier) {
             |            return new Node(new $LIST(path()).filtered(identifier).path());
             |        }
             |    }
             |
             |    public static class MapNode extends $PATH {
-            |        public MapNode(String path) {
+            |        public MapNode(java.lang.String path) {
             |            super(path);
             |        }
             |
-            |        public Node key(String key) {
+            |        public Node key(java.lang.String key) {
             |            return new Node(new $MAP(path()).key(key).path());
             |        }
             |    }

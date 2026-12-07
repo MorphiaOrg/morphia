@@ -319,4 +319,18 @@ class FlatEntitiesTest {
             digit.errors,
         )
     }
+
+    @Test
+    fun entityNamedLikeAJavaLangClass() {
+        // generated code names java.lang.String in full: the entity's package has its own String
+        val r =
+            compile(
+                mapOf(
+                    "a/String.java" to
+                        "package a; @dev.morphia.annotations.Entity public class String { int count; }"
+                )
+            )
+        assertTrue(r.success, r.errors.toString())
+        assertEquals("count", r.path("a.StringCriteria", "count"))
+    }
 }
