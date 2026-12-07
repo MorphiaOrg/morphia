@@ -370,9 +370,12 @@ project's own classpath, and one defined in the module being compiled does not e
 message when the class cannot be loaded. C's guard can follow if the mismatch bites people.
 
 The stored names are fixed at build time, but the naming strategy is runtime configuration. A build that knows no
-strategy is safe (see "Where stored names come from"). A build that applies a strategy the runtime does not use is
-not: filters and updates fail with Morphia's validation error, because the name is neither a stored nor a Java
-name, while aggregation expressions, which are not validated, send the wrong name silently.
+strategy emits Java names, which is safe wherever Morphia translates names (filters, updates, sorts, projections;
+see "Where stored names come from") and wrong where it does not, if the runtime does use a strategy: aggregation
+expressions and stages, and names after a map key. A build that applies a strategy the runtime does not use is
+wrong everywhere: filters and updates usually fail with Morphia's validation error, because the name is neither a
+stored nor a Java name, but a generated name can also happen to be another property's Java or stored name and
+silently address that one; aggregation expressions, which are not validated, send the wrong name silently.
 
 - **A. The project's own config file, with a processor option to override it.** Read `morphia.property-naming`
   from the module's `META-INF/morphia-config.properties`, which is where Morphia itself looks; the processor option
@@ -456,7 +459,8 @@ What that phase has to add, and decide:
   (D8). The common case, no strategy at all, is safe.
 - **Names the build cannot see.** A custom mapping convention loaded at runtime can rename properties after
   discovery, and the case-changing naming strategies depend on the JVM's locale. Both are rare; both would make a
-  generated name differ from the mapper's. The config guard in D8-C would catch the second, not the first.
+  generated name differ from the mapper's. The config guard in D8-C would catch neither: it compares the configured
+  strategy, not the names it produces.
 - **All-digit stored names.** Morphia reads a numeric path segment as an array index, so a property stored as `"0"`
   cannot be addressed by its stored name. The generator should fail on one.
 - **Aggregation after a reshape.** A criteria path names a field of the entity. After `$project`, `$group` or
