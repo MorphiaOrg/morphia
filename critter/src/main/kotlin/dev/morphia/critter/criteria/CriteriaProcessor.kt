@@ -105,6 +105,12 @@ class CriteriaProcessor : AbstractProcessor() {
                         clashing.first().first,
                     )
             }
+        // a class of the generated name among the module's own sources: the Filer would refuse it,
+        // but only
+        // after others had been written
+        sources
+            .filter { it.second in local }
+            .forEach { (type, name, _) -> failed = exists(name, type) }
         if (failed) {
             return false
         }
@@ -116,10 +122,7 @@ class CriteriaProcessor : AbstractProcessor() {
                 written += type.qualifiedName.toString()
                 note(config)
             } catch (e: FilerException) {
-                error(
-                    "$name already exists; criteria for ${type.qualifiedName} cannot be generated",
-                    type,
-                )
+                exists(name, type)
             }
         }
         return false
@@ -182,6 +185,9 @@ class CriteriaProcessor : AbstractProcessor() {
             )
         }
     }
+
+    private fun exists(name: String, type: TypeElement): Boolean =
+        error("$name already exists; criteria for ${type.qualifiedName} cannot be generated", type)
 
     private fun error(message: String?, element: Element?): Boolean {
         processingEnv.messager.printMessage(

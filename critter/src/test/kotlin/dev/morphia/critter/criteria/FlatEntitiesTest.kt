@@ -191,12 +191,15 @@ class FlatEntitiesTest {
                     "a/Foo.java" to
                         "package a; @dev.morphia.annotations.Entity public class Foo { String name; }",
                     "a/FooCriteria.java" to "package a; public class FooCriteria {}",
+                    "a/Good.java" to
+                        "package a; @dev.morphia.annotations.Entity public class Good { String name; }",
                 )
             )
         assertEquals(
             listOf("a.FooCriteria already exists; criteria for a.Foo cannot be generated"),
             exists.errors,
         )
+        assertTrue(exists.generated.isEmpty(), exists.generated.keys.toString())
 
         val idField =
             compile(
