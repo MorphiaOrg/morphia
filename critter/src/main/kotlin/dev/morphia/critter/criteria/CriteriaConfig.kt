@@ -79,6 +79,8 @@ private fun namingStrategy(value: String): NamingStrategy {
         return NamingStrategyConverter().convert(value)
     } catch (e: MappingException) {
         throw CriteriaException("Naming strategy '$value' is not on the annotation processor path")
+    } catch (e: ClassCastException) {
+        throw CriteriaException("Naming strategy '$value' is not a NamingStrategy")
     } finally {
         thread.contextClassLoader = original
     }
