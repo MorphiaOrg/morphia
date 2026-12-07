@@ -1,6 +1,6 @@
 # Critter criteria classes: redesign
 
-Status: all decisions made (2026-12-06); not yet implemented. The feature ships as an **experimental API**: its
+Status: implemented (2026-12-06). The feature ships as an **experimental API**: its
 shape may change, or it may be withdrawn, in any release. The first draft was built around a Maven mojo that
 parsed source at `generate-sources`; that was replaced by an annotation processor (see D5). The "Settled" section
 records the ground rules; each numbered decision below keeps the options that were considered and says which was
@@ -15,9 +15,9 @@ A developer names a field with a chain of calls that reads like the dotted path,
 property names, anywhere Morphia takes a field name:
 
 ```java
-datastore.find(Invoice.class)
+datastore.find(Invoice.class, new FindOptions().sort(ascending(InvoiceCriteria.orderDate().path())))
     .filter(eq(InvoiceCriteria.addresses().city().path(), "Chicago"))
-    .iterator(new FindOptions().sort(ascending(InvoiceCriteria.orderDate().path())));
+    .iterator();
 ```
 
 The classes are generated while the entities compile, so renaming or removing a property breaks the build at every
@@ -220,7 +220,8 @@ Decided: A.
   (`exists`, `unset`, `inc`, `dec`, `pop`, `currentDate`), so that phase cannot break an existing property. A clashing
   accessor is emitted as `<name>_`; if that is taken too, generation fails with a message naming the property. A
   property named with a Java keyword is escaped the same way; method discovery can produce one from legal Java
-  (`getDefault()` is the property `default`, emitted as `default_()`). A
+  (`getDefault()` is the property `default`, emitted as `default_()`). It can also produce a name that is no
+  identifier at all (`get1st()` is the property `1st`), which fails generation with a message. A
   Kotlin property whose name is not a legal Java identifier (a Java keyword such as `default`, or `` `first-name` ``)
   gets no accessor under field discovery: kapt leaves the field out of what it shows the processor, so it cannot
   even be reported. Its getter and setter survive when their names are legal (`getDefault()`), so under method
@@ -258,9 +259,10 @@ downcast only builds a child node at the same path.
   A later without breaking anything.
 - **C. Flatten, as before, but also generate for abstract types and mapped interfaces.** No cross-class constraints
   to get wrong; inherited properties are repeated in every subtype. A superclass that is not itself mapped gets no
-  class; its properties are folded into each mapped subclass. When a subclass declares a property its parent already
-  has, there is one accessor and the subclass's declaration decides its stored name; the parity test includes this
-  case to confirm it matches the mappers.
+  class; its properties are folded into each mapped subclass. A subclass that redeclares a property its parent
+  already has is treated as the mappers treat it: under field discovery both reject a field that hides a
+  superclass's field, so the processor reports the same error; under method discovery the subclass's accessors
+  decide, and there is one accessor. The parity test covers both.
 
 ### D4. Naming and placement
 
@@ -315,14 +317,17 @@ What A needs spelled out:
 - **Generic superclasses.** Inherited properties are resolved against the subclass, so `T value` in `Base<T>` is an
   `Address` in `Child extends Base<Address>` and links to its nodes. A property whose type is still an unresolved type
   variable is a plain `PropertyPath`, because both mappers treat such a type as `Object`; a wildcard uses its upper
-  bound.
+  bound. Members reached through a superclass that is extended without type arguments keep their declared types,
+  as in the mappers, where the compiler's own view would erase them.
 - **Configuration.** The discovery mode and naming strategy, as in D8, assembled into the same config object the
   shared rules already take.
 - **Linking to other criteria.** A property (or its element or map value type) that is a mapped type in the same
   compilation links to that type's nodes. For a mapped type from a dependency, the processor links to
   `<Type>Criteria` if that class exists on the classpath, since that module ran the same processor; otherwise the
   property is a plain `PropertyPath`. `@Property(concreteClass = ...)` is used over the declared type, as the
-  mappers do.
+  mappers do; when it names a collection or map class, the declared type still names the elements. A type whose
+  property does not resolve yet, because another processor is about to generate it, is read again in the next
+  round.
 - **`@ExternalEntity` stand-ins.** Morphia discovers an external type's properties from the stand-in, so it is processed
   like any entity. The criteria class is named after the stand-in and lives in its package. Properties elsewhere are
   declared with the target type, so the processor reads `target` from the annotation and links those properties to the
