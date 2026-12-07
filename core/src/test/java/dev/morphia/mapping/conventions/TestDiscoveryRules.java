@@ -4,7 +4,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.List;
 
+import dev.morphia.annotations.IdField;
 import dev.morphia.annotations.Transient;
+import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.conventions.DiscoveryRules.AccessorPair;
 
 import org.junit.jupiter.api.Test;
@@ -12,9 +14,21 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestDiscoveryRules {
+    @Test
+    public void idFieldNamesTheIdProperty() {
+        IdField idField = Keyed.class.getAnnotation(IdField.class);
+        assertEquals("key", DiscoveryRules.idFieldProperty(idField, false, List.of("key", "name"), "Thing"));
+        assertNull(DiscoveryRules.idFieldProperty(idField, true, List.of("key"), "Thing"));
+        assertNull(DiscoveryRules.idFieldProperty(null, false, List.of("key"), "Thing"));
+        MappingException e = assertThrows(MappingException.class,
+                () -> DiscoveryRules.idFieldProperty(idField, false, List.of("name"), "Thing"));
+        assertEquals("@IdField(\"key\") on Thing doesn't name a property", e.getMessage());
+    }
+
     @Test
     public void propertyNames() {
         assertEquals("name", DiscoveryRules.propertyName("getName"));
@@ -150,5 +164,9 @@ public class TestDiscoveryRules {
         public void setValue(String value) {
             super.setValue(value);
         }
+    }
+
+    @IdField("key")
+    private static class Keyed {
     }
 }
