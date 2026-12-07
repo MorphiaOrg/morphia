@@ -1,6 +1,7 @@
 package dev.morphia.critter.criteria
 
 import java.io.File
+import java.lang.reflect.Modifier
 import java.net.URLClassLoader
 import javax.annotation.processing.Processor
 import javax.tools.Diagnostic
@@ -16,7 +17,7 @@ fun step(name: String, arg: Any): Any = Step(name, arg)
 /** The outcome of a [compile] or [process] call. */
 class Compilation(
     val success: Boolean,
-    diagnostics: List<Diagnostic<out JavaFileObject>>,
+    val diagnostics: List<Diagnostic<out JavaFileObject>>,
     /** Qualified class name to generated source. */
     val generated: Map<String, String>,
     /** The class output directory. */
@@ -52,6 +53,15 @@ class Compilation(
         }
         return type.getMethod("path").invoke(target) as String
     }
+
+    /** The names of a criteria class's static accessors. */
+    fun accessors(criteriaClass: String): Set<String> =
+        loader
+            .loadClass(criteriaClass)
+            .declaredMethods
+            .filter { Modifier.isStatic(it.modifiers) && Modifier.isPublic(it.modifiers) }
+            .map { it.name }
+            .toSet()
 
     /** The qualified return type of a static accessor, with `$` for nesting. */
     fun returnType(criteriaClass: String, accessor: String): String =
@@ -141,4 +151,34 @@ private fun run(
                     .replace(File.separatorChar, '.') to it.readText()
             }
     return Compilation(success, diagnostics.diagnostics, generated, output, classpath)
+}
+
+/**
+ * Runs [CriteriaProcessor] over classes that are already compiled, then compiles what it generated.
+ */
+fun process(classNames: List<String>, options: List<String> = emptyList()): Compilation {
+    val root = kotlin.io.path.createTempDirectory("criteria").toFile()
+    val processed =
+        run(
+            root,
+            options + "-proc:only",
+            emptyMap(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+            classNames,
+        )
+    if (!processed.success) {
+        return processed
+    }
+    val files = File(root, "generated").walkTopDown().filter { it.extension == "java" }.toList()
+    val compiled =
+        run(root, listOf("-proc:none"), emptyMap(), emptyList(), emptyList(), files, emptyList())
+    return Compilation(
+        compiled.success,
+        processed.diagnostics + compiled.diagnostics,
+        processed.generated,
+        compiled.output,
+        emptyList(),
+    )
 }
