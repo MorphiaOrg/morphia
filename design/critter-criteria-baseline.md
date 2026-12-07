@@ -2,7 +2,8 @@
 
 This describes the criteria generator in the retired standalone critter repo (`MorphiaOrg/critter`, module
 `generator`), as a baseline for redesigning it in this repo. It records behavior, including the accidental parts; it
-does not propose anything. The redesign lives in [critter-criteria.md](critter-criteria.md).
+does not propose anything. The redesign lives in [critter-criteria.md](critter-criteria.md), and ships as an
+experimental API.
 
 Sources read (paths relative to the old repo):
 
@@ -162,8 +163,8 @@ Value parameters keep the types `Filters` declares, which is `Object` nearly eve
 `<Entity>Criteria` class itself is the path node (`internal constructor(path: String? = null)`), its companion
 object holds the constants, the root instance and the static-style entry points, and a property of entity type
 returns `<Type>Criteria(path)` directly, but only when that type itself carries a Morphia annotation; an entity
-recognized through an inherited annotation gets a leaf instead. Nested generic types are unwrapped all the way to the innermost argument,
-where the Java builder unwraps one level. Geo operators are not attached.
+recognized through an inherited annotation gets a leaf instead. Nested generic types are unwrapped all the way to the
+innermost argument, where the Java builder unwraps one level. Geo operators are not attached.
 
 ## Behavior that looks accidental
 
