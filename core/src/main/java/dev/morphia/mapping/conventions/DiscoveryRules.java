@@ -15,6 +15,7 @@ import java.util.function.ToIntFunction;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.Id;
+import dev.morphia.annotations.IdField;
 import dev.morphia.annotations.Property;
 import dev.morphia.annotations.Reference;
 import dev.morphia.annotations.Transient;
@@ -22,6 +23,7 @@ import dev.morphia.annotations.Version;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.config.MorphiaConfig;
 import dev.morphia.mapping.Mapper;
+import dev.morphia.mapping.MappingException;
 
 /**
  * The rules both mappers discover properties by. Reflection applies them to {@code java.lang.reflect} members and critter
@@ -60,6 +62,28 @@ public final class DiscoveryRules {
      */
     public static boolean isTransientAnnotation(String annotation) {
         return TRANSIENT_ANNOTATIONS.contains(annotation);
+    }
+
+    /**
+     * The property a type-level {@code @IdField} makes the id.
+     *
+     * @param idField       the type's {@code @IdField}, if it has one
+     * @param explicitId    true if a property is annotated {@code @Id}, which takes precedence
+     * @param propertyNames the type's property names
+     * @param typeName      the type's name, for the error message
+     * @return the property's name, or null if {@code @IdField} doesn't apply
+     * @throws MappingException if {@code @IdField} applies but names no property
+     */
+    @Nullable
+    public static String idFieldProperty(@Nullable IdField idField, boolean explicitId, Collection<String> propertyNames,
+            String typeName) {
+        if (idField == null || explicitId) {
+            return null;
+        }
+        if (!propertyNames.contains(idField.value())) {
+            throw new MappingException("@IdField(\"%s\") on %s doesn't name a property".formatted(idField.value(), typeName));
+        }
+        return idField.value();
     }
 
     /**

@@ -8,6 +8,7 @@ import dev.morphia.annotations.Property;
 import dev.morphia.mapping.MappingException;
 import dev.morphia.test.TestBase;
 
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +24,13 @@ public class DuplicatePropertyNameTest extends TestBase {
     public void testDuplicatedPropertyNameSameType() {
         Assertions.assertThrows(MappingException.class, () -> {
             getMapper().map(DuplicatedPropertyName.class);
+        });
+    }
+
+    @Test
+    public void testNameShadowMapping() {
+        Assertions.assertThrows(MappingException.class, () -> {
+            getMapper().map(MappingToExistingFieldName.class);
         });
     }
 
@@ -48,4 +56,13 @@ public class DuplicatePropertyNameTest extends TestBase {
         private String content2;
     }
 
+    @Entity(useDiscriminator = false)
+    private static class MappingToExistingFieldName {
+        @Id
+        private ObjectId id;
+
+        @Property("id")
+        private String customId;
+        private String whatever;
+    }
 }
