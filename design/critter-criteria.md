@@ -258,9 +258,11 @@ downcast only builds a child node at the same path.
   A later without breaking anything.
 - **C. Flatten, as before, but also generate for abstract types and mapped interfaces.** No cross-class constraints
   to get wrong; inherited properties are repeated in every subtype. A superclass that is not itself mapped gets no
-  class; its properties are folded into each mapped subclass. When a subclass declares a property its parent already
-  has, there is one accessor and the subclass's declaration decides its stored name; the parity test includes this
-  case to confirm it matches the mappers.
+  class; its properties are folded into each mapped subclass. Field shadowing is not allowed: a class that
+  declares a field with the name of a field in one of its superclasses fails generation, with an error naming the
+  field and both classes, just as it fails mapping in both mappers. Under method discovery there are no fields to
+  shadow: a subclass that overrides its parent's accessors has one accessor, and the subclass's annotations decide
+  its stored name. The parity test covers both.
 
 ### D4. Naming and placement
 
