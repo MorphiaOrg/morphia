@@ -64,4 +64,16 @@ class CriteriaConfigTest {
             }
         assertEquals("Property discovery is 'fields' or 'methods', not 'both'", e.message)
     }
+
+    @Test
+    fun notANamingStrategy() {
+        val e =
+            assertThrows(CriteriaException::class.java) {
+                loadCriteriaConfig(
+                    mapOf("morphia.propertyNaming" to "java.lang.String"),
+                    resource(null),
+                )
+            }
+        assertEquals("Naming strategy 'java.lang.String' is not a NamingStrategy", e.message)
+    }
 }

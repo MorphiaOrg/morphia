@@ -22,6 +22,7 @@ import dev.morphia.mapping.NamingStrategy
 import dev.morphia.mapping.PropertyDiscovery
 import dev.morphia.mapping.ReflectiveMapper
 import dev.morphia.mapping.codec.pojo.EntityModel
+import dev.morphia.mapping.codec.pojo.critter.CritterEntityModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.params.ParameterizedTest
@@ -82,6 +83,12 @@ class CriteriaParityTest {
             }
         val accepted = models.filterValues { it != null }.mapValues { it.value!! }
         val rejected = models.filterValues { it == null }.keys
+        // the critter mapper falls back to reflection when it can't generate a model, which would
+        // compare against reflection twice
+        if (mapperType == "critter") {
+            val reflective = accepted.filterValues { it !is CritterEntityModel }.keys
+            assertTrue(reflective.isEmpty(), "not generated: ${reflective.map { it.simpleName }}")
+        }
         // a field that hides a superclass's is a mapping error; an @IdField naming a field names no
         // property as methods
         val expected =
