@@ -1,9 +1,17 @@
 package dev.morphia.critter.criteria
 
+import dev.morphia.mapping.MappingException
+import java.io.IOException
+import java.io.InputStream
 import javax.annotation.processing.AbstractProcessor
+import javax.annotation.processing.FilerException
 import javax.annotation.processing.RoundEnvironment
 import javax.lang.model.SourceVersion
+import javax.lang.model.element.Element
+import javax.lang.model.element.ElementKind
 import javax.lang.model.element.TypeElement
+import javax.tools.Diagnostic
+import javax.tools.StandardLocation
 
 /**
  * Writes a criteria class for every type Morphia maps. Experimental.
@@ -11,7 +19,16 @@ import javax.lang.model.element.TypeElement
  * A type can be mapped through a superclass or interface without carrying a Morphia annotation
  * itself, so the processor asks to see every type, and never claims the annotations it is shown.
  */
+@Suppress("DEPRECATION")
 class CriteriaProcessor : AbstractProcessor() {
+    /** Every type this compilation has shown the processor, by qualified name. */
+    private val local = mutableSetOf<String>()
+    /** The mapped types whose criteria class has been written. */
+    private val written = mutableSetOf<String>()
+    private var config: CriteriaConfig? = null
+    private var configFailed = false
+    private var noted = false
+
     override fun getSupportedAnnotationTypes() = setOf("*")
 
     override fun getSupportedOptions() = setOf(NAMING_OPTION, DISCOVERY_OPTION)
@@ -22,7 +39,122 @@ class CriteriaProcessor : AbstractProcessor() {
         annotations: MutableSet<out TypeElement>,
         roundEnv: RoundEnvironment,
     ): Boolean {
+        if (roundEnv.processingOver()) {
+            return false
+        }
+        val hierarchy = Hierarchy(processingEnv.typeUtils)
+        val types = roundEnv.rootElements.flatMap(::withNested)
+        types.forEach { local += it.qualifiedName.toString() }
+        val mapped =
+            types.filter {
+                (it.kind == ElementKind.CLASS ||
+                    it.kind == ElementKind.INTERFACE ||
+                    it.kind == ElementKind.RECORD) &&
+                    it.qualifiedName.toString() !in written &&
+                    hierarchy.isMapped(it)
+            }
+        val config = if (mapped.isEmpty()) null else config()
+        if (config == null) {
+            return false
+        }
+        val reader =
+            PropertyReader(processingEnv, config, hierarchy) {
+                it.qualifiedName.toString() in local
+            }
+
+        // read and render everything before writing anything: one bad type stops the whole round
+        var failed = false
+        val sources = mutableListOf<Triple<TypeElement, String, String>>()
+        for (type in mapped) {
+            try {
+                val model = reader.read(type)
+                sources += Triple(type, model.qualifiedName, CriteriaWriter.write(model))
+            } catch (e: CriteriaException) {
+                failed = error(e.message, type)
+            } catch (e: MappingException) {
+                failed = error(e.message, type)
+            }
+        }
+        sources
+            .groupBy { it.second }
+            .filterValues { it.size > 1 }
+            .forEach { (name, clashing) ->
+                val entities = clashing.map { it.first.qualifiedName.toString() }.sorted()
+                failed =
+                    error(
+                        "$name would be generated for both ${entities.joinToString(" and ")}",
+                        clashing.first().first,
+                    )
+            }
+        if (failed) {
+            return false
+        }
+        for ((type, name, source) in sources) {
+            try {
+                processingEnv.filer.createSourceFile(name, type).openWriter().use {
+                    it.write(source)
+                }
+                written += type.qualifiedName.toString()
+                note(config)
+            } catch (e: FilerException) {
+                error(
+                    "$name already exists; criteria for ${type.qualifiedName} cannot be generated",
+                    type,
+                )
+            }
+        }
         return false
+    }
+
+    private fun withNested(element: Element): List<TypeElement> =
+        if (element is TypeElement) listOf(element) + element.enclosedElements.flatMap(::withNested)
+        else emptyList()
+
+    private fun config(): CriteriaConfig? {
+        if (config == null && !configFailed) {
+            try {
+                config = loadCriteriaConfig(processingEnv.options, ::resource)
+            } catch (e: CriteriaException) {
+                configFailed = true
+                error(e.message, null)
+            }
+        }
+        return config
+    }
+
+    /** The module's own resource, or else one on the compilation's classpath. */
+    private fun resource(path: String): InputStream? {
+        for (location in listOf(StandardLocation.CLASS_OUTPUT, StandardLocation.CLASS_PATH)) {
+            try {
+                return processingEnv.filer.getResource(location, "", path).openInputStream()
+            } catch (e: IOException) {
+                // not there
+            } catch (e: IllegalArgumentException) {
+                // a location this compiler doesn't support
+            }
+        }
+        return null
+    }
+
+    private fun note(config: CriteriaConfig) {
+        if (!noted) {
+            noted = true
+            val discovery = config.config.propertyDiscovery().name.lowercase()
+            processingEnv.messager.printMessage(
+                Diagnostic.Kind.NOTE,
+                "Morphia criteria generation is experimental " +
+                    "(naming: ${config.naming}, discovery: $discovery, from ${config.source})",
+            )
+        }
+    }
+
+    private fun error(message: String?, element: Element?): Boolean {
+        processingEnv.messager.printMessage(
+            Diagnostic.Kind.ERROR,
+            message ?: "Criteria generation failed",
+            element,
+        )
+        return true
     }
 
     companion object {
