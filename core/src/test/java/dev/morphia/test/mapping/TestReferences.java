@@ -2050,6 +2050,7 @@ public class TestReferences extends ProxyTestBase {
     }
 
     @Entity("lazyClassLoaderTargets")
+    // Keep this type and getName() public: Byte Buddy's WRAPPER subclass is defined in a child class loader.
     public static class LazyClassLoaderTarget {
         @Id
         private ObjectId id = new ObjectId();
