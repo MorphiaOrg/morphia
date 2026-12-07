@@ -418,7 +418,9 @@ What that phase has to add, and decide:
 ## Suggested order of work
 
 1. `PropertyPath` in core; Java front-end on the shared discovery rules; emitter; mojo with config loading; invoker
-   test (the old `JavaCriteriaTest` ported to `.path()`, plus a renamed property and a naming strategy).
+   test asserting each `.path()` string for an entity with a renamed property, an embedded type, a list, a map and
+   a naming strategy. The old repo's `tests/maven/java/.../JavaCriteriaTest.java` (see the baseline) shows the
+   queries the old output supported and is worth porting to `.path()` alongside.
 2. Collections, maps, inheritance.
 3. Kotlin front-end and the mixed-language invoker test.
 4. Docs.
