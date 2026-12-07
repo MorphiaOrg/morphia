@@ -30,6 +30,12 @@ public enum Experiment {
     CONSTRUCTOR_MAPPING,
 
     /**
+     * Generated criteria classes and the property paths they return: {@code PropertyPath} and the {@code *Criteria} classes the
+     * critter annotation processor writes.
+     */
+    CRITERIA,
+
+    /**
      * Scoring documents and combining the results of several pipelines: {@code $score}, {@code $scoreFusion} and {@code $rankFusion},
      * with their score normalization and score metadata.
      */
