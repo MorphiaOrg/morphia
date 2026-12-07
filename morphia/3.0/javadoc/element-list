@@ -5,6 +5,7 @@ dev.morphia.aggregation.expressions.impls
 dev.morphia.aggregation.stages
 dev.morphia.config
 dev.morphia.config.converters
+dev.morphia.criteria
 dev.morphia.critter
 dev.morphia.critter.parser
 dev.morphia.critter.parser.generator

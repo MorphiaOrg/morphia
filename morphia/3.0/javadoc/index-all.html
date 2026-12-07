@@ -315,6 +315,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the inverse hyperbolic sine (hyperbolic arc sine) of a value in radians.</div>
 </dd>
+<dt><a href="dev/morphia/criteria/ListPropertyPath.html#at(int)" class="member-name-link">at(int)</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/ListPropertyPath.html" title="class in dev.morphia.criteria">ListPropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/TrigonometryExpressions.html#atan(java.lang.Object)" class="member-name-link">atan(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/TrigonometryExpressions.html" title="class in dev.morphia.aggregation.expressions">TrigonometryExpressions</a></dt>
 <dd>
 <div class="block">Returns the inverse tangent (arc tangent) of a value in radians.</div>
@@ -538,6 +540,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/TrimExpression.html#chars(java.lang.Object)" class="member-name-link">chars(Object)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/TrimExpression.html" title="class in dev.morphia.aggregation.expressions.impls">TrimExpression</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="dev/morphia/criteria/PropertyPath.html#child(java.lang.String)" class="member-name-link">child(String)</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/PropertyPath.html" title="class in dev.morphia.criteria">PropertyPath</a></dt>
+<dd>
+<div class="block">Extends this path by one segment.</div>
+</dd>
 <dt><a href="dev/morphia/critter/parser/PropertyFinder.Properties.html#classes()" class="member-name-link">classes()</a> - Method in record class dev.morphia.critter.parser.<a href="dev/morphia/critter/parser/PropertyFinder.Properties.html" title="class in dev.morphia.critter.parser">PropertyFinder.Properties</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./dev/morphia/critter/parser/PropertyFinder.Properties.html#param-classes"><code>classes</code></a> record component.</div>
@@ -1156,6 +1162,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/config/converters/package-summary.html">dev.morphia.config.converters</a> - package dev.morphia.config.converters</dt>
 <dd>&nbsp;</dd>
+<dt><a href="dev/morphia/criteria/package-summary.html">dev.morphia.criteria</a> - package dev.morphia.criteria</dt>
+<dd>
+<div class="block">Property paths: the field names generated criteria classes hand to queries, updates and aggregations.</div>
+</dd>
 <dt><a href="dev/morphia/mapping/package-summary.html">dev.morphia.mapping</a> - package dev.morphia.mapping</dt>
 <dd>
 <div class="block">Defines the mapping infrastructure used by Morphia.</div>
@@ -1267,6 +1277,8 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:E">E</h2>
 <dl class="index">
+<dt><a href="dev/morphia/criteria/ListPropertyPath.html#each()" class="member-name-link">each()</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/ListPropertyPath.html" title="class in dev.morphia.criteria">ListPropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/ArrayExpressions.html#elementAt(java.lang.Object,java.lang.Object)" class="member-name-link">elementAt(Object, Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/ArrayExpressions.html" title="class in dev.morphia.aggregation.expressions">ArrayExpressions</a></dt>
 <dd>
 <div class="block">Returns the element at the specified array index.</div>
@@ -1509,6 +1521,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/query/filters/Filter.html#%3Cinit%3E(java.lang.String)" class="member-name-link">Filter(String)</a> - Constructor for class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filter.html" title="class in dev.morphia.query.filters">Filter</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/query/filters/Filter.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.Object)" class="member-name-link">Filter(String, String, Object)</a> - Constructor for class dev.morphia.query.filters.<a href="dev/morphia/query/filters/Filter.html" title="class in dev.morphia.query.filters">Filter</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="dev/morphia/criteria/ListPropertyPath.html#filtered(java.lang.String)" class="member-name-link">filtered(String)</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/ListPropertyPath.html" title="class in dev.morphia.criteria">ListPropertyPath</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/FilterExpression.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions.impls">FilterExpression</a> - Class in <a href="dev/morphia/aggregation/expressions/impls/package-summary.html">dev.morphia.aggregation.expressions.impls</a></dt>
 <dd>&nbsp;</dd>
@@ -1775,7 +1789,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/aggregation/AggregationOptions.html#hint(java.lang.String)" class="member-name-link">hint(String)</a> - Method in class dev.morphia.aggregation.<a href="dev/morphia/aggregation/AggregationOptions.html" title="class in dev.morphia.aggregation">AggregationOptions</a></dt>
 <dd>
-<div class="block">Sets the hint for which index to use.</div>
+<div class="block">Sets the name of the index to use.</div>
 </dd>
 <dt><a href="dev/morphia/query/CountOptions.html#hint(java.lang.String)" class="member-name-link">hint(String)</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/CountOptions.html" title="class in dev.morphia.query">CountOptions</a></dt>
 <dd>
@@ -2105,6 +2119,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Optional.</div>
 </dd>
+<dt><a href="dev/morphia/criteria/MapPropertyPath.html#key(java.lang.String)" class="member-name-link">key(String)</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/MapPropertyPath.html" title="class in dev.morphia.criteria">MapPropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/MetadataKeyword.html#keyword()" class="member-name-link">keyword()</a> - Method in enum class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MetadataKeyword.html" title="enum class in dev.morphia.aggregation.expressions">MetadataKeyword</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dev/morphia/query/Projection.html#knownFields()" class="member-name-link">knownFields()</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/Projection.html" title="class in dev.morphia.query">Projection</a></dt>
@@ -2211,6 +2227,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Lists the sessions cached in memory by the mongod or mongos instance the aggregation runs on.</div>
 </dd>
+<dt><a href="dev/morphia/criteria/ListPropertyPath.html" class="type-name-link" title="class in dev.morphia.criteria">ListPropertyPath</a> - Class in <a href="dev/morphia/criteria/package-summary.html">dev.morphia.criteria</a></dt>
+<dd>
+<div class="block">The path to an array, with the steps that address its elements.</div>
+</dd>
+<dt><a href="dev/morphia/criteria/ListPropertyPath.html#%3Cinit%3E(java.lang.String)" class="member-name-link">ListPropertyPath(String)</a> - Constructor for class dev.morphia.criteria.<a href="dev/morphia/criteria/ListPropertyPath.html" title="class in dev.morphia.criteria">ListPropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/stages/ListSampledQueries.html#listSampledQueries()" class="member-name-link">listSampledQueries()</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ListSampledQueries.html" title="class in dev.morphia.aggregation.stages">ListSampledQueries</a></dt>
 <dd>
 <div class="block">Creates a new stage.</div>
@@ -2390,6 +2412,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates an exception with a message and a cause</div>
 </dd>
+<dt><a href="dev/morphia/criteria/MapPropertyPath.html" class="type-name-link" title="class in dev.morphia.criteria">MapPropertyPath</a> - Class in <a href="dev/morphia/criteria/package-summary.html">dev.morphia.criteria</a></dt>
+<dd>
+<div class="block">The path to a map, which is stored as a document whose field names are the map's keys.</div>
+</dd>
+<dt><a href="dev/morphia/criteria/MapPropertyPath.html#%3Cinit%3E(java.lang.String)" class="member-name-link">MapPropertyPath(String)</a> - Constructor for class dev.morphia.criteria.<a href="dev/morphia/criteria/MapPropertyPath.html" title="class in dev.morphia.criteria">MapPropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/stages/Match.html#match(dev.morphia.query.filters.Filter...)" class="member-name-link">match(Filter...)</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Match.html" title="class in dev.morphia.aggregation.stages">Match</a></dt>
 <dd>
 <div class="block">Creates the new stage using the filters for matching</div>
@@ -2398,6 +2426,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Passes only the documents that match the given filters to the next stage in the pipeline.</div>
 </dd>
+<dt><a href="dev/morphia/criteria/ListPropertyPath.html#matched()" class="member-name-link">matched()</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/ListPropertyPath.html" title="class in dev.morphia.criteria">ListPropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions">MathExpressions</a> - Class in <a href="dev/morphia/aggregation/expressions/package-summary.html">dev.morphia.aggregation.expressions</a></dt>
 <dd>
 <div class="block">Defines helper methods for the math expressions</div>
@@ -2983,6 +3013,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Specifies an array of fields as the compound key to group the documents.</div>
 </dd>
+<dt><a href="dev/morphia/criteria/PropertyPath.html#path()" class="member-name-link">path()</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/PropertyPath.html" title="class in dev.morphia.criteria">PropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/RegexExpression.html#pattern(java.lang.String)" class="member-name-link">pattern(String)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/RegexExpression.html" title="class in dev.morphia.aggregation.expressions.impls">RegexExpression</a></dt>
 <dd>
 <div class="block">The regular expression</div>
@@ -3164,6 +3196,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Updates this configuration with a new value and returns a new instance.</div>
 </dd>
+<dt><a href="dev/morphia/criteria/PropertyPath.html" class="type-name-link" title="class in dev.morphia.criteria">PropertyPath</a> - Class in <a href="dev/morphia/criteria/package-summary.html">dev.morphia.criteria</a></dt>
+<dd>
+<div class="block">A position in a document, as the dotted field name MongoDB uses for it.</div>
+</dd>
+<dt><a href="dev/morphia/criteria/PropertyPath.html#%3Cinit%3E(java.lang.String)" class="member-name-link">PropertyPath(String)</a> - Constructor for class dev.morphia.criteria.<a href="dev/morphia/criteria/PropertyPath.html" title="class in dev.morphia.criteria">PropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/aggregation/expressions/SystemVariables.html#PRUNE" class="member-name-link">PRUNE</a> - Static variable in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/SystemVariables.html" title="class in dev.morphia.aggregation.expressions">SystemVariables</a></dt>
 <dd>
 <div class="block">One of the allowed results of a $redact expression.</div>
@@ -3931,14 +3969,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The start of the week.</div>
 </dd>
-<dt><a href="dev/morphia/Datastore.html#startSession()" class="member-name-link">startSession()</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
-<dd>
-<div class="block">Starts a new session on the server.</div>
-</dd>
-<dt><a href="dev/morphia/Datastore.html#startSession(com.mongodb.ClientSessionOptions)" class="member-name-link">startSession(ClientSessionOptions)</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
-<dd>
-<div class="block">Starts a new session on the server.</div>
-</dd>
 <dt><a href="dev/morphia/aggregation/stages/GraphLookup.html#startWith(java.lang.Object)" class="member-name-link">startWith(Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/GraphLookup.html" title="class in dev.morphia.aggregation.stages">GraphLookup</a></dt>
 <dd>
 <div class="block">Expression that specifies the value of the connectFromField with which to start the recursive search.</div>
@@ -4199,6 +4229,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
+<dt><a href="dev/morphia/criteria/PropertyPath.html#toString()" class="member-name-link">toString()</a> - Method in class dev.morphia.criteria.<a href="dev/morphia/criteria/PropertyPath.html" title="class in dev.morphia.criteria">PropertyPath</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="dev/morphia/critter/parser/PropertyFinder.Properties.html#toString()" class="member-name-link">toString()</a> - Method in record class dev.morphia.critter.parser.<a href="dev/morphia/critter/parser/PropertyFinder.Properties.html" title="class in dev.morphia.critter.parser">PropertyFinder.Properties</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
@@ -4642,6 +4674,14 @@ the order they are declared.</div>
 <dt><a href="dev/morphia/aggregation/expressions/WindowExpressions.html" class="type-name-link" title="class in dev.morphia.aggregation.expressions">WindowExpressions</a> - Class in <a href="dev/morphia/aggregation/expressions/package-summary.html">dev.morphia.aggregation.expressions</a></dt>
 <dd>
 <div class="block">Provides window specific operations.</div>
+</dd>
+<dt><a href="dev/morphia/Datastore.html#withSession(com.mongodb.ClientSessionOptions,java.util.function.Function)" class="member-name-link">withSession(ClientSessionOptions, Function&lt;MorphiaSession, T&gt;)</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
+<dd>
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws.</div>
+</dd>
+<dt><a href="dev/morphia/Datastore.html#withSession(java.util.function.Function)" class="member-name-link">withSession(Function&lt;MorphiaSession, T&gt;)</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
+<dd>
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws.</div>
 </dd>
 <dt><a href="dev/morphia/Datastore.html#withTransaction(com.mongodb.ClientSessionOptions,dev.morphia.transactions.MorphiaTransaction)" class="member-name-link">withTransaction(ClientSessionOptions, MorphiaTransaction&lt;T&gt;)</a> - Method in interface dev.morphia.<a href="dev/morphia/Datastore.html" title="interface in dev.morphia">Datastore</a></dt>
 <dd>&nbsp;</dd>

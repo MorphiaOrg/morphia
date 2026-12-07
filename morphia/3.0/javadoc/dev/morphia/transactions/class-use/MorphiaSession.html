@@ -69,21 +69,29 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="dev.morphia">
 <h2>Uses of <a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a> in <a href="../../package-summary.html">dev.morphia</a></h2>
-<div class="caption"><span>Methods in <a href="../../package-summary.html">dev.morphia</a> that return <a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></span></div>
+<div class="caption"><span>Method parameters in <a href="../../package-summary.html">dev.morphia</a> with type arguments of type <a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></span></div>
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code><a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Datastore.</span><code><a href="../../Datastore.html#startSession()" class="member-name-link">startSession</a>()</code></div>
+<div class="col-first even-row-color"><code>&lt;T&gt;&nbsp;T</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Datastore.</span><code><a href="../../Datastore.html#withSession(com.mongodb.ClientSessionOptions,java.util.function.Function)" class="member-name-link">withSession</a><wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Starts a new session on the server.</div>
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">Datastore.</span><code><a href="../../Datastore.html#startSession(com.mongodb.ClientSessionOptions)" class="member-name-link">startSession</a><wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options)</code></div>
+<div class="col-first odd-row-color"><code>&lt;T&gt;&nbsp;T</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Datastore.</span><code><a href="../../Datastore.html#withSession(java.util.function.Function)" class="member-name-link">withSession</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</code></div>
 <div class="col-last odd-row-color">
-<div class="block">Starts a new session on the server.</div>
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws.</div>
 </div>
+<div class="col-first even-row-color"><code>&lt;T&gt;&nbsp;T</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">MorphiaDatastore.</span><code>withSession<wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>&lt;T&gt;&nbsp;T</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">MorphiaDatastore.</span><code>withSession<wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
 </li>

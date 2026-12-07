@@ -258,21 +258,22 @@ T&gt;&nbsp;<a href="aggregation/Aggregation.html" title="interface in dev.morphi
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Shards any collections with sharding definitions.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#startSession()" class="member-name-link">startSession</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Starts a new session on the server.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#startSession(com.mongodb.ClientSessionOptions)" class="member-name-link">startSession</a><wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Starts a new session on the server.</div>
-</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T&gt;&nbsp;<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-sync/com/mongodb/client/ChangeStreamIterable.html" title="class or interface in com.mongodb.client" class="external-link">ChangeStreamIterable</a>&lt;T&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#watch(java.lang.Class,dev.morphia.aggregation.stages.Stage...)" class="member-name-link">watch</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;type,
  <a href="aggregation/stages/Stage.html" title="class in dev.morphia.aggregation.stages">Stage</a>...&nbsp;pipeline)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Opens a change stream on the collection mapped for a type.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T&gt;&nbsp;T</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#withSession(com.mongodb.ClientSessionOptions,java.util.function.Function)" class="member-name-link">withSession</a><wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T&gt;&nbsp;T</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#withSession(java.util.function.Function)" class="member-name-link">withSession</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T&gt;&nbsp;T</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#withTransaction(com.mongodb.ClientSessionOptions,dev.morphia.transactions.MorphiaTransaction)" class="member-name-link">withTransaction</a><wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options,
@@ -869,30 +870,50 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 </section>
 </li>
 <li>
-<section class="detail" id="startSession()">
-<h3>startSession</h3>
-<div class="member-signature"><span class="return-type"><a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></span>&nbsp;<span class="element-name">startSession</span>()</div>
-<div class="block">Starts a new session on the server.</div>
+<section class="detail" id="withSession(java.util.function.Function)">
+<h3>withSession</h3>
+<div class="member-signature"><span class="annotations"><a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/lang/Nullable.html" title="class or interface in com.mongodb.lang" class="external-link">@Nullable</a>
+</span><span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">withSession</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</span></div>
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
+ started: use this for a causally consistent session, such as reads that must see the session's own earlier writes. The body may
+ still start, commit and abort transactions on the session itself; one left open when the body ends is aborted when the session
+ closes. For a transaction that is started, committed and retried for you, use <a href="#withTransaction(dev.morphia.transactions.MorphiaTransaction)"><code>withTransaction(MorphiaTransaction)</code></a>.</div>
 <dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>T</code> - the return type</dd>
+<dt>Parameters:</dt>
+<dd><code>body</code> - the work to run with the session</dd>
 <dt>Returns:</dt>
-<dd>the new session reference</dd>
+<dd>the body's return value</dd>
 <dt>Since:</dt>
-<dd>2.0</dd>
+<dd>3.0</dd>
 </dl>
 </section>
 </li>
 <li>
-<section class="detail" id="startSession(com.mongodb.ClientSessionOptions)">
-<h3>startSession</h3>
-<div class="member-signature"><span class="return-type"><a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a></span>&nbsp;<span class="element-name">startSession</span><wbr><span class="parameters">(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options)</span></div>
-<div class="block">Starts a new session on the server.</div>
+<section class="detail" id="withSession(com.mongodb.ClientSessionOptions,java.util.function.Function)">
+<h3>withSession</h3>
+<div class="member-signature"><span class="annotations"><a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/lang/Nullable.html" title="class or interface in com.mongodb.lang" class="external-link">@Nullable</a>
+</span><span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">withSession</span><wbr><span class="parameters">(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="transactions/MorphiaSession.html" title="interface in dev.morphia.transactions">MorphiaSession</a>,<wbr>T&gt;&nbsp;body)</span></div>
+<div class="block">Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
+ started.</div>
 <dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>T</code> - the return type</dd>
 <dt>Parameters:</dt>
-<dd><code>options</code> - the options to apply</dd>
+<dd><code>options</code> - the session options to apply</dd>
+<dd><code>body</code> - the work to run with the session</dd>
 <dt>Returns:</dt>
-<dd>the new session reference</dd>
+<dd>the body's return value</dd>
 <dt>Since:</dt>
-<dd>2.0</dd>
+<dd>3.0</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list">
+<li><a href="#withSession(java.util.function.Function)"><code>withSession(Function)</code></a></li>
+</ul>
+</dd>
 </dl>
 </section>
 </li>

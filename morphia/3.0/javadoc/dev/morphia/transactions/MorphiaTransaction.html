@@ -75,12 +75,16 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Type Parameters:</dt>
-<dd><code>T</code> - the entity type</dd>
+<dd><code>T</code> - the type of the body's result</dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">MorphiaTransaction&lt;T&gt;</span></div>
 <div class="block">Defines the functional interface for executing statements within a transaction. Care should be take to use only the session reference
- passed rather than any direct reference to another Datastore.</div>
+ passed rather than any direct reference to another Datastore.
+ <p>
+ The body can run more than once: when the server reports a transient transaction error, the whole body is retried in a new
+ transaction, for up to two minutes. Keep it free of side effects outside the database, such as sending a message, or make them safe
+ to repeat.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
