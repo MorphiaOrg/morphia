@@ -19,12 +19,13 @@ public class MapPropertyPath extends PropertyPath {
     }
 
     /**
-     * @param key the key as it is stored; not empty, without a dot, and not starting with {@code $}
+     * @param key the key as it is stored; not empty, without a dot or a null character, and not starting with {@code $}
      * @return the path to that key's value, {@code path.key}
      */
     public PropertyPath key(String key) {
-        if (key.isEmpty() || key.contains(".") || key.startsWith("$")) {
-            throw new IllegalArgumentException("A map key in a path can't be empty, contain '.' or start with '$': '" + key + "'");
+        if (key.isEmpty() || key.contains(".") || key.indexOf('\0') >= 0 || key.startsWith("$")) {
+            throw new IllegalArgumentException(
+                    "A map key in a path can't be empty, contain '.' or a null character, or start with '$': '" + key + "'");
         }
         return new PropertyPath(child(key));
     }

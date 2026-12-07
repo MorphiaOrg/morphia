@@ -40,5 +40,6 @@ public class TestPropertyPath {
         assertThrows(IllegalArgumentException.class, () -> new MapPropertyPath("sites").key("a.b"));
         assertThrows(IllegalArgumentException.class, () -> new MapPropertyPath("sites").key(""));
         assertThrows(IllegalArgumentException.class, () -> new MapPropertyPath("sites").key("$x"));
+        assertThrows(IllegalArgumentException.class, () -> new MapPropertyPath("sites").key("a\u0000b"));
     }
 }
