@@ -5,7 +5,8 @@ This describes the criteria generator in the retired standalone critter repo (`M
 does not propose anything. The redesign lives in [critter-criteria.md](critter-criteria.md), and ships as an
 experimental API.
 
-Sources read (paths relative to the old repo):
+Sources read (paths relative to the old repo, as of its unpublished `graven` branch at `d22d46e`, the last state of
+the generator; published revisions differ in places, such as the hand-written `regex` handler):
 
 | File | Role |
 |------|------|
