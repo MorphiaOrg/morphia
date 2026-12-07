@@ -218,11 +218,8 @@ public class PropertyFinder {
      * is annotated {@code @Id}. Checked before anything is generated, so a failed entity leaves nothing behind.
      */
     private static void checkIdField(Class<?> standinType, Class<?> targetType, List<String> properties, boolean explicitId) {
-        IdField idField = (IdField) ClassHierarchy.annotations(standinType).get(IdField.class);
-        if (!explicitId && idField != null && !properties.contains(idField.value())) {
-            throw new MappingException("@IdField(\"%s\") on %s doesn't name a property".formatted(idField.value(),
-                    targetType.getName()));
-        }
+        DiscoveryRules.idFieldProperty((IdField) ClassHierarchy.annotations(standinType).get(IdField.class), explicitId,
+                properties, targetType.getName());
     }
 
     private static boolean isAnnotatedId(List<Annotation> annotations) {
