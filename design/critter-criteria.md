@@ -173,8 +173,10 @@ public final class InvoiceCriteria {
 }
 ```
 
-That is the whole file. Accessors carry the Java names, the strings carry the stored ones, and every position has
-`path()`:
+That is the whole file, in outline: the generated `at`, `matched`, `each`, `filtered` and `key` hand their argument to
+`ListPropertyPath` and `MapPropertyPath`, so a negative index, a malformed filter identifier or a key that would
+corrupt the path is rejected as it is there. Accessors carry the Java names, the strings carry the stored ones, and
+every position has `path()`:
 
 ```java
 InvoiceCriteria.id().path()                             // "_id"
@@ -194,12 +196,12 @@ that could misuse them; that question returns with operators.
 
 ### Where stored names come from
 
-The generator applies the same rules the mappers use: `_id` for the id property, which is the one marked `@Id` or, only
-when no property is, the one a type-level `@IdField` names; else the name given by `@Property`, `@Reference` or
-`@Version`; else the configured naming strategy applied to the Java name. Most of that is one shared method today
-(`DiscoveryRules.mappedName`); the `@IdField` step is repeated in each mapper and should move into the shared rules
-first. As in the mappers, `@IdField` is looked up through the whole hierarchy (superclasses and interfaces,
-including ones that come from jars), and one that names no property fails the build.
+The generator applies the same rules the mappers use: `_id` for the id property, which is the one marked `@Id` or,
+only when no property is, the one a type-level `@IdField` names; else the name given by `@Property`, `@Reference` or
+`@Version`; else the configured naming strategy applied to the Java name. Those are the rules both mappers share
+(`DiscoveryRules.mappedName` and `idFieldProperty`; the `@IdField` step used to be repeated in each mapper and moved
+into the shared rules for this). As in the mappers, `@IdField` is looked up through the whole hierarchy (superclasses
+and interfaces, including ones that come from jars), and one that names no property fails the build.
 
 The compiler hands the processor annotation values already evaluated, so `@Property(Names.CITY)` arrives as its
 string. The naming strategy is the one input the build has to be told (D8). When it is told nothing, it uses
@@ -273,7 +275,8 @@ other modules' criteria and are not a conflict.
 - **A. `<Entity>Criteria` in the entity's own package.** Fixes the cross-package import bug and the
   simple-name collisions with no configuration, and is what the JPA metamodel and QueryDSL do. Nested entities
   become `Outer_InnerCriteria`. If two entities would produce the same class name (a nested `Outer.Inner` and a
-  top-level `Outer_Inner`), generation fails before writing anything, naming both. Drop `criteriaPackage`.
+  top-level `Outer_Inner`), generation fails before writing anything, naming both. (When the two are first seen in
+  different processing rounds, the second fails with the "already exists" error instead.) Drop `criteriaPackage`.
 - B. `<entity package>.criteria`, resolved per entity. Keeps generated classes out of the model package; old users
   keep their imports. Still collision-free.
 - C. Keep the single `criteriaPackage` option on top of B. Brings the collision back for anyone who sets it; would
@@ -311,6 +314,7 @@ What A needs spelled out:
   type can be mapped without carrying either annotation (it implements an annotated interface from a jar), so the
   processor cannot ask the compiler only for annotated types: it asks to see every type (`*`) and walks each one's
   superclasses and interfaces itself. It never claims the annotations it sees, so other processors still get them.
+  Classes, interfaces and records get a criteria class; a mapped enum or annotation type does not.
 - **Reading annotations.** Annotation members that hold a class (`@ExternalEntity.target`,
   `@Property.concreteClass`) have to be read as type mirrors; the ordinary annotation view throws on them. The
   rest can be handed to the shared rules as they are.
@@ -322,12 +326,12 @@ What A needs spelled out:
 - **Configuration.** The discovery mode and naming strategy, as in D8, assembled into the same config object the
   shared rules already take.
 - **Linking to other criteria.** A property (or its element or map value type) that is a mapped type in the same
-  compilation links to that type's nodes. For a mapped type from a dependency, the processor links to
-  `<Type>Criteria` if that class exists on the classpath, since that module ran the same processor; otherwise the
-  property is a plain `PropertyPath`. `@Property(concreteClass = ...)` is used over the declared type, as the
-  mappers do; when it names a collection or map class, the declared type still names the elements. A type whose
-  property does not resolve yet, because another processor is about to generate it, is read again in the next
-  round.
+  compilation links to that type's nodes. For a mapped type from a dependency, the processor links to `<Type>Criteria`
+  if that class exists on the classpath, since that module ran the same processor; otherwise the property is a plain
+  path (a `ListPropertyPath` or `MapPropertyPath` for a collection or map of the type). `@Property(concreteClass =
+  ...)` is used over the declared type, as the mappers do; when it names a collection or map class, the declared type
+  still names the elements. A type whose property does not resolve yet, because another processor is about to generate
+  it, is read again in the next round.
 - **`@ExternalEntity` stand-ins.** Morphia discovers an external type's properties from the stand-in, so it is processed
   like any entity. The criteria class is named after the stand-in and lives in its package. Properties elsewhere are
   declared with the target type, so the processor reads `target` from the annotation and links those properties to the
@@ -425,8 +429,8 @@ What that phase has to add, and decide:
 - **Where the processor lives:** in the existing `morphia-critter` artifact (the `critter/` module), next to the
   model-generating mojo, so critter stays the one build-time companion and no new artifact is published. Users list
   `morphia-critter` under the compiler's `annotationProcessorPaths`. Its Maven dependencies are `provided`, so the
-  processor path gains only core (needed for the shared discovery rules and naming strategies), the Kotlin standard
-  library and ClassGraph. Two things follow:
+  processor path gains only core (needed for the shared discovery rules and naming strategies) with what core
+  itself depends on, the Kotlin standard library and ClassGraph. Two things follow:
   - the module must switch annotation processing off for its own compilation, or the compiler tries to load the
     processor from the jar it is still building;
   - the artifact's packaging is `maven-plugin`. Maven resolves it as a jar; that Gradle does too is to be verified
@@ -438,8 +442,9 @@ What that phase has to add, and decide:
 - **References:** a plain `PropertyPath`. No traversal.
 - **Arrays and sets** of mapped types are list nodes; a set gets the same steps as a list, since it is stored as an
   array.
-- **Test code:** nothing special. The compiler runs the processor for test compilation too, and test entities link
-  to main criteria through the classpath like any dependency.
+- **Test code:** nothing special in a Java module. The compiler runs the processor for test compilation too, and
+  test entities link to main criteria through the classpath like any dependency. Kotlin test entities need a
+  `test-kapt` execution of their own.
 - **The stub in `critter/`:** remove the `generate-criteria` mojo, `CritterSourceProcessor` and the Roaster
   dependencies, and drop the "Sources Mojo" section from `critter/spec.md` (it asks for review before edits).
 - **Docs:** a page in morphia-docs under `content/morphia/3.0/`, on the `docs-redesign` branch, with the PRs
@@ -461,7 +466,7 @@ What that phase has to add, and decide:
   discovery, and the case-changing naming strategies depend on the JVM's locale. Both are rare; both would make a
   generated name differ from the mapper's. The config guard in D8-C would catch the second, not the first.
 - **All-digit stored names.** Morphia reads a numeric path segment as an array index, so a property stored as `"0"`
-  cannot be addressed by its stored name. The generator should fail on one.
+  cannot be addressed by its stored name. The generator fails on one.
 - **Aggregation after a reshape.** A criteria path names a field of the entity. After `$project`, `$group` or
   similar, the pipeline's documents are no longer the entity and the path may not apply; nothing can check that.
 
