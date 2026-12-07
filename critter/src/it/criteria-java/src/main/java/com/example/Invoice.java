@@ -1,5 +1,8 @@
 package com.example;
 
+import java.util.List;
+import java.util.Map;
+
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 
@@ -11,4 +14,6 @@ public class Invoice {
     private ObjectId id;
     private String customerName;
     private Address billing;
+    private List<Address> addresses;
+    private Map<String, Address> sites;
 }

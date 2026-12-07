@@ -1,5 +1,6 @@
 package dev.morphia.critter.criteria
 
+import dev.morphia.annotations.ExternalEntity
 import dev.morphia.mapping.MappingException
 import java.io.IOException
 import java.io.InputStream
@@ -29,6 +30,10 @@ class CriteriaProcessor : AbstractProcessor() {
      * it.
      */
     private val pending = mutableSetOf<String>()
+    /**
+     * The `@ExternalEntity` stand-ins this compilation has shown the processor, by qualified name.
+     */
+    private val standIns = mutableSetOf<String>()
     private var config: CriteriaConfig? = null
     private var configFailed = false
     private var noted = false
@@ -55,13 +60,22 @@ class CriteriaProcessor : AbstractProcessor() {
             (types + waiting)
                 .filter { it.qualifiedName.toString() !in written && hierarchy.isMapped(it) }
                 .distinctBy { it.qualifiedName.toString() }
+        mapped
+            .filter { hierarchy.declaring(it, ExternalEntity::class.java) != null }
+            .forEach { standIns += it.qualifiedName.toString() }
         val config = if (mapped.isEmpty()) null else config()
         if (config == null) {
             return false
         }
         val reader =
-            PropertyReader(processingEnv, config, hierarchy) {
-                it.qualifiedName.toString() in local
+            PropertyReader(
+                processingEnv,
+                config,
+                hierarchy,
+                { it.qualifiedName.toString() in local },
+                standIns(config, hierarchy),
+            ) { message, element ->
+                processingEnv.messager.printMessage(Diagnostic.Kind.WARNING, message, element)
             }
 
         // read and render everything before writing anything: one bad type stops the whole round
@@ -112,6 +126,27 @@ class CriteriaProcessor : AbstractProcessor() {
             }
         }
         return false
+    }
+
+    /** This compilation's stand-ins, by the qualified name of the type each describes. */
+    private fun standIns(
+        config: CriteriaConfig,
+        hierarchy: Hierarchy,
+    ): Map<String, List<TypeElement>> {
+        // a reader only to read each annotation's target; it reads no properties
+        val reader =
+            PropertyReader(processingEnv, config, hierarchy, { false }, emptyMap()) { _, _ -> }
+        return standIns
+            .mapNotNull { processingEnv.elementUtils.getTypeElement(it) }
+            .mapNotNull { standIn ->
+                try {
+                    reader.standInTarget(standIn)?.let { it.qualifiedName.toString() to standIn }
+                } catch (e: UnresolvedTypeException) {
+                    null // its target isn't generated yet; the stand-in itself waits for the next
+                    // round
+                }
+            }
+            .groupBy({ it.first }, { it.second })
     }
 
     private fun withNested(element: Element): List<TypeElement> =
