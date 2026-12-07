@@ -7,6 +7,8 @@ assert invoice.exists() : "InvoiceCriteria.java should be generated at ${invoice
 // the naming strategy comes from META-INF/morphia-config.properties
 assert invoice.text.contains('child("customer_name")')
 assert invoice.text.contains('child("_id")')
+assert invoice.text.contains('AddressCriteria.ListNode addresses()')
+assert invoice.text.contains('AddressCriteria.MapNode sites()')
 
 File address = new File(generated, "AddressCriteria.java")
 assert address.exists() : "AddressCriteria.java should be generated at ${address.absolutePath}"
