@@ -182,7 +182,7 @@ public class TestReferences extends ProxyTestBase {
     }
 
     @Test
-    public void testLazyReferenceWithNullDatastoreClassLoaderInSession() {
+    public void testClassAndLazyReferenceWithNullDatastoreClassLoaderInSession() {
         MorphiaDatastore originalDatastore = getDs();
         LazyClassLoaderTarget target = new LazyClassLoaderTarget();
         target.name = "target";
@@ -190,6 +190,7 @@ public class TestReferences extends ProxyTestBase {
 
         LazyClassLoaderHolder holder = new LazyClassLoaderHolder();
         holder.target = target;
+        holder.targetClass = LazyClassLoaderTarget.class;
         originalDatastore.save(holder);
 
         MorphiaDatastore datastoreWithNullClassLoader;
@@ -206,6 +207,7 @@ public class TestReferences extends ProxyTestBase {
         try (var session = datastoreWithNullClassLoader.startSession()) {
             LazyClassLoaderHolder loaded = session.find(LazyClassLoaderHolder.class).first();
             Assertions.assertNotNull(loaded);
+            Assertions.assertEquals(LazyClassLoaderTarget.class, loaded.targetClass);
             assertIsProxy(loaded.target);
             Assertions.assertEquals("target", loaded.target.getName());
         }
@@ -2067,6 +2069,7 @@ public class TestReferences extends ProxyTestBase {
         private ObjectId id = new ObjectId();
         @Reference(lazy = true)
         private LazyClassLoaderTarget target;
+        private Class<?> targetClass;
     }
 
     @Entity("veterans")
