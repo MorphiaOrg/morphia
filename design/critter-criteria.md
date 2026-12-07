@@ -462,9 +462,9 @@ What that phase has to add, and decide:
 
 ## Suggested order of work
 
-1. `PropertyPath` in core; the processor in `morphia-critter` on the shared discovery rules, with config loading; an invoker test
-   asserting each `.path()` string for an entity with a renamed property, an embedded type, a list, a map and a
-   naming strategy. The old repo's `tests/maven/java/.../JavaCriteriaTest.java` (see the baseline) shows the
+1. `PropertyPath` in core; the processor in `morphia-critter` on the shared discovery rules, with config loading; an
+   invoker test asserting each `.path()` string for an entity with a renamed property, an embedded type, a list, a
+   map and a naming strategy. The old repo's `tests/maven/java/.../JavaCriteriaTest.java` (see the baseline) shows the
    queries the old output supported and is worth porting to `.path()` alongside.
 2. Collections, maps, inheritance, stand-ins.
 3. Kotlin through kapt: the parity corpus and a mixed-language invoker test.
