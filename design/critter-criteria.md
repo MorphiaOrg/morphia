@@ -417,9 +417,17 @@ What that phase has to add, and decide:
 
 ## Smaller calls (mine unless you object)
 
-- **Where the processor lives:** a new small Java module in this repo, published as its own artifact and listed
-  under the compiler's `annotationProcessorPaths`. It depends on core for the shared discovery rules and the naming
-  strategies. It is not bundled into core, where it would run for every project that has Morphia on its classpath.
+- **Where the processor lives:** in the existing `morphia-critter` artifact (the `critter/` module), next to the
+  model-generating mojo, so critter stays the one build-time companion and no new artifact is published. Users list
+  `morphia-critter` under the compiler's `annotationProcessorPaths`. Its Maven dependencies are `provided`, so the
+  processor path gains only core (needed for the shared discovery rules and naming strategies), the Kotlin standard
+  library and ClassGraph. Two things follow:
+  - the module must switch annotation processing off for its own compilation, or the compiler tries to load the
+    processor from the jar it is still building;
+  - the artifact's packaging is `maven-plugin`. Maven resolves it as a jar; that Gradle does too is to be verified
+    before telling Gradle users it works.
+
+  It is not bundled into core, where it would run for every project that has Morphia on its classpath.
 - **Emitter:** plain string templates written through the compiler's `Filer`. The output is a line or two per
   property; JavaPoet and KotlinPoet are not needed.
 - **References:** a plain `PropertyPath`. No traversal.
@@ -454,7 +462,7 @@ What that phase has to add, and decide:
 
 ## Suggested order of work
 
-1. `PropertyPath` in core; the processor module on the shared discovery rules, with config loading; an invoker test
+1. `PropertyPath` in core; the processor in `morphia-critter` on the shared discovery rules, with config loading; an invoker test
    asserting each `.path()` string for an entity with a renamed property, an embedded type, a list, a map and a
    naming strategy. The old repo's `tests/maven/java/.../JavaCriteriaTest.java` (see the baseline) shows the
    queries the old output supported and is worth porting to `.path()` alongside.
