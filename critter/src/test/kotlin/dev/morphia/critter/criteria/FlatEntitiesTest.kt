@@ -235,4 +235,88 @@ class FlatEntitiesTest {
         assertEquals("inner.name", r.path("a.OuterCriteria", "inner", "name"))
         assertEquals("name", r.path("a.Outer_InnerCriteria", "name"))
     }
+
+    @Test
+    fun entityGeneratedByAnotherProcessor() {
+        val generator =
+            object : AbstractProcessor() {
+                var done = false
+
+                override fun getSupportedAnnotationTypes() = setOf("*")
+
+                override fun process(a: MutableSet<out TypeElement>, r: RoundEnvironment): Boolean {
+                    if (!done) {
+                        done = true
+                        processingEnv.filer.createSourceFile("a.Address").openWriter().use {
+                            it.write(
+                                "package a; @dev.morphia.annotations.Entity public class Address { String city; }"
+                            )
+                        }
+                    }
+                    return false
+                }
+            }
+        val r =
+            compile(
+                mapOf(
+                    "a/Invoice.java" to
+                        "package a; @dev.morphia.annotations.Entity public class Invoice { Address billing; String total; }"
+                ),
+                processors = listOf(generator),
+            )
+        assertTrue(r.success, r.errors.toString())
+        assertEquals("billing.city", r.path("a.InvoiceCriteria", "billing", "city"))
+    }
+
+    @Test
+    fun namesThatNeedCare() {
+        val r =
+            compile(
+                mapOf(
+                    "a/Odd.java" to
+                        """
+                        package a; import dev.morphia.annotations.*;
+                        @Entity public class Odd {
+                            @Property("line\nbreak\"quote\\") String odd;
+                            Level level;
+                            @Entity public enum Level { LOW }
+                            public String getName() { return null; } public void setName(String s) { }
+                        }"""
+                )
+            )
+        assertTrue(r.success, r.errors.toString())
+        assertEquals("line\nbreak\"quote\\", r.path("a.OddCriteria", "odd"))
+        assertEquals("dev.morphia.criteria.PropertyPath", r.returnType("a.OddCriteria", "level"))
+        assertEquals(setOf("a.OddCriteria"), r.generated.keys)
+
+        val methods =
+            compile(
+                mapOf(
+                    "a/M.java" to
+                        """
+                        package a; import dev.morphia.annotations.*;
+                        @Entity public class M {
+                            @Property("getter") public String getName() { return null; }
+                            @Property("setter") public void setName(String s) { }
+                        }"""
+                ),
+                options = listOf("-Amorphia.propertyDiscovery=methods"),
+            )
+        assertEquals("setter", methods.path("a.MCriteria", "name"))
+
+        val digit =
+            compile(
+                mapOf(
+                    "a/N.java" to
+                        """
+                        package a; import dev.morphia.annotations.*;
+                        @Entity public class N { public String get1st() { return null; } public void set1st(String s) { } }"""
+                ),
+                options = listOf("-Amorphia.propertyDiscovery=methods"),
+            )
+        assertEquals(
+            listOf("Property '1st' can't have an accessor: its name is not a Java identifier"),
+            digit.errors,
+        )
+    }
 }

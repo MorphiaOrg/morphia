@@ -120,12 +120,17 @@ object CriteriaWriter {
             Shape.ENTITY_MAP -> "${property.target}.MapNode"
         }
 
+    /**
+     * As the contents of a Java string literal. Control characters are octal: the compiler would
+     * read a unicode escape as the character itself, ending the line.
+     */
     private fun escape(text: String): String =
         text
             .fold(StringBuilder()) { out, c ->
                 when {
                     c == '"' || c == '\\' -> out.append('\\').append(c)
-                    c < ' ' || c.code > 126 -> out.append("\\u%04x".format(c.code))
+                    c < ' ' -> out.append("\\%03o".format(c.code))
+                    c.code > 126 -> out.append("\\u%04x".format(c.code))
                     else -> out.append(c)
                 }
             }

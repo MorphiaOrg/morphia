@@ -36,6 +36,12 @@ object Names {
      * The accessor for a property: its name, or name + "_" when the name is reserved or a keyword.
      */
     fun accessor(property: String, allProperties: Set<String>): String {
+        if (!SourceVersion.isIdentifier(property)) {
+            // method discovery can produce one: get1st() is the property "1st"
+            throw CriteriaException(
+                "Property '$property' can't have an accessor: its name is not a Java identifier"
+            )
+        }
         if (property !in RESERVED && !SourceVersion.isKeyword(property)) {
             return property
         }

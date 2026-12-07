@@ -43,10 +43,16 @@ class Hierarchy(private val types: Types) {
         }
     }
 
-    /** True if Morphia maps the type. */
+    /**
+     * True if Morphia maps the type and it is of a kind that gets a criteria class: not an enum or
+     * an annotation.
+     */
     fun isMapped(type: TypeElement): Boolean =
-        declaring(type, Entity::class.java) != null ||
-            declaring(type, ExternalEntity::class.java) != null
+        (type.kind == ElementKind.CLASS ||
+            type.kind == ElementKind.INTERFACE ||
+            type.kind == ElementKind.RECORD) &&
+            (declaring(type, Entity::class.java) != null ||
+                declaring(type, ExternalEntity::class.java) != null)
 
     private fun superclass(type: TypeElement): TypeElement? {
         if (type.superclass.kind == TypeKind.NONE) {

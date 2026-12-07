@@ -12,6 +12,9 @@ import javax.lang.model.element.Element
 import javax.lang.model.element.ElementKind
 import javax.lang.model.element.ExecutableElement
 import javax.lang.model.element.TypeElement
+import javax.lang.model.type.ArrayType
+import javax.lang.model.type.DeclaredType
+import javax.lang.model.type.TypeKind
 import javax.lang.model.type.TypeMirror
 
 /**
@@ -50,6 +53,9 @@ data class CriteriaClass(
         get() = if (packageName.isEmpty()) simpleName else "$packageName.$simpleName"
 }
 
+/** A property's type doesn't resolve in this round; the type is read again in the next. */
+class UnresolvedTypeException(property: String) : RuntimeException(property)
+
 /**
  * Reads a mapped type's properties from the compiler's model, deciding what is a property and what
  * it is stored as with the rules the mappers share.
@@ -65,17 +71,20 @@ class PropertyReader(
     private val local: (TypeElement) -> Boolean,
 ) {
     /**
-     * A property before its stored name and shape are decided; [elements] carry its annotations.
+     * A property before its stored name and shape are decided. [elements] carry its annotations: a
+     * field, or a getter and then its setter, whose annotation wins when both have one, as in the
+     * mappers.
      */
     private class Member(val name: String, val type: TypeMirror, val elements: List<Element>) {
         fun <A : Annotation> annotation(type: Class<A>): A? =
-            elements.firstNotNullOfOrNull { it.getAnnotation(type) }
+            elements.asReversed().firstNotNullOfOrNull { it.getAnnotation(type) }
     }
 
     fun read(type: TypeElement): CriteriaClass {
         val members =
             if (config.config.propertyDiscovery() == PropertyDiscovery.FIELDS) fields(type)
             else accessors(type)
+        members.firstOrNull { unresolved(it.type) }?.let { throw UnresolvedTypeException(it.name) }
         val idField =
             hierarchy.declaring(type, IdField::class.java)?.getAnnotation(IdField::class.java)
         val idProperty =
@@ -153,6 +162,15 @@ class PropertyReader(
                 { flags(it) },
             )
             .map { Member(it.property(), it.getter().returnType, listOf(it.getter(), it.setter())) }
+
+    /**
+     * True for a type the compiler can't resolve yet, such as one another processor is about to
+     * generate.
+     */
+    private fun unresolved(type: TypeMirror): Boolean =
+        type.kind == TypeKind.ERROR ||
+            (type is DeclaredType && type.typeArguments.any(::unresolved)) ||
+            (type is ArrayType && unresolved(type.componentType))
 
     private fun flags(element: Element): Int =
         (if (javax.lang.model.element.Modifier.STATIC in element.modifiers) Modifier.STATIC

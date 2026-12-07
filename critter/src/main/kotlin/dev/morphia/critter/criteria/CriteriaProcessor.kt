@@ -8,7 +8,6 @@ import javax.annotation.processing.FilerException
 import javax.annotation.processing.RoundEnvironment
 import javax.lang.model.SourceVersion
 import javax.lang.model.element.Element
-import javax.lang.model.element.ElementKind
 import javax.lang.model.element.TypeElement
 import javax.tools.Diagnostic
 import javax.tools.StandardLocation
@@ -25,6 +24,11 @@ class CriteriaProcessor : AbstractProcessor() {
     private val local = mutableSetOf<String>()
     /** The mapped types whose criteria class has been written. */
     private val written = mutableSetOf<String>()
+    /**
+     * Mapped types with a property whose type didn't resolve; another processor may yet generate
+     * it.
+     */
+    private val pending = mutableSetOf<String>()
     private var config: CriteriaConfig? = null
     private var configFailed = false
     private var noted = false
@@ -45,14 +49,12 @@ class CriteriaProcessor : AbstractProcessor() {
         val hierarchy = Hierarchy(processingEnv.typeUtils)
         val types = roundEnv.rootElements.flatMap(::withNested)
         types.forEach { local += it.qualifiedName.toString() }
+        // this round's mapped types, and earlier ones that were waiting for a type to be generated
+        val waiting = pending.mapNotNull { processingEnv.elementUtils.getTypeElement(it) }
         val mapped =
-            types.filter {
-                (it.kind == ElementKind.CLASS ||
-                    it.kind == ElementKind.INTERFACE ||
-                    it.kind == ElementKind.RECORD) &&
-                    it.qualifiedName.toString() !in written &&
-                    hierarchy.isMapped(it)
-            }
+            (types + waiting)
+                .filter { it.qualifiedName.toString() !in written && hierarchy.isMapped(it) }
+                .distinctBy { it.qualifiedName.toString() }
         val config = if (mapped.isEmpty()) null else config()
         if (config == null) {
             return false
@@ -69,6 +71,9 @@ class CriteriaProcessor : AbstractProcessor() {
             try {
                 val model = reader.read(type)
                 sources += Triple(type, model.qualifiedName, CriteriaWriter.write(model))
+                pending -= type.qualifiedName.toString()
+            } catch (e: UnresolvedTypeException) {
+                pending += type.qualifiedName.toString()
             } catch (e: CriteriaException) {
                 failed = error(e.message, type)
             } catch (e: MappingException) {
