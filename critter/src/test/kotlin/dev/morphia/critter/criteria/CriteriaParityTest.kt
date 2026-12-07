@@ -8,6 +8,7 @@ import dev.morphia.critter.criteria.fixtures.Line
 import dev.morphia.critter.criteria.fixtures.LineBox
 import dev.morphia.critter.criteria.fixtures.Order
 import dev.morphia.critter.criteria.fixtures.RawBox
+import dev.morphia.critter.criteria.fixtures.RawMidBox
 import dev.morphia.critter.criteria.fixtures.Shadowing
 import dev.morphia.critter.maven.fixtures.AbstractAnimal
 import dev.morphia.critter.maven.fixtures.Cat
@@ -47,6 +48,7 @@ class CriteriaParityTest {
             Keyed::class.java,
             LineBox::class.java,
             RawBox::class.java,
+            RawMidBox::class.java,
             Shadowing::class.java,
         )
 

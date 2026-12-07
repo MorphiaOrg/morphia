@@ -99,6 +99,12 @@ class PropertyReader(
         val members =
             if (config.config.propertyDiscovery() == PropertyDiscovery.FIELDS) fields(type)
             else accessors(type)
+        if (
+            generateSequence(type) { types.asElement(it.superclass) as? TypeElement }
+                .any { it.superclass.kind == TypeKind.ERROR }
+        ) {
+            throw UnresolvedTypeException("superclass")
+        }
         members
             .firstOrNull { unresolved(it.type) || concreteClass(it)?.let(::unresolved) == true }
             ?.let { throw UnresolvedTypeException(it.name) }
@@ -167,39 +173,31 @@ class PropertyReader(
     private fun chain(type: TypeElement) = listOf(type) + hierarchy.superclasses(type)
 
     /**
-     * The superclasses whose members the type sees erased, because it, or a class between them,
-     * extends a generic class without type arguments.
+     * The nearest superclass that is extended without its type arguments, if the type or a class
+     * between them extends one: the compiler shows the type the members of that class and of every
+     * class above it erased.
      */
-    private fun erased(type: TypeElement): Set<TypeElement> {
-        val erased = mutableSetOf<TypeElement>()
-        var raw = false
+    private fun rawSuperclass(type: TypeElement): TypeElement? {
         var current = type
         while (true) {
-            val mirror = current.superclass as? DeclaredType ?: break
-            current = types.asElement(mirror) as? TypeElement ?: break
-            raw = raw || (current.typeParameters.isNotEmpty() && mirror.typeArguments.isEmpty())
-            if (raw) {
-                erased += current
+            val mirror = current.superclass as? DeclaredType ?: return null
+            current = types.asElement(mirror) as? TypeElement ?: return null
+            if (current.typeParameters.isNotEmpty() && mirror.typeArguments.isEmpty()) {
+                return current
             }
         }
-        return erased
     }
 
     /**
      * A member's type as the mapped type sees it, with the superclasses' type arguments filled in.
-     * Through a raw superclass the compiler would erase it, where the mappers keep the declared
-     * type and treat its type variables as `Object`; so does this.
+     * Members at or above a raw superclass are resolved against that class's own declaration, so
+     * its type variables stay variables, which the mappers read as `Object`, while arguments fixed
+     * further up still apply.
      */
-    private fun memberType(
-        type: TypeElement,
-        owner: TypeElement,
-        member: Element,
-        declared: TypeMirror,
-    ): TypeMirror {
-        if (owner in erased(type)) {
-            return declared
-        }
-        val resolved = types.asMemberOf(type.asType() as DeclaredType, member)
+    private fun memberType(type: TypeElement, owner: TypeElement, member: Element): TypeMirror {
+        val raw = rawSuperclass(type)
+        val viewpoint = if (raw != null && owner in chain(raw)) raw else type
+        val resolved = types.asMemberOf(viewpoint.asType() as DeclaredType, member)
         return if (resolved is ExecutableType) resolved.returnType else resolved
     }
 
@@ -224,8 +222,7 @@ class PropertyReader(
                             "${elements.getBinaryName(owner)}"
                     )
                 }
-                members +=
-                    Member(name, memberType(type, owner, field, field.asType()), listOf(field))
+                members += Member(name, memberType(type, owner, field), listOf(field))
             }
         }
         return members
@@ -247,11 +244,7 @@ class PropertyReader(
                 )) {
                 members.computeIfAbsent(pair.property()) {
                     val getter = pair.getter()
-                    Member(
-                        it,
-                        memberType(type, owner, getter, getter.returnType),
-                        listOf(getter, pair.setter()),
-                    )
+                    Member(it, memberType(type, owner, getter), listOf(getter, pair.setter()))
                 }
             }
         }
@@ -281,7 +274,12 @@ class PropertyReader(
         if (member.annotation(Reference::class.java) != null) {
             return Shape.VALUE to null
         }
-        val type = bound(concreteClass(member)?.takeUnless(::isContainer) ?: member.type)
+        // a concrete container class says how to build a declared container, not what is in it
+        val type =
+            bound(
+                concreteClass(member)?.takeUnless { isContainer(it) && isContainer(member.type) }
+                    ?: member.type
+            )
         fun link(element: TypeMirror?) = element?.let(::bound)?.let { target(it, member, owner) }
         return when {
             type is ArrayType ->

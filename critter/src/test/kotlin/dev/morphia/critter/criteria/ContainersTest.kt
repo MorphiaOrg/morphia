@@ -83,6 +83,9 @@ class ContainersTest {
                                 "package a; @dev.morphia.annotations.Entity public class Late { String city; }"
                             )
                         }
+                        processingEnv.filer.createSourceFile("a.LateBase").openWriter().use {
+                            it.write("package a; public class LateBase { String inherited; }")
+                        }
                     }
                     return false
                 }
@@ -96,11 +99,14 @@ class ContainersTest {
                         @Entity public class Early {
                             java.util.List<? extends Late> bounded;
                             @Property(concreteClass = Late.class) Object thing;
-                        }"""
+                        }""",
+                    "a/Child.java" to
+                        "package a; @dev.morphia.annotations.Entity public class Child extends LateBase { }",
                 ),
                 processors = listOf(generator),
             )
         assertTrue(r.success, r.errors.toString())
+        assertEquals("inherited", r.path("a.ChildCriteria", "inherited"))
         assertEquals("bounded.city", r.path("a.EarlyCriteria", "bounded", "city"))
         assertEquals("thing.city", r.path("a.EarlyCriteria", "thing", "city"))
     }
