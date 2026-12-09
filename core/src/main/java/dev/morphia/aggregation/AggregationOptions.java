@@ -16,7 +16,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.CollectionConfigurable;
-import dev.morphia.internal.MorphiaInternals;
+import dev.morphia.internal.DriverFeature;
 import dev.morphia.internal.ReadConfigurable;
 import dev.morphia.internal.WriteConfigurable;
 
@@ -168,10 +168,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
      * @since 3.0
      */
     public AggregationOptions commandOption(String name, Object value) {
-        if (!MorphiaInternals.getDriverVersion().isGreaterThanOrEqualTo("5.17.0")) {
-            throw new UnsupportedOperationException("commandOption requires driver 5.17.0 or later but found "
-                    + MorphiaInternals.getDriverVersion());
-        }
+        DriverFeature.COMMAND_OPTION.check();
         if (commandOptions == null) {
             commandOptions = new Document();
         }
@@ -322,6 +319,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
      * @since 3.0
      */
     public AggregationOptions timeoutMode(TimeoutMode timeoutMode) {
+        DriverFeature.TIMEOUT_MODE.check();
         this.timeoutMode = timeoutMode;
         return this;
     }

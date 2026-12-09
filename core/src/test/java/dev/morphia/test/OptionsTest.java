@@ -21,6 +21,7 @@ import dev.morphia.ModifyOptions;
 import dev.morphia.ReplaceOptions;
 import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.AggregationOptions;
+import dev.morphia.internal.DriverFeature;
 import dev.morphia.query.CountOptions;
 import dev.morphia.query.FindAndDeleteOptions;
 import dev.morphia.query.FindOptions;
@@ -35,7 +36,7 @@ import org.junit.jupiter.api.Test;
 public class OptionsTest extends TestBase {
     @Test
     public void aggregationOptions() {
-        checkMinDriverVersion("5.2.0");
+        checkMinDriverVersion(DriverFeature.TIMEOUT_MODE);
         beanScan(AggregateIterable.class, AggregationOptions.class, List.of("builder",
                 "cursor",
                 "explain",
@@ -71,7 +72,7 @@ public class OptionsTest extends TestBase {
 
     @Test
     public void findOptions() {
-        checkMinDriverVersion("5.2.0");
+        checkMinDriverVersion(DriverFeature.TIMEOUT_MODE);
         beanScan(FindIterable.class, FindOptions.class, List.of("explain", "filter", "projection"));
     }
 

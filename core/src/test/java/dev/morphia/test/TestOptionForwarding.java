@@ -9,7 +9,7 @@ import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
 
 import dev.morphia.aggregation.AggregationOptions;
-import dev.morphia.internal.MorphiaInternals;
+import dev.morphia.internal.DriverFeature;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 
@@ -81,7 +81,7 @@ public class TestOptionForwarding extends TestBase {
 
     @Test
     public void firstKeepsTimeoutMode() {
-        checkMinDriverVersion("5.2.0");
+        checkMinDriverVersion(DriverFeature.TIMEOUT_MODE);
         seed();
         // the driver refuses a timeout mode without timeoutMS, so the error shows the mode reached it
         Assertions.assertThrows(IllegalArgumentException.class,
@@ -90,7 +90,7 @@ public class TestOptionForwarding extends TestBase {
 
     @Test
     public void aggregationTimeoutModeIsSent() {
-        checkMinDriverVersion("5.2.0");
+        checkMinDriverVersion(DriverFeature.TIMEOUT_MODE);
         seed();
         Assertions.assertThrows(IllegalArgumentException.class,
                 () -> getDs().aggregate(aggregation().timeoutMode(TimeoutMode.ITERATION))
@@ -115,7 +115,7 @@ public class TestOptionForwarding extends TestBase {
 
     @Test
     public void aggregationCommandOptionIsSent() {
-        checkMinDriverVersion("5.17.0");
+        checkMinDriverVersion(DriverFeature.COMMAND_OPTION);
         seed();
         // the server rejects an unknown command field, so the error shows the field reached it
         MongoCommandException e = Assertions.assertThrows(MongoCommandException.class,
@@ -127,8 +127,16 @@ public class TestOptionForwarding extends TestBase {
 
     @Test
     public void aggregationCommandOptionNeedsDriver517() {
-        Assumptions.assumeTrue(MorphiaInternals.getDriverVersion().isLowerThan("5.17.0"));
+        Assumptions.assumeFalse(DriverFeature.COMMAND_OPTION.supported());
         Assertions.assertThrows(UnsupportedOperationException.class, () -> aggregation().commandOption("anyField", 1));
+    }
+
+    @Test
+    public void timeoutModeNeedsDriver52() {
+        Assumptions.assumeFalse(DriverFeature.TIMEOUT_MODE.supported());
+        // null keeps TimeoutMode, which older drivers lack, from loading before the check runs
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> new FindOptions().timeoutMode(null));
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> aggregation().timeoutMode(null));
     }
 
     @Test

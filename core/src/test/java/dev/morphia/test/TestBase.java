@@ -29,6 +29,7 @@ import com.mongodb.lang.NonNull;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.config.ManualMorphiaConfig;
 import dev.morphia.config.MorphiaConfig;
+import dev.morphia.internal.DriverFeature;
 import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.CritterMapper;
 import dev.morphia.mapping.Mapper;
@@ -241,13 +242,9 @@ public abstract class TestBase {
         }
     }
 
-    protected void checkMinDriverVersion(String version) {
-        checkMinDriverVersion(Semver.parse(version));
-    }
-
-    protected void checkMinDriverVersion(Semver version) {
-        assumeTrue(driverIsAtLeastVersion(version),
-                format("Driver should be at least %s but found %s", version, MorphiaInternals.getDriverVersion()));
+    protected void checkMinDriverVersion(DriverFeature feature) {
+        assumeTrue(feature.supported(),
+                format("Driver should be at least %s but found %s", feature.minimum(), MorphiaInternals.getDriverVersion()));
     }
 
     protected void checkMinServerVersion(String version) {
@@ -257,10 +254,6 @@ public abstract class TestBase {
     protected void checkMinServerVersion(Semver version) {
         assumeTrue(serverIsAtLeastVersion(version),
                 format("Server should be at least %s but found %s", version, getServerVersion()));
-    }
-
-    private boolean driverIsAtLeastVersion(Semver version) {
-        return MorphiaInternals.getDriverVersion().isGreaterThanOrEqualTo(version);
     }
 
     protected void withSharding(Runnable body) {

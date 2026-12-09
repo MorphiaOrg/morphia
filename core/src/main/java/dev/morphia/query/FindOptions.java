@@ -16,6 +16,7 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.CollectionConfigurable;
+import dev.morphia.internal.DriverFeature;
 import dev.morphia.internal.PathTarget;
 import dev.morphia.internal.ReadConfigurable;
 import dev.morphia.mapping.Mapper;
@@ -694,6 +695,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
      * @return this
      */
     public FindOptions timeoutMode(TimeoutMode timeoutMode) {
+        DriverFeature.TIMEOUT_MODE.check();
         this.timeoutMode = timeoutMode;
         return this;
     }

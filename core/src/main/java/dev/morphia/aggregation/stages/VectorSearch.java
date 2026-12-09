@@ -5,6 +5,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.DriverFeature;
 import dev.morphia.query.filters.Filter;
 
 import org.bson.BinaryVector;
@@ -102,6 +103,7 @@ public class VectorSearch extends Stage {
      * @return this
      */
     public VectorSearch queryVector(BinaryVector vector) {
+        DriverFeature.BINARY_VECTOR.check();
         this.binaryQueryVector = vector;
         this.queryVector = null;
         this.queryText = null;

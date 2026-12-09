@@ -4,6 +4,7 @@ import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.aggregation.stages.VectorSearch.NestedScoreMode;
+import dev.morphia.internal.DriverFeature;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Book;
@@ -60,7 +61,7 @@ public class TestVectorSearch extends TestBase {
     public void testBinaryQueryVector() {
         // BinaryVector is new in driver 5.3, and the driver matrix runs older ones: only BinaryVectors refers to it, so this
         // class still loads there
-        checkMinDriverVersion("5.3.0");
+        checkMinDriverVersion(DriverFeature.BINARY_VECTOR);
         BinaryVectors.assertEncoded(this);
     }
 
