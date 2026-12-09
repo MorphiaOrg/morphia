@@ -11,11 +11,14 @@ on:
 jobs:
   CodeAudits:
     uses: evanchooly/workflows/.github/workflows/code-audits.yml@master
+    with:
+      maven-mirror: true
   Build:
     uses: evanchooly/workflows/.github/workflows/build.yml@master
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: 20
       saveBuild: true
 
@@ -84,6 +87,7 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: ${{ matrix.java }}
       reuseBuild: true
       archive-name: "${{matrix.mongo}}-${{matrix.driver}}-${{matrix.java}}-${{github.run_id}}"
@@ -106,6 +110,7 @@ jobs:
             driver: ${{ fromJson(needs.matrix.outputs.driver_latest)[0] }}
     uses: evanchooly/workflows/.github/workflows/build.yml@master
     with:
+      maven-mirror: true
       java: ${{ matrix.java }}
       reuseBuild: true
       archive-name: "${{matrix.mongo}}-${{matrix.driver}}-${{matrix.java}}-${{github.run_id}}"

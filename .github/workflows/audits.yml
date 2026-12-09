@@ -14,6 +14,7 @@ jobs:
   Audits:
     uses: evanchooly/workflows/.github/workflows/build.yml@master
     with:
+      maven-mirror: true
       maven-flags: "-Dmongodb=6.0.2 -Daudits"
     secrets:
       GH_TOKEN: ${{ secrets.GH_OAUTH }}
