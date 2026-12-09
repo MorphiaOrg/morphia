@@ -267,6 +267,15 @@ public class TestQuery extends TestBase {
         Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", commented)).count());
         Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", commented).multiline()).count());
         Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(commented))).count());
+        // an inline (?x) keeps its scope too: the space before it must match, so a global x would wrongly match "pic"
+        Pattern inlineComments = Pattern.compile("p (?x)ic");
+        Assertions.assertEquals(0, getDs().find(Pic.class).filter(regex("name", inlineComments)).count());
+        Assertions.assertEquals(0, getDs().find(Pic.class).filter(regex("name", inlineComments).multiline()).count());
+        Assertions.assertEquals(0, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(inlineComments))).count());
+        // a regex that only parses in COMMENTS mode still keeps its inline flags: only "IC" is case-insensitive
+        Pattern commentsOnly = Pattern.compile("P(?i)IC # (", Pattern.COMMENTS);
+        Assertions.assertEquals(0, getDs().find(Pic.class).filter(regex("name", commentsOnly)).count());
+        Assertions.assertEquals(0, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(commentsOnly))).count());
 
         // options added on the filter aren't mistaken for the inline flag
         Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", "P(?i)IC").caseInsensitive()).count());
