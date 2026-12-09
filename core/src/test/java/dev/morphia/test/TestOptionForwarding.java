@@ -9,11 +9,13 @@ import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
 
 import dev.morphia.aggregation.AggregationOptions;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 
 import org.bson.Document;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
@@ -109,6 +111,24 @@ public class TestOptionForwarding extends TestBase {
         Assertions.assertThrows(MongoCommandException.class, () -> getDs().aggregate(aggregation().hint("no_such_index"))
                 .pipeline(match(gt("x", 2)))
                 .toList());
+    }
+
+    @Test
+    public void aggregationCommandOptionIsSent() {
+        checkMinDriverVersion("5.17.0");
+        seed();
+        // the server rejects an unknown command field, so the error shows the field reached it
+        MongoCommandException e = Assertions.assertThrows(MongoCommandException.class,
+                () -> getDs().aggregate(aggregation().commandOption("morphiaUnknownField", 1))
+                        .pipeline(match(gt("x", 1)))
+                        .toList());
+        Assertions.assertTrue(e.getMessage().contains("morphiaUnknownField"), e.getMessage());
+    }
+
+    @Test
+    public void aggregationCommandOptionNeedsDriver517() {
+        Assumptions.assumeTrue(MorphiaInternals.getDriverVersion().isLowerThan("5.17.0"));
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> aggregation().commandOption("anyField", 1));
     }
 
     @Test
