@@ -224,6 +224,30 @@ public class TestQuery extends TestBase {
         assertEquals(getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("p(?i)IC")))
                 .count(), 4);
+
+        // an inline flag inside a COMMENTS comment isn't one
+        Pattern commented = Pattern.compile("# (?i)\nPIC", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", commented))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(commented)))
+                .count(), 4);
+        // an inline (?x) keeps its scope too: the space before it must match
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", Pattern.compile("p (?x)ic")))
+                .count(), 0);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(Pattern.compile("p (?x)ic"))))
+                .count(), 0);
+        // a regex that only parses with its flags keeps them all
+        Pattern unbalanced = Pattern.compile("P I C # unbalanced (", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", unbalanced))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(unbalanced)))
+                .count(), 4);
     }
 
     @Test
