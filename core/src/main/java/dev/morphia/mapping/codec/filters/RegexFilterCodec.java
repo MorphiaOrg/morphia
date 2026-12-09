@@ -3,11 +3,11 @@ package dev.morphia.mapping.codec.filters;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.query.filters.RegexFilter;
 
+import org.bson.BsonRegularExpression;
 import org.bson.BsonWriter;
 import org.bson.codecs.EncoderContext;
 
 import static dev.morphia.mapping.codec.CodecHelper.document;
-import static dev.morphia.mapping.codec.CodecHelper.namedValue;
 
 public class RegexFilterCodec extends BaseFilterCodec<RegexFilter> {
     public RegexFilterCodec(MorphiaDatastore datastore) {
@@ -29,7 +29,7 @@ public class RegexFilterCodec extends BaseFilterCodec<RegexFilter> {
     }
 
     private void encodeFilter(BsonWriter writer, RegexFilter filter, EncoderContext context) {
-        namedValue(writer, datastore, "$regex", filter.pattern(), context);
+        writer.writeRegularExpression("$regex", new BsonRegularExpression(filter.pattern().pattern(), filter.regexOptions()));
     }
 
     @Override

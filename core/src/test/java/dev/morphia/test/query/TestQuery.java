@@ -249,6 +249,39 @@ public class TestQuery extends TestBase {
                 .filter(expr(regexMatch("$name").pattern("PIC").options(null)))
                 .count());
 
+        // flags written inside the regex keep their scope there: only "IC" is case-insensitive
+        for (Pattern inline : List.of(Pattern.compile("P(?i)IC"), Pattern.compile("p(?i)IC"))) {
+            long expected = inline.matcher("pic1").find() ? 4 : 0;
+            Assertions.assertEquals(expected, getDs().find(Pic.class)
+                    .filter(regex("name", inline))
+                    .count(), inline.pattern());
+            Assertions.assertEquals(expected, getDs().find(Pic.class)
+                    .filter(regex("name", inline).multiline())
+                    .count(), inline.pattern());
+            Assertions.assertEquals(expected, getDs().find(Pic.class)
+                    .filter(expr(regexMatch("$name").pattern(inline)))
+                    .count(), inline.pattern());
+        }
+        // an inline flag inside a COMMENTS comment isn't one
+        Pattern commented = Pattern.compile("# (?i)\nPIC", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", commented)).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", commented).multiline()).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(commented))).count());
+
+        // options added on the filter aren't mistaken for the inline flag
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", "P(?i)IC").caseInsensitive()).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", "P(?i)IC").caseInsensitive().multiline()).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern("P(?i)IC").options("i"))).count());
+
+        // Morphia doesn't reject an inline (?U): it stays in the regex text, which the server accepts
+        Pattern inlineUnicode = Pattern.compile("p(?U)ic");
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", inlineUnicode)).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(inlineUnicode))).count());
+        // a regex that only parses with its flags keeps them all
+        Pattern comments = Pattern.compile("P I C # unbalanced (", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", comments)).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(comments))).count());
+
         int supported = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL | Pattern.COMMENTS | Pattern.UNICODE_CASE;
         Assertions.assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("PIC", supported)))

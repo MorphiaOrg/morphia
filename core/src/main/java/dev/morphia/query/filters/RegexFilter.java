@@ -19,6 +19,8 @@ public class RegexFilter extends Filter {
 
     Pattern pattern;
 
+    private int flags;
+
     /**
      * @param field   the field
      * @param pattern the pattern
@@ -28,8 +30,19 @@ public class RegexFilter extends Filter {
     @MorphiaInternal
     RegexFilter(String field, Pattern pattern) {
         super("$regex", field, null);
-        PatternCodec.regexOptions(pattern); // rejects flags MongoDB has no regex option for
+        flags = PatternCodec.compileFlags(pattern);
+        PatternCodec.regexOptions(flags); // rejects flags MongoDB has no regex option for
         this.pattern = pattern;
+    }
+
+    /**
+     * @return the regex options to send: the flags passed to {@code Pattern.compile} plus those added on this filter
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public String regexOptions() {
+        return PatternCodec.regexOptions(flags);
     }
 
     /**
@@ -105,7 +118,8 @@ public class RegexFilter extends Filter {
     }
 
     private void add(char option) {
-        pattern = Pattern.compile(pattern.pattern(),
-                pattern.flags() | getByCharacter(option).javaFlag);
+        // tracked apart from the pattern, whose flags() can't tell these from flags written inside the regex
+        flags |= getByCharacter(option).javaFlag;
+        pattern = Pattern.compile(pattern.pattern(), flags);
     }
 }

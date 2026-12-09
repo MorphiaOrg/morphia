@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.StringJoiner;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import com.mongodb.lang.Nullable;
 
@@ -30,7 +31,7 @@ public class PatternCodec implements Codec<Pattern> {
 
     @Override
     public void encode(BsonWriter writer, Pattern value, EncoderContext encoderContext) {
-        writer.writeString("/%s/%s".formatted(value.pattern(), getOptionsAsString(value)));
+        writer.writeString("/%s/%s".formatted(value.pattern(), getOptionsAsString(value.flags())));
     }
 
     @Override
@@ -40,12 +41,22 @@ public class PatternCodec implements Codec<Pattern> {
 
     /**
      * @param pattern the pattern
-     * @return the pattern's flags as the regex options MongoDB accepts
-     * @throws IllegalArgumentException if the pattern has a flag MongoDB has no regex option for
+     * @return the flags passed to {@code Pattern.compile}, as the regex options MongoDB accepts
+     * @throws IllegalArgumentException if the pattern was compiled with a flag MongoDB has no regex option for
      * @hidden
      */
     public static String regexOptions(Pattern pattern) {
-        int unsupported = pattern.flags() & ~SUPPORTED_FLAGS;
+        return regexOptions(compileFlags(pattern));
+    }
+
+    /**
+     * @param flags the {@link Pattern} flags
+     * @return the flags as the regex options MongoDB accepts
+     * @throws IllegalArgumentException if a flag has no MongoDB regex option
+     * @hidden
+     */
+    public static String regexOptions(int flags) {
+        int unsupported = flags & ~SUPPORTED_FLAGS;
         StringJoiner names = new StringJoiner(", ");
         for (RegexFlag flag : RegexFlag.values()) {
             if ((unsupported & flag.javaFlag) != 0) {
@@ -54,7 +65,30 @@ public class PatternCodec implements Codec<Pattern> {
             }
         }
         rejectUnsupported(names);
-        return getOptionsAsString(pattern);
+        return getOptionsAsString(flags);
+    }
+
+    /**
+     * Pattern.flags() also reports flags written inside the regex, such as {@code a(?i)b}. Those stay in the regex text, where the
+     * server keeps their scope, so only the flags passed to {@code Pattern.compile} are returned. A flag passed to
+     * {@code Pattern.compile} that the regex also turns on inline can't be told apart from the inline one and is left out.
+     *
+     * @param pattern the pattern
+     * @return the flags the pattern was compiled with
+     * @hidden
+     */
+    public static int compileFlags(Pattern pattern) {
+        int flags = pattern.flags();
+        if ((flags & Pattern.LITERAL) == 0) {
+            try {
+                // parse in COMMENTS mode if it's on, so an inline flag inside a comment isn't mistaken for a real one
+                int context = flags & Pattern.COMMENTS;
+                flags &= ~(Pattern.compile(pattern.pattern(), context).flags() & ~context);
+            } catch (PatternSyntaxException e) {
+                // the regex doesn't parse without its other flags: keep them all
+            }
+        }
+        return flags;
     }
 
     /**
@@ -84,12 +118,12 @@ public class PatternCodec implements Codec<Pattern> {
         }
     }
 
-    private static String getOptionsAsString(final Pattern pattern) {
-        int flags = pattern.flags();
+    private static String getOptionsAsString(final int patternFlags) {
+        int flags = patternFlags;
         StringBuilder buf = new StringBuilder();
 
         for (final RegexFlag flag : RegexFlag.values()) {
-            if ((pattern.flags() & flag.javaFlag) > 0) {
+            if ((patternFlags & flag.javaFlag) > 0) {
                 buf.append(flag.flagChar);
                 flags -= flag.javaFlag;
             }
