@@ -84,10 +84,12 @@ public class PatternCodec implements Codec<Pattern> {
             // A COMMENTS flag the bare regex doesn't turn on itself (as an inline (?x) would), or that the regex needs to parse, was
             // passed to compile: parse in that mode, so an inline flag inside a comment isn't mistaken for a real one.
             int context = flags & Pattern.COMMENTS;
-            try {
-                context &= ~Pattern.compile(pattern.pattern()).flags();
-            } catch (PatternSyntaxException e) {
-                // only parses in COMMENTS mode
+            if (context != 0) {
+                try {
+                    context &= ~Pattern.compile(pattern.pattern()).flags();
+                } catch (PatternSyntaxException e) {
+                    // only parses in COMMENTS mode
+                }
             }
             try {
                 flags &= ~(Pattern.compile(pattern.pattern(), context).flags() & ~context);
