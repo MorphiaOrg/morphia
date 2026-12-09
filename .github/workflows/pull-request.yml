@@ -8,8 +8,12 @@ on:
 jobs:
   CodeAudits:
     uses: evanchooly/workflows/.github/workflows/code-audits.yml@master
+    with:
+      maven-mirror: true
   Build:
     needs:
       - CodeAudits
     uses: evanchooly/workflows/.github/workflows/pull-request.yml@master
+    with:
+      maven-mirror: true
 
