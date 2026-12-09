@@ -5,6 +5,7 @@ import java.util.regex.Pattern;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.mapping.codec.PatternCodec;
 
 /**
  * Applies a regular expression (regex) to a string.
@@ -13,6 +14,7 @@ public class RegexExpression extends Expression {
     private final Expression input;
     private String regex;
     private String options;
+    private String flags = "";
 
     /**
      * @param operation the operation name
@@ -50,16 +52,21 @@ public class RegexExpression extends Expression {
     /**
      * @hidden
      * @morphia.internal
-     * @return the options
+     * @return the options: those set explicitly plus the flags of a {@link Pattern} passed to {@link #pattern(Pattern)}
      */
     @MorphiaInternal
     @Nullable
     public String options() {
-        return options;
+        if (flags.isEmpty()) {
+            return options;
+        }
+        return (options == null ? flags : options + flags).chars().distinct()
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
     }
 
     /**
-     * Optional options to apply to the regex
+     * Optional options to apply to the regex. These are added to the flags of a {@link Pattern} passed to
+     * {@link #pattern(Pattern)}.
      *
      * @param options the options
      * @return this
@@ -77,17 +84,20 @@ public class RegexExpression extends Expression {
      */
     public RegexExpression pattern(String pattern) {
         this.regex = pattern;
+        this.flags = "";
         return this;
     }
 
     /**
-     * The regular expression
+     * The regular expression. The pattern's flags (e.g. {@link Pattern#CASE_INSENSITIVE}) are sent as regex options, together with
+     * any set via {@link #options(String)}.
      *
      * @param pattern the regular expression
      * @return this
      */
     public RegexExpression pattern(Pattern pattern) {
         this.regex = pattern.pattern();
+        this.flags = PatternCodec.getOptionsAsString(pattern);
         return this;
     }
 }

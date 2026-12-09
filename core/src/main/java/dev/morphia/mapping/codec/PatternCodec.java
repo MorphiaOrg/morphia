@@ -35,7 +35,12 @@ public class PatternCodec implements Codec<Pattern> {
         return Pattern.class;
     }
 
-    private static String getOptionsAsString(final Pattern pattern) {
+    /**
+     * @param pattern the pattern
+     * @return the pattern's flags as regex options
+     * @hidden
+     */
+    public static String getOptionsAsString(final Pattern pattern) {
         int flags = pattern.flags();
         StringBuilder buf = new StringBuilder();
 

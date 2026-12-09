@@ -50,6 +50,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.Collation.builder;
+import static dev.morphia.aggregation.expressions.StringExpressions.regexMatch;
 import static dev.morphia.query.ArraySlice.limit;
 import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.Sort.descending;
@@ -58,6 +59,7 @@ import static dev.morphia.query.Sort.naturalDescending;
 import static dev.morphia.query.filters.Filters.and;
 import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.gte;
 import static dev.morphia.query.filters.Filters.in;
@@ -192,6 +194,29 @@ public class TestQuery extends TestBase {
         Assertions.assertEquals(0, getDs().find(Photo.class).count());
 
         Assertions.assertEquals(1, getDs().find(Photo.class, new FindOptions().collection("alternate")).count());
+    }
+
+    @Test
+    public void testRegexPatternFlags() {
+        getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
+        Pattern insensitive = Pattern.compile("PIC", Pattern.CASE_INSENSITIVE);
+
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", insensitive))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", insensitive).multiline())
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(insensitive)))
+                .count());
+        // explicit options add to the Pattern's flags, whichever is set first
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(insensitive).options("m")))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").options("im").pattern(insensitive)))
+                .count());
     }
 
     @Test
