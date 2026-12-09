@@ -1,7 +1,7 @@
 {
   "schemaVersion" : 1,
   "version" : "3.0.0-SNAPSHOT",
-  "commit" : "a40e3fb2e6526d4180130ca3af8191995f1eeaf8",
+  "commit" : "e9f90b28394b103c0e364787b044fa4495bd9ca3",
   "types" : {
     "expressions" : [
       {
@@ -1760,8 +1760,8 @@
         ],
         "members" : [
           {
-            "label" : "VariableExpressions#let(Expression)",
-            "javadoc" : "dev/morphia/aggregation/expressions/VariableExpressions.html#let(dev.morphia.aggregation.expressions.impls.Expression)"
+            "label" : "VariableExpressions#let(Object)",
+            "javadoc" : "dev/morphia/aggregation/expressions/VariableExpressions.html#let(java.lang.Object)"
           }
         ],
         "tests" : [
@@ -4474,8 +4474,8 @@
             "javadoc" : "dev/morphia/aggregation/stages/Redact.html"
           },
           {
-            "label" : "Redact#redact(Expression)",
-            "javadoc" : "dev/morphia/aggregation/stages/Redact.html#redact(dev.morphia.aggregation.expressions.impls.Expression)"
+            "label" : "Redact#redact(Object)",
+            "javadoc" : "dev/morphia/aggregation/stages/Redact.html#redact(java.lang.Object)"
           }
         ],
         "tests" : [

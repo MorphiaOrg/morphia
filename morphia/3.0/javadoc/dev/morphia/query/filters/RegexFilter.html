@@ -119,7 +119,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="RegexFilter.html" title="class in dev.morphia.query.filters">RegexFilter</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#options(java.lang.String)" class="member-name-link">options</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;options)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Optional options to apply to the regex</div>
+<div class="block">Optional options to apply to the regex.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="RegexFilter.html" title="class in dev.morphia.query.filters">RegexFilter</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#special()" class="member-name-link">special</a>()</code></div>
@@ -149,13 +149,16 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="options(java.lang.String)">
 <h3>options</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="RegexFilter.html" title="class in dev.morphia.query.filters">RegexFilter</a></span>&nbsp;<span class="element-name">options</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;options)</span></div>
-<div class="block">Optional options to apply to the regex</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="RegexFilter.html" title="class in dev.morphia.query.filters">RegexFilter</a></span>&nbsp;<span class="element-name">options</span><wbr><span class="parameters">(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/lang/Nullable.html" title="class or interface in com.mongodb.lang" class="external-link">@Nullable</a>
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;options)</span></div>
+<div class="block">Optional options to apply to the regex. These are added to the flags of the pattern.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>options</code> - the options</dd>
+<dd><code>options</code> - the options: any of i, m, s, x and u, or null for none</dd>
 <dt>Returns:</dt>
 <dd>this</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if an option is not one MongoDB accepts</dd>
 </dl>
 </section>
 </li>

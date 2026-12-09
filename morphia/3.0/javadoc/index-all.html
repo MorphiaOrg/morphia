@@ -641,6 +641,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates a new collStats stage</div>
 </dd>
+<dt><a href="dev/morphia/aggregation/AggregationOptions.html#commandOption(java.lang.String,java.lang.Object)" class="member-name-link">commandOption(String, Object)</a> - Method in class dev.morphia.aggregation.<a href="dev/morphia/aggregation/AggregationOptions.html" title="class in dev.morphia.aggregation">AggregationOptions</a></dt>
+<dd>
+<div class="block">Sets an optional field of the <code>aggregate</code> command when no other method here sets it.</div>
+</dd>
 <dt><a href="dev/morphia/aggregation/AggregationOptions.html#comment(java.lang.String)" class="member-name-link">comment(String)</a> - Method in class dev.morphia.aggregation.<a href="dev/morphia/aggregation/AggregationOptions.html" title="class in dev.morphia.aggregation">AggregationOptions</a></dt>
 <dd>
 <div class="block">Sets the comment for this operation.</div>
@@ -1441,10 +1445,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Adds a field to the group.</div>
 </dd>
-<dt><a href="dev/morphia/aggregation/stages/ReplaceRoot.html#field(java.lang.String,dev.morphia.aggregation.expressions.impls.Expression)" class="member-name-link">field(String, Expression)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ReplaceRoot.html" title="class in dev.morphia.aggregation.stages">ReplaceRoot</a></dt>
-<dd>
-<div class="block">Adds a new field</div>
-</dd>
 <dt><a href="dev/morphia/aggregation/stages/Fill.html#field(java.lang.String,dev.morphia.aggregation.stages.Fill.Method)" class="member-name-link">field(String, Fill.Method)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Fill.html" title="class in dev.morphia.aggregation.stages">Fill</a></dt>
 <dd>
 <div class="block">Specifies an object indicating how to fill missing values in the target field.</div>
@@ -1474,6 +1474,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dev/morphia/aggregation/stages/Group.GroupId.html#field(java.lang.String,java.lang.Object)" class="member-name-link">field(String, Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Group.GroupId.html" title="class in dev.morphia.aggregation.stages">Group.GroupId</a></dt>
 <dd>
 <div class="block">Adds a named field to the group with an expression giving the value.</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/ReplaceRoot.html#field(java.lang.String,java.lang.Object)" class="member-name-link">field(String, Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ReplaceRoot.html" title="class in dev.morphia.aggregation.stages">ReplaceRoot</a></dt>
+<dd>
+<div class="block">Adds a new field</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/stages/ReplaceWith.html#field(java.lang.String,java.lang.Object)" class="member-name-link">field(String, Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/ReplaceWith.html" title="class in dev.morphia.aggregation.stages">ReplaceWith</a></dt>
 <dd>
@@ -2146,17 +2150,17 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates a new configuration based on the current one but updated to reflect the legacy configuration.</div>
 </dd>
-<dt><a href="dev/morphia/aggregation/expressions/VariableExpressions.html#let(dev.morphia.aggregation.expressions.impls.Expression)" class="member-name-link">let(Expression)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/VariableExpressions.html" title="class in dev.morphia.aggregation.expressions">VariableExpressions</a></dt>
+<dt><a href="dev/morphia/aggregation/expressions/VariableExpressions.html#let(java.lang.Object)" class="member-name-link">let(Object)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/VariableExpressions.html" title="class in dev.morphia.aggregation.expressions">VariableExpressions</a></dt>
 <dd>
 <div class="block">Binds variables for use in the specified expression, and returns the result of the expression.</div>
-</dd>
-<dt><a href="dev/morphia/aggregation/stages/Merge.html#let(java.lang.String,dev.morphia.aggregation.expressions.impls.Expression)" class="member-name-link">let(String, Expression)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Merge.html" title="class in dev.morphia.aggregation.stages">Merge</a></dt>
-<dd>
-<div class="block">Specifies a variable accessible for use in the whenMatched pipeline</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/stages/Lookup.html#let(java.lang.String,java.lang.Object)" class="member-name-link">let(String, Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Lookup.html" title="class in dev.morphia.aggregation.stages">Lookup</a></dt>
 <dd>
 <div class="block">Defines a variable</div>
+</dd>
+<dt><a href="dev/morphia/aggregation/stages/Merge.html#let(java.lang.String,java.lang.Object)" class="member-name-link">let(String, Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Merge.html" title="class in dev.morphia.aggregation.stages">Merge</a></dt>
+<dd>
+<div class="block">Specifies a variable accessible for use in the whenMatched pipeline</div>
 </dd>
 <dt><a href="dev/morphia/DeleteOptions.html#let(org.bson.conversions.Bson)" class="member-name-link">let(Bson)</a> - Method in class dev.morphia.<a href="dev/morphia/DeleteOptions.html" title="class in dev.morphia">DeleteOptions</a></dt>
 <dt><a href="dev/morphia/ModifyOptions.html#let(org.bson.conversions.Bson)" class="member-name-link">let(Bson)</a> - Method in class dev.morphia.<a href="dev/morphia/ModifyOptions.html" title="class in dev.morphia">ModifyOptions</a></dt>
@@ -2919,11 +2923,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/RegexExpression.html#options(java.lang.String)" class="member-name-link">options(String)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/RegexExpression.html" title="class in dev.morphia.aggregation.expressions.impls">RegexExpression</a></dt>
 <dd>
-<div class="block">Optional options to apply to the regex</div>
+<div class="block">Optional options to apply to the regex.</div>
 </dd>
 <dt><a href="dev/morphia/query/filters/RegexFilter.html#options(java.lang.String)" class="member-name-link">options(String)</a> - Method in class dev.morphia.query.filters.<a href="dev/morphia/query/filters/RegexFilter.html" title="class in dev.morphia.query.filters">RegexFilter</a></dt>
 <dd>
-<div class="block">Optional options to apply to the regex</div>
+<div class="block">Optional options to apply to the regex.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/BooleanExpressions.html#or()" class="member-name-link">or()</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/BooleanExpressions.html" title="class in dev.morphia.aggregation.expressions">BooleanExpressions</a></dt>
 <dd>
@@ -2997,7 +3001,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates a partitioned range and adds documents to each partition, similar to if you had run a full range densification on each
  partition individually.</div>
 </dd>
-<dt><a href="dev/morphia/aggregation/stages/Fill.html#partitionBy(dev.morphia.aggregation.expressions.impls.Expression)" class="member-name-link">partitionBy(Expression)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Fill.html" title="class in dev.morphia.aggregation.stages">Fill</a></dt>
+<dt><a href="dev/morphia/aggregation/stages/Fill.html#partitionBy(java.lang.Object)" class="member-name-link">partitionBy(Object)</a> - Method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Fill.html" title="class in dev.morphia.aggregation.stages">Fill</a></dt>
 <dd>
 <div class="block">Specifies an array of fields as the compound key to group the documents.</div>
 </dd>
@@ -3021,7 +3025,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/impls/RegexExpression.html#pattern(java.util.regex.Pattern)" class="member-name-link">pattern(Pattern)</a> - Method in class dev.morphia.aggregation.expressions.impls.<a href="dev/morphia/aggregation/expressions/impls/RegexExpression.html" title="class in dev.morphia.aggregation.expressions.impls">RegexExpression</a></dt>
 <dd>
-<div class="block">The regular expression</div>
+<div class="block">The regular expression.</div>
 </dd>
 <dt><a href="dev/morphia/aggregation/expressions/MathExpressions.html#percentile(java.lang.Object,java.util.List)" class="member-name-link">percentile(Object, List&lt;Object&gt;)</a> - Static method in class dev.morphia.aggregation.expressions.<a href="dev/morphia/aggregation/expressions/MathExpressions.html" title="class in dev.morphia.aggregation.expressions">MathExpressions</a></dt>
 <dd>
@@ -3386,7 +3390,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="dev/morphia/query/FindOptions.html#readPreference(com.mongodb.ReadPreference)" class="member-name-link">readPreference(ReadPreference)</a> - Method in class dev.morphia.query.<a href="dev/morphia/query/FindOptions.html" title="class in dev.morphia.query">FindOptions</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="dev/morphia/aggregation/stages/Redact.html#redact(dev.morphia.aggregation.expressions.impls.Expression)" class="member-name-link">redact(Expression)</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Redact.html" title="class in dev.morphia.aggregation.stages">Redact</a></dt>
+<dt><a href="dev/morphia/aggregation/stages/Redact.html#redact(java.lang.Object)" class="member-name-link">redact(Object)</a> - Static method in class dev.morphia.aggregation.stages.<a href="dev/morphia/aggregation/stages/Redact.html" title="class in dev.morphia.aggregation.stages">Redact</a></dt>
 <dd>
 <div class="block">Creates a redaction stage with the given expression</div>
 </dd>
