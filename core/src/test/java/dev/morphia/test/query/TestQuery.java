@@ -50,6 +50,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.Collation.builder;
+import static dev.morphia.aggregation.expressions.StringExpressions.regexMatch;
 import static dev.morphia.query.ArraySlice.limit;
 import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.Sort.descending;
@@ -58,6 +59,7 @@ import static dev.morphia.query.Sort.naturalDescending;
 import static dev.morphia.query.filters.Filters.and;
 import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.gte;
 import static dev.morphia.query.filters.Filters.in;
@@ -192,6 +194,124 @@ public class TestQuery extends TestBase {
         Assertions.assertEquals(0, getDs().find(Photo.class).count());
 
         Assertions.assertEquals(1, getDs().find(Photo.class, new FindOptions().collection("alternate")).count());
+    }
+
+    @Test
+    public void testRegexOptionsAddToPatternFlags() {
+        // "^PIC" reaches "pic2" only with both i (from the Pattern) and m (from the options), so dropping either fails
+        getDs().save(asList(new Pic("pic1"), new Pic("x\npic2")));
+        Pattern anchored = Pattern.compile("^PIC", Pattern.CASE_INSENSITIVE);
+
+        Assertions.assertEquals(2, getDs().find(Pic.class)
+                .filter(regex("name", anchored).options("m"))
+                .count());
+        Assertions.assertEquals(2, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(anchored).options("m")))
+                .count());
+        Assertions.assertEquals(2, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").options("m").pattern(anchored)))
+                .count());
+    }
+
+    @Test
+    public void testRegexPatternFlags() {
+        getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
+        Pattern insensitive = Pattern.compile("PIC", Pattern.CASE_INSENSITIVE);
+
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", insensitive))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", insensitive).multiline())
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(insensitive)))
+                .count());
+        // explicit options add to the Pattern's flags, whichever is set first
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(insensitive).options("m")))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").options("im").pattern(insensitive)))
+                .count());
+
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", "PIC").options("imsxu"))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern("PIC").options("imsxu")))
+                .count());
+        // null means no options
+        Assertions.assertEquals(0, getDs().find(Pic.class)
+                .filter(regex("name", "PIC").options(null))
+                .count());
+        Assertions.assertEquals(0, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern("PIC").options(null)))
+                .count());
+
+        // flags written inside the regex keep their scope there: only "IC" is case-insensitive
+        for (Pattern inline : List.of(Pattern.compile("P(?i)IC"), Pattern.compile("p(?i)IC"))) {
+            long expected = inline.matcher("pic1").find() ? 4 : 0;
+            Assertions.assertEquals(expected, getDs().find(Pic.class)
+                    .filter(regex("name", inline))
+                    .count(), inline.pattern());
+            Assertions.assertEquals(expected, getDs().find(Pic.class)
+                    .filter(regex("name", inline).multiline())
+                    .count(), inline.pattern());
+            Assertions.assertEquals(expected, getDs().find(Pic.class)
+                    .filter(expr(regexMatch("$name").pattern(inline)))
+                    .count(), inline.pattern());
+        }
+        // an inline flag inside a COMMENTS comment isn't one
+        Pattern commented = Pattern.compile("# (?i)\nPIC", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", commented)).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", commented).multiline()).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(commented))).count());
+
+        // options added on the filter aren't mistaken for the inline flag
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", "P(?i)IC").caseInsensitive()).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", "P(?i)IC").caseInsensitive().multiline()).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern("P(?i)IC").options("i"))).count());
+
+        // Morphia doesn't reject an inline (?U): it stays in the regex text, which the server accepts
+        Pattern inlineUnicode = Pattern.compile("p(?U)ic");
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", inlineUnicode)).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(inlineUnicode))).count());
+        // a regex that only parses with its flags keeps them all
+        Pattern comments = Pattern.compile("P I C # unbalanced (", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(regex("name", comments)).count());
+        Assertions.assertEquals(4, getDs().find(Pic.class).filter(expr(regexMatch("$name").pattern(comments))).count());
+
+        int supported = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL | Pattern.COMMENTS | Pattern.UNICODE_CASE;
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", Pattern.compile("PIC", supported)))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(Pattern.compile("PIC", supported))))
+                .count());
+    }
+
+    @Test
+    public void testUnsupportedRegexPatternFlags() {
+        Pattern literal = Pattern.compile("PIC", Pattern.LITERAL | Pattern.UNIX_LINES | Pattern.CASE_INSENSITIVE);
+        String supported = " The supported options are i (Pattern.CASE_INSENSITIVE), m (Pattern.MULTILINE), s (Pattern.DOTALL), "
+                + "x (Pattern.COMMENTS) and u (Pattern.UNICODE_CASE).";
+        String message = "MongoDB has no regex option for Pattern.UNIX_LINES, Pattern.LITERAL." + supported;
+        Assertions.assertEquals(message,
+                Assertions.assertThrows(IllegalArgumentException.class, () -> regex("name", literal)).getMessage());
+        Assertions.assertEquals(message,
+                Assertions.assertThrows(IllegalArgumentException.class, () -> regexMatch("$name").pattern(literal)).getMessage());
+
+        // UNICODE_CHARACTER_CLASS implies UNICODE_CASE in Pattern.flags(): only the unsupported flag is named
+        Pattern unicode = Pattern.compile("PIC", Pattern.UNICODE_CHARACTER_CLASS | Pattern.CANON_EQ);
+        Assertions.assertTrue(Assertions.assertThrows(IllegalArgumentException.class, () -> regex("name", unicode)).getMessage()
+                .startsWith("MongoDB has no regex option for Pattern.CANON_EQ, Pattern.UNICODE_CHARACTER_CLASS."));
+
+        String letters = "MongoDB has no regex option for 't', 'g'." + supported;
+        Assertions.assertEquals(letters, Assertions.assertThrows(IllegalArgumentException.class,
+                () -> regex("name", "PIC").options("itgt")).getMessage());
+        Assertions.assertEquals(letters, Assertions.assertThrows(IllegalArgumentException.class,
+                () -> regexMatch("$name").options("itgt")).getMessage());
     }
 
     @Test
