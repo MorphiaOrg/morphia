@@ -10,6 +10,7 @@ import org.bson.BsonRegularExpression;
 import org.bson.BsonWriter;
 import org.bson.codecs.EncoderContext;
 
+import static dev.morphia.aggregation.codecs.ExpressionHelper.regexOptions;
 import static dev.morphia.aggregation.codecs.ExpressionHelper.value;
 
 /**
@@ -20,9 +21,16 @@ import static dev.morphia.aggregation.codecs.ExpressionHelper.value;
 @SuppressWarnings("unused")
 public class RegexFilter extends Filter {
     private String options;
+    @Nullable
+    private Pattern pattern;
 
     RegexFilter(String field, @Nullable String pattern) {
         super("$regex", field, pattern);
+    }
+
+    RegexFilter(String field, Pattern pattern) {
+        super("$regex", field, pattern.pattern());
+        this.pattern = pattern;
     }
 
     @Override
@@ -32,7 +40,7 @@ public class RegexFilter extends Filter {
             writer.writeStartDocument("$not");
         }
         value(datastore, writer, "$regex", new BsonRegularExpression((String) getValue()), context);
-        value(writer, "$options", options);
+        value(writer, "$options", regexOptions(options, pattern));
         if (isNot()) {
             writer.writeEndDocument();
         }
@@ -60,6 +68,7 @@ public class RegexFilter extends Filter {
     @Deprecated(since = "2.4.0", forRemoval = true)
     public RegexFilter pattern(String pattern) {
         setValue(pattern);
+        this.pattern = null;
         return this;
     }
 
@@ -73,6 +82,7 @@ public class RegexFilter extends Filter {
     @Deprecated(since = "2.4.0", forRemoval = true)
     public RegexFilter pattern(Pattern pattern) {
         setValue(pattern.pattern());
+        this.pattern = pattern;
         return this;
     }
 
