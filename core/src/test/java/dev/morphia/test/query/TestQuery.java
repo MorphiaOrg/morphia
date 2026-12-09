@@ -197,6 +197,23 @@ public class TestQuery extends TestBase {
     }
 
     @Test
+    public void testRegexOptionsAddToPatternFlags() {
+        // "^PIC" reaches "pic2" only with both i (from the Pattern) and m (from the options), so dropping either fails
+        getDs().save(asList(new Pic("pic1"), new Pic("x\npic2")));
+        Pattern anchored = Pattern.compile("^PIC", Pattern.CASE_INSENSITIVE);
+
+        Assertions.assertEquals(2, getDs().find(Pic.class)
+                .filter(regex("name", anchored).options("m"))
+                .count());
+        Assertions.assertEquals(2, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(anchored).options("m")))
+                .count());
+        Assertions.assertEquals(2, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").options("m").pattern(anchored)))
+                .count());
+    }
+
+    @Test
     public void testRegexPatternFlags() {
         getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
         Pattern insensitive = Pattern.compile("PIC", Pattern.CASE_INSENSITIVE);
