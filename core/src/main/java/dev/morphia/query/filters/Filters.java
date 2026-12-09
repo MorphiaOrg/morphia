@@ -560,7 +560,7 @@ public final class Filters {
      */
     @Deprecated(since = "2.4.0", forRemoval = true)
     public static RegexFilter regex(String field) {
-        return new RegexFilter(field, null);
+        return new RegexFilter(field, (String) null);
     }
 
     /**
@@ -586,7 +586,7 @@ public final class Filters {
      * @since 2.4.0
      */
     public static RegexFilter regex(String field, Pattern pattern) {
-        return new RegexFilter(field, pattern.pattern());
+        return new RegexFilter(field, pattern);
     }
 
     /**

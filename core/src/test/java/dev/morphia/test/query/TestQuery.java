@@ -56,6 +56,8 @@ import org.bson.types.ObjectId;
 import org.testng.annotations.Test;
 
 import static com.mongodb.client.model.Collation.builder;
+import static dev.morphia.aggregation.expressions.Expressions.field;
+import static dev.morphia.aggregation.expressions.StringExpressions.regexMatch;
 import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.Sort.descending;
 import static dev.morphia.query.Sort.naturalAscending;
@@ -63,6 +65,7 @@ import static dev.morphia.query.Sort.naturalDescending;
 import static dev.morphia.query.filters.Filters.and;
 import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.gte;
 import static dev.morphia.query.filters.Filters.in;
@@ -175,6 +178,70 @@ public class TestQuery extends TestBase {
         assertEquals(getDs().find(Photo.class).count(), 0);
 
         assertEquals(getDs().find("alternate", Photo.class).count(), 1);
+    }
+
+    @Test
+    public void testRegexPatternFlags() {
+        getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
+        Pattern insensitive = Pattern.compile("PIC", Pattern.CASE_INSENSITIVE);
+
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", insensitive))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", insensitive).multiline())
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", insensitive).options("m"))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(insensitive)))
+                .count(), 4);
+        // explicit options add to the Pattern's flags, whichever is set first
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(insensitive).options("m")))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).options("im").pattern(insensitive)))
+                .count(), 4);
+
+        int supported = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL | Pattern.COMMENTS | Pattern.UNICODE_CASE;
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", Pattern.compile("PIC", supported)))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(Pattern.compile("PIC", supported))))
+                .count(), 4);
+
+        // an inline flag keeps its scope: only "ic" is case-insensitive, so "P" doesn't match "p"
+        Pattern inline = Pattern.compile("P(?i)IC");
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", inline))
+                .count(), 0);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(inline)))
+                .count(), 0);
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", Pattern.compile("p(?i)IC")))
+                .count(), 4);
+    }
+
+    @Test
+    public void testUnsupportedRegexPatternFlagsIgnored() {
+        getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
+        // MongoDB has no regex option for these flags: as before, they are ignored rather than rejected
+        Pattern unsupported = Pattern.compile("PIC", Pattern.UNIX_LINES | Pattern.CANON_EQ | Pattern.UNICODE_CHARACTER_CLASS
+                | Pattern.CASE_INSENSITIVE);
+
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", unsupported))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(unsupported)))
+                .count(), 4);
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", Pattern.compile("pic", Pattern.LITERAL)))
+                .count(), 4);
     }
 
     @Test
