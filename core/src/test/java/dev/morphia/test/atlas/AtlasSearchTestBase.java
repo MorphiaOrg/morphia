@@ -20,12 +20,15 @@ import dev.morphia.mapping.MapperType;
 import dev.morphia.test.config.ManualMorphiaTestConfig;
 
 import org.bson.Document;
+import org.bson.codecs.configuration.CodecProvider;
 import org.bson.conversions.Bson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.semver4j.Semver;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Base class for tests that need MongoDB Search or Vector Search. Tagged {@code atlas-search}: the default build
@@ -60,12 +63,32 @@ public abstract class AtlasSearchTestBase {
 
     protected abstract List<Class<?>> entities();
 
+    /**
+     * Codecs for types Morphia has none for, such as a test's stand-in for a stage that has no builder yet.
+     */
+    protected List<CodecProvider> codecProviders() {
+        return List.of();
+    }
+
+    /**
+     * Skips the test on a deployment older than {@code version}. {@code -Datlas.local} picks the deployment, and CI runs
+     * more than one image line.
+     */
+    protected void checkMinServerVersion(String version) {
+        String found = AtlasLocalExtension.getMongoClient().getDatabase("admin")
+                .runCommand(new Document("buildInfo", 1))
+                .getString("version");
+        assumeTrue(Semver.parse(found).isGreaterThanOrEqualTo(version),
+                "Server should be at least %s but found %s".formatted(version, found));
+    }
+
     public MorphiaDatastore getDs() {
         if (datastore == null) {
             MorphiaConfig config = new ManualMorphiaTestConfig()
                     .database(databaseName(getClass()))
                     .mapper(MapperType.valueOf(System.getProperty("morphia.mapper", "reflection").toUpperCase()))
-                    .packages(entities().stream().map(Class::getPackageName).distinct().toList());
+                    .packages(entities().stream().map(Class::getPackageName).distinct().toList())
+                    .codecProviders(codecProviders());
             datastore = new MorphiaDatastore(AtlasLocalExtension.getMongoClient(), config);
             if (config.mapper() == MapperType.CRITTER) {
                 entities().forEach(type -> org.junit.jupiter.api.Assertions.assertInstanceOf(

@@ -25,8 +25,9 @@ import static dev.morphia.query.filters.Filters.gte;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The manual's $rankFusion examples need Atlas Search ($search and $vectorSearch) and a sample dataset, so there is no scenario: these
- * tests check the encoded stage and run it with input pipelines a plain server can rank.
+ * The manual's $rankFusion example needs Atlas Search ($search and $vectorSearch) and a sample dataset, so there is no scenario:
+ * {@link dev.morphia.test.atlas.TestAtlasRankFusion} runs the example's shape against Atlas Local, and these tests check the encoded
+ * stage and run it with input pipelines a plain server can rank.
  */
 public class TestRankFusion extends TestBase {
     private static final String COLLECTION = "example_test";
