@@ -5,6 +5,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -24,7 +25,7 @@ public class TestQuerySettings extends TestBase {
     @Test
     public void testQuerySettings() {
         List<Document> pipeline = pipeline(querySettings(), "{ $querySettings: { } }");
-        checkMinServerVersion("8.0.0");
+        checkMinServerVersion(ServerVersion.V8_0);
         getDatabase().aggregate(pipeline).into(new ArrayList<>());
     }
 
@@ -32,7 +33,7 @@ public class TestQuerySettings extends TestBase {
     public void testShowDebugQueryShape() {
         List<Document> pipeline = pipeline(querySettings().showDebugQueryShape(true),
                 "{ $querySettings: { showDebugQueryShape: true } }");
-        checkMinServerVersion("8.0.0");
+        checkMinServerVersion(ServerVersion.V8_0);
         // the server only stores query settings on a replica set or sharded cluster
         checkForReplicaSet();
 

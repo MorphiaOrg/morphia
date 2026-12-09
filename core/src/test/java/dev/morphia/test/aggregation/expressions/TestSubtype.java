@@ -5,6 +5,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -48,7 +49,7 @@ public class TestSubtype extends TestBase {
                 "{\"$sort\": {\"_id\": 1}}"),
                 ((AggregationImpl<Document>) aggregation).pipeline().stream().map(Document::toJson).toList());
 
-        checkMinServerVersion("8.3.0");
+        checkMinServerVersion(ServerVersion.V8_3);
         List<Document> results = aggregation.toList();
         assertEquals(0, results.get(0).get("subtype"));
         assertEquals(0, results.get(0).get("literal"));

@@ -7,6 +7,7 @@ import dev.morphia.annotations.Id;
 import dev.morphia.annotations.ShardKey;
 import dev.morphia.annotations.ShardKeys;
 import dev.morphia.mapping.validation.ConstraintViolationException;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.types.ObjectId;
@@ -25,7 +26,7 @@ public class TestSharding extends TestBase {
 
     @Test
     public void testShardCollection() {
-        checkMinServerVersion("6.0.0");
+        checkMinServerVersion(ServerVersion.V6_0);
         withSharding(() -> {
             var datastore = getDs();
             datastore.getDatabase().createCollection("split_brain"); // make sure the db exists on 4.0.x

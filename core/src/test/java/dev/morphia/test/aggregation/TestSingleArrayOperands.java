@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -39,7 +40,7 @@ public class TestSingleArrayOperands extends TestBase {
 
     @Test
     public void windowFunctionsCombineTheArraysThemselves() {
-        checkMinServerVersion("8.1.0");
+        checkMinServerVersion(ServerVersion.V8_1);
         List<Document> results = getDs().aggregate(aggregationOptions().collection("genres"))
                 .pipeline(setWindowFields().sortBy(ascending("_id"))
                         .output(output("concatenated").operator(concatArrays("$g")).window().documents("unbounded", "current"),
@@ -52,7 +53,7 @@ public class TestSingleArrayOperands extends TestBase {
 
     @Test
     public void groupAccumulatorsCombineTheArraysThemselves() {
-        checkMinServerVersion("8.1.0");
+        checkMinServerVersion(ServerVersion.V8_1);
         Document grouped = getDs().aggregate(aggregationOptions().collection("genres"))
                 .pipeline(group(id("$year")).field("concatenated", concatArrays("$g")).field("union", setUnion("$g")))
                 .toList().get(0);
@@ -62,7 +63,7 @@ public class TestSingleArrayOperands extends TestBase {
 
     @Test
     public void bucketOutputsCombineTheArraysThemselves() {
-        checkMinServerVersion("8.1.0");
+        checkMinServerVersion(ServerVersion.V8_1);
         Document bucket = getDs().aggregate(aggregationOptions().collection("genres"))
                 .pipeline(autoBucket().groupBy("$year").buckets(1).outputField("union", setUnion("$g")))
                 .toList().get(0);
@@ -71,7 +72,7 @@ public class TestSingleArrayOperands extends TestBase {
 
     @Test
     public void anArrayLiteralIsTheArrayAccumulated() {
-        checkMinServerVersion("8.1.0");
+        checkMinServerVersion(ServerVersion.V8_1);
         List<Document> windowed = getDs().aggregate(aggregationOptions().collection("genres"))
                 .pipeline(setWindowFields().sortBy(ascending("_id"))
                         .output(output("concatenated").operator(concatArrays(array("x", "y"))).window().documents("unbounded",

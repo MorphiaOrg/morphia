@@ -4,6 +4,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.expressions.ComparisonExpressions;
 import dev.morphia.query.filters.Filters;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +31,7 @@ public class TestBottomN extends TemplatedTestBase {
 
     @BeforeEach
     public void versionCheck() {
-        checkMinServerVersion("5.2.0");
+        checkMinServerVersion(ServerVersion.V5_2);
     }
 
     /**

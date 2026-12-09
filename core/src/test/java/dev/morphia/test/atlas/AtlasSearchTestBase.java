@@ -17,6 +17,7 @@ import com.mongodb.client.model.SearchIndexType;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.config.MorphiaConfig;
 import dev.morphia.mapping.MapperType;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.config.ManualMorphiaTestConfig;
 
 import org.bson.Document;
@@ -74,12 +75,12 @@ public abstract class AtlasSearchTestBase {
      * Skips the test on a deployment older than {@code version}. {@code -Datlas.local} picks the deployment, and CI runs
      * more than one image line.
      */
-    protected void checkMinServerVersion(String version) {
+    protected void checkMinServerVersion(ServerVersion version) {
         String found = AtlasLocalExtension.getMongoClient().getDatabase("admin")
                 .runCommand(new Document("buildInfo", 1))
                 .getString("version");
-        assumeTrue(Semver.parse(found).isGreaterThanOrEqualTo(version),
-                "Server should be at least %s but found %s".formatted(version, found));
+        assumeTrue(Semver.parse(found).isGreaterThanOrEqualTo(version.version()),
+                "Server should be at least %s but found %s".formatted(version.version(), found));
     }
 
     public MorphiaDatastore getDs() {

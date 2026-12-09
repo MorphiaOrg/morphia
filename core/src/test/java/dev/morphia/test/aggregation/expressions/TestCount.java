@@ -4,6 +4,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.expressions.AccumulatorExpressions;
 import dev.morphia.aggregation.stages.Group;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -33,7 +34,7 @@ public class TestCount extends TestBase {
 
     @BeforeEach
     public void seed() {
-        checkMinServerVersion("5.0.0");
+        checkMinServerVersion(ServerVersion.V5_0);
         getDatabase().getCollection("cakeSales").insertMany(CAKE_SALES.stream().map(Document::parse).toList());
     }
 

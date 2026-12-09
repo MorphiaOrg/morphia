@@ -9,6 +9,7 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.ShardKey;
 import dev.morphia.annotations.ShardKeys;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -31,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestListClusterCatalog extends TestBase {
     @BeforeEach
     public void setUp() {
-        checkMinServerVersion("8.0.10");
+        checkMinServerVersion(ServerVersion.V8_0_10);
         getDatabase().getCollection("movies").insertOne(new Document("title", "The Matrix"));
     }
 

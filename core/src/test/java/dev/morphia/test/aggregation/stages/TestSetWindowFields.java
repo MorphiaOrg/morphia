@@ -2,6 +2,7 @@ package dev.morphia.test.aggregation.stages;
 
 import dev.morphia.aggregation.expressions.TimeUnit;
 import dev.morphia.query.filters.Filters;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +30,7 @@ import static dev.morphia.query.filters.Filters.lte;
 public class TestSetWindowFields extends TemplatedTestBase {
     @BeforeEach
     public void versionCheck() {
-        checkMinServerVersion("5.0.0");
+        checkMinServerVersion(ServerVersion.V5_0);
     }
 
     /**

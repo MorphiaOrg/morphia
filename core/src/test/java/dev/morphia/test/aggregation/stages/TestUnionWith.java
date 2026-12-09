@@ -1,5 +1,6 @@
 package dev.morphia.test.aggregation.stages;
 
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -48,7 +49,7 @@ public class TestUnionWith extends TemplatedTestBase {
     @Test
     @DisplayName("Create a Union with Specified Documents")
     public void testCreateAUnionWithSpecifiedDocuments() {
-        checkMinServerVersion("6.0.0");
+        checkMinServerVersion(ServerVersion.V6_0);
         testPipeline(
                 (aggregation) -> aggregation.pipeline(unionWith(documents(document("_id", 4).field("flavor", "orange"),
                         document("_id", 5).field("flavor", "vanilla").field("price", 20)))));

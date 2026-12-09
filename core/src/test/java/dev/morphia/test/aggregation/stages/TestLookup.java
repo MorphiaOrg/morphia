@@ -4,6 +4,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.expressions.ComparisonExpressions;
 import dev.morphia.query.filters.Filters;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 import dev.morphia.test.aggregation.model.Inventory;
 import dev.morphia.test.aggregation.model.Order;
@@ -104,7 +105,7 @@ public class TestLookup extends TemplatedTestBase {
     @Test
     @DisplayName("Perform a Concise Correlated Subquery with ``$lookup``")
     public void testPerformAConciseCorrelatedSubqueryWithLookup() {
-        checkMinServerVersion("6.0.0");
+        checkMinServerVersion(ServerVersion.V6_0);
         testPipeline((aggregation) -> aggregation.pipeline(lookup("restaurants").localField("restaurant_name")
                 .foreignField("name").pipeline(match(expr(in("$$orders_drink", "$beverages"))))
                 .let("orders_drink", "$drink").as("matches")));

@@ -4,6 +4,7 @@ import java.util.List;
 
 import dev.morphia.query.Sort;
 import dev.morphia.query.Type;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -55,7 +56,7 @@ public class TestSum extends TemplatedTestBase {
     @Test
     @DisplayName("Use in ``$setWindowFields`` Stage")
     public void testUseInSetWindowFieldsStage() {
-        checkMinServerVersion("5.0.0");
+        checkMinServerVersion(ServerVersion.V5_0);
         testPipeline((aggregation) -> aggregation.pipeline(setWindowFields().partitionBy("$state")
                 .sortBy(Sort.ascending("orderDate")).output(output("sumQuantityForState").operator(sum("$quantity"))
                         .window().documents("unbounded", "current"))));

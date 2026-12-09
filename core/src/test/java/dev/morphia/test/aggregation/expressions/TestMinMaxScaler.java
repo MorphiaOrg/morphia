@@ -4,6 +4,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -44,7 +45,7 @@ public class TestMinMaxScaler extends TestBase {
         assertEquals(Document.parse("{ $minMaxScaler: { input: '$a' } }"), output.get("scaled"));
         assertEquals(Document.parse("{ $minMaxScaler: { input: '$a', min: 0, max: 100 } }"), output.get("scaledTo100"));
 
-        checkMinServerVersion("8.2.0");
+        checkMinServerVersion(ServerVersion.V8_2);
         assertDocumentListEquals(List.of(
                 Document.parse("{ a: 1, scaled: 0, scaledTo100: 0 }"),
                 Document.parse("{ a: 5, scaled: 0.2, scaledTo100: 20 }"),
@@ -68,7 +69,7 @@ public class TestMinMaxScaler extends TestBase {
                 .get("$setWindowFields", Document.class).get("output", Document.class).get("scaled", Document.class);
         assertEquals(Document.parse("{ $minMaxScaler: { input: '$a' }, window: { documents: [ -1, 0 ] } }"), scaled);
 
-        checkMinServerVersion("8.2.0");
+        checkMinServerVersion(ServerVersion.V8_2);
         // Each document is scaled against itself and the one before it.
         assertDocumentListEquals(List.of(
                 Document.parse("{ a: 1, scaled: 0 }"),

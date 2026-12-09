@@ -5,6 +5,7 @@ import java.util.List;
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Book;
 
@@ -54,7 +55,7 @@ public class TestRankFusion extends TestBase {
     @Test
     public void testRankFusion() {
         // the manual says 8.0, but 8.0 community servers refuse $rankFusion without a feature flag
-        checkMinServerVersion("8.1.0");
+        checkMinServerVersion(ServerVersion.V8_1);
         getDatabase().getCollection(COLLECTION)
                 .insertMany(List.of(Document.parse("{ _id: 1, x: 1 }"), Document.parse("{ _id: 2, x: 5 }"),
                         Document.parse("{ _id: 3, x: 3 }")));
@@ -76,7 +77,7 @@ public class TestRankFusion extends TestBase {
 
     @Test
     public void testInputPipelineFiltersMatch() {
-        checkMinServerVersion("8.1.0");
+        checkMinServerVersion(ServerVersion.V8_1);
         getDs().save(List.of(new Book("Dune", "Herbert"), new Book("Emma", "Austen"), new Book("Kim", "Kipling")));
 
         // before the input pipelines were mapped, "title" matched nothing: the field is stored as "name"

@@ -6,6 +6,7 @@ import java.util.List;
 import com.mongodb.client.MongoDatabase;
 
 import dev.morphia.aggregation.AggregationImpl;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -29,7 +30,7 @@ public class TestShardedDataDistribution extends TestBase {
                 .pipeline(shardedDataDistribution())).pipeline();
         assertEquals(of(Document.parse("{ $shardedDataDistribution: { } }")), pipeline);
 
-        checkMinServerVersion("6.0.3");
+        checkMinServerVersion(ServerVersion.V6_0_3);
         withSharding(() -> {
             // with a local server, withSharding runs against that server, which may not be a mongos
             assumeTrue("isdbgrid".equals(getDatabase().runCommand(new Document("hello", 1)).getString("msg")),

@@ -9,6 +9,7 @@ import com.mongodb.client.MongoCollection;
 
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -34,7 +35,7 @@ public class TestListSampledQueries extends TestBase {
 
     @BeforeEach
     public void requirements() {
-        checkMinServerVersion("7.0.0");
+        checkMinServerVersion(ServerVersion.V7_0);
         assumeTrue(isReplicaSet(), "$listSampledQueries needs a replica set or a sharded cluster");
         samples().insertOne(new Document("_id", sampleId)
                 .append("ns", "social.post")

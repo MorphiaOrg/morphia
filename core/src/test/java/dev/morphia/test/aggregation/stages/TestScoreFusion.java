@@ -5,6 +5,7 @@ import java.util.List;
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Book;
 
@@ -72,7 +73,7 @@ public class TestScoreFusion extends TestBase {
     @Test
     public void testScoreFusion() {
         // the manual says 8.3, but 8.2 servers run $scoreFusion
-        checkMinServerVersion("8.2.0");
+        checkMinServerVersion(ServerVersion.V8_2);
         getDatabase().getCollection(COLLECTION)
                 .insertMany(List.of(Document.parse("{ _id: 1, x: 1 }"), Document.parse("{ _id: 2, x: 5 }"),
                         Document.parse("{ _id: 3, x: 3 }")));

@@ -247,8 +247,12 @@ public abstract class TestBase {
                 format("Driver should be at least %s but found %s", feature.minimum(), MorphiaInternals.getDriverVersion()));
     }
 
-    protected void checkMinServerVersion(String version) {
-        checkMinServerVersion(Semver.parse(version));
+    protected boolean serverIsAtLeastVersion(ServerVersion version) {
+        return serverIsAtLeastVersion(version.version());
+    }
+
+    protected void checkMinServerVersion(ServerVersion version) {
+        checkMinServerVersion(version.version());
     }
 
     protected void checkMinServerVersion(Semver version) {

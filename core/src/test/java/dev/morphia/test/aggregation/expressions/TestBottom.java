@@ -1,5 +1,6 @@
 package dev.morphia.test.aggregation.expressions;
 
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -25,7 +26,7 @@ public class TestBottom extends TemplatedTestBase {
     @Test
     @DisplayName("Find the Bottom ``Score``")
     public void testFindTheBottomScore() {
-        checkMinServerVersion("5.2.0");
+        checkMinServerVersion(ServerVersion.V5_2);
         testPipeline((aggregation) -> aggregation.pipeline(
                 match(eq("gameId", "G1")),
                 group(id("$gameId")).field("playerId", bottom(array("$playerId", "$score"), descending("score")))));
@@ -38,7 +39,7 @@ public class TestBottom extends TemplatedTestBase {
     @Test
     @DisplayName("Finding the Bottom ``Score`` Across Multiple Games")
     public void testFindingTheBottomScoreAcrossMultipleGames() {
-        checkMinServerVersion("5.2.0");
+        checkMinServerVersion(ServerVersion.V5_2);
         testPipeline((aggregation) -> aggregation.pipeline(
                 group(id("$gameId")).field("playerId", bottom(array("$playerId", "$score"), descending("score")))));
     }

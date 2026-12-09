@@ -8,11 +8,11 @@ import com.mongodb.client.MongoDatabase;
 
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
-import org.semver4j.Semver;
 
 import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.stages.QueryStats.queryStats;
@@ -58,10 +58,10 @@ public class TestQueryStats extends TestBase {
      * lifts the limit and records every query, runs a query to record, runs the pipeline and then restores both settings.
      */
     private List<Document> withQueryStats(List<Document> pipeline) {
-        checkMinServerVersion("7.1.0");
+        checkMinServerVersion(ServerVersion.V7_1);
         MongoDatabase admin = getDatabase("admin");
         Object rateLimit = setParameter(admin, "internalQueryStatsRateLimit", -1);
-        Object sampleRate = serverIsAtLeastVersion(Semver.parse("9.0.0")) ? setParameter(admin, "internalQueryStatsSampleRate", 1.0)
+        Object sampleRate = serverIsAtLeastVersion(ServerVersion.V9_0) ? setParameter(admin, "internalQueryStatsSampleRate", 1.0)
                 : null;
         try {
             getDatabase().getCollection(COLLECTION).find(new Document("item", "abc")).into(new ArrayList<>());

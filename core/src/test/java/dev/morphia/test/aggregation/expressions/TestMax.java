@@ -1,5 +1,6 @@
 package dev.morphia.test.aggregation.expressions;
 
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -45,7 +46,7 @@ public class TestMax extends TemplatedTestBase {
     @Test
     @DisplayName("Use in ``$setWindowFields`` Stage")
     public void testUseInSetWindowFieldsStage() {
-        checkMinServerVersion("5.0.0");
+        checkMinServerVersion(ServerVersion.V5_0);
         testPipeline((aggregation) -> aggregation.pipeline(setWindowFields().partitionBy("$state")
                 .sortBy(ascending("orderDate")).output(output("maximumQuantityForState")
                         .operator(max("$quantity")).window().documents("unbounded", "current"))));

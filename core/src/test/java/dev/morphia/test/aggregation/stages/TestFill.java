@@ -2,6 +2,7 @@ package dev.morphia.test.aggregation.stages;
 
 import dev.morphia.aggregation.expressions.StringExpressions;
 import dev.morphia.aggregation.stages.Fill.Method;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +19,7 @@ import static dev.morphia.query.Sort.ascending;
 public class TestFill extends TemplatedTestBase {
     @BeforeEach
     public void versionCheck() {
-        checkMinServerVersion("5.3.0");
+        checkMinServerVersion(ServerVersion.V5_3);
     }
 
     /**

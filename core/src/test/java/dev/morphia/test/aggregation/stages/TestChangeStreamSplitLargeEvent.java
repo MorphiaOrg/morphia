@@ -11,6 +11,7 @@ import com.mongodb.client.model.changestream.FullDocumentBeforeChange;
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.query.MorphiaCursor;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -40,7 +41,7 @@ public class TestChangeStreamSplitLargeEvent extends TestBase {
                 Document.parse("{ $changeStreamSplitLargeEvent: { } }")),
                 ((AggregationImpl<Document>) aggregation).pipeline());
 
-        checkMinServerVersion("7.0.0");
+        checkMinServerVersion(ServerVersion.V7_0);
         checkForReplicaSet();
         getDatabase().createCollection(COLLECTION, new CreateCollectionOptions()
                 .changeStreamPreAndPostImagesOptions(new ChangeStreamPreAndPostImagesOptions(true)));

@@ -36,6 +36,7 @@ import dev.morphia.query.FindOptions;
 import dev.morphia.query.Meta;
 import dev.morphia.query.Query;
 import dev.morphia.query.ValidationException;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.City;
 import dev.morphia.test.models.CustomId;
@@ -835,7 +836,7 @@ public class TestQuery extends TestBase {
 
     @Test
     public void testMultipleConstraintsOnOneField() {
-        checkMinServerVersion("5.0.0");
+        checkMinServerVersion(ServerVersion.V5_0);
         withConfig(buildConfig(ContainsPic.class), () -> {
         });
 

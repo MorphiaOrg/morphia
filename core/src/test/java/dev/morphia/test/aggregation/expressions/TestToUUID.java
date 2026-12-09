@@ -1,5 +1,6 @@
 package dev.morphia.test.aggregation.expressions;
 
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +17,7 @@ public class TestToUUID extends TemplatedTestBase {
     @Test
     @DisplayName("main")
     public void testToUuidExpressionOperator() {
-        checkMinServerVersion("8.0.0");
+        checkMinServerVersion(ServerVersion.V8_0);
         testPipeline(aggregation -> aggregation
                 .pipeline(project().include("name").include("price").include("UUID", toUuid("$UUID"))));
     }

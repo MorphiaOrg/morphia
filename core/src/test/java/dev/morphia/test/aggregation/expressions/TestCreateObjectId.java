@@ -7,6 +7,7 @@ import java.util.Set;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TemplatedTestBase;
 
 import org.bson.Document;
@@ -55,7 +56,7 @@ public class TestCreateObjectId extends TemplatedTestBase {
         List<Document> pipeline = ((AggregationImpl<Document>) withId).pipeline();
         assertEquals(List.of(Document.parse("{$project: {_id: {$createObjectId: {}}, title: 1, cast: 1}}")), pipeline);
 
-        checkMinServerVersion("8.3.0");
+        checkMinServerVersion(ServerVersion.V8_3);
         getDatabase().getCollection("movies").insertMany(List.of(
                 new Document("title", "The Matrix").append("cast", List.of("Keanu Reeves", "Carrie-Anne Moss")),
                 new Document("title", "John Wick").append("cast", List.of("Keanu Reeves")),

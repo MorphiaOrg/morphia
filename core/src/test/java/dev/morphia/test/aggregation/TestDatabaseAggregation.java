@@ -2,6 +2,7 @@ package dev.morphia.test.aggregation;
 
 import java.util.List;
 
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Population;
 
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class TestDatabaseAggregation extends TestBase {
     @BeforeEach
     public void versionCheck() {
-        checkMinServerVersion("6.0.0");
+        checkMinServerVersion(ServerVersion.V6_0);
     }
 
     @Test

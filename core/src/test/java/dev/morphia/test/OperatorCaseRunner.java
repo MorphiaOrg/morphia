@@ -459,7 +459,7 @@ public class OperatorCaseRunner {
             }
             if (!runnable) {
                 // Serialization passed; the run needs a newer server, so the case stops here as skipped.
-                test.checkMinServerVersion(minimumServer.asString().getValue());
+                test.checkMinServerVersion(Semver.parse(minimumServer.asString().getValue()));
             }
             if (matched != null && matched != action) {
                 execution = plan.apply(matched, collection);

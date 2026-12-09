@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 
 import dev.morphia.aggregation.stages.RankFusion;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.atlas.models.Film;
 
 import org.bson.BsonReader;
@@ -49,7 +50,7 @@ public class TestAtlasRankFusion extends AtlasSearchTestBase {
     @BeforeEach
     public void indexFilms() {
         // the manual says 8.0, but 8.0 servers refuse $rankFusion without a feature flag
-        checkMinServerVersion("8.1.0");
+        checkMinServerVersion(ServerVersion.V8_1);
         getDs().save(List.of(
                 new Film("The Matrix", 1999, List.of(0.1, 0.2, 0.3)),
                 new Film("The Matrix Reloaded", 2003, List.of(0.1, 0.2, 0.31)),

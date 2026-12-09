@@ -7,6 +7,7 @@ import java.util.List;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationImpl;
+import dev.morphia.test.ServerVersion;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
@@ -58,7 +59,7 @@ public class TestHash extends TestBase {
                 }}"""), Document.parse("{$sort: {_id: 1}}")),
                 ((AggregationImpl<Document>) aggregation).pipeline());
 
-        checkMinServerVersion("8.3.0");
+        checkMinServerVersion(ServerVersion.V8_3);
         List<Document> results = aggregation.toList();
         Document hashed = results.get(0);
         assertArrayEquals(HexFormat.of().parseHex("6466E450A16B77B865C5829D6B6C56D9F892956475642DBEB9CCC4340FE01B15"),
