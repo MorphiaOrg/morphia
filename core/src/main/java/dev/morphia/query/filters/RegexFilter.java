@@ -3,6 +3,7 @@ package dev.morphia.query.filters;
 import java.util.regex.Pattern;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.mapping.codec.PatternCodec;
 
 import static dev.morphia.mapping.codec.PatternCodec.RegexFlag.getByCharacter;
 
@@ -25,6 +26,7 @@ public class RegexFilter extends Filter {
     @MorphiaInternal
     RegexFilter(String field, Pattern pattern) {
         super("$regex", field, null);
+        PatternCodec.regexOptions(pattern); // rejects flags MongoDB has no regex option for
         this.pattern = pattern;
     }
 

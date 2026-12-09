@@ -2,9 +2,12 @@ package dev.morphia.mapping.codec;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.regex.Pattern;
 
 import com.mongodb.lang.Nullable;
+
+import dev.morphia.sofia.Sofia;
 
 import org.bson.BsonReader;
 import org.bson.BsonRegularExpression;
@@ -37,10 +40,26 @@ public class PatternCodec implements Codec<Pattern> {
 
     /**
      * @param pattern the pattern
-     * @return the pattern's flags as regex options
+     * @return the pattern's flags as the regex options MongoDB accepts
+     * @throws IllegalArgumentException if the pattern has a flag MongoDB has no regex option for
      * @hidden
      */
-    public static String getOptionsAsString(final Pattern pattern) {
+    public static String regexOptions(Pattern pattern) {
+        int unsupported = pattern.flags() & ~SUPPORTED_FLAGS;
+        if (unsupported != 0) {
+            StringJoiner names = new StringJoiner(", ");
+            for (RegexFlag flag : RegexFlag.values()) {
+                if ((unsupported & flag.javaFlag) != 0) {
+                    // GLOBAL shares its bit with Pattern.UNICODE_CHARACTER_CLASS
+                    names.add("Pattern." + (flag == RegexFlag.GLOBAL ? "UNICODE_CHARACTER_CLASS" : flag.name()));
+                }
+            }
+            throw new IllegalArgumentException(Sofia.unsupportedRegexFlags(names.toString()));
+        }
+        return getOptionsAsString(pattern);
+    }
+
+    private static String getOptionsAsString(final Pattern pattern) {
         int flags = pattern.flags();
         StringBuilder buf = new StringBuilder();
 
@@ -86,6 +105,9 @@ public class PatternCodec implements Codec<Pattern> {
     }
 
     private static final int GLOBAL_FLAG = 256;
+
+    private static final int SUPPORTED_FLAGS = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL | Pattern.COMMENTS
+            | Pattern.UNICODE_CASE;
 
     /**
      * @hidden

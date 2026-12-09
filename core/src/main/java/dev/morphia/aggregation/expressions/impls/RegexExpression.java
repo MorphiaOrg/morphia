@@ -94,10 +94,11 @@ public class RegexExpression extends Expression {
      *
      * @param pattern the regular expression
      * @return this
+     * @throws IllegalArgumentException if the pattern has a flag MongoDB has no regex option for, such as {@link Pattern#LITERAL}
      */
     public RegexExpression pattern(Pattern pattern) {
         this.regex = pattern.pattern();
-        this.flags = PatternCodec.getOptionsAsString(pattern);
+        this.flags = PatternCodec.regexOptions(pattern);
         return this;
     }
 }

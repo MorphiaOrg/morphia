@@ -217,6 +217,30 @@ public class TestQuery extends TestBase {
         Assertions.assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch("$name").options("im").pattern(insensitive)))
                 .count());
+
+        int supported = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL | Pattern.COMMENTS | Pattern.UNICODE_CASE;
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", Pattern.compile("PIC", supported)))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern(Pattern.compile("PIC", supported))))
+                .count());
+    }
+
+    @Test
+    public void testUnsupportedRegexPatternFlags() {
+        Pattern literal = Pattern.compile("PIC", Pattern.LITERAL | Pattern.UNIX_LINES | Pattern.CASE_INSENSITIVE);
+        String message = "MongoDB has no regex option for Pattern.UNIX_LINES, Pattern.LITERAL. The supported flags are "
+                + "Pattern.CASE_INSENSITIVE, Pattern.MULTILINE, Pattern.DOTALL, Pattern.COMMENTS and Pattern.UNICODE_CASE.";
+        Assertions.assertEquals(message,
+                Assertions.assertThrows(IllegalArgumentException.class, () -> regex("name", literal)).getMessage());
+        Assertions.assertEquals(message,
+                Assertions.assertThrows(IllegalArgumentException.class, () -> regexMatch("$name").pattern(literal)).getMessage());
+
+        // UNICODE_CHARACTER_CLASS implies UNICODE_CASE in Pattern.flags(): only the unsupported flag is named
+        Pattern unicode = Pattern.compile("PIC", Pattern.UNICODE_CHARACTER_CLASS | Pattern.CANON_EQ);
+        Assertions.assertTrue(Assertions.assertThrows(IllegalArgumentException.class, () -> regex("name", unicode)).getMessage()
+                .startsWith("MongoDB has no regex option for Pattern.CANON_EQ, Pattern.UNICODE_CHARACTER_CLASS."));
     }
 
     @Test
