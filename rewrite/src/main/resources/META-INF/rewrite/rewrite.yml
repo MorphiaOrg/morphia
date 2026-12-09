@@ -4,6 +4,7 @@ displayName: Upgrade to Morphia 3.0
 description: Adopt new dependencies and breaking changes in moving to Morphia 3.0.
 recipeList:
   - dev.morphia.rewrite.recipes.mapping.EmbeddedToEntity
+  - dev.morphia.rewrite.recipes.mapping.DiscriminatorFunctionMigration
   - org.openrewrite.java.RemoveAnnotation:
       annotationPattern: '@dev.morphia.annotations.experimental.Constructor'
   - org.openrewrite.java.ChangeType:
