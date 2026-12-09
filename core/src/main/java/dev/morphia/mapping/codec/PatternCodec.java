@@ -71,7 +71,8 @@ public class PatternCodec implements Codec<Pattern> {
     /**
      * Pattern.flags() also reports flags written inside the regex, such as {@code a(?i)b}. Those stay in the regex text, where the
      * server keeps their scope, so only the flags passed to {@code Pattern.compile} are returned. A flag passed to
-     * {@code Pattern.compile} that the regex also turns on inline can't be told apart from the inline one and is left out.
+     * {@code Pattern.compile} that the regex also turns on inline (read without that flag) can't be told apart from the inline one
+     * and is left out.
      *
      * @param pattern the pattern
      * @return the flags the pattern was compiled with
@@ -80,9 +81,15 @@ public class PatternCodec implements Codec<Pattern> {
     public static int compileFlags(Pattern pattern) {
         int flags = pattern.flags();
         if ((flags & Pattern.LITERAL) == 0) {
+            // A COMMENTS flag the bare regex doesn't turn on itself (as an inline (?x) would), or that the regex needs to parse, was
+            // passed to compile: parse in that mode, so an inline flag inside a comment isn't mistaken for a real one.
+            int context = flags & Pattern.COMMENTS;
             try {
-                // parse in COMMENTS mode if it's on, so an inline flag inside a comment isn't mistaken for a real one
-                int context = flags & Pattern.COMMENTS;
+                context &= ~Pattern.compile(pattern.pattern()).flags();
+            } catch (PatternSyntaxException e) {
+                // only parses in COMMENTS mode
+            }
+            try {
                 flags &= ~(Pattern.compile(pattern.pattern(), context).flags() & ~context);
             } catch (PatternSyntaxException e) {
                 // the regex doesn't parse without its other flags: keep them all
