@@ -110,3 +110,6 @@ Rules:
 - PR bodies describe each problem being solved (what was wrong, with a concrete case), not just a terse restatement of
   the task. Flag significant implementation decisions in the PR description for the user's review.
 - For a series of PRs, don't start the next one until the user has reviewed and approved the current one.
+- Every PR description, and every comment you post on a PR, issue or review thread, ends with an attribution line
+  naming the agent that wrote it (e.g. `Generated with [Claude Code](https://claude.com/claude-code)`), so readers can
+  tell agent-written text from the maintainer's own. Commit messages stay unattributed.
