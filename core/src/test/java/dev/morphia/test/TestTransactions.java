@@ -103,6 +103,33 @@ public class TestTransactions extends TestBase {
     }
 
     @Test
+    public void refreshSeesUpdateInTransaction() {
+        Rectangle rectangle = getDs().save(new Rectangle(1, 1));
+
+        getDs().withTransaction(session -> {
+            session.find(Rectangle.class).update(set("width", 5.0));
+
+            session.refresh(rectangle);
+            Assertions.assertEquals(5.0, rectangle.getWidth());
+            return null;
+        });
+    }
+
+    @Test
+    public void refreshSeesInsertInTransaction() {
+        Rectangle rectangle = new Rectangle(1, 1);
+
+        getDs().withTransaction(session -> {
+            session.insert(rectangle);
+            rectangle.setWidth(5);
+
+            session.refresh(rectangle);
+            Assertions.assertEquals(1.0, rectangle.getWidth());
+            return null;
+        });
+    }
+
+    @Test
     public void withSession() {
         MorphiaSession used = getDs().withSession(builder().causallyConsistent(false).build(), session -> {
             // false isn't the driver's default, so this shows the options reached the session

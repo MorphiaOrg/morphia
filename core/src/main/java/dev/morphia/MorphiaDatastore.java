@@ -790,7 +790,8 @@ public class MorphiaDatastore implements Datastore {
             throw new MappingException(Sofia.idRequired(entity.getClass().getName()));
         }
 
-        Document id = collection.find(new Document("_id", idField.getValue(entity)), Document.class)
+        // read through operations so a session's refresh sees its own transaction's writes
+        Document id = operations.find(collection.withDocumentClass(Document.class), new Document("_id", idField.getValue(entity)))
                 .iterator()
                 .next();
 
