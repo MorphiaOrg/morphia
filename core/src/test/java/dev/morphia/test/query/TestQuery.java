@@ -245,6 +245,14 @@ public class TestQuery extends TestBase {
         assertEquals(getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(Pattern.compile("p (?x)ic"))))
                 .count(), 0);
+        // a regex that only parses in COMMENTS mode still keeps its inline flags: only "IC" is case-insensitive
+        Pattern commentsOnly = Pattern.compile("P(?i)IC # (", Pattern.COMMENTS);
+        assertEquals(getDs().find(Pic.class)
+                .filter(regex("name", commentsOnly))
+                .count(), 0);
+        assertEquals(getDs().find(Pic.class)
+                .filter(expr(regexMatch(field("name")).pattern(commentsOnly)))
+                .count(), 0);
         // a regex that only parses with its flags keeps them all
         Pattern unbalanced = Pattern.compile("P I C # unbalanced (", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
         assertEquals(getDs().find(Pic.class)
