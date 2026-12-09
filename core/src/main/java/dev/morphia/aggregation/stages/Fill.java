@@ -89,11 +89,11 @@ public class Fill extends Stage {
     /**
      * Specifies an array of fields as the compound key to group the documents.
      *
-     * @param partitionBy the partition expression
+     * @param partitionBy the partition expression, or a value such as a field reference
      * @return this
      */
-    public Fill partitionBy(Expression partitionBy) {
-        this.partitionBy = partitionBy;
+    public Fill partitionBy(Object partitionBy) {
+        this.partitionBy = wrap(partitionBy);
         return this;
     }
 
