@@ -15,13 +15,15 @@ permissions:
 
 jobs:
   AtlasSearch:
-    name: Atlas Search
+    name: Atlas Search (${{ matrix.atlas }}, ${{ matrix.mapper }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         mapper: [ reflection, critter ]
+        # 8.0 is the default line; 8.3 runs the tests that need a newer server, such as $rankFusion's (8.1)
+        atlas: [ '8.0', '8.3' ]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -38,13 +40,13 @@ jobs:
         run: ./mvnw -B -ntp -e install -pl :morphia-core -am -DskipTests -Ddeploy.skip=true
 
       - name: Run search tests
-        run: ./mvnw -B -ntp -e test -pl :morphia-core -Patlas-search -Dmorphia.mapper=${{ matrix.mapper }} -Ddeploy.skip=true
+        run: ./mvnw -B -ntp -e test -pl :morphia-core -Patlas-search -Dmorphia.mapper=${{ matrix.mapper }} -Datlas.local=${{ matrix.atlas }} -Ddeploy.skip=true
 
       - name: Collect logs
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: "logs-atlas-search-${{ matrix.mapper }}-${{ github.run_id }}"
+          name: "logs-atlas-search-${{ matrix.mapper }}-${{ matrix.atlas }}-${{ github.run_id }}"
           path: |
             core/target/atlas-local-*.log
             core/target/surefire-reports/

@@ -64,8 +64,10 @@ from the repo.
 
 1. Default tag: `8.0` (the Atlas default line) vs pinning a timestamped tag for reproducibility, with Renovate or
    Dependabot bumping it.
-2. CI: `.github/workflows/atlas-search.yml` runs the tag with both mappers on the default image, from
-   `pull-request.yml` and `build.yml`. Worth adding a 9.0 leg once the operator PRs move onto this setup?
+2. CI: `.github/workflows/atlas-search.yml` runs the tag with both mappers on the 8.0 and 8.3 images, from
+   `pull-request.yml` and `build.yml`. 8.3 is there for tests that need a newer server than the default:
+   `TestAtlasRankFusion` skips itself below 8.1 (`AtlasSearchTestBase.checkMinServerVersion`). Worth adding a 9.0 leg
+   too?
 3. Should `AtlasSearchTestBase` share more with `TestBase` (the mapper template cache, the `ZonedDateTime` codec)?
    It's kept separate today because `TestBase` is wired to `MongoExtension`'s static client.
 4. Search stages are in flight as separate PRs: #4719 `$vectorSearch`, #4724 `$listSearchIndexes`, #4715
