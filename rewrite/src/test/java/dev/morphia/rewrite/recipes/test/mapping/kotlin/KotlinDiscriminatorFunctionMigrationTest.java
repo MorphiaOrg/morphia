@@ -171,4 +171,65 @@ public class KotlinDiscriminatorFunctionMigrationTest extends KotlinRewriteTest 
                         }
                         """));
     }
+
+    @Test
+    public void forLoopControl() {
+        rewriteRun(kotlin(
+                //language=kotlin
+                """
+                        import dev.morphia.mapping.DiscriminatorFunction
+                        import dev.morphia.mapping.codec.pojo.EntityModelBuilder
+
+                        class LoopDiscriminator : DiscriminatorFunction() {
+                            override fun compute(builder: EntityModelBuilder): String {
+                                var name = ""
+                                for (i in builder.type().interfaces) {
+                                    name += i.simpleName
+                                }
+                                return name
+                            }
+                        }
+                        """,
+                //language=kotlin
+                """
+                        import dev.morphia.mapping.DiscriminatorFunction
+
+                        class LoopDiscriminator : DiscriminatorFunction() {
+                            override fun compute(type: Class<*>): String {
+                                var name = ""
+                                for (i in type.interfaces) {
+                                    name += i.simpleName
+                                }
+                                return name
+                            }
+                        }
+                        """));
+    }
+
+    @Test
+    public void otherBuilderInALambda() {
+        rewriteRun(kotlin(
+                //language=kotlin
+                """
+                        import dev.morphia.mapping.DiscriminatorFunction
+                        import dev.morphia.mapping.codec.pojo.EntityModelBuilder
+
+                        class JoinedDiscriminator(private val others: List<EntityModelBuilder>) : DiscriminatorFunction() {
+                            override fun compute(it: EntityModelBuilder): String {
+                                return others.joinToString { it.type().simpleName }
+                            }
+                        }
+                        """,
+                //language=kotlin
+                """
+                        import dev.morphia.mapping.DiscriminatorFunction
+                        import dev.morphia.mapping.codec.pojo.EntityModelBuilder
+
+                        class JoinedDiscriminator(private val others: List<EntityModelBuilder>) : DiscriminatorFunction() {
+                            /*~~(3.0's compute(Class<?> type) only receives the entity's class: migrate by hand)~~>*/override fun compute(it: EntityModelBuilder): String {
+                                return others.joinToString { it.type().simpleName }
+                            }
+                        }
+                        """));
+    }
 }

@@ -59,7 +59,7 @@ public class DiscriminatorFunctionMigration extends Recipe {
                         || type.getParameterTypes().size() != 1 || !TypeUtils.isOfClassType(type.getParameterTypes().get(0), BUILDER)) {
                     return m;
                 }
-                String builder = type.getParameterNames().get(0);
+                J.Identifier builder = ((J.VariableDeclarations) m.getParameters().get(0)).getVariables().get(0).getName();
                 if (needsReview(m.getBody(), builder)) {
                     return SearchResult.found(m, "3.0's compute(Class<?> type) only receives the entity's class: migrate by hand");
                 }
@@ -98,16 +98,16 @@ public class DiscriminatorFunctionMigration extends Recipe {
         };
     }
 
-    private static boolean isBuilderType(J.MethodInvocation invocation, String builder) {
+    private static boolean isBuilderType(J.MethodInvocation invocation, J.Identifier builder) {
         return invocation.getSimpleName().equals("type") && invocation.getArguments().stream().allMatch(a -> a instanceof J.Empty)
-                && invocation.getSelect() instanceof J.Identifier select && select.getSimpleName().equals(builder);
+                && invocation.getSelect() instanceof J.Identifier select && select.getSimpleName().equals(builder.getSimpleName());
     }
 
     /**
      * Whether the body reads the builder other than through {@code builder.type()}, or already refers to something named
      * {@code type} (a local, a field, a captured variable) that the new parameter would shadow, or holds a nested class.
      */
-    private static boolean needsReview(J.@Nullable Block body, String builder) {
+    private static boolean needsReview(J.@Nullable Block body, J.Identifier builder) {
         AtomicBoolean found = new AtomicBoolean();
         new JavaIsoVisitor<AtomicBoolean>() {
             @Override
@@ -118,10 +118,20 @@ public class DiscriminatorFunctionMigration extends Recipe {
                 // builder.type() standing as a statement can't become a bare identifier
                 Object parent = getCursor().getParentTreeCursor().getValue();
                 if (parent instanceof J.Block || parent instanceof J.If || parent instanceof J.If.Else || parent instanceof J.Case
-                        || parent instanceof J.Lambda || parent instanceof Loop || parent instanceof J.Label) {
+                        || parent instanceof J.Lambda || parent instanceof Loop || parent instanceof J.ForLoop.Control
+                        || parent instanceof J.Label) {
                     f.set(true);
                 }
                 return invocation;
+            }
+
+            @Override
+            public J.Lambda visitLambda(J.Lambda lambda, AtomicBoolean f) {
+                // Kotlin's implicit it would shadow a parameter named it, and its type information doesn't tell the two apart
+                if (builder.getSimpleName().equals("it")) {
+                    f.set(true);
+                }
+                return super.visitLambda(lambda, f);
             }
 
             @Override
@@ -138,7 +148,7 @@ public class DiscriminatorFunctionMigration extends Recipe {
             public J.Identifier visitIdentifier(J.Identifier identifier, AtomicBoolean f) {
                 // a variable's identifier carries a field type; method and type names don't
                 if (identifier.getFieldType() != null
-                        && (identifier.getSimpleName().equals(builder) || identifier.getSimpleName().equals("type"))) {
+                        && (identifier.getSimpleName().equals(builder.getSimpleName()) || identifier.getSimpleName().equals("type"))) {
                     f.set(true);
                 }
                 return identifier;

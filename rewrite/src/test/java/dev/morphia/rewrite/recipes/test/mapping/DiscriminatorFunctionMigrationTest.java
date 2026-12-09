@@ -191,4 +191,76 @@ public class DiscriminatorFunctionMigrationTest extends MorphiaRewriteTest {
                         }
                         """));
     }
+
+    @Test
+    public void forLoopControl() {
+        rewriteRun(java(
+                //language=java
+                """
+                        import dev.morphia.mapping.DiscriminatorFunction;
+                        import dev.morphia.mapping.codec.pojo.EntityModelBuilder;
+
+                        public class LoopDiscriminator extends DiscriminatorFunction {
+                            @Override
+                            protected String compute(EntityModelBuilder builder) {
+                                for (builder.type(); false; builder.type()) {
+                                }
+                                return "constant";
+                            }
+                        }
+                        """,
+                //language=java
+                """
+                        import dev.morphia.mapping.DiscriminatorFunction;
+                        import dev.morphia.mapping.codec.pojo.EntityModelBuilder;
+
+                        public class LoopDiscriminator extends DiscriminatorFunction {
+                            /*~~(3.0's compute(Class<?> type) only receives the entity's class: migrate by hand)~~>*/@Override
+                            protected String compute(EntityModelBuilder builder) {
+                                for (builder.type(); false; builder.type()) {
+                                }
+                                return "constant";
+                            }
+                        }
+                        """));
+    }
+
+    @Test
+    public void otherBuilderInALambda() {
+        rewriteRun(java(
+                //language=java
+                """
+                        import java.util.List;
+                        import java.util.stream.Collectors;
+
+                        import dev.morphia.mapping.DiscriminatorFunction;
+                        import dev.morphia.mapping.codec.pojo.EntityModelBuilder;
+
+                        public class JoinedDiscriminator extends DiscriminatorFunction {
+                            private List<EntityModelBuilder> others = List.of();
+
+                            @Override
+                            protected String compute(EntityModelBuilder builder) {
+                                return others.stream().map(other -> other.type().getSimpleName()).collect(Collectors.joining());
+                            }
+                        }
+                        """,
+                //language=java
+                """
+                        import java.util.List;
+                        import java.util.stream.Collectors;
+
+                        import dev.morphia.mapping.DiscriminatorFunction;
+                        import dev.morphia.mapping.codec.pojo.EntityModelBuilder;
+
+                        public class JoinedDiscriminator extends DiscriminatorFunction {
+                            private List<EntityModelBuilder> others = List.of();
+
+                            @Override
+                            public String compute(Class<?> type) {
+                                return others.stream().map(other -> other.type().getSimpleName()).collect(Collectors.joining());
+                            }
+                        }
+                        """));
+    }
 }
