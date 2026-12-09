@@ -173,7 +173,8 @@ public final class ExpressionHelper {
     /**
      * Combines explicit regex options with the flags of a {@link Pattern}, without duplicates. Only the flags MongoDB has a regex
      * option for are sent (i, m, s, x and u); any other flag is ignored. Flags set inline in the regex, such as {@code a(?i)b}, stay
-     * there and are not promoted to options.
+     * there and are not promoted to options. A flag passed to {@code Pattern.compile} that the regex also turns on inline can't be told
+     * apart from the inline one and is left out.
      *
      * @param options the explicit options, if any
      * @param pattern the pattern whose flags to add, if any
@@ -189,10 +190,13 @@ public final class ExpressionHelper {
         int explicit = pattern.flags();
         if ((explicit & Pattern.LITERAL) == 0) {
             try {
-                // Pattern.flags() also reports inline flags such as a(?i)b: they stay in the regex, where the server keeps their scope
-                explicit &= ~Pattern.compile(pattern.pattern()).flags();
+                // Pattern.flags() also reports inline flags such as a(?i)b: they stay in the regex, where the server keeps their scope.
+                // A COMMENTS flag the bare regex doesn't turn on itself was passed to compile: parse in that mode, so an inline flag
+                // inside a comment isn't mistaken for a real one.
+                int context = explicit & Pattern.COMMENTS & ~Pattern.compile(pattern.pattern()).flags();
+                explicit &= ~(Pattern.compile(pattern.pattern(), context).flags() & ~context);
             } catch (PatternSyntaxException e) {
-                // the regex only parses with its flags (e.g. COMMENTS): send them all
+                // the regex doesn't parse without its other flags: send them all
             }
         }
         // the driver's flag mapping; it also emits c, d, g and t, which MongoDB has no regex option for
