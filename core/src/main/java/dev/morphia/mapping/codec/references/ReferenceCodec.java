@@ -321,17 +321,8 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
                 .intercept(InvocationHandlerAdapter.toField(FIELD_INVOCATION_HANDLER))
                 .defineField(FIELD_INVOCATION_HANDLER, InvocationHandler.class, Visibility.PRIVATE)
                 .make()
-                .load(proxyClassLoader(type), Default.WRAPPER)
+                .load(classLoader, Default.WRAPPER)
                 .getLoaded();
-    }
-
-    private ClassLoader proxyClassLoader(Class<?> type) {
-        if (classLoader != null) {
-            return classLoader;
-        }
-
-        ClassLoader typeClassLoader = type.getClassLoader();
-        return typeClassLoader != null ? typeClassLoader : MorphiaProxy.class.getClassLoader();
     }
 
     @Nullable

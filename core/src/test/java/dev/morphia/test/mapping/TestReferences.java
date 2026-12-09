@@ -204,13 +204,40 @@ public class TestReferences extends ProxyTestBase {
             Thread.currentThread().setContextClassLoader(originalClassLoader);
         }
 
-        try (var session = datastoreWithNullClassLoader.startSession()) {
+        datastoreWithNullClassLoader.withSession(session -> {
             LazyClassLoaderHolder loaded = session.find(LazyClassLoaderHolder.class).first();
             Assertions.assertNotNull(loaded);
             Assertions.assertEquals(LazyClassLoaderTarget.class, loaded.targetClass);
             assertIsProxy(loaded.target);
             Assertions.assertEquals("target", loaded.target.getName());
+            return null;
+        });
+    }
+
+    @Test
+    public void testClassFieldWithNullDatastoreClassLoaderInSession() {
+        MorphiaDatastore originalDatastore = getDs();
+        ClassLoaderHolder holder = new ClassLoaderHolder();
+        holder.targetClass = LazyClassLoaderTarget.class;
+        originalDatastore.save(holder);
+
+        MorphiaDatastore datastoreWithNullClassLoader;
+        ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(null);
+        try {
+            datastoreWithNullClassLoader =
+                    new MorphiaDatastore(getMongoClient(), morphiaConfig, originalDatastore.getMapper());
         }
+        finally {
+            Thread.currentThread().setContextClassLoader(originalClassLoader);
+        }
+
+        datastoreWithNullClassLoader.withSession(session -> {
+            ClassLoaderHolder loaded = session.find(ClassLoaderHolder.class).first();
+            Assertions.assertNotNull(loaded);
+            Assertions.assertEquals(LazyClassLoaderTarget.class, loaded.targetClass);
+            return null;
+        });
     }
 
     @Test
@@ -2061,6 +2088,13 @@ public class TestReferences extends ProxyTestBase {
         public String getName() {
             return name;
         }
+    }
+
+    @Entity("classLoaderHolders")
+    private static class ClassLoaderHolder {
+        @Id
+        private ObjectId id = new ObjectId();
+        private Class<?> targetClass;
     }
 
     @Entity("lazyClassLoaderHolders")
