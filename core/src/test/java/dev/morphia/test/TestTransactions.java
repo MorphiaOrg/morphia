@@ -7,6 +7,7 @@ import com.mongodb.MongoQueryException;
 import com.mongodb.TransactionOptions;
 import com.mongodb.client.result.DeleteResult;
 
+import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.stages.Lookup;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
@@ -26,6 +27,7 @@ import org.testng.annotations.Test;
 import static com.mongodb.ClientSessionOptions.builder;
 import static com.mongodb.WriteConcern.MAJORITY;
 import static dev.morphia.query.updates.UpdateOperators.inc;
+import static dev.morphia.query.updates.UpdateOperators.set;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
@@ -96,6 +98,33 @@ public class TestTransactions extends TemplatedTestBase {
         });
 
         assertEquals(getDs().find(Rectangle.class).count(), 2);
+    }
+
+    @Test
+    public void refreshSeesUpdateInTransaction() {
+        Rectangle rectangle = getDs().save(new Rectangle(1, 1));
+
+        getDs().withTransaction(session -> {
+            session.find(Rectangle.class).update(new UpdateOptions(), set("width", 5.0));
+
+            session.refresh(rectangle);
+            assertEquals(rectangle.getWidth(), 5.0);
+            return null;
+        });
+    }
+
+    @Test
+    public void refreshSeesInsertInTransaction() {
+        Rectangle rectangle = new Rectangle(1, 1);
+
+        getDs().withTransaction(session -> {
+            session.insert(rectangle);
+            rectangle.setWidth(5);
+
+            session.refresh(rectangle);
+            assertEquals(rectangle.getWidth(), 1.0);
+            return null;
+        });
     }
 
     @Test
