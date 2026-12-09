@@ -100,6 +100,35 @@ public class TestTransactions extends TemplatedTestBase {
     }
 
     @Test
+    public void refreshSeesUpdateInTransaction() {
+        Rectangle rectangle = getDs().save(new Rectangle(1, 1));
+
+        getDs().withTransaction(session -> {
+            session.find(Rectangle.class)
+                    .update(set("width", 5.0))
+                    .execute();
+
+            session.refresh(rectangle);
+            assertEquals(rectangle.getWidth(), 5.0);
+            return null;
+        });
+    }
+
+    @Test
+    public void refreshSeesInsertInTransaction() {
+        Rectangle rectangle = new Rectangle(1, 1);
+
+        getDs().withTransaction(session -> {
+            session.insert(rectangle);
+            rectangle.setWidth(5);
+
+            session.refresh(rectangle);
+            assertEquals(rectangle.getWidth(), 1.0);
+            return null;
+        });
+    }
+
+    @Test
     public void manual() {
         boolean success = false;
         int count = 0;
