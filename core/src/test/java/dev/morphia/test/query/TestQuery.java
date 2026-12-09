@@ -218,6 +218,20 @@ public class TestQuery extends TestBase {
                 .filter(expr(regexMatch("$name").options("im").pattern(insensitive)))
                 .count());
 
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(regex("name", "PIC").options("imsxu"))
+                .count());
+        Assertions.assertEquals(4, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern("PIC").options("imsxu")))
+                .count());
+        // null means no options
+        Assertions.assertEquals(0, getDs().find(Pic.class)
+                .filter(regex("name", "PIC").options(null))
+                .count());
+        Assertions.assertEquals(0, getDs().find(Pic.class)
+                .filter(expr(regexMatch("$name").pattern("PIC").options(null)))
+                .count());
+
         int supported = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL | Pattern.COMMENTS | Pattern.UNICODE_CASE;
         Assertions.assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("PIC", supported)))
@@ -230,8 +244,9 @@ public class TestQuery extends TestBase {
     @Test
     public void testUnsupportedRegexPatternFlags() {
         Pattern literal = Pattern.compile("PIC", Pattern.LITERAL | Pattern.UNIX_LINES | Pattern.CASE_INSENSITIVE);
-        String message = "MongoDB has no regex option for Pattern.UNIX_LINES, Pattern.LITERAL. The supported flags are "
-                + "Pattern.CASE_INSENSITIVE, Pattern.MULTILINE, Pattern.DOTALL, Pattern.COMMENTS and Pattern.UNICODE_CASE.";
+        String supported = " The supported options are i (Pattern.CASE_INSENSITIVE), m (Pattern.MULTILINE), s (Pattern.DOTALL), "
+                + "x (Pattern.COMMENTS) and u (Pattern.UNICODE_CASE).";
+        String message = "MongoDB has no regex option for Pattern.UNIX_LINES, Pattern.LITERAL." + supported;
         Assertions.assertEquals(message,
                 Assertions.assertThrows(IllegalArgumentException.class, () -> regex("name", literal)).getMessage());
         Assertions.assertEquals(message,
@@ -241,6 +256,12 @@ public class TestQuery extends TestBase {
         Pattern unicode = Pattern.compile("PIC", Pattern.UNICODE_CHARACTER_CLASS | Pattern.CANON_EQ);
         Assertions.assertTrue(Assertions.assertThrows(IllegalArgumentException.class, () -> regex("name", unicode)).getMessage()
                 .startsWith("MongoDB has no regex option for Pattern.CANON_EQ, Pattern.UNICODE_CHARACTER_CLASS."));
+
+        String letters = "MongoDB has no regex option for 't', 'g'." + supported;
+        Assertions.assertEquals(letters, Assertions.assertThrows(IllegalArgumentException.class,
+                () -> regex("name", "PIC").options("itgt")).getMessage());
+        Assertions.assertEquals(letters, Assertions.assertThrows(IllegalArgumentException.class,
+                () -> regexMatch("$name").options("itgt")).getMessage());
     }
 
     @Test

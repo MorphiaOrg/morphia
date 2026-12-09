@@ -2,6 +2,8 @@ package dev.morphia.query.filters;
 
 import java.util.regex.Pattern;
 
+import com.mongodb.lang.Nullable;
+
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.codec.PatternCodec;
 
@@ -39,14 +41,18 @@ public class RegexFilter extends Filter {
     }
 
     /**
-     * Optional options to apply to the regex
+     * Optional options to apply to the regex. These are added to the flags of the pattern.
      *
-     * @param options the options
+     * @param options the options: any of i, m, s, x and u, or null for none
      * @return this
+     * @throws IllegalArgumentException if an option is not one MongoDB accepts
      */
-    public RegexFilter options(String options) {
-        for (char c : options.toCharArray()) {
-            add(c);
+    public RegexFilter options(@Nullable String options) {
+        PatternCodec.regexOptions(options);
+        if (options != null) {
+            for (char c : options.toCharArray()) {
+                add(c);
+            }
         }
         return this;
     }

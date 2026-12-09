@@ -57,8 +57,8 @@ public class RegexExpression extends Expression {
     @MorphiaInternal
     @Nullable
     public String options() {
-        if (flags.isEmpty()) {
-            return options;
+        if (options == null && flags.isEmpty()) {
+            return null;
         }
         return (options == null ? flags : options + flags).chars().distinct()
                 .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
@@ -68,11 +68,12 @@ public class RegexExpression extends Expression {
      * Optional options to apply to the regex. These are added to the flags of a {@link Pattern} passed to
      * {@link #pattern(Pattern)}.
      *
-     * @param options the options
+     * @param options the options: any of i, m, s, x and u, or null for none
      * @return this
+     * @throws IllegalArgumentException if an option is not one MongoDB accepts
      */
-    public RegexExpression options(String options) {
-        this.options = options;
+    public RegexExpression options(@Nullable String options) {
+        this.options = PatternCodec.regexOptions(options);
         return this;
     }
 

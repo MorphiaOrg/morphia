@@ -46,17 +46,42 @@ public class PatternCodec implements Codec<Pattern> {
      */
     public static String regexOptions(Pattern pattern) {
         int unsupported = pattern.flags() & ~SUPPORTED_FLAGS;
-        if (unsupported != 0) {
-            StringJoiner names = new StringJoiner(", ");
-            for (RegexFlag flag : RegexFlag.values()) {
-                if ((unsupported & flag.javaFlag) != 0) {
-                    // GLOBAL shares its bit with Pattern.UNICODE_CHARACTER_CLASS
-                    names.add("Pattern." + (flag == RegexFlag.GLOBAL ? "UNICODE_CHARACTER_CLASS" : flag.name()));
-                }
+        StringJoiner names = new StringJoiner(", ");
+        for (RegexFlag flag : RegexFlag.values()) {
+            if ((unsupported & flag.javaFlag) != 0) {
+                // GLOBAL shares its bit with Pattern.UNICODE_CHARACTER_CLASS
+                names.add("Pattern." + (flag == RegexFlag.GLOBAL ? "UNICODE_CHARACTER_CLASS" : flag.name()));
             }
+        }
+        rejectUnsupported(names);
+        return getOptionsAsString(pattern);
+    }
+
+    /**
+     * @param options the regex options, such as {@code "im"}
+     * @return the options, unchanged
+     * @throws IllegalArgumentException if an option is not one MongoDB accepts
+     * @hidden
+     */
+    @Nullable
+    public static String regexOptions(@Nullable String options) {
+        if (options != null) {
+            StringJoiner names = new StringJoiner(", ");
+            options.chars().distinct().forEach(c -> {
+                RegexFlag flag = RegexFlag.getByCharacter((char) c);
+                if (flag == null || (flag.javaFlag & SUPPORTED_FLAGS) == 0) {
+                    names.add("'" + (char) c + "'");
+                }
+            });
+            rejectUnsupported(names);
+        }
+        return options;
+    }
+
+    private static void rejectUnsupported(StringJoiner names) {
+        if (names.length() != 0) {
             throw new IllegalArgumentException(Sofia.unsupportedRegexFlags(names.toString()));
         }
-        return getOptionsAsString(pattern);
     }
 
     private static String getOptionsAsString(final Pattern pattern) {
