@@ -13,8 +13,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 import com.mongodb.lang.Nullable;
@@ -42,9 +44,9 @@ import static java.lang.String.format;
  * <p>
  * Each event's calls are, in order: the {@code @EntityListeners} classes in declaration order, the entity's annotated
  * methods (superclasses first), the entity's own per-event listener interface, then the configured global listeners in
- * configuration order. A listener is part of the chain only if it may accept entities of the type or of one of its
- * subtypes; one that accepts only a subtype is checked against each entity when called, and doesn't make the type need the
- * {@code Document}.
+ * configuration order. The entity's own callbacks are part of the chain only if one of them applies to the type. A
+ * listener call checks each entity against its method's type argument, so a listener that accepts only a subtype, or an
+ * interface a proxy adds, doesn't make the type need the {@code Document}.
  *
  * @hidden
  * @morphia.internal
@@ -60,6 +62,7 @@ public final class LifecycleCallbacks {
     private final List<MethodCall> methods;
     private final List<? extends EntityListener<?>> globalListeners;
     private final Map<Class<? extends Annotation>, List<Call>> calls = new HashMap<>();
+    private final Set<Class<? extends Annotation>> handled = new HashSet<>();
     private final boolean persistNeedsDocument;
     private final boolean loadNeedsDocument;
 
@@ -71,19 +74,30 @@ public final class LifecycleCallbacks {
         this.globalListeners = globalListeners;
         for (Class<? extends Annotation> event : LIFECYCLE_ANNOTATIONS) {
             List<Call> list = new ArrayList<>();
-            listeners(list, entityListeners, event, entityType);
+            boolean applies = listeners(list, entityListeners, event, entityType);
             for (MethodCall method : methods) {
                 if (method.method().event().equals(event)) {
                     list.add(method);
+                    applies = true;
                 }
             }
             // the entity is called whatever its interface's type argument: the call checks each entity
             Handler own = TypedListeners.handler(entityType, event);
             if (own != null) {
                 list.add(new ListenerCall(null, event, own, own.document() && own.entityType().isAssignableFrom(entityType)));
+                applies = true;
             }
-            listeners(list, globalListeners, event, globalType);
+            if (!applies) {
+                // the entity's own callbacks run only when one of them applies to the type
+                list.clear();
+            }
+            if (listeners(list, globalListeners, event, globalType)) {
+                applies = true;
+            }
             calls.put(event, List.copyOf(list));
+            if (applies) {
+                handled.add(event);
+            }
         }
         persistNeedsDocument = usesDocument(PrePersist.class) || usesDocument(PostPersist.class);
         loadNeedsDocument = usesDocument(PreLoad.class) || usesDocument(PostLoad.class);
@@ -129,7 +143,17 @@ public final class LifecycleCallbacks {
 
     /**
      * @param event the lifecycle event annotation
-     * @return the event's calls, in order; empty if nothing handles it
+     * @return true if a call for the event may apply to entities of the type or of one of its subtypes, so the event
+     *         needs handling
+     */
+    public boolean handles(Class<? extends Annotation> event) {
+        return handled.contains(event);
+    }
+
+    /**
+     * @param event the lifecycle event annotation
+     * @return the event's calls, in order; empty if nothing handles it. A listener call checks each entity against its
+     *         method's type argument.
      */
     public List<Call> calls(Class<? extends Annotation> event) {
         List<Call> list = calls.get(event);
@@ -172,15 +196,24 @@ public final class LifecycleCallbacks {
         }
     }
 
-    private static void listeners(List<Call> list, List<? extends EntityListener<?>> listeners, Class<? extends Annotation> event,
-            Class<?> type) {
+    /**
+     * Adds a call for each listener implementing the event's interface. One whose type argument doesn't fit the type is
+     * still called, as the call checks each entity: a proxy or subclass may implement an interface its mapped type doesn't.
+     *
+     * @return true if one of the listeners may accept entities of the type or of one of its subtypes
+     */
+    private static boolean listeners(List<Call> list, List<? extends EntityListener<?>> listeners,
+            Class<? extends Annotation> event, Class<?> type) {
+        boolean applies = false;
         for (EntityListener<?> listener : listeners) {
             Handler handler = TypedListeners.handler(listener.getClass(), event);
-            if (handler != null && handler.mayAccept(type)) {
+            if (handler != null) {
                 list.add(new ListenerCall(listener, event, handler,
                         handler.document() && handler.entityType().isAssignableFrom(type)));
+                applies |= handler.mayAccept(type);
             }
         }
+        return applies;
     }
 
     /**

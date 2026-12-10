@@ -70,7 +70,7 @@ public class MorphiaCodecProvider implements CodecProvider {
     private boolean runsLifecycle(EntityModel model, Class<? extends Annotation>... events) {
         LifecycleCallbacks callbacks = model.lifecycle(mapper.getGlobalListeners());
         for (Class<? extends Annotation> event : events) {
-            if (!callbacks.calls(event).isEmpty()) {
+            if (callbacks.handles(event)) {
                 return true;
             }
         }

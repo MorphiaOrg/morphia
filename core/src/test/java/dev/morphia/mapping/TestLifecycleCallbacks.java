@@ -60,7 +60,11 @@ public class TestLifecycleCallbacks {
                     "listener " + Global.class.getName()),
                     describe(callbacks.calls(PrePersist.class)), "PrePersist: @EntityListeners, superclass methods, the entity's "
                             + "methods by name, its own interface, then each global listener, duplicates kept");
-            assertEquals(List.of("method " + entity + ".loaded [ENTITY, DOCUMENT]"), describe(callbacks.calls(PostLoad.class)));
+            assertEquals(List.of("method " + entity + ".loaded [ENTITY, DOCUMENT]", "listener " + CircleLoader.class.getName()),
+                    describe(callbacks.calls(PostLoad.class)), "a global listener is called, and checks each entity");
+            assertTrue(callbacks.handles(PrePersist.class));
+            assertTrue(callbacks.handles(PostLoad.class));
+            assertFalse(callbacks.handles(PreLoad.class));
             assertEquals(List.of(), describe(callbacks.calls(PreLoad.class)), "an event with no handlers");
             assertEquals(List.of(), describe(callbacks.calls(PostPersist.class)), "an event with no handlers");
             assertTrue(callbacks.persistNeedsDocument());
@@ -78,9 +82,25 @@ public class TestLifecycleCallbacks {
             assertTrue(callbacks(mapper, Circle.class).loadNeedsDocument());
 
             LifecycleCallbacks square = callbacks(mapper, Square.class);
-            assertEquals(List.of(), describe(square.calls(PostLoad.class)), "a sibling isn't called");
+            assertFalse(square.handles(PostLoad.class), "nothing for a sibling to handle");
             assertFalse(square.loadNeedsDocument());
             assertFalse(square.persistNeedsDocument());
+        }
+    }
+
+    @Test
+    void aListenerForAnInterfaceTheTypeLacksIsCheckedForEachEntity() {
+        for (Function<MorphiaConfig, Mapper> factory : mappers()) {
+            MarkerListener listener = new MarkerListener();
+            Mapper mapper = factory.apply(MorphiaConfig.load().listeners(List.of(listener)));
+            EntityModel model = mapper.mapEntity(Shape.class);
+            LifecycleCallbacks callbacks = model.lifecycle(mapper.getGlobalListeners());
+            assertFalse(callbacks.handles(PrePersist.class), "no Shape implements Marker");
+
+            // a proxy, say, may implement an interface its mapped type doesn't
+            callbacks.invoke(PrePersist.class, new MarkedShape(), null, null);
+            callbacks.invoke(PrePersist.class, new Shape(), null, null);
+            assertEquals(List.of(MarkedShape.class), listener.seen);
         }
     }
 
@@ -165,6 +185,21 @@ public class TestLifecycleCallbacks {
         @Override
         public void postLoad(Circle entity, Document document, Datastore datastore) {
         }
+    }
+
+    public interface Marker {
+    }
+
+    public static class MarkerListener implements PrePersistListener<Marker> {
+        final List<Class<?>> seen = new ArrayList<>();
+
+        @Override
+        public void prePersist(Marker entity, Datastore datastore) {
+            seen.add(entity.getClass());
+        }
+    }
+
+    public static class MarkedShape extends Shape implements Marker {
     }
 
     public abstract static class Base {

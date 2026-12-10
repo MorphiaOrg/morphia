@@ -642,7 +642,7 @@ public class EntityModel {
      * @return true if that even has been configured
      */
     public boolean hasLifecycle(Class<? extends Annotation> type) {
-        return !callbacks().calls(type).isEmpty();
+        return callbacks().handles(type);
     }
 
     /**
