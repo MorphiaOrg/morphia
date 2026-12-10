@@ -15,9 +15,7 @@ recipeList:
       newFullyQualifiedTypeName: dev.morphia.EntityListener
   - dev.morphia.rewrite.recipes.lifecycle.EntityListenerMigration
   - dev.morphia.rewrite.recipes.lifecycle.AnnotatedListenerMethodMigration
-  - org.openrewrite.java.ChangeType:
-      oldFullyQualifiedTypeName: dev.morphia.DatastoreImpl
-      newFullyQualifiedTypeName: dev.morphia.MorphiaDatastore
+  - dev.morphia.rewrite.recipes.datastore.DatastoreImplMigration
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: dev.morphia.utils.IndexDirection
       newFullyQualifiedTypeName: dev.morphia.mapping.IndexDirection
