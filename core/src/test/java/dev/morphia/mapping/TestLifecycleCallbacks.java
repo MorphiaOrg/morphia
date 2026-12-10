@@ -10,6 +10,7 @@ import dev.morphia.PostLoadDocumentListener;
 import dev.morphia.PrePersistListener;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.EntityListeners;
+import dev.morphia.annotations.ExternalEntity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.PostLoad;
 import dev.morphia.annotations.PostPersist;
@@ -105,6 +106,19 @@ public class TestLifecycleCallbacks {
     }
 
     @Test
+    void anExternalEntitysCallbacksAreTheTargets() {
+        for (Function<MorphiaConfig, Mapper> factory : mappers()) {
+            Mapper mapper = factory.apply(MorphiaConfig.load());
+            for (Mapper current : List.of(mapper, mapper.copy())) {
+                EntityModel model = current.mapEntity(StandIn.class);
+                assertEquals(Target.class, model.getType());
+                assertEquals(List.of("method " + Target.class.getName() + ".loaded []"),
+                        describe(model.lifecycle(current.getGlobalListeners()).calls(PostLoad.class)), current.toString());
+            }
+        }
+    }
+
+    @Test
     void bothMappersResolveIdenticalChains() {
         List<Function<MorphiaConfig, Mapper>> mappers = mappers();
         for (Class<?> type : List.of(Ordered.class, Shape.class, Circle.class, Square.class)) {
@@ -185,6 +199,20 @@ public class TestLifecycleCallbacks {
         @Override
         public void postLoad(Circle entity, Document document, Datastore datastore) {
         }
+    }
+
+    public static class Target {
+        ObjectId id;
+
+        @PostLoad
+        void loaded() {
+        }
+    }
+
+    @ExternalEntity(target = Target.class, value = "targets")
+    public static class StandIn {
+        @Id
+        ObjectId id;
     }
 
     public interface Marker {

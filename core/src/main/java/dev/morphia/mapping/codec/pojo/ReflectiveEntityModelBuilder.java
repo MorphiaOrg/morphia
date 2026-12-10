@@ -60,12 +60,13 @@ public final class ReflectiveEntityModelBuilder {
             Objects.requireNonNull(model.discriminator(), Sofia.notNull("discriminator"));
         }
         model.collectionName(collectionName(model));
-        model.initializeListeners(LifecycleCallbacks.callbackMethods(model.getType(), LifecycleCallbacks::declaredMethods));
 
         ExternalEntity externalEntity = model.getAnnotation(ExternalEntity.class);
         if (externalEntity != null) {
             model.setType(externalEntity.target());
         }
+        // on the persisted type, whose instances the callbacks are given, as critter's models and model copies do
+        model.initializeListeners(LifecycleCallbacks.callbackMethods(model.getType(), LifecycleCallbacks::declaredMethods));
         return model;
     }
 
