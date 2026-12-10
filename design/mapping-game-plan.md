@@ -128,7 +128,7 @@ Decided 2026-10-12.
 | 1.2 | `morphia.packages` default `.*` | **Keep `.*`, warn once,** and make the scan cheap (3.10). |
 | 1.3 | ServiceLoader loader: TCCL or mapper's loader (D15) | The mapper's loader, falling back to TCCL if nothing is found. |
 | 1.4 | Anonymous/synthetic subclasses (D13) | Normalize to the nearest annotated superclass, as is done for `MorphiaProxy`. |
-| 1.5 | Pursue Tier 3 (descriptors / `EntityModel` retirement) | Defer until after 3.0 GA. Revisit with fresh numbers. |
+| 1.5 | Pursue Tier 3 (descriptors / `EntityModel` retirement) | Defer until after 3.0 GA. Revisit with fresh numbers. Revised for #24 only (2026-12-10): it's on 3.0.0, see Phase 6. |
 | 1.6 | 2.9 interim session fix | Skip it; 4.1 replaces it. |
 
 ---
@@ -700,7 +700,7 @@ Bundle these into one or two PRs. Most of it is `@MorphiaInternal` dead code.
 
 ---
 
-## Phase 6: Architecture track, 3.x (Tier 3, #21–#25), deferred per decision 1.5
+## Phase 6: Architecture track, 3.x (Tier 3, #21–#25), deferred per decision 1.5 except #24
 
 Only start after Phases 3 and 4 have shipped and been re-measured.
 - **#21:** an immutable `EntityDescriptor` plus a mapper `TypeRegistry`, compiled after validation. Migrate in the
@@ -708,9 +708,9 @@ Only start after Phases 3 and 4 have shipped and been re-measured.
 - **#22:** builder extraction. Already done if A11 lands in Phase 5.
 - **#23:** a critter descriptor factory per type. Relevant because critter may become the default; 4.7 is the
   first step toward it.
-- **#24:** a generated-codec backend. Only consider it if mixed-entity, POLYMORPHIC and LIFECYCLE numbers after
-  Phase 3 show the remaining ~65–80 ns/doc matters. The cost is a 2–4k LOC generator kept in lockstep with the
-  interpreter.
+- **#24:** a generated-codec backend. **No longer deferred:** A1 (#4818) measured a 1.4–2.4× gap between critter's
+  codecs and hand-written ones, far above the ~65–80 ns/doc estimated here, so it's on 3.0.0 as #4819. Design:
+  `design/generated-codecs.md`. The rest of Phase 6 stays deferred.
 - **#25:** a v2 `MorphiaConvention` on the builder, a Kotlin bridge, and a deprecated `getEntityModel` adapter.
 
 ---
