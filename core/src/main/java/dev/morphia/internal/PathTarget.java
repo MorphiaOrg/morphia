@@ -167,6 +167,7 @@ public class PathTarget {
                 }
                 segment = next();
             }
+            EntityModel owner = context;
             property = resolveProperty(segment);
 
             if (property != null) {
@@ -177,10 +178,9 @@ public class PathTarget {
                 if (property.isMap()) {
                     resolved = true;
                 }
-            } else {
-                if (validateNames) {
-                    failValidation(segment);
-                }
+            } else if (validateNames && (owner == null || !owner.useDiscriminator() || !segment.equals(owner.discriminatorKey()))) {
+                // the discriminator key (e.g., "_t") is stored on the document without being a mapped property
+                failValidation(segment);
             }
         }
         target = property;

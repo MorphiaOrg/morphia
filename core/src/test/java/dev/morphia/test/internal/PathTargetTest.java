@@ -28,6 +28,7 @@ import dev.morphia.annotations.Property;
 import dev.morphia.internal.PathTarget;
 import dev.morphia.mapping.Mapper;
 import dev.morphia.mapping.codec.pojo.EntityModel;
+import dev.morphia.query.ValidationException;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.City;
 import dev.morphia.test.models.CityPopulation;
@@ -58,6 +59,23 @@ public class PathTargetTest extends TestBase {
 
             Assertions.assertEquals("listEmbeddedType.$", new PathTarget(mapper, entityModel, "listEmbeddedType.$").translatedPath());
             Assertions.assertEquals("listEmbeddedType.1", new PathTarget(mapper, entityModel, "listEmbeddedType.1").translatedPath());
+        });
+    }
+
+    @Test
+    public void discriminatorKey() {
+        withTestConfig(List.of(Tagged.class, CustomKey.class, Untagged.class), () -> {
+            Mapper mapper = getMapper();
+
+            PathTarget pathTarget = new PathTarget(mapper, Tagged.class, "_t");
+            Assertions.assertEquals("_t", pathTarget.translatedPath());
+            Assertions.assertNull(pathTarget.target());
+
+            Assertions.assertEquals("custom.kind", new PathTarget(mapper, Tagged.class, "custom.kind").translatedPath());
+            Assertions.assertEquals("kind", new PathTarget(mapper, CustomKey.class, "kind").translatedPath());
+            Assertions.assertThrows(ValidationException.class, () -> new PathTarget(mapper, CustomKey.class, "_t").translatedPath());
+            Assertions.assertThrows(ValidationException.class, () -> new PathTarget(mapper, Tagged.class, "_t.name").translatedPath());
+            Assertions.assertThrows(ValidationException.class, () -> new PathTarget(mapper, Untagged.class, "_t").translatedPath());
         });
     }
 
@@ -142,6 +160,24 @@ public class PathTargetTest extends TestBase {
             Assertions.assertEquals("embedded.anotherField", pathTarget.translatedPath());
             Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(Another.class).getProperty("anotherField"));
         });
+    }
+
+    @Entity
+    private static class Tagged {
+        @Id
+        private ObjectId id;
+        private CustomKey custom;
+    }
+
+    @Entity(useDiscriminator = false)
+    private static class Untagged {
+        @Id
+        private ObjectId id;
+    }
+
+    @Entity(discriminatorKey = "kind")
+    private static class CustomKey {
+        private String name;
     }
 
     @Entity
