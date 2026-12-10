@@ -61,6 +61,9 @@ Rules:
   property get/set — and may become the default mapper. Fix critter/reflection divergence inside the generators
   (shared rules + parity tests); never fold critter back onto reflective discovery. Prefer designs that move work to
   generated code.
+- A PR that changes what critter generates includes, in its description, a Java source rendering of the generated
+  class(es) for a representative entity (before and after when changing existing output). Reviewers read that source
+  rather than the Class-File API code that emits it. Keep it in sync when the generator changes during review.
 
 ## Code Reviews
 - When reviewing code, summarize all concerns and recommended changes in a file so they don't get lost.
