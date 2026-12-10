@@ -13,6 +13,7 @@ import dev.morphia.mapping.conventions.FieldDiscovery;
 import dev.morphia.mapping.conventions.MethodDiscovery;
 import dev.morphia.mapping.conventions.MorphiaConvention;
 import dev.morphia.mapping.conventions.MorphiaDefaultsConvention;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks;
 import dev.morphia.sofia.Sofia;
 
 import static dev.morphia.mapping.PropertyDiscovery.FIELDS;
@@ -59,7 +60,7 @@ public final class ReflectiveEntityModelBuilder {
             Objects.requireNonNull(model.discriminator(), Sofia.notNull("discriminator"));
         }
         model.collectionName(collectionName(model));
-        model.initializeListeners();
+        model.initializeListeners(LifecycleCallbacks.callbackMethods(model.getType(), LifecycleCallbacks::declaredMethods));
 
         ExternalEntity externalEntity = model.getAnnotation(ExternalEntity.class);
         if (externalEntity != null) {

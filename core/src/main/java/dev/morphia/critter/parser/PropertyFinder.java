@@ -28,6 +28,9 @@ import dev.morphia.mapping.PropertyDiscovery;
 import dev.morphia.mapping.codec.pojo.ClassHierarchy;
 import dev.morphia.mapping.conventions.DiscoveryRules;
 import dev.morphia.mapping.conventions.DiscoveryRules.AccessorPair;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.CallbackMethod;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.DeclaredMethod;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -350,6 +353,21 @@ public class PropertyFinder {
             }
         }
         return fields;
+    }
+
+    /**
+     * Finds the entity's annotated lifecycle methods in its class files and its superclasses'.
+     *
+     * @param type the entity
+     * @return the methods, in the order they're called
+     */
+    public List<CallbackMethod> callbackMethods(Class<?> type) {
+        return LifecycleCallbacks.callbackMethods(type, current -> classModel(current).methods().stream()
+                .map(method -> new DeclaredMethod(method.methodName().stringValue(), method.methodType().stringValue(),
+                        (method.flags().flagsMask() & ClassFile.ACC_STATIC) != 0, visibleAnnotations(method).stream()
+                                .map(annotation -> annotation.classSymbol().descriptorString())
+                                .toList()))
+                .toList());
     }
 
     /**

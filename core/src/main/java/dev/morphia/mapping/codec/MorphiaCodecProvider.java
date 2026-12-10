@@ -23,7 +23,7 @@ import dev.morphia.mapping.codec.pojo.LifecycleDecoder;
 import dev.morphia.mapping.codec.pojo.LifecycleEncoder;
 import dev.morphia.mapping.codec.pojo.MorphiaCodec;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
-import dev.morphia.mapping.lifecycle.TypedListeners;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks;
 
 import org.bson.codecs.Codec;
 import org.bson.codecs.configuration.CodecProvider;
@@ -68,9 +68,9 @@ public class MorphiaCodecProvider implements CodecProvider {
      */
     @SafeVarargs
     private boolean runsLifecycle(EntityModel model, Class<? extends Annotation>... events) {
+        LifecycleCallbacks callbacks = model.lifecycle(mapper.getGlobalListeners());
         for (Class<? extends Annotation> event : events) {
-            if (model.hasLifecycle(event) || mapper.getGlobalListeners().stream()
-                    .anyMatch(listener -> TypedListeners.handles(listener.getClass(), event, model.getType()))) {
+            if (!callbacks.calls(event).isEmpty()) {
                 return true;
             }
         }

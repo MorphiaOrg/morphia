@@ -38,8 +38,7 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
      */
     public LifecycleDecoder(MorphiaCodec<T> codec) {
         super(codec);
-        needsDocument = LifecycleEvents.needDocument(codec.getEntityModel(), codec.getDatastore().getMapper(), PreLoad.class,
-                PostLoad.class);
+        needsDocument = needsDocument(codec.getEntityModel());
     }
 
     /**
@@ -48,6 +47,10 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
      */
     boolean needsDocument() {
         return needsDocument;
+    }
+
+    private boolean needsDocument(EntityModel model) {
+        return model.lifecycle(getMorphiaCodec().getDatastore().getMapper().getGlobalListeners()).loadNeedsDocument();
     }
 
     @Override
@@ -117,7 +120,7 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
                     if (!subtype.useDiscriminator() || !subtype.discriminatorKey().equals(discriminatorKey)) {
                         return null;
                     }
-                    if (LifecycleEvents.needDocument(subtype, codec.getDatastore().getMapper(), PreLoad.class, PostLoad.class)) {
+                    if (needsDocument(subtype)) {
                         return null;
                     }
                 }
@@ -144,8 +147,7 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
                 model = codec.getEntityModel();
                 plan = codec.getPlan();
                 if (model != getMorphiaCodec().getEntityModel()
-                        && LifecycleEvents.needDocument(model, getMorphiaCodec().getDatastore().getMapper(), PreLoad.class,
-                                PostLoad.class)) {
+                        && needsDocument(model)) {
                     // the subtype has a callback that takes the document
                     return decodeDocument(reader, decoderContext);
                 }

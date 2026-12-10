@@ -29,6 +29,10 @@ import dev.morphia.mapping.codec.pojo.TypeData;
 import dev.morphia.mapping.codec.pojo.WildCardTypeData;
 import dev.morphia.mapping.codec.pojo.critter.CritterEntityModel;
 import dev.morphia.mapping.internal.FinalFieldMutation;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.Call;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.ListenerCall;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.MethodCall;
 
 import org.bson.codecs.pojo.PropertyAccessor;
 import org.junit.jupiter.api.Test;
@@ -219,11 +223,15 @@ public class TestMapperParity {
         facts.put("id", name(model.getIdProperty()));
         facts.put("version", name(model.getVersionProperty()));
         facts.put("shardKeys", model.getShardKeys().stream().map(PropertyModel::getName).toList().toString());
+        LifecycleCallbacks callbacks = model.lifecycle(mapper.getGlobalListeners());
         for (Class<? extends Annotation> lifecycle : Mapper.LIFECYCLE_ANNOTATIONS) {
             String event = "@" + lifecycle.getSimpleName();
             facts.put(event, String.valueOf(model.hasLifecycle(lifecycle)));
             facts.put(event + " document", String.valueOf(model.lifecycleUsesDocument(lifecycle)));
+            facts.put(event + " calls", callbacks.calls(lifecycle).stream().map(TestMapperParity::render).toList().toString());
         }
+        facts.put("persist document", String.valueOf(callbacks.persistNeedsDocument()));
+        facts.put("load document", String.valueOf(callbacks.loadNeedsDocument()));
         for (Class<? extends Annotation> type : MORPHIA_ANNOTATIONS) {
             Annotation annotation = model.getAnnotation(type);
             if (annotation != null) {
@@ -252,6 +260,18 @@ public class TestMapperParity {
                 facts.put(prefix + "accessor", accessor(property, prototype, instances));
             }
         }
+    }
+
+    /**
+     * A lifecycle call: the method and what its parameters are given, or the listener and the entities its method accepts.
+     */
+    private static String render(Call call) {
+        if (call instanceof MethodCall method) {
+            return method.method() + " " + method.arguments();
+        }
+        ListenerCall listener = (ListenerCall) call;
+        return (listener.listener() == null ? "entity" : listener.listener().getClass().getName()) + " " + listener.handler()
+                + " document=" + listener.needsDocument();
     }
 
     private static String name(PropertyModel property) {
