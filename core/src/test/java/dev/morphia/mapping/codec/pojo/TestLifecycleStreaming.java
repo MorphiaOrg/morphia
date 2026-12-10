@@ -240,16 +240,20 @@ public class TestLifecycleStreaming {
 
     @ParameterizedTest
     @EnumSource(MapperType.class)
-    void aNullDiscriminatorIsReadAsAbsent(MapperType mapperType) {
+    void aNullDiscriminatorIsRejected(MapperType mapperType) {
         try (MongoClient client = MongoClients.create("mongodb://localhost:1")) {
             BsonDocument stored = BsonDocument.parse("{ _id: { $oid: '%s' }, _t: null, name: 'plain' }".formatted(new ObjectId()));
-            // streaming, and through a Document
+            BsonDocument missing = BsonDocument.parse("{ _id: { $oid: '%s' }, name: 'plain' }".formatted(new ObjectId()));
+            // streaming, and through a Document: a stored null is rejected, as the plain codec does, and a missing key is absent
             for (EntityListener<?> listener : List.<EntityListener<?>> of(new RecordsLoads(), new LoadsAnyDocument())) {
                 MorphiaConfig config = config(mapperType).listeners(List.of(listener));
                 MorphiaCodec<Shape> shapes = codec(datastore(client, config), Shape.class);
 
-                Shape decoded = decode(shapes, stored);
+                CodecConfigurationException e = Assertions.assertThrows(CodecConfigurationException.class,
+                        () -> decode(shapes, stored));
+                Assertions.assertEquals("The discriminator '_t' must be stored as a string, not as NULL.", e.getMessage());
 
+                Shape decoded = decode(shapes, missing);
                 Assertions.assertSame(Shape.class, decoded.getClass());
                 Assertions.assertEquals("plain", decoded.name);
             }
