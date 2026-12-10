@@ -1,0 +1,9 @@
+19:25:12 start ceiling load=3.03 3.71 4.38
+19:53:29 done ceiling load=1.80 2.25 2.85
+19:53:29 start reflection load=1.80 2.25 2.85
+20:24:06 done reflection load=3.06 2.05 2.44
+20:24:06 start critter load=3.06 2.05 2.44
+20:54:36 done critter load=2.36 2.20 2.20
+20:54:36 start critter-runtime load=2.36 2.20 2.20
+21:25:27 done critter-runtime load=3.60 2.39 2.20
+21:25:27 finished load=3.60 2.39 2.20
