@@ -3,19 +3,43 @@ package dev.morphia.aggregation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
+import com.mongodb.client.MongoDatabase;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.MorphiaDatastore;
+import dev.morphia.aggregation.stages.AddFields;
+import dev.morphia.aggregation.stages.Densify;
+import dev.morphia.aggregation.stages.Fill;
+import dev.morphia.aggregation.stages.GeoNear;
+import dev.morphia.aggregation.stages.GraphLookup;
+import dev.morphia.aggregation.stages.Limit;
+import dev.morphia.aggregation.stages.Lookup;
 import dev.morphia.aggregation.stages.Match;
 import dev.morphia.aggregation.stages.Merge;
 import dev.morphia.aggregation.stages.Out;
+import dev.morphia.aggregation.stages.RankFusion;
+import dev.morphia.aggregation.stages.Redact;
+import dev.morphia.aggregation.stages.Sample;
+import dev.morphia.aggregation.stages.Score;
+import dev.morphia.aggregation.stages.ScoreFusion;
+import dev.morphia.aggregation.stages.Set;
+import dev.morphia.aggregation.stages.SetWindowFields;
+import dev.morphia.aggregation.stages.Skip;
+import dev.morphia.aggregation.stages.Sort;
 import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.aggregation.stages.Unset;
+import dev.morphia.aggregation.stages.Unwind;
+import dev.morphia.aggregation.stages.VectorSearch;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.codec.DecodeSession;
+import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.filters.Filter;
@@ -24,6 +48,7 @@ import dev.morphia.sofia.Sofia;
 
 import org.bson.Document;
 import org.bson.RawBsonDocument;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,6 +62,16 @@ import org.slf4j.LoggerFactory;
 public class AggregationImpl<T> implements Aggregation<T> {
     private static final Logger LOG = LoggerFactory.getLogger(AggregationImpl.class);
 
+    /**
+     * The stages after which documents still have the entity's shape: they filter or order documents, or add fields, but keep the stored
+     * fields under their stored names. After any other stage, such as {@code $group}, {@code $project} or {@code $unionWith} (whose
+     * documents can have any shape), a name in a filter can be one the pipeline made up, so it is sent as given. {@code $lookup} and
+     * {@code $graphLookup} keep the shape unless they write their results over one of the entity's properties.
+     */
+    private static final java.util.Set<Class<? extends Stage>> KEEPS_SHAPE = java.util.Set.of(AddFields.class, Densify.class,
+            Fill.class, GeoNear.class, Limit.class, Match.class, RankFusion.class, Redact.class, Sample.class, Score.class,
+            ScoreFusion.class, Set.class, SetWindowFields.class, Skip.class, Sort.class, Unset.class, Unwind.class, VectorSearch.class);
+
     private final MorphiaDatastore datastore;
 
     private Class<?> targetType;
@@ -47,14 +82,21 @@ public class AggregationImpl<T> implements Aggregation<T> {
     private final AggregationOptions options;
     private final MongoCollection<T> collection;
 
+    // set, instead of collection, for a database-level aggregation
+    @Nullable
+    private final MongoDatabase database;
+
     private final List<Stage> stages = new ArrayList<>();
 
     private MorphiaCursor<T> iterator;
 
     private String terminated;
 
+    private boolean entityShaped = true;
+
     public AggregationImpl() {
         collection = null;
+        database = null;
         source = null;
         options = null;
         datastore = null;
@@ -71,6 +113,9 @@ public class AggregationImpl<T> implements Aggregation<T> {
     @MorphiaInternal
     @SuppressWarnings("unchecked")
     public AggregationImpl(MorphiaDatastore datastore, @Nullable Class<T> source, Class<T> targetType, AggregationOptions options) {
+        if (options.database() != null) {
+            throw new IllegalArgumentException(Sofia.aggregationCollectionDatabase(options.database()));
+        }
         this.datastore = datastore;
         this.source = source;
         this.options = options;
@@ -78,6 +123,32 @@ public class AggregationImpl<T> implements Aggregation<T> {
         this.collection = source != null && options.collection() == null
                 ? datastore.getCollection(source)
                 : (MongoCollection<T>) datastore.getDatabase().getCollection(options.collection());
+        this.database = null;
+    }
+
+    /**
+     * Creates a database-level aggregation: one with no source collection.
+     *
+     * @param datastore  the datastore to use
+     * @param database   the database to aggregate on
+     * @param targetType the result type
+     * @param options    the aggregation options
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public AggregationImpl(MorphiaDatastore datastore, MongoDatabase database, Class<T> targetType, AggregationOptions options) {
+        if (options.collection() != null) {
+            throw new IllegalArgumentException(Sofia.aggregationDatabaseCollection(options.collection()));
+        }
+        this.datastore = datastore;
+        this.database = database;
+        this.source = null;
+        this.collection = null;
+        this.options = options;
+        this.targetType = targetType;
+        // no collection means no entity whose names the filters could map
+        this.entityShaped = false;
     }
 
     @Override
@@ -90,14 +161,72 @@ public class AggregationImpl<T> implements Aggregation<T> {
             if (stage instanceof Merge || stage instanceof Out) {
                 terminated = stage.stageName();
                 iterator = iterator();
-            } else if (stage instanceof Match match) {
-                Filter[] filters = match.getFilters();
-                Arrays.stream(filters)
-                        .filter(f -> f.getName().equals("$eq"))
-                        .forEach(f -> f.entityType(source));
+            } else if (entityShaped) {
+                mapFilters(stage);
             }
+            entityShaped = entityShaped && keepsShape(stage);
         }
         return this;
+    }
+
+    /**
+     * Maps the field names in a stage's filters to their stored names. A fusion stage's input pipelines run against the collection's
+     * documents, so their stages are mapped too, up to a stage that changes the documents' shape. Names that aren't entity fields are
+     * sent as given.
+     */
+    private void mapFilters(Stage stage) {
+        Filter[] filters = null;
+        if (stage instanceof Match match) {
+            filters = match.getFilters();
+        } else if (stage instanceof GeoNear geoNear) {
+            filters = geoNear.getFilters();
+        } else if (stage instanceof VectorSearch vectorSearch) {
+            filters = Stream.of(vectorSearch.filters(), vectorSearch.parentFilters())
+                    .filter(Objects::nonNull)
+                    .flatMap(Arrays::stream)
+                    .toArray(Filter[]::new);
+        } else if (stage instanceof RankFusion rankFusion) {
+            rankFusion.pipelines().values().forEach(this::mapInputPipeline);
+        } else if (stage instanceof ScoreFusion scoreFusion) {
+            scoreFusion.pipelines().values().forEach(this::mapInputPipeline);
+        }
+        if (filters != null) {
+            Arrays.stream(filters).forEach(f -> f.entityType(source));
+        }
+    }
+
+    private void mapInputPipeline(List<Stage> pipeline) {
+        for (Stage stage : pipeline) {
+            mapFilters(stage);
+            if (!keepsShape(stage)) {
+                return;
+            }
+        }
+    }
+
+    private boolean keepsShape(Stage stage) {
+        if (stage instanceof Lookup lookup) {
+            return !isProperty(lookup.getAs());
+        } else if (stage instanceof GraphLookup graphLookup) {
+            return !isProperty(graphLookup.getAs());
+        }
+        return KEEPS_SHAPE.contains(stage.getClass());
+    }
+
+    /**
+     * @return true if the top-level field of the path is a property of the entity or one of its mapped subtypes: after a stage writes over
+     *         it, it no longer holds
+     *         what the entity says it does, so a filter on it, such as one through a {@code @Reference} property a {@code $lookup}
+     *         replaced with the referenced documents, can't be mapped
+     */
+    private boolean isProperty(@Nullable String path) {
+        EntityModel model = datastore.getMapper().mapEntity(source);
+        if (path == null || model == null) {
+            return false;
+        }
+        // filters resolve names against the mapped subtypes too
+        String field = path.split("\\.", 2)[0];
+        return model.getProperty(field) != null || model.allSubtypes().stream().anyMatch(subtype -> subtype.getProperty(field) != null);
     }
 
     @Override
@@ -120,17 +249,24 @@ public class AggregationImpl<T> implements Aggregation<T> {
             DecodeSession session = DecodeSession.forPartialResults(datastore.getMapper().getConfig());
             if (DeferredDecoding.required(datastore)) {
                 iterator = new MorphiaCursor<>(session, () -> {
-                    MongoCursor<RawBsonDocument> raw = (MongoCursor<RawBsonDocument>) (MongoCursor<?>) options
-                            .apply(pipeline, datastore, collection, RawBsonDocument.class).iterator();
-                    return (MongoCursor<T>) DeferredDecoding.cursor(raw, collection.getCodecRegistry(), targetType);
+                    MongoCursor<RawBsonDocument> raw = (MongoCursor<RawBsonDocument>) (MongoCursor<?>) run(pipeline,
+                            RawBsonDocument.class).iterator();
+                    CodecRegistry registry = database != null ? database.getCodecRegistry() : collection.getCodecRegistry();
+                    return (MongoCursor<T>) DeferredDecoding.cursor(raw, registry, targetType);
                 });
             } else {
-                iterator = new MorphiaCursor<>(session, () -> options.apply(pipeline, datastore, collection, targetType).iterator());
+                iterator = new MorphiaCursor<>(session, () -> (MongoCursor<T>) run(pipeline, targetType).iterator());
             }
         }
         MorphiaCursor<T> cursor = iterator;
         iterator = null;
         return cursor;
+    }
+
+    private AggregateIterable<?> run(List<Document> pipeline, Class<?> resultType) {
+        return database != null
+                ? options.apply(pipeline, datastore, database, resultType)
+                : options.apply(pipeline, datastore, collection, resultType);
     }
 
     /**

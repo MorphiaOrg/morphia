@@ -39,7 +39,7 @@ public class ManualMorphiaConfig implements MorphiaConfig {
     Boolean applyDocumentValidations;
     Boolean applyIndexes;
 
-    Optional<CodecProvider> codecProvider;
+    List<CodecProvider> codecProviders;
 
     NamingStrategy collectionNaming;
 
@@ -77,7 +77,7 @@ public class ManualMorphiaConfig implements MorphiaConfig {
         applyCaps = base.applyCaps();
         applyDocumentValidations = base.applyDocumentValidations();
         applyIndexes = base.applyIndexes();
-        codecProvider = base.codecProvider();
+        codecProviders = base.codecProviders().map(ArrayList::new).orElse(null);
         collectionNaming = base.collectionNaming();
         database = base.database();
         dateStorage = base.dateStorage();
@@ -116,12 +116,12 @@ public class ManualMorphiaConfig implements MorphiaConfig {
 
     @Override
     public String toString() {
-        return ("MorphiaConfig{applyCaps=%s, applyDocumentValidations=%s, applyIndexes=%s, database='%s', codecProvider=%s, " +
+        return ("MorphiaConfig{applyCaps=%s, applyDocumentValidations=%s, applyIndexes=%s, database='%s', codecProviders=%s, " +
                 "collectionNaming=%s, dateStorage=%s, decodeSessionCacheSize=%s, discriminator=%s, discriminatorKey='%s', " +
                 "enablePolymorphicQueries=%s, " +
                 "ignoreFinals=%s, listeners=%s, mapper=%s, packages=%s, propertyDiscovery=%s, propertyNaming=%s, queryFactory=%s, " +
                 "storeEmpties=%s, storeNulls=%s}").formatted(
-                        applyCaps(), applyDocumentValidations(), applyIndexes(), database(), codecProvider(), collectionNaming(),
+                        applyCaps(), applyDocumentValidations(), applyIndexes(), database(), codecProviders(), collectionNaming(),
                         dateStorage(), decodeSessionCacheSize(), discriminator(), discriminatorKey(), enablePolymorphicQueries(),
                         ignoreFinals(), listeners(), mapper(),
                         packages(), propertyDiscovery(), propertyNaming(), queryFactory(), storeEmpties(), storeNulls());
@@ -147,8 +147,8 @@ public class ManualMorphiaConfig implements MorphiaConfig {
     }
 
     @Override
-    public Optional<CodecProvider> codecProvider() {
-        return orDefault(codecProvider, Optional.empty());
+    public Optional<List<CodecProvider>> codecProviders() {
+        return codecProviders == null || codecProviders.isEmpty() ? Optional.empty() : Optional.of(List.copyOf(codecProviders));
     }
 
     @Override
@@ -250,7 +250,7 @@ public class ManualMorphiaConfig implements MorphiaConfig {
      * independently of mapping structure, notably {@link #database()} (e.g. tests typically
      * derive a unique database name per test class from otherwise-identical mapping config),
      * along with {@link #applyCaps()}, {@link #applyIndexes()}, {@link #applyDocumentValidations()},
-     * {@link #queryFactory()}, and {@link #codecProvider()}.
+     * {@link #queryFactory()}, and {@link #codecProviders()}.
      * <p>
      * Strategy/function fields ({@link #collectionNaming()}, {@link #propertyNaming()},
      * {@link #discriminator()}, {@link #propertyAnnotationProviders()}) are hashed by

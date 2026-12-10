@@ -1,0 +1,93 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/topNExpression/findTheFirstThreeCastMembersAlphabetically",
+  "title": "Find the First Three Cast Members Alphabetically",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/topN.txt",
+    "blob": "e0655e4c858668d4db2a29987ba36e046376b52c"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": "The Godfather"
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "firstThreeCastMembersAlphabetically": {
+            "$topN": {
+              "n": {
+                "$numberInt": "3"
+              },
+              "sortBy": {
+                "$numberInt": "1"
+              },
+              "input": "$cast"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Godfather"
+            }
+          },
+          {
+            "name": "firstThreeCastMembersAlphabetically",
+            "value": {
+              "array": [
+                {
+                  "text": "Al Pacino"
+                },
+                {
+                  "text": "James Caan"
+                },
+                {
+                  "text": "Marlon Brando"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

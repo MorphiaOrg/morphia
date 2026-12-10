@@ -1,0 +1,153 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/dateToString/dateToStringExpressionOperator",
+  "title": "main",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/operator/aggregation/dateToString.txt",
+    "blob": "e0ac7c1438502fac716744018d8772899d16dbc9"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "comments",
+    "pipeline": [
+      {
+        "$match": {
+          "date": {
+            "$date": {
+              "$numberLong": "159496282000"
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "yearMonthDayUTC": {
+            "$dateToString": {
+              "format": "%Y-%m-%d",
+              "date": "$date"
+            }
+          },
+          "timewithOffsetNY": {
+            "$dateToString": {
+              "format": "%H:%M:%S:%L%z",
+              "date": "$date",
+              "timezone": "America/New_York"
+            }
+          },
+          "timewithOffset430": {
+            "$dateToString": {
+              "format": "%H:%M:%S:%L%z",
+              "date": "$date",
+              "timezone": "+04:30"
+            }
+          },
+          "minutesOffsetNY": {
+            "$dateToString": {
+              "format": "%Z",
+              "date": "$date",
+              "timezone": "America/New_York"
+            }
+          },
+          "minutesOffset430": {
+            "$dateToString": {
+              "format": "%Z",
+              "date": "$date",
+              "timezone": "+04:30"
+            }
+          },
+          "abbreviated_month": {
+            "$dateToString": {
+              "format": "%b",
+              "date": "$date",
+              "timezone": "+04:30"
+            }
+          },
+          "full_month": {
+            "$dateToString": {
+              "format": "%B",
+              "date": "$date",
+              "timezone": "+04:30"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "yearMonthDayUTC",
+            "value": {
+              "text": "1975-01-21"
+            }
+          },
+          {
+            "name": "timewithOffsetNY",
+            "value": {
+              "text": "19:31:22:000-0500"
+            }
+          },
+          {
+            "name": "timewithOffset430",
+            "value": {
+              "text": "05:01:22:000+0430"
+            }
+          },
+          {
+            "name": "minutesOffsetNY",
+            "value": {
+              "text": "-300"
+            }
+          },
+          {
+            "name": "minutesOffset430",
+            "value": {
+              "text": "270"
+            }
+          },
+          {
+            "name": "abbreviated_month",
+            "value": {
+              "text": "Jan"
+            }
+          },
+          {
+            "name": "full_month",
+            "value": {
+              "text": "January"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [
+      "NAMED_ARGUMENTS"
+    ],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": "7.0.0",
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

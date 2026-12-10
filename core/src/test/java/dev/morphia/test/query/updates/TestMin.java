@@ -13,20 +13,29 @@ import static dev.morphia.query.updates.UpdateOperators.min;
 public class TestMin extends TemplatedTestBase {
 
     /**
-     * test data: dev/morphia/test/query/updates/min/example1
+     * test data: dev/morphia/test/query/updates/min/useMinToCompareNumbers
      */
     @Test
     @DisplayName("Use ``$min`` to Compare Numbers")
-    public void testExample1() {
+    public void testUseMinToCompareNumbers() {
         testUpdate((query) -> query.filter(eq("_id", 1)), min("lowScore", 150));
     }
 
     /**
-     * test data: dev/morphia/test/query/updates/min/example2
+     * test data: dev/morphia/test/query/updates/min/useMinToCompareDates
      */
     @Test
     @DisplayName("Use ``$min`` to Compare Dates")
-    public void testExample2() {
+    public void testUseMinToCompareDates() {
         testUpdate((query) -> query.filter(eq("_id", 1)), min("dateEntered", LocalDate.of(2013, 9, 25)));
+    }
+
+    /**
+     * test data: dev/morphia/test/query/updates/min/keepALowerScoreWithMin
+     */
+    @Test
+    @DisplayName("Keep a Lower Score with $min")
+    public void testKeepALowerScoreWithMin() {
+        testUpdate((query) -> query.filter(eq("_id", 1)), min("lowScore", 250));
     }
 }

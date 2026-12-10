@@ -1,0 +1,129 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/sumExpression/totalEachMovieSAwardWinsAndNominations",
+  "title": "Total Each Movie's Award Wins and Nominations",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/sum.txt",
+    "blob": "ead54e251110ec427ff4d02f00e65f4e0d2632e3"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": {
+            "$in": [
+              "The Godfather",
+              "Inception",
+              "The Dark Knight"
+            ]
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "totalAwards": {
+            "$sum": [
+              "$awards.wins",
+              "$awards.nominations"
+            ]
+          }
+        }
+      },
+      {
+        "$sort": {
+          "totalAwards": {
+            "$numberInt": "-1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Inception"
+            }
+          },
+          {
+            "name": "totalAwards",
+            "value": {
+              "whole": {
+                "$numberInt": "334"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Knight"
+            }
+          },
+          {
+            "name": "totalAwards",
+            "value": {
+              "whole": {
+                "$numberInt": "250"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Godfather"
+            }
+          },
+          {
+            "name": "totalAwards",
+            "value": {
+              "whole": {
+                "$numberInt": "52"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

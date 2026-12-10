@@ -1,0 +1,107 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/mod/negativeDividend",
+  "title": "Negative Dividend",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/mod.txt",
+    "blob": "b66f2b64382b6dbce1339e5b7b7e05fe9d744918"
+  },
+  "dataset": null,
+  "collections": {
+    "conferencePlanning": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "city": "New York",
+        "hours": {
+          "$numberInt": "80"
+        },
+        "tasks": {
+          "$numberInt": "7"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "city": "Singapore",
+        "hours": {
+          "$numberInt": "40"
+        },
+        "tasks": {
+          "$numberInt": "4"
+        }
+      }
+    ],
+    "modExample": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "dividend": {
+          "$numberInt": "-13"
+        },
+        "divisor": {
+          "$numberInt": "9"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "modExample",
+    "pipeline": [
+      {
+        "$project": {
+          "remainder": {
+            "$mod": [
+              "$dividend",
+              "$divisor"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "1"
+              }
+            }
+          },
+          {
+            "name": "remainder",
+            "value": {
+              "whole": {
+                "$numberInt": "-4"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

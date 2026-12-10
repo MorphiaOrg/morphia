@@ -13,6 +13,14 @@
     <artifactId>morphia-core</artifactId>
     <name>Morphia Core</name>
 
+    <properties>
+        <!-- MongoDB Search tests need the mongodb/mongodb-atlas-local image (mongod + mongot). The default build skips
+             them; -Patlas-search runs only them, against the atlas.local image tag. -->
+        <atlas.local>8.0</atlas.local>
+        <surefire.groups/>
+        <surefire.excludedGroups>atlas-search</surefire.excludedGroups>
+    </properties>
+
     <build>
         <resources>
             <resource>
@@ -85,8 +93,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <groups>${surefire.groups}</groups>
+                    <excludedGroups>${surefire.excludedGroups}</excludedGroups>
                     <systemPropertyVariables>
                         <morphia.mapper>${morphia.mapper}</morphia.mapper>
+                        <atlas.local>${atlas.local}</atlas.local>
                         <junit.jupiter.testinstance.lifecycle.default>per_class</junit.jupiter.testinstance.lifecycle.default>
                     </systemPropertyVariables>
                 </configuration>
@@ -121,7 +132,24 @@
                         </goals>
                         <phase>generate-sources</phase>
                     </execution>
+                    <execution>
+                        <!-- after the git-commit-id plugin's revision goal (generate-resources), whose commit id it needs -->
+                        <id>operator-data</id>
+                        <goals>
+                            <goal>operator-data</goal>
+                        </goals>
+                        <phase>process-resources</phase>
+                    </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <!-- ships the operator-data goal's operators.json in the javadoc jar, at resources/operators.json -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <javadocDirectory>${project.build.directory}/generated-javadoc</javadocDirectory>
+                    <docfilessubdirs>true</docfilessubdirs>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>com.antwerkz.sofia</groupId>
@@ -245,6 +273,13 @@
 
     <profiles>
         <profile>
+            <id>atlas-search</id>
+            <properties>
+                <surefire.groups>atlas-search</surefire.groups>
+                <surefire.excludedGroups/>
+            </properties>
+        </profile>
+        <profile>
             <id>code-audits</id>
             <activation>
                 <property>
@@ -260,6 +295,17 @@
                     <plugin>
                         <groupId>org.revapi</groupId>
                         <artifactId>revapi-maven-plugin</artifactId>
+                        <configuration>
+                            <!-- 2.5 shipped the mapping annotations inside morphia-core; 3.0 moved them to
+                                 morphia-annotations. Treat that jar as part of core's API so the moved types are
+                                 compared instead of reported as removed. -->
+                            <promotedDependencies>
+                                <promotedDependency>
+                                    <groupId>dev.morphia.morphia</groupId>
+                                    <artifactId>morphia-annotations</artifactId>
+                                </promotedDependency>
+                            </promotedDependencies>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>

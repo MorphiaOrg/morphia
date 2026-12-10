@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "name": "runner/preludeBeforeUpdate",
+  "context": "UPDATE",
+  "source": null,
+  "dataset": null,
+  "collections": {
+    "scores": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "highScore": {
+          "$numberInt": "800"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "prelude": [
+    {
+      "kind": "update",
+      "collection": "scores",
+      "filter": {
+        "_id": {
+          "$numberInt": "1"
+        }
+      },
+      "update": {
+        "$max": {
+          "highScore": {
+            "$numberInt": "950"
+          }
+        }
+      },
+      "multi": false
+    },
+    {
+      "kind": "insert",
+      "collection": "players",
+      "documents": [
+        {
+          "name": "b"
+        }
+      ]
+    },
+    {
+      "kind": "update",
+      "collection": "players",
+      "filter": {
+        "name": "c"
+      },
+      "update": {
+        "$set": {
+          "score": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      "multi": false,
+      "options": {
+        "upsert": true
+      }
+    }
+  ],
+  "action": {
+    "kind": "update",
+    "collection": "scores",
+    "filter": {
+      "_id": {
+        "$numberInt": "1"
+      }
+    },
+    "update": {
+      "$max": {
+        "highScore": {
+          "$numberInt": "870"
+        }
+      }
+    },
+    "multi": false
+  },
+  "expected": {
+    "documents": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "highScore": {
+          "$numberInt": "950"
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

@@ -47,6 +47,64 @@ public class KotlinQueryExecuteTest extends KotlinRewriteTest {
     }
 
     @Test
+    public void find() {
+        rewriteRun(kotlin(
+                //language=kotlin
+                """
+                        import dev.morphia.Datastore
+                        import dev.morphia.query.FindOptions
+                        import dev.morphia.query.Query
+
+                        class Finds {
+                            fun find(ds: Datastore, query: Query<Any>): List<Any> {
+                                val cursor = query.find(FindOptions().limit(1))
+                                return ds.find(Any::class.java).find().toList()
+                            }
+                        }
+                        """,
+                //language=kotlin
+                """
+                        import dev.morphia.Datastore
+                        import dev.morphia.query.FindOptions
+                        import dev.morphia.query.Query
+
+                        class Finds {
+                            fun find(ds: Datastore, query: Query<Any>): List<Any> {
+                                val cursor = query.iterator(FindOptions().limit(1))
+                                return ds.find(Any::class.java).iterator().toList()
+                            }
+                        }
+                        """));
+    }
+
+    @Test
+    public void findMethodReference() {
+        rewriteRun(kotlin(
+                //language=kotlin
+                """
+                        import dev.morphia.query.MorphiaCursor
+                        import dev.morphia.query.Query
+
+                        class Finds {
+                            fun find(query: Query<Any>): () -> MorphiaCursor<Any> {
+                                return query::find
+                            }
+                        }
+                        """,
+                //language=kotlin
+                """
+                        import dev.morphia.query.MorphiaCursor
+                        import dev.morphia.query.Query
+
+                        class Finds {
+                            fun find(query: Query<Any>): () -> MorphiaCursor<Any> {
+                                return query::iterator
+                            }
+                        }
+                        """));
+    }
+
+    @Test
     public void methodReference() {
         rewriteRun(kotlin(
                 //language=kotlin

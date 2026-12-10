@@ -1,0 +1,37 @@
+{
+  "expressions": {
+    "$$CLUSTER_TIME": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.CLUSTER_TIME"] },
+    "$$CURRENT": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.CURRENT"] },
+    "$$DESCEND": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.DESCEND"] },
+    "$$KEEP": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.KEEP"] },
+    "$$NOW": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.NOW"] },
+    "$$PRUNE": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.PRUNE"] },
+    "$$REMOVE": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.REMOVE"] },
+    "$$ROOT": { "manual": ["https://www.mongodb.com/docs/manual/reference/aggregation-variables/#mongodb-variable-variable.ROOT"] },
+    "$ltrim": { "tests": ["aggregation/expressions/TestTrimChars.java"] },
+    "$rand": { "tests": ["query/filters/TestRand.java"] },
+    "$rtrim": { "tests": ["aggregation/expressions/TestTrimChars.java"] },
+    "$trim": { "tests": ["aggregation/expressions/TestTrimChars.java"] }
+  },
+  "stages": {
+    "$collStats": { "tests": ["aggregation/stages/TestCollectionStats.java"] },
+    "$score": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/aggregation/score/"] },
+    "$vectorSearch": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/aggregation/vectorSearch/"] }
+  },
+  "filters": {
+    "$comment": { "manual": [] },
+    "$geometry": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/geometry/"] },
+    "$jsonSchema": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/jsonSchema/"], "tests": ["query/FiltersTest.java"] },
+    "$meta": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/aggregation/meta/"] },
+    "$natural": { "manual": ["https://www.mongodb.com/docs/manual/reference/method/cursor.hint/"] },
+    "$not": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/not/"] },
+    "$or": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/or/"] },
+    "$size": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/query/size/"] },
+    "$slice": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/projection/slice/"] },
+    "$uniqueDocs": { "manual": [] }
+  },
+  "updates": {
+    "$bit": { "tests": ["TestUpdateOperations.java"] },
+    "$dec": { "manual": ["https://www.mongodb.com/docs/manual/reference/operator/update/inc/"], "tests": ["TestUpdateOperations.java"] }
+  }
+}

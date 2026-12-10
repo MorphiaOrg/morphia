@@ -1,7 +1,6 @@
 package dev.morphia.config;
 
 import dev.morphia.annotations.Property;
-import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 
 /**
@@ -11,11 +10,9 @@ import dev.morphia.annotations.internal.MorphiaInternal;
  * @hidden
  * @param <T> The type of annotation to use to denote a property
  * @since 3.0
- * @morphia.experimental
  * @morphia.internal
  */
 @MorphiaInternal
-@MorphiaExperimental
 public interface PropertyAnnotationProvider<T> {
     /**
      * This method converts external annotations to the morphia form necessary for the mapper to process them.

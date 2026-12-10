@@ -9,6 +9,7 @@ import java.lang.reflect.InvocationHandler;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -78,6 +80,12 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
     private final BsonTypeClassMap bsonTypeClassMap = new BsonTypeClassMap();
     private final Mapper mapper;
     private final ClassLoader classLoader;
+    /**
+     * Proxy factories by property model. A session builds its own codecs, but it shares its datastore's mapper and so
+     * its property models, so keying on the model generates each proxy class once per mapping rather than once per
+     * session. The keys are weak so a discarded mapper's models, and their proxy classes, can still be collected.
+     */
+    private static final Map<PropertyModel, ProxyFactory> PROXY_FACTORIES = Collections.synchronizedMap(new WeakHashMap<>());
     private MorphiaDatastore datastore;
     @Nullable
     private volatile ProxyFactory proxyFactory;
@@ -237,19 +245,14 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
     }
 
     /**
-     * The proxy type depends only on the property's type, so the class and its handles are resolved once, on the first
-     * lazy decode.
+     * The proxy type depends only on the property, so the class and its handles are resolved once per property model,
+     * on the first lazy decode, and shared by every codec built for that model.
      */
     private ProxyFactory proxyFactory() {
         ProxyFactory factory = proxyFactory;
         if (factory == null) {
-            synchronized (this) {
-                factory = proxyFactory;
-                if (factory == null) {
-                    factory = makeProxyFactory();
-                    proxyFactory = factory;
-                }
-            }
+            factory = PROXY_FACTORIES.computeIfAbsent(getPropertyModel(), model -> makeProxyFactory());
+            proxyFactory = factory;
         }
         return factory;
     }
@@ -459,7 +462,8 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
     private Map<RefKey, Object> queryCollection(String collection, List<Object> collectionIds, EntityModel entityModel,
             boolean ignoreMissing) {
         Map<RefKey, Object> idMap = new HashMap<>();
-        try (MongoCursor<?> cursor = datastore.find(collection).disableValidation().filter(in("_id", collectionIds)).iterator()) {
+        try (MongoCursor<?> cursor = datastore.find(mapper.getClassFromCollection(collection)).disableValidation()
+                .filter(in("_id", collectionIds)).iterator()) {
             while (cursor.hasNext()) {
                 Object entity = cursor.next();
                 idMap.put(new RefKey(collection, mapper.getId(entity)), entity);
@@ -496,7 +500,7 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
             DBRef dbRef = entry.getValue() instanceof DBRef
                     ? (DBRef) entry.getValue()
                     : new DBRef(entityModel.collectionName(), entry.getValue());
-            try (MongoCursor<Object> cursor = (MongoCursor<Object>) datastore.find(dbRef.getCollectionName())
+            try (MongoCursor<Object> cursor = (MongoCursor<Object>) datastore.find(mapper.getClassFromCollection(dbRef.getCollectionName()))
                     .filter(eq("_id", dbRef.getId())).iterator()) {
                 values.put(entry.getKey(), cursor.next());
             }

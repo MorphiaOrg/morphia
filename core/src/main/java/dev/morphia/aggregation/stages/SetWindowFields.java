@@ -5,6 +5,7 @@ import java.util.List;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.expressions.TimeUnit;
+import dev.morphia.aggregation.expressions.impls.AccumulatorForm;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.query.Sort;
@@ -162,7 +163,7 @@ public class SetWindowFields extends Stage {
          * @return the Output
          */
         public Output operator(Expression operator) {
-            this.operator = operator;
+            this.operator = (Expression) AccumulatorForm.of(operator);
             return this;
         }
 

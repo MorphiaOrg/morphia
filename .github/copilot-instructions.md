@@ -14,7 +14,7 @@ The current development branch targets **Java 17**, **Maven 4**, and the **Mongo
 |-----------|---------|
 | `core/` | Main library – mapping, query, aggregation, config |
 | `kotlin/` | Kotlin extensions for Morphia |
-| `critter/` | Annotation-processor / compile-time query-criteria generator |
+| `critter/` | Critter Maven plugin (`dev.morphia.morphia:morphia-critter`): build-time (AOT) model generation |
 | `validation/` | Bean-Validation integration |
 | `rewrite/` | OpenRewrite recipes for migrating user code |
 | `build-plugins/` | Custom Maven plug-ins used during the build |
@@ -173,7 +173,7 @@ The `pull-request.yml` workflow runs on every PR and is the gating check:
 - Import ordering: `config/eclipse.importorder`
 - Use the IntelliJ / Eclipse formatter before committing.
 - `@MorphiaInternal` marks APIs that are not part of the public contract.
-- `@MorphiaExperimental` marks APIs that may change before stabilising.
+- `@MorphiaExperimental(Experiment.X)` marks APIs that may change before stabilising; `X` names the experimental feature (see `Experiment`), which graduates as a unit.
 
 ---
 

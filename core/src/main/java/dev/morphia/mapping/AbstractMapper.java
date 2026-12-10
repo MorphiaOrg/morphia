@@ -58,6 +58,9 @@ public abstract class AbstractMapper implements Mapper {
     // order. Normally one root; several only if unrelated classes share a collection. Replaced whole under the mapper's
     // lock, so lock-free readers see a consistent list.
     private final Map<String, List<EntityModel>> rootsByCollection = new ConcurrentHashMap<>();
+    // How many registered models store their documents in each collection, so a query knows whether it needs the
+    // discriminator to tell its type's documents apart from other classes'.
+    private final Map<String, Integer> modelsByCollection = new ConcurrentHashMap<>();
     // Collections already warned about for having unrelated roots, so the warning is logged once per collection.
     private final Set<String> warnedCollections = ConcurrentHashMap.newKeySet();
     // Models registered before their direct superclass/interface(s) are themselves registered,
@@ -195,6 +198,12 @@ public abstract class AbstractMapper implements Mapper {
                             .collect(Collectors.joining(", "))));
         }
         return (Class<T>) roots.get(0).getType();
+    }
+
+    @Override
+    @MorphiaInternal
+    public boolean isSharedCollection(String collection) {
+        return modelsByCollection.getOrDefault(collection, 0) > 1;
     }
 
     @Override
@@ -444,6 +453,7 @@ public abstract class AbstractMapper implements Mapper {
 
         linkHierarchy(model);
         updateRoots(model);
+        modelsByCollection.merge(model.collectionName(), 1, Integer::sum);
         mappedEntities.put(type, model);
         return model;
     }

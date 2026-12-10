@@ -1,0 +1,152 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/accumulator/useAccumulatorToImplementTheAvgOperator",
+  "title": "Use $accumulator to Implement the $avg Operator",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/accumulator.txt",
+    "blob": "6b935dec279168d6d8c3fb1dabd55b0c41fc1107"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "rated": {
+            "$in": [
+              "G",
+              "PG",
+              "PG-13",
+              "R"
+            ]
+          },
+          "imdb.rating": {
+            "$type": "double"
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$rated",
+          "avgRating": {
+            "$accumulator": {
+              "init": "function() {                          // Set the initial state\n                  return { count: 0, sum: 0 }\n               }",
+              "accumulate": "function(state, rating) {       // Define how to update the state\n                  return {\n                     count: state.count + 1,\n                     sum: state.sum + rating\n                  }\n               }",
+              "accumulateArgs": [
+                "$imdb.rating"
+              ],
+              "merge": "function(state1, state2) {           // When the operator performs a merge,\n                  return {                                 // add the fields from the two states\n                     count: state1.count + state2.count,\n                     sum: state1.sum + state2.sum\n                  }\n               }",
+              "finalize": "function(state) {                 // After collecting the results from all documents,\n                  return (state.sum / state.count)         // calculate the average\n               }",
+              "lang": "js"
+            }
+          }
+        }
+      },
+      {
+        "$sort": {
+          "_id": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "text": "G"
+            }
+          },
+          {
+            "name": "avgRating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.628092243186578"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "text": "PG"
+            }
+          },
+          {
+            "name": "avgRating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.43525917926564"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "text": "PG-13"
+            }
+          },
+          {
+            "name": "avgRating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.404911676001717"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "text": "R"
+            }
+          },
+          {
+            "name": "avgRating",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.456657633242984"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

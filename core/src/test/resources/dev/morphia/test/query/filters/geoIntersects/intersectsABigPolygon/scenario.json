@@ -1,0 +1,206 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/filters/geoIntersects/intersectsABigPolygon",
+  "title": "Intersects a \"Big\" Polygon",
+  "context": "FILTER",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "d9c6dbe3b2556ee51fd0b5e6333227942b9e917d",
+    "path": "source/reference/operator/query/geoIntersects.txt",
+    "blob": "c9af0f19c4348b0f903226c26e95d32d780abc77"
+  },
+  "dataset": null,
+  "collections": {
+    "places": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "origin",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "0.0"
+            },
+            {
+              "$numberDouble": "0.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "east",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "60.0"
+            },
+            {
+              "$numberDouble": "20.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "west",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-80.0"
+            },
+            {
+              "$numberDouble": "-30.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "north, inside the bulging edge",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "0.0"
+            },
+            {
+              "$numberDouble": "80.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "name": "pacific",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "170.0"
+            },
+            {
+              "$numberDouble": "0.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "6"
+        },
+        "name": "central pacific",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "-150.0"
+            },
+            {
+              "$numberDouble": "0.0"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "find",
+    "collection": "places",
+    "filter": {
+      "loc": {
+        "$geoIntersects": {
+          "$geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  {
+                    "$numberDouble": "-100.0"
+                  },
+                  {
+                    "$numberDouble": "60.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "-100.0"
+                  },
+                  {
+                    "$numberDouble": "0.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "-100.0"
+                  },
+                  {
+                    "$numberDouble": "-60.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "100.0"
+                  },
+                  {
+                    "$numberDouble": "-60.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "100.0"
+                  },
+                  {
+                    "$numberDouble": "60.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "-100.0"
+                  },
+                  {
+                    "$numberDouble": "60.0"
+                  }
+                ]
+              ]
+            ],
+            "crs": {
+              "type": "name",
+              "properties": {
+                "name": "urn:x-mongodb:crs:strictwinding:EPSG:4326"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/firstNExpression/findEachMovieSFirstThreeCastMembers",
+  "title": "Find Each Movie's First Three Cast Members",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/firstN.txt",
+    "blob": "3e25a156faebc2d298dcfc90e4603480eaa1b896"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": {
+            "$in": [
+              "The Godfather",
+              "Spirited Away",
+              "The Dark Knight"
+            ]
+          }
+        }
+      },
+      {
+        "$addFields": {
+          "firstThreeCast": {
+            "$firstN": {
+              "input": "$cast",
+              "n": {
+                "$numberInt": "3"
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "cast": {
+            "$numberInt": "1"
+          },
+          "firstThreeCast": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Spirited Away"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Rumi Hiiragi"
+                },
+                {
+                  "text": "Miyu Irino"
+                },
+                {
+                  "text": "Mari Natsuki"
+                },
+                {
+                  "text": "Takashi Naitè"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstThreeCast",
+            "value": {
+              "array": [
+                {
+                  "text": "Rumi Hiiragi"
+                },
+                {
+                  "text": "Miyu Irino"
+                },
+                {
+                  "text": "Mari Natsuki"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Knight"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Christian Bale"
+                },
+                {
+                  "text": "Heath Ledger"
+                },
+                {
+                  "text": "Aaron Eckhart"
+                },
+                {
+                  "text": "Michael Caine"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstThreeCast",
+            "value": {
+              "array": [
+                {
+                  "text": "Christian Bale"
+                },
+                {
+                  "text": "Heath Ledger"
+                },
+                {
+                  "text": "Aaron Eckhart"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Godfather"
+            }
+          },
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Marlon Brando"
+                },
+                {
+                  "text": "Al Pacino"
+                },
+                {
+                  "text": "James Caan"
+                },
+                {
+                  "text": "Richard S. Castellano"
+                }
+              ]
+            }
+          },
+          {
+            "name": "firstThreeCast",
+            "value": {
+              "array": [
+                {
+                  "text": "Marlon Brando"
+                },
+                {
+                  "text": "Al Pacino"
+                },
+                {
+                  "text": "James Caan"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

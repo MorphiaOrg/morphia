@@ -1,0 +1,620 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/firstWindow/findTheTopRatedMovieInEachYear",
+  "title": "Find the Top-Rated Movie in Each Year",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/first.txt",
+    "blob": "f2ff6e12b69cce0e6f1117406ed3cbbbec6ef924"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "1999"
+              },
+              {
+                "$numberInt": "2000"
+              },
+              {
+                "$numberInt": "2001"
+              }
+            ]
+          },
+          "imdb.rating": {
+            "$gte": {
+              "$numberDouble": "8.5"
+            }
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "sortBy": {
+            "imdb.rating": {
+              "$numberInt": "-1"
+            }
+          },
+          "output": {
+            "topRatedMovieInYear": {
+              "$first": "$title",
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          },
+          "topRatedMovieInYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "-1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Fight Club"
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Fight Club"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Matrix"
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Fight Club"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Eddie Izzard: Dress to Kill"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Fight Club"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1999"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Green Mile"
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Fight Club"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Gladiator"
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Gladiator"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Memento"
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Gladiator"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Hera Pheri"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Gladiator"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "A Dog's Will"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Gladiator"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Band of Brothers"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "9.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Band of Brothers"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Blue Planet"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "9.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Band of Brothers"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.8"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Lord of the Rings: The Fellowship of the Ring"
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Band of Brothers"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.6"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Spirited Away"
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Band of Brothers"
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Promises"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "topRatedMovieInYear",
+            "value": {
+              "text": "Band of Brothers"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

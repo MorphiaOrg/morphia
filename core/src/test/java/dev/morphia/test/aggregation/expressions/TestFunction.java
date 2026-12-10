@@ -1,41 +1,50 @@
 package dev.morphia.test.aggregation.expressions;
 
 import dev.morphia.test.TemplatedTestBase;
-import dev.morphia.test.util.ActionTestOptions;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.function;
 import static dev.morphia.aggregation.stages.AddFields.addFields;
+import static dev.morphia.query.filters.Filters.expr;
+import static dev.morphia.query.filters.Filters.where;
 
 public class TestFunction extends TemplatedTestBase {
-    /**
-     * test data: dev/morphia/test/aggregation/expressions/function/example1
-     * 
-     */
+
     @Test
     @DisplayName("Example 1: Usage Example")
-    public void testExample1() {
-        testPipeline(new ActionTestOptions().skipActionCheck(true),
-                (aggregation) -> aggregation.pipeline(addFields().field("isFound", function("""
-                        function(name) {
-                        return hex_md5(name) == "15b0a220baa16331e8d80e15367677ad"
-                        }""", "$name")).field("message", function("""
-                        function(name, scores) {
-                        let total = Array.sum(scores);
-                        return `Hello ${name}.  Your total score is ${total}.`
-                        }""", "$name", "$scores"))));
+    public void testExample1UsageExample() {
+        // The function bodies are the page's text, indentation included.
+        String isFound = """
+                function(name) {
+                                     return hex_md5(name) == "15b0a220baa16331e8d80e15367677ad"
+                                  }""";
+        String message = """
+                function(name, scores) {
+                                     let total = Array.sum(scores);
+                                     return `Hello ${name}.  Your total score is ${total}.`
+                                  }""";
+        testPipeline((aggregation) -> aggregation.pipeline(
+                addFields()
+                        .field("isFound", function(isFound, "$name"))
+                        .field("message", function(message, "$name", "$scores"))));
     }
 
-    /**
-     * test data: dev/morphia/test/aggregation/expressions/function/example2
-     * 
-     */
     @Test
-    @DisplayName("Example 2: Alternative to ``$where``")
-    public void testExample2() {
-        // example doesn't really apply to morphia
+    @DisplayName("Find a Player by Name Hash with $where")
+    public void testFindAPlayerByNameHashWithWhere() {
+        String predicate = """
+                function() {
+                   return (hex_md5(this.name) == "15b0a220baa16331e8d80e15367677ad")
+                }""";
+        testQuery((query) -> query.filter(where(predicate)));
     }
 
+    @Test
+    @DisplayName("Find a Player by Name Hash with $function")
+    public void testFindAPlayerByNameHashWithFunction() {
+        String body = "function(name) { return hex_md5(name) == \"15b0a220baa16331e8d80e15367677ad\"; }";
+        testQuery((query) -> query.filter(expr(function(body, "$name"))));
+    }
 }

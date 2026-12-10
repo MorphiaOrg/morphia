@@ -1,0 +1,2119 @@
+{
+  "schemaVersion": 1,
+  "sampleDatasets": {
+    "comments": "sample_mflix",
+    "movies": "sample_mflix"
+  },
+  "unsupportedOperators": [
+    {
+      "page": "aggregation/expressions/deserializeEJSON",
+      "reason": "Morphia doesn't support $deserializeEJSON: its examples are out of scope for the audit, and it isn't reported as missing API."
+    },
+    {
+      "page": "aggregation/expressions/serializeEJSON",
+      "reason": "Morphia doesn't support $serializeEJSON: its examples are out of scope for the audit, and it isn't reported as missing API."
+    },
+    {
+      "page": "aggregation/expressions/substr",
+      "reason": "The server deprecated $substr as an alias of $substrBytes, which Morphia supports: its examples are out of scope for the audit, and it isn't reported as missing API."
+    }
+  ],
+  "overrides": [
+    {
+      "page": "aggregation/expressions/binarySize",
+      "title": "Find Largest Binary Data",
+      "blocksSha256": "0619cf51175a8937a616361879d3055a3772e823960bea521e6d68fbc17ff512",
+      "reason": "The pipeline sorts by imageSize and keeps one document, but the page prints every image's size from the $project stage alone. The server returns concert.jpg (269), which Morphia matches. Serialization passes; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/bitOr",
+      "title": "Bitwise OR with a Long and Integer",
+      "blocksSha256": "dae05c1858cd637c8de894514a43283b36c31f6f02cba087eb8571be3f5d7e5e",
+      "reason": "The page prints $bitAnd's results: it shows Long(\"0\"), Long(\"2\") and Long(\"3\"), but a | 63 is 63 for each document, which is what the server returns. Serialization and behavior pass; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/bottomN-window",
+      "title": "Find the Three Lowest Rated Movies in a Window",
+      "blocksSha256": "d4290329faf888fea4d39dc721340fcb85acf57a7a180904a45cbc87e7e77296",
+      "reason": "Morphia's bottomN() writes output before sortBy; the page writes sortBy first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/bsonSize",
+      "title": "Return Document with Largest Specified Field",
+      "blocksSha256": "25a499bb6b1416abd9758b9fd078ed3ac330be6603a3dc4d7ec0a8d7f00e6e2e",
+      "reason": "The pipeline sorts by task_object_size and keeps one document, but the page prints every employee's size from the $project stage alone, and its sizes are off (152 for Bob, where the server returns 140). Serialization passes; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/concatArrays-window",
+      "title": "main",
+      "blocksSha256": "dd01b38061ea77c2ab880e219d5b7f691b801e8d3f122e2cb220ddb766a3a47a",
+      "reason": "$concatArrays is a window function since MongoDB 8.1, which the example's code doesn't say; an older server rejects it (FailedToParse). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.1.0"
+    },
+    {
+      "page": "aggregation/expressions/dateAdd",
+      "title": "Filter on a Date Range",
+      "blocksSha256": "57e122c74cc60905a0b7cdd1fc414c537e4842bb02a8f337bfdd2c39397c035a",
+      "reason": "Morphia's dateToString() writes date before format; the page writes format first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/dateDiff",
+      "title": "Result Precision",
+      "blocksSha256": "0112dbc2fbac94949ddb7f9282ce655fd47695fba2cf398e6ebd16acd6cc2676",
+      "reason": "Morphia's project() writes _id first; the page writes it last, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/dateDiff",
+      "title": "Year Boundary Crossing",
+      "blocksSha256": "1aa8b1396d7623cf1751e18b7a5d01d6423cea39fe82077b215e00a6f8901e05",
+      "reason": "$dateDiff returns a long, which mongosh prints as Long('1'); the page prints 1, which only an Int32 or a Double prints as. Serialization and behavior pass.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/dateFromParts",
+      "title": "main",
+      "blocksSha256": "08030a3c2840ebe0db8f4c35991608c35917f45eabad333fccc84136c51e5a2a",
+      "reason": "The page prints results for sales, but no insert on the page seeds it, so a scenario would run against an empty collection. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/dateSubtract",
+      "title": "Filter by Relative Dates",
+      "blocksSha256": "a4e05e2a78f349ca13f4b50c0ee18dbcacf1ab3fb7d365d0fa284457bba8455b",
+      "reason": "The pipeline keeps logouts within a week of $$NOW, so its result depends on the day it runs; the page's 2021 logouts are never within a week of today, and the server returns nothing. Serialization passes.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/dateSubtract",
+      "title": "Subtract A Fixed Amount",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The $match names $expr twice, for the year and then the month; the shell keeps only the month check, so the page's code doesn't do what it describes. A docs bug: until the page combines the checks, there is no one reading to test.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/divide",
+      "title": "main",
+      "blocksSha256": "eba93cf601f377453b0f2f1e791b6c0fe086084e80a7bc702a999f1ac167e7f1",
+      "reason": "The page inserts into conferencePlanning but aggregates planning, so the server returns nothing. Serialization passes; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/encStrContains",
+      "title": "main",
+      "blocksSha256": "4ab49ebafcae649e4ff0347f07288e575c9264f863499dc5907fcc1ca7108add",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
+    },
+    {
+      "page": "aggregation/expressions/encStrContains",
+      "title": "main",
+      "blocksSha256": "290c3f9d83ea22f62c5284245ff467cf168e65c826f1e8c80ad06e1f699e52eb",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
+    },
+    {
+      "page": "aggregation/expressions/encStrEndsWith",
+      "title": "main",
+      "blocksSha256": "938f031433023b651d0f640090d5fb340b9477d88bbac50a761181c478aa54e1",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
+    },
+    {
+      "page": "aggregation/expressions/encStrNormalizedEq",
+      "title": "main",
+      "blocksSha256": "bc0dba2c9713300d80112846e3867de5bc36cf3c60a86464117794e5bd74c3a6",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
+    },
+    {
+      "page": "aggregation/expressions/encStrStartsWith",
+      "title": "main",
+      "blocksSha256": "1c63775683bd541ccb1225e1c2f7c31e6a12103fd3f92fcd0cb12da90c0fb98c",
+      "reason": "The example needs Queryable Encryption, which the test servers don't run, and the page prints no result; only its serialization is checked.",
+      "skipped": {
+        "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+        "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+      }
+    },
+    {
+      "page": "aggregation/expressions/filter",
+      "title": "Use $$IDX to Access the Index",
+      "blocksSha256": "bbc1c9afcf6cd3eb256b54b0d116d7cefd862d68c7b37747005ee5f34f244970",
+      "reason": "$$IDX is newer than the tests' MongoDB 8.2, which rejects it (Use of undefined variable: IDX); 8.3 cannot run on the test hosts' kernels (SERVER-121912).",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/hash",
+      "title": "Hash BinData",
+      "blocksSha256": "17ab46906a25c067788b7b40aa57a6b3218d7b47fde795e5abf4f19911916d73",
+      "reason": "The reader can't resolve the example's call target (CALL_TARGET), so it has no scenario. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/hash",
+      "title": "Hash a Field Value",
+      "blocksSha256": "cc3cab7d357df2d47c550aeeeb5aab58688ed9df86ffa7bc624456479ae5677c",
+      "reason": "The reader can't resolve the example's call target (CALL_TARGET), so it has no scenario. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/hash",
+      "title": "Hash a Literal String",
+      "blocksSha256": "2af502c4432b2fa30ac3daa4abd5759e37635f50574fd34993d8ac2ea9a0d688",
+      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/hash",
+      "title": "Null or Missing Input",
+      "blocksSha256": "e5df7d9df51e195fcff51c8e122ae3d44653cba4479a0a6d6e9874ebc70a8013",
+      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit's scenarios; core's TestHash covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/hexHash",
+      "title": "Hash a Field Value",
+      "blocksSha256": "8699e632c941c8f0e0f438ff2ffa1522052840d65cc4bc528e83c7f62fe1953c",
+      "reason": "$hexHash is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/hexHash",
+      "title": "Null or Missing Input",
+      "blocksSha256": "a8cd2161d071f39de41ddceb65806a256eedd5ad7be5c57512ac1a9e2e987902",
+      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit's scenarios; core's TestHexHash covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/indexOfBytes",
+      "title": "main",
+      "blocksSha256": "74aeb7f0f14d306ffb38b70f8b69cdf9c6f12757135c0b22776da304c58905be",
+      "reason": "The page prints each byteLocation as a string (\"0\", \"4\", \"-1\"), but $indexOfBytes returns an integer, which the server returns and Morphia matches. Serialization passes; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/indexOfCP",
+      "title": "main",
+      "blocksSha256": "6922a102fbeaa417ac7c7ff1f04cd2a7d50d3bba27dd5060b9e4d2d2f048134f",
+      "reason": "The page prints each code point index as a string (cpLocation: \"0\"); $indexOfCP returns an int, which the server returns and Morphia matches. Serialization and behavior pass; the page is wrong.",
+      "skipped": {
+        "published": "a page error: the page prints each index as a string, where $indexOfCP returns an int; serialization and behavior pass"
+      }
+    },
+    {
+      "page": "aggregation/expressions/isNumber",
+      "title": "Conditionally Modify Fields using $isNumber",
+      "blocksSha256": "5ac8f474e075d5d76525209ac369c88cba0be027c24c78db6052a874c196901c",
+      "reason": "Morphia's condition() writes $cond in its array form; the page writes the document form, which the server reads alike.",
+      "rules": [
+        "COND_ARRAY"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/isNumber",
+      "title": "Use $isNumber to Check if a Field is Numeric",
+      "blocksSha256": "c40dc59089fd8ab19ec225459b24b2ac52fe564c4b206f4f9a22422b1eaa873f",
+      "reason": "The page prints fields named isNum and type, which its pipeline names isNumber and hasType, and prints the type of reading 24.0 as double, which mongosh stores as an Int32. Serialization and behavior pass; the page is wrong.",
+      "skipped": {
+        "published": "the page prints fields its pipeline doesn't name, and a type mongosh doesn't store"
+      }
+    },
+    {
+      "page": "aggregation/expressions/map",
+      "title": "Use $$IDX to Access the Index",
+      "blocksSha256": "013be96e9452e9b08a02401685e92eb5d94793140e7e94e192c9f904ee94839f",
+      "reason": "$$IDX is new in MongoDB 8.3 (the page's versionadded note on the as field), which the example's code doesn't say; an older server rejects it as an undefined variable. Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/mergeObjects-window",
+      "title": "main",
+      "blocksSha256": "f26b7ba4095fe8c902f2948b512746dcd1340eaa593d747e6e806415391d442d",
+      "reason": "$mergeObjects is a window function since MongoDB 8.3 (the page's versionadded note), which the example's code doesn't say; an older server rejects it as an unrecognized window function. Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/meta",
+      "title": "$meta: \"indexKey\"",
+      "blocksSha256": "a98eaea31a4e9131c4d3b9cbbd14642248239fab710529da4a07c033239c8bd9",
+      "reason": "The page's seed documents have no _id, so the server generates new ObjectIds when they are inserted; the page prints the ObjectIds its own run generated. Serialization and behavior pass.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/minN-array-element",
+      "title": "main",
+      "blocksSha256": "77a25a6edec6841a54809bb179af0c2d6bdd098bc18513dbc4c7d554f5456da0",
+      "reason": "Morphia's minN() writes input before n; the page writes n first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/rand",
+      "title": "Generate Random Data Points",
+      "blocksSha256": "5f9b4b0ac96e98c83b806f89f0d1361f31c760e0747cda4d2855a8105d3487a8",
+      "reason": "The prelude's $rand writes random amounts, so the page's printed amounts can't match. Both databases start from the same amounts, so serialization and behavior are checked.",
+      "skipped": {
+        "published": "The prelude's $rand writes random amounts, so the page's printed amounts can't match. Both databases start from the same amounts, so serialization and behavior are checked."
+      }
+    },
+    {
+      "page": "aggregation/expressions/reduce",
+      "title": "Computing a Multiple Reductions",
+      "blocksSha256": "5ce054ebe115c80814973454c8b0eaa654beabd34de0c489c42cd2ec49e5b083",
+      "reason": "The page prints results for arrayconcat, but no insert on the page seeds it, so a scenario would run against an empty collection. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/reduce",
+      "title": "Computing a Single Reduction",
+      "blocksSha256": "a4a548a727396ca21559d5188dea120aecbfd098bd13bfb27a862b5fb0006030",
+      "reason": "The page prints results for arrayconcat, but no insert on the page seeds it, so a scenario would run against an empty collection. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/reduce",
+      "title": "Discounted Merchandise",
+      "blocksSha256": "cc967d9e3cbfd98c6d9bd129c578d16ae192afe73d8e7ecbdc3d9f3bf27c92b2",
+      "reason": "The page prints ObjectId _ids, but its seed inserts integer _ids 1 to 5. The computed discountedPrice values match. Serialization passes; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/reduce",
+      "title": "Probability",
+      "blocksSha256": "5631455a148057940343271d25dcb6d507a592fc382ac2c35a783813cdf470e1",
+      "reason": "The page inserts its events into db.events but aggregates db.probability, an empty collection, so the printed results can't be reproduced. Lift once the page uses one collection.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/regexFind",
+      "title": "Apply $regexFind to String Elements of an Array",
+      "blocksSha256": "5973ef37daf5692fa497f252e85f901530923318c6d68e5ccfe001948838c264",
+      "reason": "The page prints the $unwind stage's output (one document per details item), not the pipeline's, which groups each contact's matches back into one details document. Serialization passes; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/regexFind",
+      "title": "Use $regexFind to Parse Email from String",
+      "blocksSha256": "78d96c61cc7b8cb50fedd6c572cf4b34f260d4b591d4b6a7ebdd9f4fc3109b2c",
+      "reason": "The page prints the output of the $addFields stage alone, with each email as {match, idx, captures}; the pipeline's next stage, $set: {email: \"$email.match\"}, replaces it with the match, which is what the server returns. Serialization and behavior pass; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/regexFind",
+      "title": "Use Captured Groupings to Parse User Name",
+      "blocksSha256": "e685ab6cfc16c9c16121720a1c782d30835931281a6cca6cb6b5d2a1c1cef4c7",
+      "reason": "The page prints the $addFields stage's output (the whole $regexFind match), not the pipeline's, whose $set replaces username with its first capture. Serialization passes; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/regexFindAll",
+      "title": "Use $regexFindAll to Parse Email from String",
+      "blocksSha256": "5c740c956589b6cfcc06b65e33c7861c62d67a4e73c5d608d366e309a42a25a0",
+      "reason": "The page prints the output of the $addFields stage alone, with each email as {match, idx, captures}; the pipeline's next stage, $set: {email: \"$email.match\"}, replaces it with the match, which is what the server returns. Serialization and behavior pass; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/regexFindAll",
+      "title": "Use Captured Groupings to Parse User Name",
+      "blocksSha256": "042bbeed7417e64708dfd1ce278c4b2e23f591c498485068eb4819fd834e92e8",
+      "reason": "The page prints the output of the $addFields stage alone, with each name as {match, idx, captures}; the pipeline's next stage, $set, reduces it to the captured names, which is what the server returns. Serialization and behavior pass; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/regexFindAll",
+      "title": "s Option",
+      "blocksSha256": "eea261045fb0d9201af68851dc4ed6149114823d2b48d880963ca7ed8f7af75c",
+      "reason": "The page prints the third product's match as \"Many spaces before line\", with one space; its description, and the match the server returns, has five. Serialization and behavior pass; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/regexMatch",
+      "title": "Use $regexMatch to Check Email Address",
+      "blocksSha256": "8fe75bc7dde8e52710d523c8462b525cd455e8662a8c17fe93773b1f779b5349",
+      "reason": "Morphia's condition() writes $cond as an array, and regexMatch() writes the pattern's flags as options beside it; the page writes $cond's named form and the flags in the regex literal, which the server reads alike.",
+      "rules": [
+        "COND_ARRAY",
+        "REGEX_OPTIONS"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/replaceAll",
+      "title": "Replace Using Regex",
+      "blocksSha256": "605d5be0303b4502623a60d02f844a3a0a0202b9e7715acbee57fa4f1f6667ad",
+      "reason": "A regex find is new in MongoDB 8.3; 8.2 rejects it ($replaceAll requires that 'find' be a string). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/replaceOne",
+      "title": "Replace Using Regex",
+      "blocksSha256": "91eb0aa507771fe234bed63861bf12e1f646102af112dc6dc8133be6cf771f59",
+      "reason": "A regex find is new in MongoDB 8.3; 8.2 rejects it ($replaceOne requires that 'find' be a string). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/sampleRate",
+      "title": "main",
+      "blocksSha256": "eb192647973dbc486427121bbdc7ccdd876f78289a12d0aca6e70107a85e64ea",
+      "reason": "$sampleRate picks each document at random, so the page's counts can't be reproduced, and its source patch leaves out the loop that loads the data. The scenario checks Morphia's serialization against the page's pipeline, and that the server accepts Morphia's pipeline.",
+      "skipped": {
+        "behavior": "$sampleRate picks documents at random, so two runs can't be compared",
+        "published": "$sampleRate picks documents at random, so the page's counts can't be reproduced"
+      },
+      "acceptOnly": true
+    },
+    {
+      "page": "aggregation/expressions/setIntersection",
+      "title": "Create the roles",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/setIntersection",
+      "title": "Create the users",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/setIntersection",
+      "title": "Log in as Jane",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/setIntersection",
+      "title": "Log in as John",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "This walkthrough creates roles and users, logs in as each and reads $$USER_ROLES; it needs authentication and user management, not seeded data. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/setUnion-window",
+      "title": "main",
+      "blocksSha256": "566a60186d8ff8f7696e68b34475e27369da31d7e15235cf3de15a0a6b8e0122",
+      "reason": "$setUnion is a window function since MongoDB 8.1, which the example's code doesn't say; an older server rejects it (FailedToParse). Older servers still check Morphia's serialization and skip running it.",
+      "minimumServer": "8.1.0"
+    },
+    {
+      "page": "aggregation/expressions/sigmoid",
+      "title": "main",
+      "blocksSha256": "791f86b5cc8567ca368134a67a5f0dd8bd6a595f362115dd02d508ab5693ba6a",
+      "reason": "The page inserts a score of 21 but prints it as 19 (its scaled value, 0.9999999992, is 21's), and prints every scaled value rounded to ten digits, where the server returns the full double (0.7310585786300049 for 1). Serialization and behavior pass; the page is wrong.",
+      "skipped": {
+        "published": "a page error: the page prints the last score as 19, which its own insert stores as 21, and rounds every scaled value to ten digits, which the server returns in full; serialization and behavior pass"
+      },
+      "minimumServer": "8.2.0"
+    },
+    {
+      "page": "aggregation/expressions/similarityCosine",
+      "title": "main",
+      "blocksSha256": "7f82d8a7137892e2781400969aa7303d941e306dfee08deb6d15a04007a836f2",
+      "reason": "$similarityCosine is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it. The page prints document 2's normalized similarity as 0.8571428571428571; 8.3 returns 0.8571428571428572, one unit in the last place off. Serialization and behavior pass; the printed value is off.",
+      "minimumServer": "8.3.0",
+      "skipped": {
+        "published": "a page error: the page prints document 2's normalized similarity as 0.8571428571428571, one unit in the last place from the 0.8571428571428572 the server returns; serialization and behavior pass"
+      }
+    },
+    {
+      "page": "aggregation/expressions/similarityDotProduct",
+      "title": "main",
+      "blocksSha256": "9456d6e9bb91c99967037e4777df72d9bb664599d13f7a4909b0be64470cbf74",
+      "reason": "$similarityDotProduct is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/similarityEuclidean",
+      "title": "main",
+      "blocksSha256": "af5bf0d3a917b051bb44de1c4ecf1600ba52cef7245eac439a18c7f9c5a616de",
+      "reason": "$similarityEuclidean is new in MongoDB 8.3, but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it. The page prints the normalized distances as 0.2612038749637415 and 0.16139702886038895; 8.3 returns 0.2612038749637414 and 0.16139047779640892, and 1 / (1 + 5.196152422706632) is 0.16139047779640892. Serialization and behavior pass; the page is wrong.",
+      "minimumServer": "8.3.0",
+      "skipped": {
+        "published": "a page error: the page prints the normalized distances of documents 2 and 3 as 0.2612038749637415 and 0.16139702886038895, but 1 / (1 + distance) gives the 0.2612038749637414 and 0.16139047779640892 the server returns; serialization and behavior pass"
+      }
+    },
+    {
+      "page": "aggregation/expressions/subtype",
+      "title": "main",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The page's only example is a bare expression with no command or result (MISSING_COMMAND_OR_RESULT). Out of scope for the audit's scenarios; core's TestSubtype covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/toArray",
+      "title": "Convert String to Array",
+      "blocksSha256": "4d50fd80b32065aa90c1695b09f95cda1dc18a59971c527d5c6852dea07b3382",
+      "reason": "$toArray is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/toArray",
+      "title": "Convert binData to Array",
+      "blocksSha256": "6bd595c08b14b697fcc0f651dbb8efe6259972eef70490e35d3eb52889844e0b",
+      "reason": "$toArray is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/toHashedIndexKey",
+      "title": "main",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The page's only example runs a database-level db.aggregate() with $documents, so it has no collection (COLLECTION_REQUIRED). Out of scope for the audit's scenarios; core's TestToHashedIndexKey covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/toObject",
+      "title": "Convert String to Object",
+      "blocksSha256": "2627a2555045fa5f21a0502388387708d8b41e1d467024c2015cb1231667dc10",
+      "reason": "$toObject is new in MongoDB 8.3 (8.2 rejects it as an unknown expression), but the page names no minimum server. Older servers still check Morphia's serialization against the documented pipeline and skip running it.",
+      "minimumServer": "8.3.0"
+    },
+    {
+      "page": "aggregation/expressions/topN-window",
+      "title": "Find the Three Highest Rated Movies in a Window",
+      "blocksSha256": "d7ccb290da67418da620f5be48abebc3411beafd07fd396a77530e35a2fb2661",
+      "reason": "Morphia's topN() writes output before sortBy; the page writes sortBy first, which the server reads alike.",
+      "rules": [
+        "NAMED_ARGUMENTS"
+      ]
+    },
+    {
+      "page": "aggregation/expressions/tsIncrement",
+      "title": "Use $tsIncrement in a Change Stream Cursor to Monitor Collection Changes",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The example reads $tsIncrement from a change stream cursor's clusterTime; its events and timestamps depend on concurrent writes and need a replica set. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/expressions/tsSecond",
+      "title": "Use $tsSecond in a Change Stream Cursor to Monitor Collection Changes",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The example reads $tsSecond from a change stream cursor's clusterTime; its events and timestamps depend on concurrent writes and need a replica set. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/changeStream",
+      "title": "main",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$changeStream opens a change stream cursor, whose events depend on concurrent writes and need a replica set; there is no fixed result. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/collStats",
+      "title": "storageStats on Time Series Collections",
+      "blocksSha256": "a006650cce349465238b607580548ed21bd9822379d03414bcd538587b0d8645",
+      "reason": "The example creates a time series collection with db.createCollection, which the grammar doesn't read, and $collStats reports storage, latency and count statistics with host names, timestamps and sizes that depend on the server; there is no comparable result. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/currentOp",
+      "title": "Count Collection Connections",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$currentOp reports the server's in-progress operations and sessions, not stored data; its output depends on what else the server is running. Out of scope: there is no collection data to seed or result to compare.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/currentOp",
+      "title": "Inactive Sessions",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$currentOp reports the server's in-progress operations and sessions, not stored data; its output depends on what else the server is running. Out of scope: there is no collection data to seed or result to compare.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/currentOp",
+      "title": "Sampled Queries",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$currentOp reports the server's in-progress operations and sessions, not stored data; its output depends on what else the server is running. Out of scope: there is no collection data to seed or result to compare.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/documents",
+      "title": "Test a Pipeline Stage",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "The example runs a database-level db.aggregate() that opens with $documents, so it has no collection (COLLECTION_REQUIRED). Morphia only aggregates on a collection, and the server accepts $documents as a pipeline's first stage only in a database-level aggregate, so Morphia can't express it. Out of scope for the audit's scenarios; TestDocuments covers $documents inside a $lookup, the page's other example.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/geoNear",
+      "title": "$geoNear with Bound let Option",
+      "blocksSha256": "b81ea6264134ff3c47606c5ca83920ffabc6139f9bf5fcf0eea34b63d553331e",
+      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it.",
+      "patches": [
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "aggregation/stages/geoNear",
+      "title": "$geoNear with the let option",
+      "blocksSha256": "d86b00a2f82de56c9a19a60b116d2794bdab207dbdd97c9f9db2dfaee81b6d1c",
+      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it. The server computes Central Park's distance as 9.348548688841873E-4, which differs from the page's 0.0009348548688841822 in its last digits. Serialization and behavior pass.",
+      "skipped": {
+        "published": "the server's distance for Central Park differs from the page's in its last digits; serialization and behavior pass"
+      },
+      "patches": [
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "aggregation/stages/geoNear",
+      "title": "Maximum Distance",
+      "blocksSha256": "bb4d29b31424e9005205ddc5a9a421c0e687ee0d56f16d174979801cc8f44aa9",
+      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it.",
+      "patches": [
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "aggregation/stages/geoNear",
+      "title": "Minimum Distance",
+      "blocksSha256": "abcb45eef25b64030f8d080603c98724060a48d1e1a8356d45882ac1858544ff",
+      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it.",
+      "patches": [
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "aggregation/stages/geoNear",
+      "title": "Specify Which Geospatial Index to Use",
+      "blocksSha256": "e5b3e721a82f530462a1757d9ed9d57a44f4c5cd1d34fdf199e11bc685d5ad63",
+      "reason": "The page creates the places collection's 2dsphere index in its setup section, outside the example, and $geoNear needs it.",
+      "patches": [
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "aggregation/stages/indexStats",
+      "title": "main",
+      "blocksSha256": "a865544789cab7e41e06c8dd7c2100138ea52bbbe7f5224c2b6cde6f04da3717",
+      "reason": "$indexStats reports per-index access counts, host and timestamps the page elides with '...'; the result depends on the server's history, not on seeded data. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listClusterCatalog",
+      "title": "Balancing Configuration",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listClusterCatalog reports the cluster's catalog and balancing configuration, which depend on the deployment rather than seeded data. Out of scope for the audit's scenarios; core's TestListClusterCatalog covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listClusterCatalog",
+      "title": "List Information from All Collections",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listClusterCatalog reports the cluster's catalog and balancing configuration, which depend on the deployment rather than seeded data. Out of scope for the audit's scenarios; core's TestListClusterCatalog covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listLocalSessions",
+      "title": "List All Local Sessions",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListLocalSessions covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listLocalSessions",
+      "title": "List All Local Sessions for the Current User",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListLocalSessions covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listLocalSessions",
+      "title": "List All Local Sessions for the Specified Users",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listLocalSessions reports the sessions cached in the server's memory, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListLocalSessions covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listSampledQueries",
+      "title": "List Sampled Queries for A Specific Collection",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listSampledQueries returns queries sampled for shard key analysis, which needs configureQueryAnalyzer on a replica set or sharded cluster; nothing seeds it. Out of scope for the audit's scenarios; core's TestListSampledQueries covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listSampledQueries",
+      "title": "List Sampled Queries for All Collections",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listSampledQueries returns queries sampled for shard key analysis, which needs configureQueryAnalyzer on a replica set or sharded cluster; nothing seeds it. Out of scope for the audit's scenarios; core's TestListSampledQueries covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listSearchIndexes",
+      "title": "Return All Search Indexes",
+      "blocksSha256": "6166993ac71709af285fad2f13f76040fb90c8e9298effb63ee87dfdae924040",
+      "reason": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+      "skipped": {
+        "behavior": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+        "published": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled)."
+      }
+    },
+    {
+      "page": "aggregation/stages/listSearchIndexes",
+      "title": "Return a Single Search Index by Name",
+      "blocksSha256": "bb9294fc5124404403555183210d3ebed07bd726e60b5eb8a977b1c2e43fe1f9",
+      "reason": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+      "skipped": {
+        "behavior": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+        "published": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled)."
+      }
+    },
+    {
+      "page": "aggregation/stages/listSearchIndexes",
+      "title": "Return a Single Search Index by id",
+      "blocksSha256": "b39fef5d7e40fb1f42084b80a3ba78a2efea33794b7b2c49a7f67f8fd409b244",
+      "reason": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+      "skipped": {
+        "behavior": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled).",
+        "published": "$listSearchIndexes needs Atlas Search, which the test server doesn't run, so even against an empty collection the server refuses the stage (SearchNotEnabled)."
+      }
+    },
+    {
+      "page": "aggregation/stages/listSessions",
+      "title": "List All Sessions",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListSessions covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listSessions",
+      "title": "List All Sessions for the Current User",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListSessions covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/listSessions",
+      "title": "List All Sessions for the Specified Users",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$listSessions reads the config.system.sessions collection the server maintains, filtered by authenticated users; the result depends on live sessions, not seeded data. Out of scope for the audit's scenarios; core's TestListSessions covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/match",
+      "title": "Match Array Elements",
+      "blocksSha256": "1b66d6fe1c95cf1dbb3d9cff300807780bd6a34ca1c3f307feb5071dba939183",
+      "reason": "The example runs a database-level db.aggregate() whose $documents stage supplies its input, so it has no collection; core's scenarios run each action against a seeded collection. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/merge",
+      "title": "Use Variables Defined in the Aggregate Command",
+      "blocksSha256": "8acf179d2816a39836c8eb82901fcbf919a8a5a99bcfb28b5da86f59a16bac81",
+      "reason": "The example runs a raw db.runCommand({ aggregate: ... }) that names its collections through db.movieDetails.getName() and reads back another collection; core's scenarios run a collection's aggregate, and $merge's let variables are covered by the stage's other examples. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/merge",
+      "title": "Use Variables Defined in the Merge Stage",
+      "blocksSha256": "d1bdacaade49dd6208fa39d710fab006a49147c76e8ae3fede38ef1e300a88b2",
+      "reason": "The example runs a raw db.runCommand({ aggregate: ... }) that names its collections through db.movieDetails.getName() and reads back another collection; core's scenarios run a collection's aggregate, and $merge's let variables are covered by the stage's other examples. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/merge",
+      "title": "Use Variables Defined in the Merge Stage and Aggregate Command",
+      "blocksSha256": "dc531662552e7703185281421b04f204e580bcb8c32d9dcc0d8969afcf7ba9ab",
+      "reason": "The example runs a raw db.runCommand({ aggregate: ... }) that names its collections through db.movieDetails.getName() and reads back another collection; core's scenarios run a collection's aggregate, and $merge's let variables are covered by the stage's other examples. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/merge",
+      "title": "Use the Pipeline to Customize the Merge",
+      "blocksSha256": "72272b934a34e3ce30708cc674788a4cfc76fb695fe2d5c12eb3425447892112",
+      "reason": "The page prints results for comments, but no insert on the page seeds it, so a scenario would run against an empty collection. Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/out",
+      "title": "Output to a Different Database",
+      "blocksSha256": "d3f5d221302a58be93b514d07d511664d48ad22a7171fe3f192292b55f4362ac",
+      "reason": "The $out writes to the reporting database, which the two behavior runs would share, and the example queries the movies sample dataset, which the tests don't load. Serialization is checked, and the server must accept Morphia's pipeline, which runs once; what it leaves in reporting isn't checked.",
+      "skipped": {
+        "behavior": "the $out writes to another database, which the two behavior runs would share",
+        "published": "the example queries the sample_mflix movies collection, which the tests don't load, and reads its output from the current database rather than reporting"
+      },
+      "acceptOnly": true
+    },
+    {
+      "page": "aggregation/stages/planCacheStats",
+      "title": "main",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$planCacheStats reports the query planner's cache, which depends on the queries the server has run, not on seeded data. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/querySettings",
+      "title": "Add the query settings",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope for the audit's scenarios; core's TestQuerySettings covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/querySettings",
+      "title": "Return the query settings",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$querySettings walks through setQuerySettings admin commands and reads back the cluster's query settings; it's server configuration, not collection data. Out of scope for the audit's scenarios; core's TestQuerySettings covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/queryStats",
+      "title": "Transformed Example",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$queryStats reports the server's recorded query statistics, which depend on the server's query history and, on a self-managed server, on the internalQueryStatsRateLimit parameter; nothing seeds them. Out of scope for the audit's scenarios; core's TestQueryStats covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/queryStats",
+      "title": "Untransformed Example",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$queryStats reports the server's recorded query statistics, which depend on the server's query history and, on a self-managed server, on the internalQueryStatsRateLimit parameter; nothing seeds them. Out of scope for the audit's scenarios; core's TestQueryStats covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/queryStats",
+      "title": "main",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$queryStats reports the server's recorded query statistics, which depend on the server's query history and, on a self-managed server, on the internalQueryStatsRateLimit parameter; nothing seeds them. Out of scope for the audit's scenarios; core's TestQueryStats covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/rankFusion",
+      "title": "main",
+      "blocksSha256": "4cfb6e72b3d76b8923b0ba4ecaef9227ceec2681d0f0b34e3247c2257ca11b39",
+      "reason": "The example is a template (<INDEX_NAME>, <QUERY_EMBEDDINGS>) whose $vectorSearch and $search need an Atlas deployment with search indexes, and it prints elided results, so it can't be a scenario. Core's TestAtlasRankFusion runs the example's shape against Atlas Local by hand, and TestRankFusion covers the stage on a plain server.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/replaceWith",
+      "title": "main",
+      "blocksSha256": "70d1e255eea4f95241a3f27e8c18c64f6789b08cf982236ff64fac0deb0bd766",
+      "reason": "The page prints one document, the output of the pipeline's first $addFields stage, as the result of the whole four-stage pipeline, which returns one pivoted document per quarter. Serialization and behavior pass; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/shardedDataDistribution",
+      "title": "Confirm No Orphaned Documents Remain",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/shardedDataDistribution",
+      "title": "Return All Sharded Data Distibution Metrics",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/shardedDataDistribution",
+      "title": "Return Metrics for a Namespace",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/shardedDataDistribution",
+      "title": "Return Metrics for a Specific Shard",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "$shardedDataDistribution reports the data distribution across a sharded cluster's shards; the audit runs on a single server. Out of scope for the audit's scenarios; core's TestShardedDataDistribution covers the operator by hand.",
+      "exclude": true
+    },
+    {
+      "page": "aggregation/stages/skip",
+      "title": "main",
+      "blocksSha256": "303479983b1b6d72b3ca7c98993f5815e645581ff195512b886d6a29c8914d40",
+      "reason": "The page runs $skip on an article collection it never shows, so the scenario seeds seven articles and keeps the last two.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "article": [
+              {
+                "_id": 1,
+                "author": "dave",
+                "score": 80,
+                "views": 100
+              },
+              {
+                "_id": 2,
+                "author": "dave",
+                "score": 85,
+                "views": 521
+              },
+              {
+                "_id": 3,
+                "author": "ahn",
+                "score": 60,
+                "views": 1000
+              },
+              {
+                "_id": 4,
+                "author": "li",
+                "score": 55,
+                "views": 5000
+              },
+              {
+                "_id": 5,
+                "author": "annT",
+                "score": 60,
+                "views": 50
+              },
+              {
+                "_id": 6,
+                "author": "li",
+                "score": 94,
+                "views": 999
+              },
+              {
+                "_id": 7,
+                "author": "ty",
+                "score": 95,
+                "views": 1000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/and",
+      "title": "main",
+      "blocksSha256": "68e4e0982129d24425ad4d9cade349821723fd4c77ad86572cac79c2447cb032",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/box",
+      "title": "main",
+      "blocksSha256": "c38de95bc18cdbc35ab2c0f28a8e0ba99f19f4c7e9ddbb5e32013c0377d4afff",
+      "reason": "The page queries legacy coordinate pairs it never shows, so the scenario seeds points inside and outside the shape.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": [
+                  5.0,
+                  5.0
+                ]
+              },
+              {
+                "_id": 2,
+                "name": "upper corner",
+                "loc": [
+                  50.0,
+                  95.0
+                ]
+              },
+              {
+                "_id": 3,
+                "name": "east",
+                "loc": [
+                  150.0,
+                  20.0
+                ]
+              },
+              {
+                "_id": 4,
+                "name": "west",
+                "loc": [
+                  -10.0,
+                  10.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/center",
+      "title": "main",
+      "blocksSha256": "5de56b9387cd54094484cac4fa9422f755529455ad19ec504a93b4987bcd9a73",
+      "reason": "The page queries legacy coordinate pairs it never shows, so the scenario seeds points inside and outside the shape.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "nearby",
+                "loc": [
+                  -73.97,
+                  40.77
+                ]
+              },
+              {
+                "_id": 2,
+                "name": "within ten",
+                "loc": [
+                  -80.0,
+                  45.0
+                ]
+              },
+              {
+                "_id": 3,
+                "name": "too far",
+                "loc": [
+                  -60.0,
+                  40.0
+                ]
+              },
+              {
+                "_id": 4,
+                "name": "origin",
+                "loc": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/centerSphere",
+      "title": "main",
+      "blocksSha256": "cf7476f24ee9ca940fda0e46187327fb86bdac74f0bfc330981776ad775e18c6",
+      "reason": "The page writes the center as the integers [ -88, 30 ]; Morphia's centerSphere takes a driver Point, whose Position holds doubles, so it sends [ -88.0, 30.0 ]. The server reads both alike.",
+      "rules": [
+        "GEO_COORDINATES"
+      ]
+    },
+    {
+      "page": "query/filters/exists",
+      "title": "$exists: false",
+      "blocksSha256": "97010c25e625caa1d7a7c36b76b33f859fd9f6133320aec2b7ff2f1f4ce58df3",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/exists",
+      "title": "$exists: true",
+      "blocksSha256": "b951839e8f522d6bb035bc082dcc05da3125fa7c782b9100a609589c982613dd",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/exists",
+      "title": "Use a Sparse Index to Improve $exists Performance",
+      "blocksSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "This section is about index tuning: it creates a sparse index and shows that a query uses it. The query's results don't change, so there is no scenario to check. Out of scope.",
+      "exclude": true
+    },
+    {
+      "page": "query/filters/expr",
+      "title": "Compare Two Fields from a Single Document",
+      "blocksSha256": "46008a2930dba301708495657d834aa8ceb8754e3e9e734db6895e36913b93bb",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/geoIntersects",
+      "title": "Intersects a Polygon",
+      "blocksSha256": "b0cb8aad0538ce1a89c37407a01f08198737955f7629eb055aa61dea0326111a",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the polygon.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    3.0,
+                    2.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "near the base",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    2.0,
+                    1.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "above",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    5.0,
+                    5.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "far",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    10.0,
+                    10.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/geoIntersects",
+      "title": "Intersects a \"Big\" Polygon",
+      "blocksSha256": "6ca3e0cd1869800346c1adb8f1b4416ee13a05bcac12d125f819525375d3183b",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the big polygon. Its edges are geodesics, so [0, 80] falls inside.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "origin",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "east",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    60.0,
+                    20.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "west",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -80.0,
+                    -30.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "north, inside the bulging edge",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    80.0
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    170.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "central pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -150.0,
+                    0.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/geoWithin",
+      "title": "Within a Polygon",
+      "blocksSha256": "a6c356e4e4a17e147645699b2d83932029a7c5d9a6558951c19c69b18d85b2bb",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the polygon.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    3.0,
+                    2.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "near the base",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    2.0,
+                    1.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "above",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    5.0,
+                    5.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "far",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    10.0,
+                    10.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/geoWithin",
+      "title": "Within a \"Big\" Polygon",
+      "blocksSha256": "a9ca1a234ac8ced6378b2fef741ded7743bd277e2a84e165ea52e966ed77d2ed",
+      "reason": "The page queries GeoJSON points it never shows, so the scenario seeds points inside and outside the big polygon. Its edges are geodesics, so [0, 80] falls inside.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "origin",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "east",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    60.0,
+                    20.0
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "west",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -80.0,
+                    -30.0
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "north, inside the bulging edge",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    0.0,
+                    80.0
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    170.0,
+                    0.0
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "central pacific",
+                "loc": {
+                  "type": "Point",
+                  "coordinates": [
+                    -150.0,
+                    0.0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/in",
+      "title": "Use $in with a Regular Expression",
+      "blocksSha256": "ad27556eee16f9b2526f604c7fbc452e1bdb794cfc3f14d2397222abbb3575d9",
+      "reason": "The page projects { _id: 0, title: 1, plot: 1 }; Morphia's projection emits its included fields before the excluded _id. Field order in a projection doesn't change what the server returns.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/mod",
+      "title": "Array with Single Element",
+      "blocksSha256": "be0a12e928cb90110bfc5a791a68ce983eb8ed9bd419a0e4b6130f805015a4c4",
+      "reason": "The example documents the error an invalid $mod argument raises; the runner checks results, not errors.",
+      "exclude": true
+    },
+    {
+      "page": "query/filters/mod",
+      "title": "Empty Array",
+      "blocksSha256": "ad613a89222cc19280a1ace692cd121d9fbd8ab79f984839881c224a7b83a2e3",
+      "reason": "The example documents the error an invalid $mod argument raises; the runner checks results, not errors.",
+      "exclude": true
+    },
+    {
+      "page": "query/filters/mod",
+      "title": "Too Many Elements Error",
+      "blocksSha256": "2a39a413023ee42ee709466004bd57174687db86036170013fc138f429fa52ad",
+      "reason": "The example documents the error an invalid $mod argument raises; the runner checks results, not errors.",
+      "exclude": true
+    },
+    {
+      "page": "query/filters/near",
+      "title": "Query on GeoJSON Data",
+      "blocksSha256": "22ab37e6cc60041dd3a37ba367552e5834982ecac5187f4d7838bc685591f531",
+      "reason": "The page queries GeoJSON points it never shows and creates its 2dsphere index outside the example, so the scenario seeds points nearer than the minimum, inside the window and beyond the maximum, and the index $near needs.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "Central Park",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9667,
+                    40.7805
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "Upper West Side",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9754,
+                    40.787
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "Harlem",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9465,
+                    40.8116
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "Midtown",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9857,
+                    40.7484
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "Brooklyn",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9442,
+                    40.6782
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "Newark",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -74.1724,
+                    40.7357
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nearSphere",
+      "title": "Specify Center Point Using GeoJSON",
+      "blocksSha256": "a0040c0c6264ff8e2c644e1797bff66d846515651e089f14effea7b59278e842",
+      "reason": "The page queries GeoJSON points it never shows and creates its 2dsphere index outside the example, so the scenario seeds points nearer than the minimum, inside the window and beyond the maximum, and the index $near needs.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "Central Park",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9667,
+                    40.7805
+                  ]
+                }
+              },
+              {
+                "_id": 2,
+                "name": "Upper West Side",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9754,
+                    40.787
+                  ]
+                }
+              },
+              {
+                "_id": 3,
+                "name": "Harlem",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9465,
+                    40.8116
+                  ]
+                }
+              },
+              {
+                "_id": 4,
+                "name": "Midtown",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9857,
+                    40.7484
+                  ]
+                }
+              },
+              {
+                "_id": 5,
+                "name": "Brooklyn",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -73.9442,
+                    40.6782
+                  ]
+                }
+              },
+              {
+                "_id": 6,
+                "name": "Newark",
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    -74.1724,
+                    40.7357
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pointer": "/indexes",
+          "fromSha256": "ea901b692e0075fd3aa505be2746eb24aa6a7ccfec5956f5ba081eedb4d4fb15",
+          "value": [
+            {
+              "collection": "places",
+              "keys": {
+                "location": "2dsphere"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nor",
+      "title": "$nor and Additional Comparisons",
+      "blocksSha256": "70f4108b6ce2491dee808b47c481dea546bb3bb01cd483c95d8331a6ec047b0c",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nor",
+      "title": "$nor and $exists",
+      "blocksSha256": "40f2cb1741b42a18cc0eaaadb1787d06200a5cbf17009836691acaaf0fbdf9d7",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/nor",
+      "title": "$nor Query with Two Expressions",
+      "blocksSha256": "dd071894d85979db4fa0fbaf25298c5a7c47317b1d2ded150c94de426811bab0",
+      "reason": "The page queries an inventory collection it never shows, so the scenario seeds one whose documents match some branches of the filter and not others, including documents missing price or sale.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "inventory": [
+              {
+                "_id": 1,
+                "item": "apple",
+                "price": 1.99,
+                "qty": 30,
+                "sale": true
+              },
+              {
+                "_id": 2,
+                "item": "banana",
+                "price": 0.99,
+                "qty": 5,
+                "sale": false
+              },
+              {
+                "_id": 3,
+                "item": "cherry",
+                "price": 4.25,
+                "qty": 60,
+                "sale": true
+              },
+              {
+                "_id": 4,
+                "item": "date",
+                "price": 3.5,
+                "qty": 15,
+                "sale": false
+              },
+              {
+                "_id": 5,
+                "item": "elderberry",
+                "qty": 40,
+                "sale": false
+              },
+              {
+                "_id": 6,
+                "item": "fig",
+                "price": 6.0,
+                "qty": 25
+              },
+              {
+                "_id": 7,
+                "item": "grape",
+                "price": 7.5,
+                "qty": 80,
+                "sale": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/polygon",
+      "title": "main",
+      "blocksSha256": "e412e7242d13d135ae2901ed325f1d50df3d57f6a3e6b90695c537d87bfafaea",
+      "reason": "The page queries legacy coordinate pairs it never shows, so the scenario seeds points inside and outside the shape.",
+      "patches": [
+        {
+          "pointer": "/collections",
+          "fromSha256": "c829889096635eae3ea882926e97e012446e9b53f1c6d44e6788f9e09dbf846e",
+          "value": {
+            "places": [
+              {
+                "_id": 1,
+                "name": "inside",
+                "loc": [
+                  3.0,
+                  2.0
+                ]
+              },
+              {
+                "_id": 2,
+                "name": "near the corner",
+                "loc": [
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "_id": 3,
+                "name": "above",
+                "loc": [
+                  5.0,
+                  5.0
+                ]
+              },
+              {
+                "_id": 4,
+                "name": "east",
+                "loc": [
+                  10.0,
+                  1.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "query/filters/regex",
+      "title": "Match Whole Words Only",
+      "blocksSha256": "4a8f66ad7ddb255907b2fac180e62e9829d74044e611543f854af2fc18f013b7",
+      "reason": "The page prints three of the four products whose description has the whole word line: it leaves out _id 103, \"Multiple\\nline description\", which /\\bline\\b/ matches and the server returns. Serialization and behavior pass; the page is wrong.",
+      "exclude": true
+    },
+    {
+      "page": "query/filters/text",
+      "title": "Combine $text with Other Query and Sort Operations",
+      "blocksSha256": "a4cd571edd31313342762b992d7e7427896472974d9fe0b889b6a45b2c7380c8",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/text",
+      "title": "Return Top 2 Matching Documents",
+      "blocksSha256": "f549fd506b20f26c46ac21dbdea31e1939ccfa1f9956d1d5054996e713fe4e24",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/filters/text",
+      "title": "Return the Relevance Score",
+      "blocksSha256": "02dd91a5ad1f2ba8fd7ea4dfa9b7ab32fdf01601e3b26d66eb39ef3019d344f7",
+      "reason": "Morphia's Projection writes included fields before the excluded _id; the page puts _id first, which the server reads alike.",
+      "rules": [
+        "PROJECT_ID_FIRST"
+      ]
+    },
+    {
+      "page": "query/updates/currentDate",
+      "title": "Aggregation Alternative to $currentDate",
+      "blocksSha256": "c21b4741b62e5e735a9ba673e1f7359dc793600fae0ec304182100536bc36b9a",
+      "reason": "The pipeline sets lastModified to $$NOW and the cancellation date to $$CLUSTER_TIME, so the page's values can't be reproduced and two runs differ. The scenario checks Morphia's serialization against the page's pipeline, and that the server accepts Morphia's update.",
+      "skipped": {
+        "behavior": "$$NOW and $$CLUSTER_TIME change between runs, so two runs can't be compared",
+        "published": "$$NOW and $$CLUSTER_TIME change between runs, so the page's dates can't be reproduced"
+      },
+      "acceptOnly": true
+    },
+    {
+      "page": "query/updates/mul",
+      "title": "Apply $mul Operator to a Non-existing Field",
+      "blocksSha256": "73141f7d543ec0866e98f4ac30f4898c18ab9d665653286722f852877f843668",
+      "reason": "The page prints Long(0) for the missing field, but multiplying a missing field by Decimal128(\"100\") stores Decimal128 0, which the server returns.",
+      "skipped": {
+        "published": "the page prints Long(0) where the server stores Decimal128 0"
+      }
+    },
+    {
+      "page": "query/updates/positional-all",
+      "title": "Update Arrays Specified Using a Negation Query Operator",
+      "blocksSha256": "4b5d740ad923a7db2e485541eaef4682579eabc319e53d2732859b7b74dd152b",
+      "reason": "The page prints the whole collection after the update but shows no read, so the runner's update results are the documents its filter still matches, as the legacy tests read them. Serialization and behavior pass. Lift once the page shows its find, which the case then runs.",
+      "exclude": true
+    },
+    {
+      "page": "query/updates/positional-filtered",
+      "title": "Update Nested Arrays in Conjunction with $[]",
+      "blocksSha256": "8490de85dc5c3f85621d095e26aaad1c3fbd00939fbdc22cca324be676c23de0",
+      "reason": "Morphia's eq() writes the array filter { \"t.type\": \"quiz\" } as { \"t.type\": { $eq: \"quiz\" } }, which the server reads alike.",
+      "rules": [
+        "EQ_SHORTHAND"
+      ]
+    },
+    {
+      "page": "query/updates/pull",
+      "title": "Remove Items Using bulkWrite()",
+      "blocksSha256": "2d0285ad84dc4ba4f6f2674fcf8b006345f8f51ecec70c59f2ec8bd885868c2c",
+      "reason": "The page seeds profilesBulkWrite and runs its two $pull updates in one bulkWrite() inside a try/catch, which the reader doesn't lower; it reads only the find after it, so a scenario would run against an empty collection. Morphia has no bulkWrite API, and the same $pull with a condition on an array of numbers is tested by \"Remove All Items That Match a Specified $pull Condition\". Out of scope for the audit.",
+      "exclude": true
+    },
+    {
+      "page": "query/updates/setOnInsert",
+      "title": "main",
+      "blocksSha256": "7dadaa9fce4827960ad40ba61b648d5343dc4d3bf219f090e7344261c99471ae",
+      "reason": "The page prints the upserted document as { _id, item, defaultQty }; the server adds an upsert's new fields in field-name order and returns { _id, defaultQty, item }. Serialization and behavior pass; the page's field order is wrong.",
+      "skipped": {
+        "published": "the page prints the upserted fields in an order the server doesn't store"
+      }
+    }
+  ],
+  "unreadablePages": [
+    {
+      "page": "aggregation/expressions/minMaxScaler",
+      "problems": [
+        "GROUP_COUNT_DROP",
+        "UNRESOLVED_LANGUAGE"
+      ],
+      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP, UNRESOLVED_LANGUAGE), so it has no scenarios; core's TestMinMaxScaler covers the operator by hand. Remove this entry once the reader can read the page."
+    },
+    {
+      "page": "aggregation/stages/changeStreamSplitLargeEvent",
+      "problems": [
+        "GROUP_COUNT_DROP"
+      ],
+      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP), so it has no scenarios; core's TestChangeStreamSplitLargeEvent covers the operator by hand. Remove this entry once the reader can read the page."
+    },
+    {
+      "page": "aggregation/stages/currentOp",
+      "problems": [
+        "UNRESOLVED_LANGUAGE"
+      ],
+      "reason": "The reader can't read the page's collapsible output sections (UNRESOLVED_LANGUAGE). Reading them would add nothing: every $currentOp example runs a database-level aggregate on admin and reports the server's in-progress operations, which no seeded data decides, so each is excluded as out of scope. Core's TestCurrentOp checks Morphia's pipeline for \"Inactive Sessions\" by hand."
+    },
+    {
+      "page": "aggregation/stages/scoreFusion",
+      "problems": [
+        "GROUP_COUNT_DROP",
+        "UNRESOLVED_LANGUAGE"
+      ],
+      "reason": "The reader can't find the page's examples (GROUP_COUNT_DROP, UNRESOLVED_LANGUAGE), so it has no scenarios; core's TestScoreFusion covers the operator by hand. Remove this entry once the reader can read the page."
+    }
+  ],
+  "sourcePatches": [
+    {
+      "page": "aggregation/expressions/dateDiff",
+      "blockSha256": "de64160235d00b985fc9d1b1bc69894972d1a8ef9d33178d54b0ec71502edf92",
+      "reason": "The page ends a subscription on 2011-06-31, a date that doesn't exist, which the grammar can't turn into an instant. mongosh rolls it over to 2011-07-01, the end date the page's results table shows, so the patch writes that.",
+      "edits": [
+        {
+          "find": "ISODate(\"2011-06-31\")",
+          "replace": "ISODate(\"2011-07-01\")"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/indexOfCP",
+      "blockSha256": "b28db7a25933188f54eca38f35c83bcb0fd9c80c2f917a1ab5c432a6401e3a53",
+      "reason": "The page's insertMany leaves out the commas between its documents, so the array isn't valid JavaScript; the patch adds them.",
+      "edits": [
+        {
+          "find": "\" }\n   {",
+          "replace": "\" },\n   {"
+        },
+        {
+          "find": "null }\n   {",
+          "replace": "null },\n   {"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/mod",
+      "blockSha256": "23e844956f9add1e293ced4bc196a572ca0fc7c4a8f5e917a7a5468abb9110fc",
+      "reason": "The page passes an array of documents to insertOne, which takes one document; insertMany inserts the array as the page means.",
+      "edits": [
+        {
+          "find": "insertOne(",
+          "replace": "insertMany("
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/regexMatch",
+      "blockSha256": "272a14e678d8c67c739afdd406a6df0ff21e8bc9f41ca4277bcdb958ff3d03a7",
+      "reason": "The page's aggregate ends after its $addFields stage without closing the pipeline array or the call, so the block isn't valid JavaScript; the patch closes both.",
+      "edits": [
+        {
+          "find": "\"External\" } }\n    } },",
+          "replace": "\"External\" } }\n    } }\n] )"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/replaceAll",
+      "blockSha256": "02f3a821a82e402591f5e941ff3cf20790dbb4c6ed6b19da210b8e850ffb7ded",
+      "reason": "The page writes its find regex as the bare text \\\\bblue paint\\\\b, which isn't valid JavaScript; the prose names the pattern \\bblue paint\\b, so the patch writes it as the regex literal /\\bblue paint\\b/.",
+      "edits": [
+        {
+          "find": "find: \\\\bblue paint\\\\b,",
+          "replace": "find: /\\bblue paint\\b/,"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/replaceOne",
+      "blockSha256": "702086174e61b5909b5266a24d4924ec791f85252c675c209a75813ca78a39d3",
+      "reason": "The page writes its find regex as the bare text \\\\bblue\\\\b, which isn't valid JavaScript; the prose replaces \"blue\" as a whole word, so the patch writes it as the regex literal /\\bblue\\b/.",
+      "edits": [
+        {
+          "find": "find: \\\\bblue\\\\b,",
+          "replace": "find: /\\bblue\\b/,"
+        }
+      ]
+    },
+    {
+      "page": "aggregation/expressions/sampleRate",
+      "blockSha256": "49e2c2b8a6da0ddd3b66973c14c86ee152e6acbdc5fd6d7682b830cb8c0ae6eb",
+      "reason": "The page loads its 100 documents with a JavaScript loop over a bulk operation, which isn't data the grammar reads. $sampleRate picks documents at random, so no result can be compared: the example only checks that the server accepts Morphia's pipeline, which needs no data.",
+      "ignore": true
+    },
+    {
+      "page": "query/filters/all",
+      "blockSha256": "01a9c070aae1d17385f1865643c1fd11d78323593a400b2bb4419be00340c700",
+      "reason": "The page's shared insertMany leaves out the commas between its documents, so the array isn't valid JavaScript; the patch adds them.",
+      "edits": [
+        {
+          "find": "   }\n\n   {",
+          "replace": "   },\n\n   {"
+        }
+      ]
+    },
+    {
+      "page": "query/updates/positional",
+      "blockSha256": "999dccb664b0718b982edb54cd9add300eed31f6f07d8861379ff4852e24e5e5",
+      "reason": "The page passes an array of documents to insertOne, which takes one document; insertMany inserts the array as the page means.",
+      "edits": [
+        {
+          "find": "insertOne(",
+          "replace": "insertMany("
+        }
+      ]
+    }
+  ]
+}

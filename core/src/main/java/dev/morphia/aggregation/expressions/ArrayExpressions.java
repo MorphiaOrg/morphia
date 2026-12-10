@@ -12,6 +12,7 @@ import dev.morphia.aggregation.expressions.impls.ReduceExpression;
 import dev.morphia.aggregation.expressions.impls.SliceExpression;
 import dev.morphia.aggregation.expressions.impls.SortArrayExpression;
 import dev.morphia.aggregation.expressions.impls.ZipExpression;
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.query.Sort;
 
@@ -20,7 +21,6 @@ import static dev.morphia.aggregation.expressions.Expressions.wrap;
 /**
  * Defines helper methods for the array expressions
  *
- * @aggregation.expression Expressions
  * @since 2.0
  */
 public final class ArrayExpressions {
@@ -37,7 +37,7 @@ public final class ArrayExpressions {
      * @since 2.3
      * @morphia.experimental
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.ARRAY_LITERALS)
     public static Expression array(Object... objects) {
         return new ArrayLiteral(objects);
     }
@@ -55,6 +55,10 @@ public final class ArrayExpressions {
 
     /**
      * Concatenates arrays to return the concatenated array.
+     * <p>
+     * As a {@code $group} field or a {@code $setWindowFields} output, {@code $concatArrays} concatenates one array expression across
+     * documents, and a single argument is written as that expression ({@code { $concatArrays: "$genres" }}). A {@code $group}
+     * rejects an array as that expression: pass a constant array through {@link Expressions#literal(Object)}.
      *
      * @param array      the array to use
      * @param additional any additional arrays to concatenate

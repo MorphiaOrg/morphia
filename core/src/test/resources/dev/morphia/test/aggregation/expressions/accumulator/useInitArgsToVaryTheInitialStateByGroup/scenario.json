@@ -1,0 +1,210 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/accumulator/useInitArgsToVaryTheInitialStateByGroup",
+  "title": "Use initArgs to Vary the Initial State by Group",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/accumulator.txt",
+    "blob": "6b935dec279168d6d8c3fb1dabd55b0c41fc1107"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "rated": {
+            "$in": [
+              "G",
+              "PG",
+              "PG-13",
+              "R"
+            ]
+          },
+          "imdb.rating": {
+            "$type": "double"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "imdb.rating": {
+            "$numberInt": "-1"
+          },
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": {
+            "rated": "$rated"
+          },
+          "movies": {
+            "$accumulator": {
+              "init": "function(rated, userProfileRated) {    // Set the initial state\n                  return {\n                     max: rated === userProfileRated ? 3 : 1, // If the group matches the user's rating,\n                     movies: []                               // return 3 movies. Otherwise, return 1.\n                  }\n               }",
+              "initArgs": [
+                "$rated",
+                "PG-13"
+              ],
+              "accumulate": "function(state, movieTitle) {    // Define how to update the state\n                  if (state.movies.length < state.max) {\n                     state.movies.push(movieTitle);\n                  }\n                  return state;\n               }",
+              "accumulateArgs": [
+                "$title"
+              ],
+              "merge": "function(state1, state2) {\n                  return {\n                     max: state1.max,\n                     movies: state1.movies.concat(state2.movies).slice(0, state1.max)\n                  }\n               }",
+              "finalize": "function(state) {                  // Adjust the state to only return the field we need\n                  return state.movies\n               }",
+              "lang": "js"
+            }
+          }
+        }
+      },
+      {
+        "$sort": {
+          "_id.rated": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "document": [
+                {
+                  "name": "rated",
+                  "value": {
+                    "text": "G"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "movies",
+            "value": {
+              "array": [
+                {
+                  "text": "Modern Times"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "document": [
+                {
+                  "name": "rated",
+                  "value": {
+                    "text": "PG"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "movies",
+            "value": {
+              "array": [
+                {
+                  "text": "Life"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "document": [
+                {
+                  "name": "rated",
+                  "value": {
+                    "text": "PG-13"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "movies",
+            "value": {
+              "array": [
+                {
+                  "text": "A Brave Heart: The Lizzie Velasquez Story"
+                },
+                {
+                  "text": "The Dark Knight"
+                },
+                {
+                  "text": "The Lord of the Rings: The Return of the King"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "document": [
+                {
+                  "name": "rated",
+                  "value": {
+                    "text": "R"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "movies",
+            "value": {
+              "array": [
+                {
+                  "text": "The Shawshank Redemption"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

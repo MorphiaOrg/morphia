@@ -8,6 +8,7 @@ import org.openrewrite.Recipe;
 import org.openrewrite.config.Environment;
 
 import static org.openrewrite.kotlin.Assertions.kotlin;
+import static org.openrewrite.properties.Assertions.properties;
 
 /**
  * Runs the declarative {@code dev.morphia.UpgradeToMorphia30} recipe from rewrite.yml.
@@ -41,6 +42,79 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
 
                                 class CapsTest {
                                     fun update(datastore: Datastore) {
+                                    }
+                                }
+                                """));
+    }
+
+    // #4757: a removed setting in the middle of a MorphiaConfig chain passed as an argument, as a real project wrote it.
+    // This guards the recipe. The #4757 failure itself came from rewrite-maven-plugin typing Kotlin sources that
+    // build-helper-maven-plugin adds, which a recipe test cannot reach.
+    @Test
+    void removeAutoImportModelsInChain() {
+        rewriteRun(
+                //language=kotlin
+                kotlin(
+                        """
+                                import com.mongodb.client.MongoClient
+                                import dev.morphia.Datastore
+                                import dev.morphia.Morphia
+                                import dev.morphia.config.MorphiaConfig
+
+                                open class Setup(private val mongoClient: MongoClient) {
+                                    open fun client(): MongoClient {
+                                        return mongoClient
+                                    }
+
+                                    fun datastore(): Datastore {
+                                        val databaseName: String = "bot"
+                                        val datastore =
+                                            Morphia.createDatastore(
+                                                client(),
+                                                MorphiaConfig.load()
+                                                    .database(databaseName)
+                                                    .enablePolymorphicQueries(true)
+                                                    .autoImportModels(true)
+                                                    .packages(
+                                                        listOf(
+                                                            Setup::class.java.packageName,
+                                                            String::class.java.packageName,
+                                                        )
+                                                    ),
+                                            )
+
+                                        return datastore
+                                    }
+                                }
+                                """,
+                        """
+                                import com.mongodb.client.MongoClient
+                                import dev.morphia.Datastore
+                                import dev.morphia.Morphia
+                                import dev.morphia.config.MorphiaConfig
+
+                                open class Setup(private val mongoClient: MongoClient) {
+                                    open fun client(): MongoClient {
+                                        return mongoClient
+                                    }
+
+                                    fun datastore(): Datastore {
+                                        val databaseName: String = "bot"
+                                        val datastore =
+                                            Morphia.createDatastore(
+                                                client(),
+                                                MorphiaConfig.load()
+                                                    .database(databaseName)
+                                                    .enablePolymorphicQueries(true)
+                                                    .packages(
+                                                        listOf(
+                                                            Setup::class.java.packageName,
+                                                            String::class.java.packageName,
+                                                        )
+                                                    ),
+                                            )
+
+                                        return datastore
                                     }
                                 }
                                 """));
@@ -140,6 +214,52 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
 
                                 @Entity(useDiscriminator = false)
                                 class Address
+                                """));
+    }
+
+    // the property file is the same for a Kotlin project; kept here so each Java test has a Kotlin counterpart
+    @Test
+    void renamesTheCodecProviderProperty() {
+        rewriteRun(
+                properties(
+                        """
+                                morphia.database=test
+                                morphia.codec-provider=com.example.MoneyCodecProvider
+                                """,
+                        """
+                                morphia.database=test
+                                morphia.codec-providers=com.example.MoneyCodecProvider
+                                """,
+                        spec -> spec.path("src/main/resources/META-INF/morphia-config.properties")));
+    }
+
+    @Test
+    void migratesTheBuildersCodecProvider() {
+        rewriteRun(
+                //language=kotlin
+                kotlin(
+                        """
+                                import dev.morphia.mapping.MapperOptions
+                                import org.bson.codecs.configuration.CodecProvider
+
+                                class Configure {
+                                    fun configure(provider: CodecProvider) {
+                                        val options: MapperOptions = MapperOptions.builder()
+                                            .codecProvider(provider)
+                                            .build()
+                                    }
+                                }
+                                """,
+                        """
+                                import dev.morphia.config.MorphiaConfig
+                                import org.bson.codecs.configuration.CodecProvider
+
+                                class Configure {
+                                    fun configure(provider: CodecProvider) {
+                                        val options: MorphiaConfig = MorphiaConfig.load()
+                                            .codecProviders(listOf(provider))
+                                    }
+                                }
                                 """));
     }
 }

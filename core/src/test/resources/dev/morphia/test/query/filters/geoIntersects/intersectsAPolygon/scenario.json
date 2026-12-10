@@ -1,0 +1,150 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/filters/geoIntersects/intersectsAPolygon",
+  "title": "Intersects a Polygon",
+  "context": "FILTER",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "d9c6dbe3b2556ee51fd0b5e6333227942b9e917d",
+    "path": "source/reference/operator/query/geoIntersects.txt",
+    "blob": "c9af0f19c4348b0f903226c26e95d32d780abc77"
+  },
+  "dataset": null,
+  "collections": {
+    "places": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "inside",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "3.0"
+            },
+            {
+              "$numberDouble": "2.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "near the base",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "2.0"
+            },
+            {
+              "$numberDouble": "1.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "above",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "5.0"
+            },
+            {
+              "$numberDouble": "5.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "far",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "10.0"
+            },
+            {
+              "$numberDouble": "10.0"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "find",
+    "collection": "places",
+    "filter": {
+      "loc": {
+        "$geoIntersects": {
+          "$geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  {
+                    "$numberDouble": "0.0"
+                  },
+                  {
+                    "$numberDouble": "0.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "3.0"
+                  },
+                  {
+                    "$numberDouble": "6.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "6.0"
+                  },
+                  {
+                    "$numberDouble": "1.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "0.0"
+                  },
+                  {
+                    "$numberDouble": "0.0"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

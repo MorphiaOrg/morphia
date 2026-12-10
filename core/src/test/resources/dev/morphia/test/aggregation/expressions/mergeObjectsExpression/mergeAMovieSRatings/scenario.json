@@ -1,0 +1,404 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/mergeObjectsExpression/mergeAMovieSRatings",
+  "title": "Merge a Movie's Ratings",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/mergeObjects.txt",
+    "blob": "a1d44e6020c845c01d96c93805cb08e5a8ccfb1b"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "genres": "Action",
+          "year": {
+            "$numberInt": "2010"
+          },
+          "imdb.rating": {
+            "$exists": true
+          },
+          "tomatoes.critic.rating": {
+            "$exists": true
+          }
+        }
+      },
+      {
+        "$sort": {
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$limit": {
+          "$numberInt": "5"
+        }
+      },
+      {
+        "$replaceWith": {
+          "title": "$title",
+          "year": "$year",
+          "ratings": {
+            "$mergeObjects": [
+              "$imdb",
+              "$tomatoes.critic"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "13 Assassins"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "ratings",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "8"
+                    }
+                  }
+                },
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "47152"
+                    }
+                  }
+                },
+                {
+                  "name": "id",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "1436045"
+                    }
+                  }
+                },
+                {
+                  "name": "numReviews",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "118"
+                    }
+                  }
+                },
+                {
+                  "name": "meter",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "96"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "14 Blades"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "ratings",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.1"
+                    }
+                  }
+                },
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "5496"
+                    }
+                  }
+                },
+                {
+                  "name": "id",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "1442571"
+                    }
+                  }
+                },
+                {
+                  "name": "numReviews",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "11"
+                    }
+                  }
+                },
+                {
+                  "name": "meter",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "64"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Batman: Under the Red Hood"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "ratings",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.3"
+                    }
+                  }
+                },
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "29421"
+                    }
+                  }
+                },
+                {
+                  "name": "id",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "1569923"
+                    }
+                  }
+                },
+                {
+                  "name": "numReviews",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "7"
+                    }
+                  }
+                },
+                {
+                  "name": "meter",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "100"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Black Death"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "ratings",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.2"
+                    }
+                  }
+                },
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "32582"
+                    }
+                  }
+                },
+                {
+                  "name": "id",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "1181791"
+                    }
+                  }
+                },
+                {
+                  "name": "numReviews",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "59"
+                    }
+                  }
+                },
+                {
+                  "name": "meter",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "68"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Boy Wonder"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "ratings",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.4"
+                    }
+                  }
+                },
+                {
+                  "name": "votes",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "7128"
+                    }
+                  }
+                },
+                {
+                  "name": "id",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "1456060"
+                    }
+                  }
+                },
+                {
+                  "name": "numReviews",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "5"
+                    }
+                  }
+                },
+                {
+                  "name": "meter",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "40"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

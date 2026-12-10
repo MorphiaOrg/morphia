@@ -3,7 +3,6 @@ package dev.morphia.mapping;
 import java.util.List;
 
 import dev.morphia.MorphiaDatastore;
-import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.codec.MorphiaCodecProvider;
 import dev.morphia.mapping.codec.pojo.EntityModel;
@@ -16,11 +15,9 @@ import dev.morphia.mapping.codec.pojo.EntityModel;
  *
  * @hidden
  * @morphia.internal
- * @morphia.experimental
  * @since 2.3
  */
 @MorphiaInternal
-@MorphiaExperimental
 public interface EntityModelImporter {
     /**
      * Returns the codec provider responsible for creating the codecs for the {@link EntityModel}s returned by this importer.

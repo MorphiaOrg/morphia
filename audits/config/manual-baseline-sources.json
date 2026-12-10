@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "manual-baseline",
+  "uri": "https://github.com/mongodb/docs.git",
+  "revision": "acb6cbea728b941c2c3c79ec8cba54dc1df97eee",
+  "projectRoot": "content/manual/manual",
+  "label": "baseline",
+  "role": "CURRENT",
+  "channel": "UNKNOWN",
+  "roots": [
+    "content/manual/manual/snooty.toml",
+    "content/manual/manual/source/reference",
+    "content/manual/manual/source/includes",
+    "content/manual/manual/source/code-examples/tested",
+    "content/manual/manual/source/core",
+    "content/manual/manual/source/tutorial",
+    "content/manual/manual/source/images"
+  ],
+  "allowedSymlinkRoots": [
+    "content/code-examples/tested"
+  ],
+  "maximumFiles": 100000,
+  "maximumFileBytes": 134217728,
+  "maximumTotalBytes": 2147483648,
+  "timeoutSeconds": 600
+}

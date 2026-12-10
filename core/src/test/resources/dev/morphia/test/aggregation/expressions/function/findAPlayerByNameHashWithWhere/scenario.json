@@ -1,0 +1,132 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/function/findAPlayerByNameHashWithWhere",
+  "title": "Find a Player by Name Hash with $where",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/function.txt",
+    "blob": "e733da17d7237a837059b9ed2c0bdf80fec7ca28"
+  },
+  "dataset": null,
+  "collections": {
+    "players": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "Miss Cheevous",
+        "scores": [
+          {
+            "$numberInt": "10"
+          },
+          {
+            "$numberInt": "5"
+          },
+          {
+            "$numberInt": "10"
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "Miss Ann Thrope",
+        "scores": [
+          {
+            "$numberInt": "10"
+          },
+          {
+            "$numberInt": "10"
+          },
+          {
+            "$numberInt": "10"
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "Mrs. Eppie Delta ",
+        "scores": [
+          {
+            "$numberInt": "9"
+          },
+          {
+            "$numberInt": "8"
+          },
+          {
+            "$numberInt": "8"
+          }
+        ]
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "find",
+    "collection": "players",
+    "filter": {
+      "$where": "function() {\n   return (hex_md5(this.name) == \"15b0a220baa16331e8d80e15367677ad\")\n}"
+    }
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "_id",
+            "value": {
+              "whole": {
+                "$numberInt": "2"
+              }
+            }
+          },
+          {
+            "name": "name",
+            "value": {
+              "text": "Miss Ann Thrope"
+            }
+          },
+          {
+            "name": "scores",
+            "value": {
+              "array": [
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                },
+                {
+                  "whole": {
+                    "$numberInt": "10"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

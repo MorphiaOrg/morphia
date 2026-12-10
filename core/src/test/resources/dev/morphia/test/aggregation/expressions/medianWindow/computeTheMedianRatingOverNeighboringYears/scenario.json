@@ -1,0 +1,694 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/medianWindow/computeTheMedianRatingOverNeighboringYears",
+  "title": "Compute the Median Rating Over Neighboring Years",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/median.txt",
+    "blob": "384a3c9826d47aad24540e79eb776fd1d2b770da"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "genres": {
+            "$all": [
+              "Adventure",
+              "Comedy",
+              "Drama"
+            ]
+          },
+          "year": {
+            "$gte": {
+              "$numberInt": "2000"
+            },
+            "$lte": {
+              "$numberInt": "2005"
+            }
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "sortBy": {
+            "year": {
+              "$numberInt": "1"
+            }
+          },
+          "output": {
+            "medianRatingByYear": {
+              "$median": {
+                "input": "$imdb.rating",
+                "method": "approximate"
+              },
+              "window": {
+                "range": [
+                  {
+                    "$numberInt": "-1"
+                  },
+                  {
+                    "$numberInt": "1"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "genres": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          },
+          "medianRatingByYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "-1"
+          }
+        }
+      },
+      {
+        "$limit": {
+          "$numberInt": "10"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Thomas and the Magic Railroad"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "5.9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Y Tu Mamè Tambièn"
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "5.9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Joe Dirt"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2001"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "5.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "5.9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Interstate 60: Episodes of the Road"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Love is God"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.3"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Holes"
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.3"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Grimm"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2003"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.3"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "7.3"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.3"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2004"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Life Aquatic with Steve Zissou"
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Transamerica"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2005"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "6.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2005"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Comedy"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Lassie"
+            }
+          },
+          {
+            "name": "medianRatingByYear",
+            "value": {
+              "exact": {
+                "$numberDouble": "6.7"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

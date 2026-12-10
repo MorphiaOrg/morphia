@@ -1,0 +1,764 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/lastNWindow/findTheThreeLowestRatedMoviesInEachYear",
+  "title": "Find the Three Lowest-Rated Movies in Each Year",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/lastN.txt",
+    "blob": "419cec9760a718a3b4bdd25a23d556acd1af3716"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "year": {
+            "$in": [
+              {
+                "$numberInt": "1979"
+              },
+              {
+                "$numberInt": "1985"
+              },
+              {
+                "$numberInt": "1992"
+              }
+            ]
+          },
+          "imdb.rating": {
+            "$lte": {
+              "$numberDouble": "4.5"
+            },
+            "$gt": {
+              "$numberInt": "0"
+            }
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "partitionBy": "$year",
+          "sortBy": {
+            "imdb.rating": {
+              "$numberInt": "-1"
+            },
+            "title": {
+              "$numberInt": "1"
+            }
+          },
+          "output": {
+            "lowestRatedThreeMoviesInYear": {
+              "$lastN": {
+                "input": "$title",
+                "n": {
+                  "$numberInt": "3"
+                }
+              },
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "unbounded"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          },
+          "lowestRatedThreeMoviesInYear": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "year": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "-1"
+          },
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Beyond the Poseidon Adventure"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1979"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "The Concorde... Airport '79"
+                },
+                {
+                  "text": "The Dark"
+                },
+                {
+                  "text": "The Clonus Horror"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Concorde... Airport '79"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1979"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "The Concorde... Airport '79"
+                },
+                {
+                  "text": "The Dark"
+                },
+                {
+                  "text": "The Clonus Horror"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1979"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "The Concorde... Airport '79"
+                },
+                {
+                  "text": "The Dark"
+                },
+                {
+                  "text": "The Clonus Horror"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Clonus Horror"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1979"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "The Concorde... Airport '79"
+                },
+                {
+                  "text": "The Dark"
+                },
+                {
+                  "text": "The Clonus Horror"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Morons from Outer Space"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1985"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Creature"
+                },
+                {
+                  "text": "Perfect"
+                },
+                {
+                  "text": "Gymkata"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Slugger's Wife"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1985"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.3"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Creature"
+                },
+                {
+                  "text": "Perfect"
+                },
+                {
+                  "text": "Gymkata"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Creature"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1985"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Creature"
+                },
+                {
+                  "text": "Perfect"
+                },
+                {
+                  "text": "Gymkata"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Perfect"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1985"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Creature"
+                },
+                {
+                  "text": "Perfect"
+                },
+                {
+                  "text": "Gymkata"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Gymkata"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1985"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Creature"
+                },
+                {
+                  "text": "Perfect"
+                },
+                {
+                  "text": "Gymkata"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Christopher Columbus: The Discovery"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1992"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Children of the Corn II: The Final Sacrifice"
+                },
+                {
+                  "text": "Stop! Or My Mom Will Shoot"
+                },
+                {
+                  "text": "Shadowchaser"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Children of the Corn II: The Final Sacrifice"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1992"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "4.1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Children of the Corn II: The Final Sacrifice"
+                },
+                {
+                  "text": "Stop! Or My Mom Will Shoot"
+                },
+                {
+                  "text": "Shadowchaser"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Stop! Or My Mom Will Shoot"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1992"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Children of the Corn II: The Final Sacrifice"
+                },
+                {
+                  "text": "Stop! Or My Mom Will Shoot"
+                },
+                {
+                  "text": "Shadowchaser"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Shadowchaser"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1992"
+              }
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "3.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "lowestRatedThreeMoviesInYear",
+            "value": {
+              "array": [
+                {
+                  "text": "Children of the Corn II: The Final Sacrifice"
+                },
+                {
+                  "text": "Stop! Or My Mom Will Shoot"
+                },
+                {
+                  "text": "Shadowchaser"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

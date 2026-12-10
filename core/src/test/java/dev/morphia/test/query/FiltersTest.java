@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.result.InsertManyResult;
 
@@ -13,9 +12,6 @@ import dev.morphia.aggregation.stages.Count;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.query.FindOptions;
-import dev.morphia.query.Meta;
-import dev.morphia.query.Query;
-import dev.morphia.query.Type;
 import dev.morphia.test.TemplatedTestBase;
 import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
@@ -32,12 +28,9 @@ import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.jsonSchema;
 import static dev.morphia.query.filters.Filters.lt;
-import static dev.morphia.query.filters.Filters.nin;
 import static dev.morphia.query.filters.Filters.nor;
 import static dev.morphia.query.filters.Filters.or;
 import static dev.morphia.query.filters.Filters.size;
-import static dev.morphia.query.filters.Filters.text;
-import static dev.morphia.query.filters.Filters.type;
 import static dev.morphia.query.filters.Filters.where;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
@@ -46,19 +39,6 @@ import static org.bson.Document.parse;
 @Deprecated
 @SuppressWarnings("resource")
 public class FiltersTest extends TemplatedTestBase {
-    @Test
-    public void testType() {
-        User entity = new User();
-        entity.name = "first_name";
-        getDs().save(entity);
-
-        getMapper().map(User.class);
-
-        Query<User> query = getDs().find(User.class);
-        query.filter(type("name", Type.STRING));
-        Assertions.assertTrue(query.count() > 0);
-    }
-
     @Test
     public void testExpr() {
         insert("budget", asList(
@@ -105,47 +85,11 @@ public class FiltersTest extends TemplatedTestBase {
                   }
                 }""");
 
-        List<Document> inventory = getDs().find("inventory", Document.class).filter(jsonSchema(myschema))
+        List<Document> inventory = getDs().find(Document.class, new FindOptions().collection("inventory")).filter(jsonSchema(myschema))
                 .iterator()
                 .toList();
 
         Assertions.assertFalse(inventory.isEmpty(), "Should find some matches");
-    }
-
-    @Test
-    public void testMeta() {
-        MongoCollection<Document> articles = getDatabase().getCollection("articles");
-        articles.insertMany(List.of(
-                new Document("_id", 1).append("title", "cakes and ale"),
-                new Document("_id", 2).append("title", "more cakes"),
-                new Document("_id", 3).append("title", "bread"),
-                new Document("_id", 4).append("title", "some cakes"),
-                new Document("_id", 5).append("title", "two cakes to go"),
-                new Document("_id", 6).append("title", "pie")));
-        articles.createIndex(new Document("title", "text"));
-
-        FindOptions options = new FindOptions().logQuery();
-        Query<Document> query = getDs().find(Document.class, options.projection()
-                .project(Meta.textScore("score"))
-                .collection("articles"))
-                .disableValidation()
-                .filter(text("cake"));
-        List<Document> list = query
-                .iterator()
-                .toList();
-        Assertions.assertEquals(4, list.size(), query.getLoggedQuery());
-        Document document = list.stream().filter(d -> d.get("_id").equals(4))
-                .findFirst()
-                .orElseThrow();
-        Assertions.assertEquals(1.0, document.get("score"), query.getLoggedQuery());
-
-    }
-
-    @Test
-    public void testNin() {
-        getDs().find(Budget.class)
-                .filter(nin("budget", asList(123, 234)))
-                .iterator();
     }
 
     @Test
@@ -174,7 +118,7 @@ public class FiltersTest extends TemplatedTestBase {
         String collectionName = "rand";
         InsertManyResult bulk = getDatabase().getCollection(collectionName).insertMany(list, new InsertManyOptions().ordered(false));
         Assertions.assertEquals(count, bulk.getInsertedIds().size());
-        long matches = getDs().find(collectionName, Document.class)
+        long matches = getDs().find(Document.class, new FindOptions().collection(collectionName))
                 .filter(expr(ComparisonExpressions.lt(0.5, rand())))
                 .count();
         Assertions.assertTrue(matches < 100);

@@ -6,6 +6,7 @@
 .settings
 *.sw*
 .idea/*.xml
+.idea/runConfigurations/
 release.sh
 entityscanner-plug/dependency-reduced-pom.xml
 codereview.rc

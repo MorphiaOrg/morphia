@@ -28,6 +28,7 @@ import dev.morphia.mapping.codec.pojo.PropertyModel;
 import dev.morphia.mapping.codec.pojo.TypeData;
 import dev.morphia.mapping.codec.pojo.WildCardTypeData;
 import dev.morphia.mapping.codec.pojo.critter.CritterEntityModel;
+import dev.morphia.mapping.internal.FinalFieldMutation;
 
 import org.bson.codecs.pojo.PropertyAccessor;
 import org.junit.jupiter.api.Test;
@@ -131,7 +132,7 @@ public class TestMapperParity {
     }
 
     /**
-     * @return true if critter-maven generated a model for the entity, which the critter mapper loads before trying
+     * @return true if the critter plugin generated a model for the entity, which the critter mapper loads before trying
      *         anything else, even when the model fails validation
      */
     private static boolean isPregenerated(Class<?> entity) {
@@ -184,7 +185,7 @@ public class TestMapperParity {
     }
 
     /**
-     * The same cheap check critter-maven makes before loading a class: {@code @Entity} is {@code @Inherited}, so
+     * The same cheap check the critter plugin makes before loading a class: {@code @Entity} is {@code @Inherited}, so
      * {@code hasAnnotation} covers superclasses, and interfaces are checked separately.
      */
     private static boolean mayBeEntity(ClassInfo info) {
@@ -268,7 +269,9 @@ public class TestMapperParity {
         Object sample = sample(property.getType());
         try {
             String initial = String.valueOf(accessor.get(prototype));
-            if (sample == null) {
+            // a JVM that denies writing final fields (JEP 500) fails both mappers' writes, just with different wrappers, and
+            // Morphia doesn't write them there: the entity fails to map unless a constructor takes them
+            if (sample == null || property.isFinal() && FinalFieldMutation.denied()) {
                 return initial;
             }
             Object instance = instances.get();

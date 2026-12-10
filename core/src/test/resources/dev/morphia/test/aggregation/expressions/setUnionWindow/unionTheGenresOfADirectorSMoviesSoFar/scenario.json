@@ -1,0 +1,565 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/setUnionWindow/unionTheGenresOfADirectorSMoviesSoFar",
+  "title": "Union the Genres of a Director's Movies So Far",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/setUnion.txt",
+    "blob": "5df1f599826b3427eb3595f3481a394c72e50e96"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "directors": "Christopher Nolan"
+        }
+      },
+      {
+        "$setWindowFields": {
+          "sortBy": {
+            "year": {
+              "$numberInt": "1"
+            }
+          },
+          "output": {
+            "genresSoFar": {
+              "$setUnion": "$genres",
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "current"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "year": {
+            "$numberInt": "1"
+          },
+          "genres": {
+            "$numberInt": "1"
+          },
+          "genresSoFar": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "1998"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Following"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Thriller"
+                },
+                {
+                  "text": "Mystery"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2000"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Memento"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Thriller"
+                },
+                {
+                  "text": "Mystery"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2002"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Insomnia"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Thriller"
+                },
+                {
+                  "text": "Mystery"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Adventure"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Batman Begins"
+            }
+          },
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2005"
+              }
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Thriller"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Action"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2006"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Prestige"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Thriller"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2008"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Crime"
+                },
+                {
+                  "text": "Drama"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Knight"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Thriller"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Crime"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2010"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Sci-Fi"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Inception"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Crime"
+                },
+                {
+                  "text": "Sci-Fi"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2012"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "The Dark Knight Rises"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Crime"
+                },
+                {
+                  "text": "Sci-Fi"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "year",
+            "value": {
+              "whole": {
+                "$numberInt": "2014"
+              }
+            }
+          },
+          {
+            "name": "genres",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Sci-Fi"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Interstellar"
+            }
+          },
+          {
+            "name": "genresSoFar",
+            "value": {
+              "array": [
+                {
+                  "text": "Adventure"
+                },
+                {
+                  "text": "Mystery"
+                },
+                {
+                  "text": "Action"
+                },
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Crime"
+                },
+                {
+                  "text": "Sci-Fi"
+                },
+                {
+                  "text": "Thriller"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": "8.1.0",
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

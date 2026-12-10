@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   CodeAudits:
-    uses: evanchooly/workflows/.github/workflows/code-audits.yml@master
+    uses: ./.github/workflows/code-audits.yml
     with:
       java: 17
   # build.yml directly rather than the shared pull-request.yml: that one's nested auto-merge job can only wait on its own
@@ -16,12 +16,13 @@ jobs:
   Build:
     uses: evanchooly/workflows/.github/workflows/build.yml@master
     with:
+      maven-mirror: true
       java: 17
       os: ubuntu-latest
       maven-flags: "-e -Dmorphia.mapper=critter"
 
   # The Build job above runs a plain `install`, so critter has no pre-generated models and generates every model at
-  # runtime. This job covers the AOT path the way build.yml does: build, let critter-maven generate the test models,
+  # runtime. This job covers the AOT path the way build.yml does: build, let the critter plugin generate the test models,
   # then run the tests without recompiling (test-compile would replace the woven classes). Pushes to this repo also run
   # build.yml, but pull requests from forks only get this workflow.
   CritterAot:
@@ -38,13 +39,17 @@ jobs:
           java-version: 17
           distribution: temurin
           cache: maven
+          cache-read-only: true
+
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
 
       - name: Build without tests
         run: ./mvnw -e -U install -DskipTests
 
       - name: Generate critter test models
         working-directory: core
-        run: ../mvnw -e dev.morphia.morphia:critter-maven:generate-test-models
+        run: ../mvnw -e dev.morphia.morphia:morphia-critter:generate-test-models
 
       - name: Test against the generated models
         run: ./mvnw -e surefire:test -Dmorphia.mapper=critter
@@ -59,6 +64,11 @@ jobs:
             **/target/**/*.err
           retention-days: 7
 
+  AtlasSearch:
+    uses: ./.github/workflows/atlas-search.yml
+    with:
+      java: 17
+
   dependabot:
     if: ${{ github.actor == 'dependabot[bot]' && github.event_name == 'pull_request' }}
     name: Automerge dependabot PRs
@@ -66,6 +76,7 @@ jobs:
       - CodeAudits
       - Build
       - CritterAot
+      - AtlasSearch
     runs-on: ubuntu-latest
     permissions:
       contents: write

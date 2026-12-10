@@ -1,0 +1,420 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/mergeObjectsWindow/mergeEachProductSSpecificationsSoFar",
+  "title": "Merge Each Product's Specifications So Far",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/mergeObjects.txt",
+    "blob": "72ab4fd329b5923359e3545da2754e78fd8bfafd"
+  },
+  "dataset": null,
+  "collections": {
+    "productUpdates": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "product": "gadget",
+        "date": {
+          "$date": {
+            "$numberLong": "1704067200000"
+          }
+        },
+        "specs": {
+          "color": "blue"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "product": "gadget",
+        "date": {
+          "$date": {
+            "$numberLong": "1704153600000"
+          }
+        },
+        "specs": {
+          "size": "medium"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "product": "gadget",
+        "date": {
+          "$date": {
+            "$numberLong": "1704240000000"
+          }
+        },
+        "specs": {
+          "weight": {
+            "$numberDouble": "0.5"
+          }
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "product": "widget",
+        "date": {
+          "$date": {
+            "$numberLong": "1704067200000"
+          }
+        },
+        "specs": {
+          "color": "red"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "product": "widget",
+        "date": {
+          "$date": {
+            "$numberLong": "1704153600000"
+          }
+        },
+        "specs": {
+          "material": "plastic"
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "productUpdates",
+    "pipeline": [
+      {
+        "$setWindowFields": {
+          "partitionBy": "$product",
+          "sortBy": {
+            "date": {
+              "$numberInt": "1"
+            }
+          },
+          "output": {
+            "cumulativeSpecs": {
+              "$mergeObjects": "$specs",
+              "window": {
+                "documents": [
+                  "unbounded",
+                  "current"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$sort": {
+          "product": {
+            "$numberInt": "1"
+          },
+          "date": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "product": {
+            "$numberInt": "1"
+          },
+          "date": {
+            "$numberInt": "1"
+          },
+          "specs": {
+            "$numberInt": "1"
+          },
+          "cumulativeSpecs": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "product",
+            "value": {
+              "text": "gadget"
+            }
+          },
+          {
+            "name": "date",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1704067200000"
+                }
+              }
+            }
+          },
+          {
+            "name": "specs",
+            "value": {
+              "document": [
+                {
+                  "name": "color",
+                  "value": {
+                    "text": "blue"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeSpecs",
+            "value": {
+              "document": [
+                {
+                  "name": "color",
+                  "value": {
+                    "text": "blue"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "product",
+            "value": {
+              "text": "gadget"
+            }
+          },
+          {
+            "name": "date",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1704153600000"
+                }
+              }
+            }
+          },
+          {
+            "name": "specs",
+            "value": {
+              "document": [
+                {
+                  "name": "size",
+                  "value": {
+                    "text": "medium"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeSpecs",
+            "value": {
+              "document": [
+                {
+                  "name": "color",
+                  "value": {
+                    "text": "blue"
+                  }
+                },
+                {
+                  "name": "size",
+                  "value": {
+                    "text": "medium"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "product",
+            "value": {
+              "text": "gadget"
+            }
+          },
+          {
+            "name": "date",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1704240000000"
+                }
+              }
+            }
+          },
+          {
+            "name": "specs",
+            "value": {
+              "document": [
+                {
+                  "name": "weight",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "0.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeSpecs",
+            "value": {
+              "document": [
+                {
+                  "name": "color",
+                  "value": {
+                    "text": "blue"
+                  }
+                },
+                {
+                  "name": "size",
+                  "value": {
+                    "text": "medium"
+                  }
+                },
+                {
+                  "name": "weight",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "0.5"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "product",
+            "value": {
+              "text": "widget"
+            }
+          },
+          {
+            "name": "date",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1704067200000"
+                }
+              }
+            }
+          },
+          {
+            "name": "specs",
+            "value": {
+              "document": [
+                {
+                  "name": "color",
+                  "value": {
+                    "text": "red"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeSpecs",
+            "value": {
+              "document": [
+                {
+                  "name": "color",
+                  "value": {
+                    "text": "red"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "product",
+            "value": {
+              "text": "widget"
+            }
+          },
+          {
+            "name": "date",
+            "value": {
+              "exact": {
+                "$date": {
+                  "$numberLong": "1704153600000"
+                }
+              }
+            }
+          },
+          {
+            "name": "specs",
+            "value": {
+              "document": [
+                {
+                  "name": "material",
+                  "value": {
+                    "text": "plastic"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "cumulativeSpecs",
+            "value": {
+              "document": [
+                {
+                  "name": "color",
+                  "value": {
+                    "text": "red"
+                  }
+                },
+                {
+                  "name": "material",
+                  "value": {
+                    "text": "plastic"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": "8.3.0",
+    "topology": "STANDALONE"
+  }
+}

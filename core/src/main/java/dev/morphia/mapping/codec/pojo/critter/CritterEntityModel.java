@@ -53,7 +53,7 @@ public abstract class CritterEntityModel extends EntityModel {
     public static final String GENERATION_KEY = "__generationKey";
 
     /**
-     * The name of a pre-generated model's constant holding the ID of the critter-maven run that generated it.
+     * The name of a pre-generated model's constant holding the ID of the critter plugin run that generated it.
      */
     public static final String BUILD_ID = "__buildId";
 
@@ -64,7 +64,7 @@ public abstract class CritterEntityModel extends EntityModel {
     public static final String WOVEN_CLASSES = "__wovenClasses";
 
     /**
-     * The prefix of the private synthetic field critter-maven adds to each class it weaves, named for the run's ID.
+     * The prefix of the private synthetic field the critter plugin adds to each class it weaves, named for the run's ID.
      */
     public static final String BUILD_STAMP = "__morphiaBuild$";
 

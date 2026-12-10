@@ -10,9 +10,11 @@ import dev.morphia.annotations.Indexes;
 import dev.morphia.mapping.IndexType;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Meta;
+import dev.morphia.query.Sort;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Book;
 
+import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -94,7 +96,7 @@ public class TestTextSearching extends TestBase {
     }
 
     @Test
-    public void testTextSearchValidationFailed() {
+    public void testSortByMetaWithoutProjectingIt() {
         getMapper().map(Book.class);
         getDs().applyIndexes();
 
@@ -104,13 +106,22 @@ public class TestTextSearching extends TestBase {
                 new Book("The Odyssey", "Homer"),
                 new Book("Iliad", "Homer")));
 
-        List<Book> books = getDs().find(Book.class,
-                new FindOptions().sort(Meta.textScore("score")))
-                .filter(text("Dante"))
+        // The metadata sorts beside another key, in the order given, and isn't projected.
+        FindOptions options = new FindOptions().sort(ascending("authorString"), Sort.meta(Meta.textScore("score")));
+        Assertions.assertNull(options.projection().map(getMapper(), Book.class));
+        List<Book> books = getDs().find(Book.class, options)
+                .filter(text("Dante Comedy"))
                 .iterator()
                 .toList();
         Assertions.assertEquals(3, books.size());
-        Assertions.assertEquals("Dante", books.get(0).authorString);
+        Assertions.assertEquals("Divine Comedy", books.get(0).title);
+    }
+
+    @Test
+    public void testMetaSortIsFindOnly() {
+        // The aggregation and update codecs write a sort's order as a number, which a $meta sort has none of.
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> Sort.meta(Meta.textScore("score")).getOrder());
+        Assertions.assertEquals(new Document("$meta", "textScore"), Sort.meta(Meta.textScore("score")).getValue());
     }
 
     @Test

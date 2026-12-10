@@ -1,0 +1,160 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/filters/and/andQueriesWithMultipleExpressionsSpecifyingTheSameOperator",
+  "title": "``AND`` Queries With Multiple Expressions Specifying the Same Operator",
+  "context": "FILTER",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "4431b1043d025a36ca3b64c17b3398de606ec6e8",
+    "path": "source/reference/operator/query/and.txt",
+    "blob": "5bfa5c1f568f58b306e4174ce7d73016d6ec6cdc"
+  },
+  "dataset": null,
+  "collections": {
+    "inventory": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "item": "apple",
+        "price": {
+          "$numberDouble": "1.99"
+        },
+        "qty": {
+          "$numberInt": "30"
+        },
+        "sale": true
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "item": "banana",
+        "price": {
+          "$numberDouble": "0.99"
+        },
+        "qty": {
+          "$numberInt": "5"
+        },
+        "sale": false
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "item": "cherry",
+        "price": {
+          "$numberDouble": "4.25"
+        },
+        "qty": {
+          "$numberInt": "60"
+        },
+        "sale": true
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "item": "date",
+        "price": {
+          "$numberDouble": "3.5"
+        },
+        "qty": {
+          "$numberInt": "15"
+        },
+        "sale": false
+      },
+      {
+        "_id": {
+          "$numberInt": "5"
+        },
+        "item": "elderberry",
+        "qty": {
+          "$numberInt": "40"
+        },
+        "sale": false
+      },
+      {
+        "_id": {
+          "$numberInt": "6"
+        },
+        "item": "fig",
+        "price": {
+          "$numberDouble": "6.0"
+        },
+        "qty": {
+          "$numberInt": "25"
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "7"
+        },
+        "item": "grape",
+        "price": {
+          "$numberDouble": "7.5"
+        },
+        "qty": {
+          "$numberInt": "80"
+        },
+        "sale": false
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "find",
+    "collection": "inventory",
+    "filter": {
+      "$and": [
+        {
+          "$or": [
+            {
+              "qty": {
+                "$lt": {
+                  "$numberInt": "10"
+                }
+              }
+            },
+            {
+              "qty": {
+                "$gt": {
+                  "$numberInt": "50"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$or": [
+            {
+              "sale": true
+            },
+            {
+              "price": {
+                "$lt": {
+                  "$numberInt": "5"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

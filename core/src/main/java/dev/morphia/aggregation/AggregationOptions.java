@@ -8,6 +8,7 @@ import com.mongodb.ReadPreference;
 import com.mongodb.WriteConcern;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.client.model.Collation;
 import com.mongodb.lang.Nullable;
@@ -15,6 +16,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.CollectionConfigurable;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.internal.ReadConfigurable;
 import dev.morphia.internal.WriteConfigurable;
 
@@ -31,8 +33,11 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     private boolean bypassDocumentValidation;
     private Collation collation;
     private String collection;
+    private Document commandOptions;
     private String comment;
+    private String database;
     private Document hint;
+    private String hintString;
     private Document let;
     private Long maxAwaitTime;
     private Long maxTimeMS;
@@ -128,6 +133,53 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     }
 
     /**
+     * Specify an alternate database for {@link dev.morphia.Datastore#aggregateDatabase(Class, AggregationOptions)} to run on rather
+     * than the datastore's own, such as {@code admin} for {@code $currentOp}. A collection aggregation rejects it.
+     *
+     * @param database the name of the database to use
+     * @return this
+     * @since 3.0
+     */
+    public AggregationOptions database(@Nullable String database) {
+        this.database = database;
+        return this;
+    }
+
+    /**
+     * @return the alternate database, if any
+     * @hidden
+     * @morphia.internal
+     */
+    @Nullable
+    @MorphiaInternal
+    public String database() {
+        return database;
+    }
+
+    /**
+     * Sets an optional field of the {@code aggregate} command when no other method here sets it. Setting a field that another
+     * method sets, or one the driver manages itself such as {@code maxTimeMS}, {@code cursor}, {@code explain},
+     * {@code comment} or {@code collation}, has undefined behavior. Setting the same name again replaces its value.
+     *
+     * @param name  the name of the command field
+     * @param value the value of the field
+     * @return this
+     * @throws UnsupportedOperationException if the driver is older than 5.17
+     * @since 3.0
+     */
+    public AggregationOptions commandOption(String name, Object value) {
+        if (!MorphiaInternals.getDriverVersion().isGreaterThanOrEqualTo("5.17.0")) {
+            throw new UnsupportedOperationException("commandOption requires driver 5.17.0 or later but found "
+                    + MorphiaInternals.getDriverVersion());
+        }
+        if (commandOptions == null) {
+            commandOptions = new Document();
+        }
+        commandOptions.put(name, value);
+        return this;
+    }
+
+    /**
      * Sets the comment for this operation. A null value means no comment is set.
      *
      * @param comment the comment
@@ -141,14 +193,16 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     }
 
     /**
-     * Sets the hint for which index to use. A null value means no hint is set.
+     * Sets the name of the index to use. Replaces a hint set with {@link #hint(Document)}. A null value means no hint is set.
      *
-     * @param hint the hint
+     * @param hint the index name
      * @return this
      * @mongodb.server.release 3.6
      */
     public AggregationOptions hint(String hint) {
-        return hint(new Document("hint", hint));
+        this.hintString = hint;
+        this.hint = null;
+        return this;
     }
 
     /**
@@ -161,6 +215,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
      */
     public AggregationOptions hint(Document hint) {
         this.hint = hint;
+        this.hintString = null;
         return this;
     }
 
@@ -169,6 +224,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
      * 
      * @param let the variable definitions
      * @return this
+     * @mongodb.server.release 5.0
      * @since 3.0
      */
     public AggregationOptions let(Document let) {
@@ -289,8 +345,9 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     @MorphiaInternal
     public String toString() {
         return ("AggregationOptions{allowDiskUse=%s, batchSize=%d, bypassDocumentValidation=%s, collation=%s, maxTimeMS=%d, " +
-                "readPreference=%s, readConcern=%s, writeConcern=%s, hint=%s}").formatted(allowDiskUse, batchSize,
-                        bypassDocumentValidation, collation, maxTimeMS, readPreference, readConcern, writeConcern, hint);
+                "readPreference=%s, readConcern=%s, writeConcern=%s, hint=%s, hintString=%s, commandOptions=%s}").formatted(allowDiskUse,
+                        batchSize, bypassDocumentValidation, collation, maxTimeMS, readPreference, readConcern, writeConcern, hint,
+                        hintString, commandOptions);
     }
 
     /**
@@ -332,7 +389,36 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     <S, T> AggregateIterable<T> apply(List<Document> pipeline,
             MorphiaDatastore datastore, MongoCollection<T> collection, Class<S> resultType) {
         MongoCollection<T> preparedCollection = datastore.configureCollection(this, collection);
-        AggregateIterable<T> aggregate = datastore.operations().aggregate(preparedCollection, pipeline, resultType);
+        return configure(datastore.operations().aggregate(preparedCollection, pipeline, resultType));
+    }
+
+    /**
+     * Applies the configured options to a database-level aggregation.
+     *
+     * @param <T>        the result type
+     * @param pipeline   the pipeline
+     * @param datastore  the datastore
+     * @param database   the database to aggregate on
+     * @param resultType the result type
+     * @return the aggregate iterable
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    <T> AggregateIterable<T> apply(List<Document> pipeline, MorphiaDatastore datastore, MongoDatabase database, Class<T> resultType) {
+        if (readConcern != null) {
+            database = database.withReadConcern(readConcern);
+        }
+        if (readPreference != null) {
+            database = database.withReadPreference(readPreference);
+        }
+        if (writeConcern != null) {
+            database = database.withWriteConcern(writeConcern);
+        }
+        return configure(datastore.operations().aggregate(database, pipeline, resultType));
+    }
+
+    private <T> AggregateIterable<T> configure(AggregateIterable<T> aggregate) {
         aggregate
                 .allowDiskUse(allowDiskUse)
                 .bypassDocumentValidation(bypassDocumentValidation);
@@ -351,11 +437,20 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
         if (hint != null) {
             aggregate.hint(hint);
         }
+        if (hintString != null) {
+            aggregate.hintString(hintString);
+        }
+        if (timeoutMode != null) {
+            aggregate.timeoutMode(timeoutMode);
+        }
         if (let != null) {
             aggregate.let(let);
         }
         if (comment != null) {
             aggregate.comment(comment);
+        }
+        if (commandOptions != null) {
+            commandOptions.forEach(aggregate::commandOption);
         }
 
         return aggregate;

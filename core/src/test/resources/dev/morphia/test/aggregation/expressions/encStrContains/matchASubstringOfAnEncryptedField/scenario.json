@@ -1,0 +1,50 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/encStrContains/matchASubstringOfAnEncryptedField",
+  "title": "Match a Substring of an Encrypted Field",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "e4b0c153a0f39829bb1c2e5195beee1e92a8eff7",
+    "path": "content/manual/manual/source/reference/operator/aggregation/encStrContains.txt",
+    "blob": "6479075cff97219a4bc6aecd03b2fd56deea6d38"
+  },
+  "dataset": null,
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "MyCollection",
+    "pipeline": [
+      {
+        "$match": {
+          "$expr": {
+            "$encStrContains": {
+              "input": "$employeeLastName",
+              "substring": "earso"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted",
+    "published": "the encrypted string expressions need a Queryable Encryption deployment with encrypted fields and keys; the test servers run unencrypted"
+  }
+}

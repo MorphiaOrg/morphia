@@ -92,6 +92,10 @@ public final class SetExpressions {
 
     /**
      * Returns a set with elements that appear in any of the input sets.
+     * <p>
+     * As a {@code $group} field or a {@code $setWindowFields} output, {@code $setUnion} unions one array expression across
+     * documents, and a single argument is written as that expression ({@code { $setUnion: "$genres" }}). A {@code $group} rejects
+     * an array as that expression: pass a constant array through {@link Expressions#literal(Object)}.
      *
      * @param first      the first array expression
      * @param additional additional expressions

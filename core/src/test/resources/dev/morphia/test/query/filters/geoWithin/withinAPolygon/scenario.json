@@ -1,0 +1,150 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "query/filters/geoWithin/withinAPolygon",
+  "title": "Within a Polygon",
+  "context": "FILTER",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "9c258a2f304c6f08f4dfc6b9d466abd543a90888",
+    "path": "source/reference/operator/query/geoWithin.txt",
+    "blob": "c70a796f45bce5f20490061be29beabaf7513e9a"
+  },
+  "dataset": null,
+  "collections": {
+    "places": [
+      {
+        "_id": {
+          "$numberInt": "1"
+        },
+        "name": "inside",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "3.0"
+            },
+            {
+              "$numberDouble": "2.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "2"
+        },
+        "name": "near the base",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "2.0"
+            },
+            {
+              "$numberDouble": "1.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "3"
+        },
+        "name": "above",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "5.0"
+            },
+            {
+              "$numberDouble": "5.0"
+            }
+          ]
+        }
+      },
+      {
+        "_id": {
+          "$numberInt": "4"
+        },
+        "name": "far",
+        "loc": {
+          "type": "Point",
+          "coordinates": [
+            {
+              "$numberDouble": "10.0"
+            },
+            {
+              "$numberDouble": "10.0"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "indexes": [],
+  "action": {
+    "kind": "find",
+    "collection": "places",
+    "filter": {
+      "loc": {
+        "$geoWithin": {
+          "$geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  {
+                    "$numberDouble": "0.0"
+                  },
+                  {
+                    "$numberDouble": "0.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "3.0"
+                  },
+                  {
+                    "$numberDouble": "6.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "6.0"
+                  },
+                  {
+                    "$numberDouble": "1.0"
+                  }
+                ],
+                [
+                  {
+                    "$numberDouble": "0.0"
+                  },
+                  {
+                    "$numberDouble": "0.0"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "expected": {
+    "none": "the page publishes no result"
+  },
+  "comparison": {
+    "order": "ORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  }
+}

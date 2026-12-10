@@ -1,11 +1,13 @@
 package dev.morphia.query;
 
+import com.mongodb.lang.Nullable;
+
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.sofia.Sofia;
 
 /**
  * Used for sorting query results or defining a sort stage in an aggregation pipeline
  *
- * @aggregation.expression $sort
  * @since 1.3
  */
 public class Sort {
@@ -17,6 +19,8 @@ public class Sort {
     public static final String NATURAL = "$natural";
     private final String field;
     private final int order;
+    @Nullable
+    private final Meta meta;
 
     /**
      * Creates a sort on a field with a direction.
@@ -34,6 +38,13 @@ public class Sort {
     protected Sort(String field, int order) {
         this.field = field;
         this.order = order;
+        this.meta = null;
+    }
+
+    private Sort(Meta meta) {
+        this.field = meta.field();
+        this.order = 0;
+        this.meta = meta;
     }
 
     /**
@@ -77,6 +88,19 @@ public class Sort {
     }
 
     /**
+     * Creates a sort by query metadata, such as a {@code $text} search's score: {@code { score: { $meta: "textScore" } }}.
+     * Unlike {@link FindOptions#sort(Meta)}, it doesn't add the metadata to the projection, and it can sit anywhere
+     * among the other keys of {@link FindOptions#sort(Sort...)}. Only a find's sort takes it.
+     *
+     * @param meta the metadata to sort by, named by its field
+     * @return the new sort
+     * @since 3.0
+     */
+    public static Sort meta(Meta meta) {
+        return new Sort(meta);
+    }
+
+    /**
      * Returns the sort order.
      * <ul>
      * <li>1 for ascending order.</li>
@@ -89,7 +113,20 @@ public class Sort {
      */
     @MorphiaInternal
     public int getOrder() {
+        if (meta != null) {
+            throw new UnsupportedOperationException(Sofia.metaSortFindOnly());
+        }
         return order;
+    }
+
+    /**
+     * @return the sort's value in a sort document: its order, or a metadata sort's {@code { $meta: ... }}
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public Object getValue() {
+        return meta != null ? meta.toDatabase().get(field) : order;
     }
 
     /**

@@ -4,7 +4,6 @@ import dev.morphia.rewrite.recipes.pipeline.AlternateAggregationCollection;
 import dev.morphia.rewrite.recipes.test.KotlinRewriteTest;
 
 import org.jetbrains.annotations.NotNull;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.Recipe;
 
@@ -57,7 +56,6 @@ public class KotlinDatastoreAggregateStringTest extends KotlinRewriteTest {
     }
 
     @Test
-    @Disabled
     public void nameVariable() {
         rewriteRun(kotlin(
                 """
@@ -89,7 +87,7 @@ public class KotlinDatastoreAggregateStringTest extends KotlinRewriteTest {
                         class DatastoreAggregateStringTest {
                             fun test(ds: Datastore) {
                                 val myCollection: String = "myCollection"
-                                ds.aggregate( AggregationOptions.aggregationOptions().collection(myCollection))
+                                ds.aggregate(Document::class.java, AggregationOptions.aggregationOptions().collection(myCollection))
                                   .match(eq("field", "value"))
                                   .execute(Document::class.java)
                                   .toList()

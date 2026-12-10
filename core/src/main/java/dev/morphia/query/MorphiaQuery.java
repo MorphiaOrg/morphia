@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import com.mongodb.ExplainVerbosity;
+import com.mongodb.WriteConcern;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
@@ -87,8 +88,11 @@ public class MorphiaQuery<T> implements Query<T> {
         // a lazy reference's proxy class maps as its entity
         model = mapper.mapEntity(type);
         if (options.collection() != null) {
-            collection = datastore.getDatabase().getCollection(options.collection())
-                    .withDocumentClass(type);
+            collection = datastore.getDatabase().getCollection(options.collection(), type);
+            WriteConcern concern = model != null ? model.writeConcern() : null;
+            if (concern != null) {
+                collection = collection.withWriteConcern(concern);
+            }
             collectionName = options.collection();
         } else {
             collection = datastore.getCollection(type);
@@ -141,12 +145,19 @@ public class MorphiaQuery<T> implements Query<T> {
 
     @Override
     public Map<String, Object> explain() {
-        return iterable(options, collection).explain();
+        return explainable().explain();
     }
 
     @Override
     public Map<String, Object> explain(ExplainVerbosity verbosity) {
-        return iterable(options, collection).explain(verbosity);
+        return explainable().explain(verbosity);
+    }
+
+    private FindIterable<T> explainable() {
+        // a copy, so a logged query's id survives: applying the options starts a new one
+        FindOptions explained = options.copy();
+        explained.disableValidation(!isValidate());
+        return explained.apply(iterable(explained, collection), mapper, type);
     }
 
     @Override
@@ -260,13 +271,12 @@ public class MorphiaQuery<T> implements Query<T> {
         Document updateOperations = operations.toDocument(datastore);
 
         final Document queryObject = toDocument();
-        if (options.isUpsert()) {
-            if (entityModel.useDiscriminator()) {
-                queryObject.put(entityModel.discriminatorKey(), entityModel.discriminator());
-            }
+        // A Document query has no entity model, so no discriminator to upsert.
+        if (options.isUpsert() && entityModel != null && entityModel.useDiscriminator()) {
+            queryObject.put(entityModel.discriminatorKey(), entityModel.discriminator());
         }
 
-        MongoCollection<T> mongoCollection = options.prepare(collection, datastore.getDatabase());
+        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection);
 
         return options.multi() ? datastore.operations().updateMany(mongoCollection, queryObject, updateOperations, options)
                 : datastore.operations().updateOne(mongoCollection, queryObject, updateOperations, options);
@@ -288,7 +298,7 @@ public class MorphiaQuery<T> implements Query<T> {
                 .collect(toList());
         final Document queryObject = toDocument();
 
-        MongoCollection<T> mongoCollection = datastore.configureCollection(options, datastore.configureCollection(options, collection));
+        MongoCollection<T> mongoCollection = datastore.configureCollection(options, collection);
         return options.multi()
                 ? datastore.operations().updateMany(mongoCollection, queryObject, updateOperations, options)
                 : datastore.operations().updateOne(mongoCollection, queryObject, updateOperations, options);
@@ -389,12 +399,16 @@ public class MorphiaQuery<T> implements Query<T> {
 
     /**
      * Limits a query on a type that stores its discriminator to that type and, if polymorphic queries are enabled, its
-     * subtypes, unless the query already selects by id or by discriminator.
+     * subtypes, unless the query already selects by id or by discriminator. Without polymorphic queries, a type that's
+     * the only one mapped to its collection gets no filter, as in 2.x (#2833): every document there is its own, and the
+     * filter would only exclude documents stored without a discriminator and need the key indexed.
      */
     private void addDiscriminators(EntityModel model, Document query) {
         if (model.useDiscriminator() && !query.containsKey("_id") && !query.containsKey(model.discriminatorKey())) {
-            query.put(model.discriminatorKey(),
-                    new Document("$in", model.discriminatorValues(mapper.getConfig().enablePolymorphicQueries())));
+            boolean polymorphic = mapper.getConfig().enablePolymorphicQueries();
+            if (polymorphic || mapper.isSharedCollection(model.collectionName())) {
+                query.put(model.discriminatorKey(), new Document("$in", model.discriminatorValues(polymorphic)));
+            }
         }
     }
 

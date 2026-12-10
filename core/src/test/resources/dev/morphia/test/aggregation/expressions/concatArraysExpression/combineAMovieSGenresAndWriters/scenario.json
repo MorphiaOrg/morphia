@@ -1,0 +1,94 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/concatArraysExpression/combineAMovieSGenresAndWriters",
+  "title": "Combine a Movie's Genres and Writers",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/concatArrays.txt",
+    "blob": "541cc5e272c28c2c3304ab770dac550c5877c92c"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": "The Godfather"
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "combinedMovieInfo": {
+            "$concatArrays": [
+              "$genres",
+              "$writers"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "The Godfather"
+            }
+          },
+          {
+            "name": "combinedMovieInfo",
+            "value": {
+              "array": [
+                {
+                  "text": "Crime"
+                },
+                {
+                  "text": "Drama"
+                },
+                {
+                  "text": "Mario Puzo (screenplay)"
+                },
+                {
+                  "text": "Francis Ford Coppola (screenplay)"
+                },
+                {
+                  "text": "Mario Puzo (novel)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/countWindow/countMoviesWithASimilarRating",
+  "title": "Count Movies with a Similar Rating",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/mql/window-functions/count.txt",
+    "blob": "93389c6fb9ebfef6c9d703f0d7f99ae159ed250b"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "genres": "Action",
+          "year": {
+            "$numberInt": "2000"
+          },
+          "imdb.rating": {
+            "$ne": null
+          }
+        }
+      },
+      {
+        "$setWindowFields": {
+          "sortBy": {
+            "imdb.rating": {
+              "$numberInt": "1"
+            }
+          },
+          "output": {
+            "moviesWithSimilarRating": {
+              "$count": {},
+              "window": {
+                "range": [
+                  {
+                    "$numberDouble": "-0.5"
+                  },
+                  {
+                    "$numberDouble": "0.5"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "imdb.rating": {
+            "$numberInt": "1"
+          },
+          "moviesWithSimilarRating": {
+            "$numberInt": "1"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "imdb.rating": {
+            "$numberInt": "-1"
+          }
+        }
+      },
+      {
+        "$limit": {
+          "$numberInt": "10"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Gladiator"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.5"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "4"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Bruce Lee: A Warrior's Journey"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "8.2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Forklift Driver Klaus: The First Day on the Job"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "8"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Forklift Driver Klaus: The First Day on the Job"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "whole": {
+                      "$numberInt": "8"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Crouching Tiger, Hidden Dragon"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "8"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Batman Beyond: Return of the Joker"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.9"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "8"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Flickering Lights"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.7"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "9"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "X-Men"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "12"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "X-Men"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.4"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "12"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "title",
+            "value": {
+              "text": "Killer Bean 2: The Party"
+            }
+          },
+          {
+            "name": "imdb",
+            "value": {
+              "document": [
+                {
+                  "name": "rating",
+                  "value": {
+                    "exact": {
+                      "$numberDouble": "7.3"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "moviesWithSimilarRating",
+            "value": {
+              "whole": {
+                "$numberInt": "12"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

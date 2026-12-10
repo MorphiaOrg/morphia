@@ -1,7 +1,6 @@
 package dev.morphia.test.aggregation.expressions;
 
 import dev.morphia.test.TemplatedTestBase;
-import dev.morphia.test.util.ActionTestOptions;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,31 +17,31 @@ import static dev.morphia.aggregation.stages.Group.id;
 
 public class TestIsNumber extends TemplatedTestBase {
     /**
-     * test data: dev/morphia/test/aggregation/expressions/isNumber/example1
-     * 
+     * test data: dev/morphia/test/aggregation/expressions/isNumber/useIsNumberToCheckIfAFieldIsNumeric
      */
     @Test
     @DisplayName("Use $isNumber to Check if a Field is Numeric")
-    public void testExample1() {
+    public void testUseIsNumberToCheckIfAFieldIsNumeric() {
         testPipeline((aggregation) -> aggregation
-                .pipeline(addFields().field("isNumber", isNumber("$reading")).field("hasType", type("$reading"))));
+                .pipeline(addFields()
+                        .field("isNumber", isNumber("$reading"))
+                        .field("hasType", type("$reading"))));
     }
 
     /**
-     * test data: dev/morphia/test/aggregation/expressions/isNumber/example2
-     * 
+     * test data: dev/morphia/test/aggregation/expressions/isNumber/conditionallyModifyFieldsUsingIsNumber
      */
     @Test
     @DisplayName("Conditionally Modify Fields using $isNumber")
-    public void testExample2() {
-        testPipeline(new ActionTestOptions().orderMatters(false),
-                (aggregation) -> aggregation.pipeline(
-                        addFields().field("points",
-                                condition(isNumber("$grade"), "$grade",
-                                        switchExpression().branch(eq("$grade", "A"), 4.0).branch(eq("$grade", "B"), 3.0)
-                                                .branch(eq("$grade", "C"), 2.0).branch(eq("$grade", "D"), 1.0)
-                                                .branch(eq("$grade", "F"), 0.0))),
+    public void testConditionallyModifyFieldsUsingIsNumber() {
+        testPipeline((aggregation) -> aggregation
+                .pipeline(addFields().field("points", condition(isNumber("$grade"), "$grade",
+                        switchExpression()
+                                .branch(eq("$grade", "A"), 4)
+                                .branch(eq("$grade", "B"), 3)
+                                .branch(eq("$grade", "C"), 2)
+                                .branch(eq("$grade", "D"), 1)
+                                .branch(eq("$grade", "F"), 0))),
                         group(id("$student_id")).field("GPA", avg("$points"))));
     }
-
 }

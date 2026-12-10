@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "examples": [
+    {
+      "scenario": "aggregation/expressions/bottomExpression/findTheLastCastMemberAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $bottom's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's bottom() writes only the accumulator form, with output and a sort document.",
+      "operator": "$bottom",
+      "option": "the array expression form"
+    },
+    {
+      "scenario": "aggregation/expressions/bottomNExpression/findTheLastThreeCastMembersAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $bottomN's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's bottomN() writes only the accumulator form, with output and a sort document.",
+      "operator": "$bottomN",
+      "option": "the array expression form"
+    },
+    {
+      "scenario": "aggregation/expressions/convert/baseConversionExample",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/countAccumulator/countTheMoviesInEachGenre",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/dateDiff/weeksPerMonth",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/dateTrunc/truncateOrderDatesInAProjectPipelineStage",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/filter/accessTheIndexOfEachItemInAnArray",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/map/accessTheIndexOfEachItemInAnArray",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/median/calculateTheMedianRatingByYear",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/meta/groupByTextScore",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/meta/returnTheIndexKeyOfAMatchedTypeInAnAggregation",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/meta/returnTheIndexKeyOfAPriceRangeInAFind",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/meta/returnTheIndexKeyOfAPriceRangeInAnAggregation",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/percentile/calculateRatingPercentilesByGenre",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/reduce/accessTheIndexOfEachItemInAnArray",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/reduce/useIdxToAccessTheIndex",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/round/roundToAWholeNumber",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/round/roundToTheNearestTen",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/sortArray/sortOnMixedTypeFields",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/expressions/topExpression/findTheFirstCastMemberAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $top's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's top() writes only the accumulator form, with output and a sort document.",
+      "operator": "$top",
+      "option": "the array expression form"
+    },
+    {
+      "scenario": "aggregation/expressions/topNExpression/findTheFirstThreeCastMembersAlphabetically",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page uses $topN's expression form (MongoDB 8.3), which sorts an input array with sortBy: 1; Morphia's topN() writes only the accumulator form, with output and a sort document.",
+      "operator": "$topN",
+      "option": "the array expression form"
+    },
+    {
+      "scenario": "aggregation/stages/bucket/bucketByYearAndFilterByBucketResults",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/collStats/queryExecStats",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page asks $collStats for queryExecStats; Morphia's CollectionStats has no option for it.",
+      "operator": "$collStats",
+      "option": "queryExecStats"
+    },
+    {
+      "scenario": "aggregation/stages/collStats/storageStats",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page asks $collStats for storageStats: {}; Morphia's CollectionStats writes storageStats only with a scale.",
+      "operator": "$collStats",
+      "option": "storageStats without a scale"
+    },
+    {
+      "scenario": "aggregation/stages/densify/densifyTheFullRangeOfValues",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/densify/densifyTimeSeriesData",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/densify/densifyValuesWithinEachPartition",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/facet/categorizeMoviesSeveralWays",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/fill/interpolateIdenticalValuesInDifferentPartitions",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/geoNear/geoNearWithBoundLetOption",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/geoNear/maximumDistance",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/geoNear/minimumDistance",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/geoNear/specifyWhichGeospatialIndexToUse",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/graphLookup/acrossMultipleCollections",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/group/countTheNumberOfDocumentsInACollection",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/planCacheStats/findCacheEntryDetailsForAQueryHash",
+      "reason": "OUT_OF_SCOPE",
+      "detail": "a diagnostic stage: it reports the query plan cache"
+    },
+    {
+      "scenario": "aggregation/stages/planCacheStats/returnInformationForAllEntriesInTheQueryCache",
+      "reason": "OUT_OF_SCOPE",
+      "detail": "a diagnostic stage: it reports the query plan cache"
+    },
+    {
+      "scenario": "aggregation/stages/project/excludeAnEmbeddedFieldWithANestedDocument",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "aggregation/stages/unset/removeAFieldListedInAnArray",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/and/requireTwoValuesOfOneField",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/elemMatch/matchAnElementThatIsnTXyz",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/elemMatch/matchAnElementWithElemMatch",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/eq/regexMatchBehavior",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/expr/useExprWithConditionalStatements",
+      "reason": "NO_MORPHIA_API",
+      "detail": "The page filters on { $type: \"number\" }; Morphia's Type has no number alias, only the concrete numeric types.",
+      "operator": "$type",
+      "option": "the number alias"
+    },
+    {
+      "scenario": "query/filters/maxDistance/findPlacesNearAPointWithinADistance",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/minDistance/useWithNear",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/minDistance/useWithNearSphere",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/mod/divideBy45",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/mod/divideBy499",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/mod/negativeDividend",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/near/queryOnLegacyCoordinates",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/nearSphere/case2dIndex",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/nearSphere/case2dsphereIndex",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/regex/matchUnicodeWordBoundaries",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/type/matchNumericRatings",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/type/matchSeveralTypesByNumber",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/filters/type/matchStringRatingsByTypeNumber",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/updates/bit/bitwiseAnd",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/updates/bit/bitwiseOr",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/updates/bit/bitwiseXor",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/updates/each/useEachWithPushOperator",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/updates/mul/applyMulOperatorToANonExistingField",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/updates/mul/multiplyTheValueOfAField",
+      "reason": "NOT_WRITTEN"
+    },
+    {
+      "scenario": "query/updates/push/appendMultipleValuesToAnArray",
+      "reason": "NOT_WRITTEN"
+    }
+  ]
+}

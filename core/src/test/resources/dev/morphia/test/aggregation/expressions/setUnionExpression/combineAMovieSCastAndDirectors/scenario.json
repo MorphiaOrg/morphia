@@ -1,0 +1,199 @@
+{
+  "schemaVersion": {
+    "$numberInt": "1"
+  },
+  "name": "aggregation/expressions/setUnionExpression/combineAMovieSCastAndDirectors",
+  "title": "Combine a Movie's Cast and Directors",
+  "context": "EXPRESSION",
+  "source": {
+    "repository": "mongodb/docs",
+    "commit": "69c03173ebec2d7c83ba9c51903ddf2cb9c09b21",
+    "path": "content/manual/manual/source/reference/expression/setUnion.txt",
+    "blob": "67013b349b7d47341e8b98ea413192167c696a08"
+  },
+  "dataset": "sample_mflix",
+  "collections": {},
+  "indexes": [],
+  "action": {
+    "kind": "aggregate",
+    "collection": "movies",
+    "pipeline": [
+      {
+        "$match": {
+          "title": {
+            "$in": [
+              "Annie Hall",
+              "Reservoir Dogs"
+            ]
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": {
+            "$numberInt": "0"
+          },
+          "title": {
+            "$numberInt": "1"
+          },
+          "cast": {
+            "$numberInt": "1"
+          },
+          "directors": {
+            "$numberInt": "1"
+          },
+          "keyContributors": {
+            "$setUnion": [
+              "$cast",
+              "$directors"
+            ]
+          }
+        }
+      },
+      {
+        "$sort": {
+          "title": {
+            "$numberInt": "1"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "printed": [
+      {
+        "document": [
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Woody Allen"
+                },
+                {
+                  "text": "Diane Keaton"
+                },
+                {
+                  "text": "Tony Roberts"
+                },
+                {
+                  "text": "Carol Kane"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Annie Hall"
+            }
+          },
+          {
+            "name": "directors",
+            "value": {
+              "array": [
+                {
+                  "text": "Woody Allen"
+                }
+              ]
+            }
+          },
+          {
+            "name": "keyContributors",
+            "value": {
+              "array": [
+                {
+                  "text": "Carol Kane"
+                },
+                {
+                  "text": "Diane Keaton"
+                },
+                {
+                  "text": "Tony Roberts"
+                },
+                {
+                  "text": "Woody Allen"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "document": [
+          {
+            "name": "cast",
+            "value": {
+              "array": [
+                {
+                  "text": "Harvey Keitel"
+                },
+                {
+                  "text": "Tim Roth"
+                },
+                {
+                  "text": "Michael Madsen"
+                },
+                {
+                  "text": "Chris Penn"
+                }
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "text": "Reservoir Dogs"
+            }
+          },
+          {
+            "name": "directors",
+            "value": {
+              "array": [
+                {
+                  "text": "Quentin Tarantino"
+                }
+              ]
+            }
+          },
+          {
+            "name": "keyContributors",
+            "value": {
+              "array": [
+                {
+                  "text": "Chris Penn"
+                },
+                {
+                  "text": "Harvey Keitel"
+                },
+                {
+                  "text": "Michael Madsen"
+                },
+                {
+                  "text": "Quentin Tarantino"
+                },
+                {
+                  "text": "Tim Roth"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "order": "UNORDERED",
+    "rules": [],
+    "ignore": [],
+    "tolerance": null
+  },
+  "requirements": {
+    "minimumServer": null,
+    "topology": "STANDALONE"
+  },
+  "skipped": {
+    "behavior": "the example queries the sample_mflix sample dataset, which the tests do not load",
+    "published": "the example queries the sample_mflix sample dataset, which the tests do not load"
+  }
+}

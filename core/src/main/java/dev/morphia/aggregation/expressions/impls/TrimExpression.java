@@ -24,10 +24,11 @@ public class TrimExpression extends Expression {
     }
 
     /**
-     * @param chars The character(s) to trim from input.
+     * @param chars the character(s) to trim from the input: a string, or any expression that resolves to a string, such
+     *              as a field reference or a {@code $concat}
      * @return this
      */
-    public TrimExpression chars(String chars) {
+    public TrimExpression chars(Object chars) {
         this.chars = wrap(chars);
         return this;
     }

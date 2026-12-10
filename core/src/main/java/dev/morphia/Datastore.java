@@ -2,8 +2,10 @@ package dev.morphia;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 import com.mongodb.ClientSessionOptions;
+import com.mongodb.client.ChangeStreamIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.result.DeleteResult;
@@ -11,6 +13,8 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.aggregation.Aggregation;
 import dev.morphia.aggregation.AggregationOptions;
+import dev.morphia.aggregation.stages.Stage;
+import dev.morphia.annotations.internal.Experiment;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.query.FindOptions;
@@ -96,6 +100,19 @@ public interface Datastore {
     <S, T> Aggregation<T> aggregate(@Nullable Class<S> source, Class<T> target, AggregationOptions options);
 
     /**
+     * Returns a new database-level aggregation: the pipeline runs without a source collection, as {@code {aggregate: 1}} does. Use it
+     * for stages that don't read a collection, such as {@code $documents}. It runs on this datastore's database unless
+     * {@link AggregationOptions#database(String)} names another, such as {@code admin} for {@code $currentOp}.
+     *
+     * @param target  the class to map the results to
+     * @param options the aggregation options; {@link AggregationOptions#collection(String)} must not be set
+     * @param <T>     the target type
+     * @return the aggregation pipeline
+     * @since 3.0
+     */
+    <T> Aggregation<T> aggregateDatabase(Class<T> target, AggregationOptions options);
+
+    /**
      * Deletes the given entity (by @Id)
      *
      * @param <T>    the type to delete
@@ -148,7 +165,7 @@ public interface Datastore {
      * @morphia.experimental
      * @since 2.3
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.NATIVE_QUERIES)
     <T> Query<T> find(Class<T> type, Document nativeQuery);
 
     /**
@@ -163,7 +180,7 @@ public interface Datastore {
      * @morphia.experimental
      * @since 2.3
      */
-    @MorphiaExperimental
+    @MorphiaExperimental(Experiment.NATIVE_QUERIES)
     <T> Query<T> find(Class<T> type, Document nativeQuery, FindOptions options);
 
     /**
@@ -208,10 +225,18 @@ public interface Datastore {
 
     /**
      * Inserts a List of entities in to the mapped collection.
+     * <p>
+     * Entities going to the same collection are sent in one batch. Writes are ordered by default: each batch stops at the first
+     * document the server rejects (a duplicate key, say), and no later batch is sent. Use
+     * {@link InsertManyOptions#ordered(boolean) ordered(false)} to have every valid entity stored in one round trip. Ordering
+     * applies within each collection, not across a list that spans collections.
      *
      * @param entities the entities to insert
      * @param <T>      the type of the entity
+     * @throws MorphiaBulkWriteException if any entity wasn't stored. It lists the rejected entities and those never sent, by
+     *                                   their position in {@code entities}, and both can be retried.
      * @since 2.0
+     * @see #insert(List, InsertManyOptions)
      */
     default <T> void insert(List<T> entities) {
         insert(entities, new InsertManyOptions());
@@ -219,10 +244,17 @@ public interface Datastore {
 
     /**
      * Inserts entities in to the mapped collection.
+     * <p>
+     * Entities going to the same collection are sent in one batch. Writes are ordered by default: each batch stops at the first
+     * document the server rejects (a duplicate key, say), and no later batch is sent. Use
+     * {@link InsertManyOptions#ordered(boolean) ordered(false)} to have every valid entity stored in one round trip. Ordering
+     * applies within each collection, not across a list that spans collections.
      *
      * @param entities the entities to insert
      * @param options  the options to apply to the insert operation
      * @param <T>      the type of the entity
+     * @throws MorphiaBulkWriteException if any entity wasn't stored. It lists the rejected entities and those never sent, by
+     *                                   their position in {@code entities}, and both can be retried.
      * @since 2.0
      */
     <T> void insert(List<T> entities, InsertManyOptions options);
@@ -232,7 +264,8 @@ public interface Datastore {
      *
      * @param entity the entity to merge back in to the database
      * @param <T>    the type of the entity
-     * @return the new merged entity. NOTE: this is a database fetch.
+     * @return the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
+     *         returned.
      */
     <T> T merge(T entity);
 
@@ -242,7 +275,8 @@ public interface Datastore {
      * @param entity  the entity to merge back in to the database
      * @param options the options to apply
      * @param <T>     the type of the entity
-     * @return the new merged entity. NOTE: this is a database fetch.
+     * @return the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
+     *         returned.
      * @since 2.0
      */
     <T> T merge(T entity, InsertOneOptions options);
@@ -326,10 +360,19 @@ public interface Datastore {
 
     /**
      * Saves the entities (Objects) and updates the @Id field
+     * <p>
+     * New entities going to the same collection are sent in one batch; entities that already have an id, or have a
+     * {@code @Version} property, are saved one at a time after the batches. Writes are ordered by default and stop at the first
+     * entity that fails, whether the server rejects it or its version conflicts. Use
+     * {@link InsertManyOptions#ordered(boolean) ordered(false)} to save every entity that can be saved. Failures of
+     * individually saved entities, such as a {@link com.mongodb.MongoWriteException} or a {@link VersionMismatchException}, are
+     * reported through the {@link MorphiaBulkWriteException} rather than thrown directly.
      *
      * @param entities the entities to save
      * @param <T>      the type of the entity
      * @return the saved entities
+     * @throws MorphiaBulkWriteException if any entity wasn't saved. It lists the rejected entities and those never sent, by
+     *                                   their position in {@code entities}, and both can be retried.
      */
     default <T> List<T> save(List<T> entities) {
         return save(entities, new InsertManyOptions());
@@ -337,11 +380,20 @@ public interface Datastore {
 
     /**
      * Saves the entities (Objects) and updates the @Id field
+     * <p>
+     * New entities going to the same collection are sent in one batch; entities that already have an id, or have a
+     * {@code @Version} property, are saved one at a time after the batches. Writes are ordered by default and stop at the first
+     * entity that fails, whether the server rejects it or its version conflicts. Use
+     * {@link InsertManyOptions#ordered(boolean) ordered(false)} to save every entity that can be saved. Failures of
+     * individually saved entities, such as a {@link com.mongodb.MongoWriteException} or a {@link VersionMismatchException}, are
+     * reported through the {@link MorphiaBulkWriteException} rather than thrown directly.
      *
      * @param entities the entities to save
      * @param <T>      the type of the entity
      * @param options  the options to apply to the save operation
      * @return the saved entities
+     * @throws MorphiaBulkWriteException if any entity wasn't saved. It lists the rejected entities and those never sent, by
+     *                                   their position in {@code entities}, and both can be retried.
      * @since 2.0
      */
     <T> List<T> save(List<T> entities, InsertManyOptions options);
@@ -370,28 +422,37 @@ public interface Datastore {
     /**
      * Shards any collections with sharding definitions.
      *
-     * @morphia.experimental
      * @since 2.3
      */
-    @MorphiaExperimental
     void shardCollections();
 
     /**
-     * Starts a new session on the server.
+     * Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
+     * started: use this for a causally consistent session, such as reads that must see the session's own earlier writes. The body may
+     * still start, commit and abort transactions on the session itself; one left open when the body ends is aborted when the session
+     * closes. For a transaction that is started, committed and retried for you, use {@link #withTransaction(MorphiaTransaction)}.
      *
-     * @return the new session reference
-     * @since 2.0
+     * @param body the work to run with the session
+     * @param <T>  the return type
+     * @return the body's return value
+     * @since 3.0
      */
-    MorphiaSession startSession();
+    @Nullable
+    <T> T withSession(Function<MorphiaSession, T> body);
 
     /**
-     * Starts a new session on the server.
+     * Runs the body with a new session on the server and closes the session when the body returns or throws. No transaction is
+     * started.
      *
-     * @param options the options to apply
-     * @return the new session reference
-     * @since 2.0
+     * @param options the session options to apply
+     * @param body    the work to run with the session
+     * @param <T>     the return type
+     * @return the body's return value
+     * @see #withSession(Function)
+     * @since 3.0
      */
-    MorphiaSession startSession(ClientSessionOptions options);
+    @Nullable
+    <T> T withSession(ClientSessionOptions options, Function<MorphiaSession, T> body);
 
     /**
      * @param transaction the transaction wrapper
@@ -411,4 +472,24 @@ public interface Datastore {
      */
     @Nullable
     <T> T withTransaction(ClientSessionOptions options, MorphiaTransaction<T> transaction);
+
+    /**
+     * Opens a change stream on the collection mapped for a type. Each event's {@code fullDocument} and {@code fullDocumentBeforeChange}
+     * are decoded as that type. The returned iterable takes the change stream's options (such as
+     * {@link ChangeStreamIterable#fullDocument}, {@link ChangeStreamIterable#resumeAfter}, {@link ChangeStreamIterable#startAfter},
+     * {@link ChangeStreamIterable#startAtOperationTime}, {@link ChangeStreamIterable#batchSize} and
+     * {@link ChangeStreamIterable#maxAwaitTime}) before it is iterated, and its cursor gives the resume token of each event.
+     * <p>
+     * The stages, if any, run on the change events after the {@code $changeStream} stage, so their field names are those of the
+     * events, such as {@code operationType} or {@code fullDocument.name}, and are sent as given. The server allows only some stages
+     * there, such as {@code $match}, {@code $project}, {@code $addFields}, {@code $set}, {@code $unset}, {@code $replaceRoot},
+     * {@code $replaceWith} and {@code $redact}.
+     *
+     * @param type     the type whose collection to watch
+     * @param pipeline the stages to apply to the change events
+     * @param <T>      the type of the watched documents
+     * @return the change stream
+     * @since 3.0
+     */
+    <T> ChangeStreamIterable<T> watch(Class<T> type, Stage... pipeline);
 }

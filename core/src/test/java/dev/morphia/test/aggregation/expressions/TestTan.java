@@ -12,25 +12,22 @@ import static dev.morphia.aggregation.stages.AddFields.addFields;
 
 public class TestTan extends TemplatedTestBase {
     /**
-     * test data: dev/morphia/test/aggregation/expressions/tan/example1
-     * 
+     * test data: dev/morphia/test/aggregation/expressions/tan/mainTangentOfValueInDegrees
      */
     @Test
     @DisplayName("main :: Tangent of Value in Degrees")
-    public void testExample1() {
+    public void testMainTangentOfValueInDegrees() {
         testPipeline((aggregation) -> aggregation
                 .pipeline(addFields().field("side_b", multiply(tan(degreesToRadians("$angle_a")), "$side_a"))));
     }
 
     /**
-     * test data: dev/morphia/test/aggregation/expressions/tan/example2
-     * 
+     * test data: dev/morphia/test/aggregation/expressions/tan/mainTangentOfValueInRadians
      */
     @Test
     @DisplayName("main :: Tangent of Value in Radians")
-    public void testExample2() {
+    public void testMainTangentOfValueInRadians() {
         testPipeline((aggregation) -> aggregation
                 .pipeline(addFields().field("side_b", multiply(tan("$angle_a"), "$side_a"))));
     }
-
 }

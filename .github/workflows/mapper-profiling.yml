@@ -49,9 +49,13 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
           cache: maven
+          cache-read-only: true
 
-      - name: Build morphia-core and critter-maven
-        run: ./mvnw -e -B install -pl :critter-maven -am -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
+
+      - name: Build morphia-core and the critter plugin
+        run: ./mvnw -e -B install -pl :morphia-critter -am -DskipTests -Ddeploy.skip=true -Dinvoker.skip=true
 
       - name: Build benchmarks
         run: ./mvnw -e -B package -Dbenchmarks -pl :morphia-benchmarks -Ddeploy.skip=true
@@ -81,6 +85,9 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
+
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
 
       - name: Download benchmark jars
         uses: actions/download-artifact@v8
@@ -167,6 +174,9 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
+
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
 
       - name: Setup JBang
         uses: jbangdev/setup-jbang@v0.1.1

@@ -21,7 +21,12 @@ permissions:
 
 jobs:
   CodeAudits:
-    uses: evanchooly/workflows/.github/workflows/code-audits.yml@master
+    uses: ./.github/workflows/code-audits.yml
+    with:
+      java: 17
+
+  AtlasSearch:
+    uses: ./.github/workflows/atlas-search.yml
     with:
       java: 17
 
@@ -45,14 +50,20 @@ jobs:
           java-version: 17
           distribution: temurin
           server-id: central
+          # The only job that writes setup-java's Maven cache. setup-java saves a key once and never updates it, so a
+          # job that resolves only part of the build and finishes first would pin a near-empty repository under the
+          # key until the poms change. Every other job reads it.
           cache: maven
+
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
 
       - name: Build without Tests
         run: ./mvnw -e -U install -DskipTests
 
       - name: Pre-generate critter test models
         working-directory: core
-        run: ../mvnw dev.morphia.morphia:critter-maven:generate-test-models
+        run: ../mvnw dev.morphia.morphia:morphia-critter:generate-test-models
 
       - name: Cache build artifacts
         uses: actions/cache@v6
@@ -85,7 +96,6 @@ jobs:
           java-version: 17
           distribution: 'temurin'
           server-id: central
-          cache: maven
 
       - name: Setup JBang
         uses: jbangdev/setup-jbang@v0.1.1
@@ -127,6 +137,7 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: 17
       reuseBuild: true
       archive-name: "${{matrix.mongo}}-${{github.run_id}}"
@@ -153,6 +164,7 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: 17
       reuseBuild: true
       archive-name: "${{matrix.driver}}-${{github.run_id}}"
@@ -173,14 +185,15 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: ${{ matrix.java }}
       reuseBuild: true
       archive-name: "${{matrix.mapper}}-${{matrix.java}}-${{github.run_id}}"
       maven-flags: "-e -Dmorphia.mapper=${{ matrix.mapper }}"
 
-  # JEP 500: run the suite with final field mutation via deep reflection denied so every remaining
-  # dependency on it shows up before a future JDK makes deny the default. Non-blocking until those
-  # mutations are removed (see #4353).
+  # JEP 500: run the suite with final field mutation via deep reflection denied, so any new
+  # dependency on it fails the build before a future JDK makes deny the default. Required, and
+  # gates Release (see #4353).
   FinalFieldMutationTests:
     name: Final field mutation denied
     needs:
@@ -195,9 +208,9 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: ${{ matrix.java }}
       reuseBuild: true
-      optional: true
       archive-name: "final-field-mutation-${{matrix.mapper}}-${{matrix.java}}-${{github.run_id}}"
       maven-flags: "-e -Dmorphia.mapper=${{ matrix.mapper }} -Dfinal.field.mutation=deny"
 
@@ -221,6 +234,10 @@ jobs:
           java-version: 17
           distribution: temurin
           cache: maven
+          cache-read-only: true
+
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
 
       - name: Run tests with coverage
         run: ./mvnw -e -Dmorphia.mapper=${{ matrix.mapper }} -Pcoverage verify
@@ -235,11 +252,14 @@ jobs:
           path: "**/target/site/jacoco/"
           retention-days: 7
 
-  # Build saves **/target and ~/.m2 under a per-run cache key for the test legs to reuse. Drop it once they have all
-  # passed so these large one-off caches don't evict setup-java's Maven cache. If any of them failed or was skipped
-  # (e.g. Matrix failed), the default success() condition skips this job and the cache stays for re-runs.
+  # Build saves **/target and ~/.m2 under a per-run cache key for the test legs to reuse. Each one is ~700MB, so
+  # leftovers evict setup-java's Maven cache from the repository's 10GB. Once the legs are done, drop the build caches
+  # of this ref's earlier runs (a newer run supersedes them), and this run's own once every leg has passed: a failed,
+  # cancelled or skipped leg (skipped when Matrix fails) keeps it for "Re-run failed jobs". This runs whatever the
+  # legs' outcome, since the final field mutation legs fail often enough that waiting for a clean run let caches pile up.
   DropBuildCache:
-    name: Drop build cache
+    name: Drop build caches
+    if: ${{ !cancelled() }}
     needs:
       - ServerTests
       - DriversTests
@@ -250,10 +270,23 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Delete the run's build cache
-        run: gh cache delete "target-cache-${{ github.run_number }}" --repo "${{ github.repository }}" || true
+      - name: Delete superseded build caches
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          LEGS_PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+        run: |
+          set -o pipefail
+          gh cache list --ref "$GITHUB_REF" --key target-cache- --limit 100 --json key --jq '.[].key' |
+          while read -r key; do
+            run="${key#target-cache-}"
+            [[ "$run" =~ ^[0-9]+$ ]] || continue
+            # A later run's cache may still be serving its legs.
+            if (( run < RUN_NUMBER )) || { (( run == RUN_NUMBER )) && [ "$LEGS_PASSED" = true ]; }; then
+              gh cache delete "$key" --ref "$GITHUB_REF" || true
+            fi
+          done
 
   Release:
     needs:
@@ -262,6 +295,8 @@ jobs:
       - ServerTests
       - DriversTests
       - JdkTests
+      - FinalFieldMutationTests
+      - AtlasSearch
     if: needs.Matrix.outputs.releasable == 'true'
     uses: evanchooly/workflows/.github/workflows/jreleaser.yml@master
     permissions:

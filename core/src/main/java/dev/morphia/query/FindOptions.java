@@ -283,6 +283,8 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
         this.readPreference = original.readPreference;
         this.projection = original.projection;
         this.queryLogId = original.queryLogId;
+        this.variables = original.variables;
+        this.timeoutMode = original.timeoutMode;
 
         return this;
     }
@@ -596,7 +598,8 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
-     * Sets to the sort to use
+     * Sorts by the metadata and adds it to the projection under the same name. To sort by metadata without projecting
+     * it, or beside other keys in a given order, use {@link Sort#meta(Meta)} with {@link #sort(Sort...)}.
      *
      * @param meta the meta data to sort by
      * @return this
@@ -608,11 +611,17 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
+     * Starts or continues this find's projection, which limits the fields the server returns. Each projection method returns
+     * these options, so the call can be chained:
+     *
+     * <pre>{@code
+     * datastore.find(Hotel.class, new FindOptions().projection().include("name", "city"))
+     * }</pre>
+     *
      * @return the projection
-     * @hidden
-     * @morphia.internal
+     * @see <a href="https://www.mongodb.com/docs/manual/tutorial/project-fields-from-query-results/">Project Fields to Return
+     *      from Query</a>
      */
-    @MorphiaInternal
     public Projection projection() {
         if (projection == null) {
             projection = new Projection(this);
@@ -650,7 +659,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
         projection().project(meta);
         sort(meta.toDatabase());
         for (Sort sort : sorts) {
-            this.sort.append(sort.getField(), sort.getOrder());
+            this.sort.append(sort.getField(), sort.getValue());
         }
 
         return this;
@@ -665,7 +674,7 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     public FindOptions sort(Sort... sorts) {
         this.sort = new Document();
         for (Sort sort : sorts) {
-            this.sort.append(sort.getField(), sort.getOrder());
+            this.sort.append(sort.getField(), sort.getValue());
         }
         return this;
     }

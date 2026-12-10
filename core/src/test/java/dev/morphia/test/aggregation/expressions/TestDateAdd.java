@@ -2,7 +2,6 @@ package dev.morphia.test.aggregation.expressions;
 
 import dev.morphia.aggregation.expressions.TimeUnit;
 import dev.morphia.test.TemplatedTestBase;
-import dev.morphia.test.util.ActionTestOptions;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,60 +23,45 @@ public class TestDateAdd extends TemplatedTestBase {
     }
 
     /**
-     * test data: dev/morphia/test/aggregation/expressions/dateAdd/example1
+     * test data: dev/morphia/test/aggregation/expressions/dateAdd/addAFutureDate
      * 
      */
     @Test
     @DisplayName("Add a Future Date")
-    public void testExample1() {
-        testPipeline(new ActionTestOptions().removeIds(true),
-                aggregation -> aggregation.pipeline(
-                        project().include("expectedDeliveryDate", dateAdd("$purchaseDate", 3, TimeUnit.DAY)),
-                        merge(EXAMPLE_TEST_COLLECTION)));
+    public void testAddAFutureDate() {
+        testPipeline(aggregation -> aggregation.pipeline(
+                project().include("expectedDeliveryDate", dateAdd("$purchaseDate", 3, TimeUnit.DAY)),
+                merge("shipping")));
 
     }
 
+    @Test
+    @DisplayName("Adjust for Daylight Savings Time")
+    public void testAdjustForDaylightSavingsTime() {
+        testPipeline((aggregation) -> aggregation.pipeline(
+                project().suppressId().include("location").include("start", dateToString().format("%Y-%m-%d %H:%M").date("$login"))
+                        .include("days",
+                                dateToString().format("%Y-%m-%d %H:%M").date(dateAdd("$login", 1, TimeUnit.DAY).timezone("$location")))
+                        .include("hours",
+                                dateToString().format("%Y-%m-%d %H:%M").date(dateAdd("$login", 24, TimeUnit.HOUR).timezone("$location")))
+                        .include("startTZInfo", dateToString().format("%Y-%m-%d %H:%M").date("$login").timeZone("$location"))
+                        .include("daysTZInfo",
+                                dateToString().format("%Y-%m-%d %H:%M").date(dateAdd("$login", 1, TimeUnit.DAY).timezone("$location"))
+                                        .timeZone("$location"))
+                        .include("hoursTZInfo", dateToString().format("%Y-%m-%d %H:%M")
+                                .date(dateAdd("$login", 24, TimeUnit.HOUR).timezone("$location")).timeZone("$location"))));
+    }
+
     /**
-     * test data: dev/morphia/test/aggregation/expressions/dateAdd/example2
-     * 
+     * test data: dev/morphia/test/aggregation/expressions/dateAdd/filterOnADateRange
      */
     @Test
     @DisplayName("Filter on a Date Range")
-    public void testExample2() {
+    public void testFilterOnADateRange() {
         testPipeline(aggregation -> aggregation.pipeline(
                 match(expr(gt("$deliveryDate", dateAdd("$purchaseDate", 5, TimeUnit.DAY)))),
-
                 project().suppressId().include("custId")
-                        .include("purchased", dateToString().date("$purchaseDate").format("%Y-%m-%d"))
-                        .include("delivery", dateToString().date("$deliveryDate").format("%Y-%m-%d"))
-
-        ));
-
-    }
-
-    /**
-     * test data: dev/morphia/test/aggregation/expressions/dateAdd/example3
-     * 
-     */
-    @Test
-    @DisplayName("Adjust for Daylight Savings Time")
-    public void testExample3() {
-        testPipeline(aggregation -> aggregation.pipeline(project().suppressId().include("location")
-                .include("start", dateToString().date("$login").format("%Y-%m-%d %H:%M"))
-                .include("days",
-                        dateToString().date(dateAdd("$login", 1, TimeUnit.DAY).timezone("$location"))
-                                .format("%Y-%m-%d %H:%M"))
-                .include("hours",
-                        dateToString().date(dateAdd("$login", 24, TimeUnit.HOUR).timezone("$location"))
-                                .format("%Y-%m-%d %H:%M"))
-                .include("startTZInfo", dateToString().date("$login").format("%Y-%m-%d %H:%M").timeZone("$location"))
-                .include("daysTZInfo",
-                        dateToString().date(dateAdd("$login", 1, TimeUnit.DAY).timezone("$location"))
-                                .format("%Y-%m-%d %H:%M").timeZone("$location"))
-                .include("hoursTZInfo", dateToString().date(dateAdd("$login", 24, TimeUnit.HOUR).timezone("$location"))
-                        .format("%Y-%m-%d %H:%M").timeZone("$location")))
-
-        );
-
+                        .include("purchased", dateToString().format("%Y-%m-%d").date("$purchaseDate"))
+                        .include("delivery", dateToString().format("%Y-%m-%d").date("$deliveryDate"))));
     }
 }
