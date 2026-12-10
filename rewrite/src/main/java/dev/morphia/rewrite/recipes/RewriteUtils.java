@@ -114,7 +114,7 @@ public class RewriteUtils {
 
     /**
      * Creates a matcher for the given method pattern on {@code Datastore}, the 2.x {@code DatastoreImpl}, and
-     * {@code MorphiaDatastore} (which {@code DatastoreImpl} is renamed to earlier in the upgrade).
+     * {@code MorphiaDatastore} (for code already written against 3.0).
      *
      * @param pattern the method signature pattern
      * @return the matcher

@@ -93,7 +93,7 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 """));
     }
 
-    // MorphiaDatastore is 3.0-only, so this exercises the MorphiaDatastore pattern after DatastoreImpl is renamed
+    // #4755: DatastoreImpl is internal, so references move to Datastore, not to the internal MorphiaDatastore
     @Test
     void removeEnsureCapsOnDatastoreImpl() {
         rewriteRun(
@@ -109,10 +109,93 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 }
                                 """,
                         """
-                                import dev.morphia.MorphiaDatastore;
+                                import dev.morphia.Datastore;
 
                                 public class CapsTest {
-                                    public void update(MorphiaDatastore datastore) {
+                                    public void update(Datastore datastore) {
+                                    }
+                                }
+                                """));
+    }
+
+    @Test
+    void datastoreImplCastBecomesDatastore() {
+        rewriteRun(
+                //language=java
+                java(
+                        """
+                                import dev.morphia.Datastore;
+                                import dev.morphia.DatastoreImpl;
+
+                                public class Setup {
+                                    public Object first(Datastore ds) {
+                                        DatastoreImpl datastore = (DatastoreImpl) ds;
+                                        return datastore.find(String.class).first();
+                                    }
+                                }
+                                """,
+                        """
+                                import dev.morphia.Datastore;
+
+                                public class Setup {
+                                    public Object first(Datastore ds) {
+                                        Datastore datastore = ds;
+                                        return datastore.find(String.class).first();
+                                    }
+                                }
+                                """));
+    }
+
+    @Test
+    void marksDatastoreImplOnlyApi() {
+        rewriteRun(
+                //language=java
+                java(
+                        """
+                                import com.mongodb.client.MongoClient;
+                                import dev.morphia.DatastoreImpl;
+                                import dev.morphia.config.MorphiaConfig;
+
+                                public class Setup {
+                                    public void validate(MongoClient client) {
+                                        DatastoreImpl datastore = new DatastoreImpl(client, MorphiaConfig.load());
+                                        datastore.save("entity");
+                                        datastore.merge("entity");
+                                        datastore.applyDocumentValidations();
+                                        Runnable indexes = datastore::applyIndexes;
+                                        int count = datastore.morphiaCodecProviders.size();
+                                        java.util.function.BiFunction<MongoClient, MorphiaConfig, DatastoreImpl> factory = DatastoreImpl::new;
+                                        Object anonymous = new DatastoreImpl(client, MorphiaConfig.load()) {};
+                                    }
+                                }
+
+                                class CustomDatastore extends DatastoreImpl {
+                                    CustomDatastore(MongoClient client) {
+                                        super(client, MorphiaConfig.load());
+                                    }
+                                }
+                                """,
+                        """
+                                import com.mongodb.client.MongoClient;
+                                import dev.morphia.Datastore;
+                                import dev.morphia.config.MorphiaConfig;
+
+                                public class Setup {
+                                    public void validate(MongoClient client) {
+                                        Datastore datastore = /*~~(DatastoreImpl is internal and Datastore is an interface: create the datastore with Morphia.createDatastore(client, config))~~>*/new Datastore(client, MorphiaConfig.load());
+                                        datastore.save("entity");
+                                        datastore.merge("entity");
+                                        /*~~(Datastore has no applyDocumentValidations: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.applyDocumentValidations();
+                                        Runnable indexes = /*~~(Datastore has no applyIndexes: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore::applyIndexes;
+                                        int count = /*~~(Datastore has no morphiaCodecProviders: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.morphiaCodecProviders.size();
+                                        java.util.function.BiFunction<MongoClient, MorphiaConfig, Datastore> factory = /*~~(DatastoreImpl is internal and Datastore is an interface: create the datastore with Morphia.createDatastore(client, config))~~>*/Datastore::new;
+                                        Object anonymous = /*~~(DatastoreImpl is internal and Datastore is an interface: create the datastore with Morphia.createDatastore(client, config))~~>*/new Datastore(client, MorphiaConfig.load()) {};
+                                    }
+                                }
+
+                                /*~~(DatastoreImpl is internal and can't be extended: wrap a Datastore instead)~~>*/class CustomDatastore extends Datastore {
+                                    CustomDatastore(MongoClient client) {
+                                        super(client, MorphiaConfig.load());
                                     }
                                 }
                                 """));

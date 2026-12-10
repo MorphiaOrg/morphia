@@ -120,7 +120,7 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
                                 """));
     }
 
-    // MorphiaDatastore is 3.0-only, so this exercises the MorphiaDatastore pattern after DatastoreImpl is renamed
+    // #4755: DatastoreImpl is internal, so references move to Datastore, not to the internal MorphiaDatastore
     @Test
     void removeEnsureCapsOnDatastoreImpl() {
         rewriteRun(
@@ -136,12 +136,78 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
                                 }
                                 """,
                         """
-                                import dev.morphia.MorphiaDatastore
+                                import dev.morphia.Datastore
 
                                 class CapsTest {
-                                    fun update(datastore: MorphiaDatastore) {
+                                    fun update(datastore: Datastore) {
                                     }
                                 }
+                                """));
+    }
+
+    // a Kotlin cast also asserts non-null, so it stays
+    @Test
+    void datastoreImplCastBecomesDatastore() {
+        rewriteRun(
+                //language=kotlin
+                kotlin(
+                        """
+                                import dev.morphia.Datastore
+                                import dev.morphia.DatastoreImpl
+
+                                class Setup {
+                                    fun first(ds: Datastore?): Any? {
+                                        val datastore: DatastoreImpl = ds as DatastoreImpl
+                                        return datastore.find(String::class.java).first()
+                                    }
+                                }
+                                """,
+                        """
+                                import dev.morphia.Datastore
+
+                                class Setup {
+                                    fun first(ds: Datastore?): Any? {
+                                        val datastore: Datastore = ds as Datastore
+                                        return datastore.find(String::class.java).first()
+                                    }
+                                }
+                                """));
+    }
+
+    @Test
+    void marksDatastoreImplOnlyApi() {
+        rewriteRun(
+                //language=kotlin
+                kotlin(
+                        """
+                                import com.mongodb.client.MongoClient
+                                import dev.morphia.DatastoreImpl
+                                import dev.morphia.config.MorphiaConfig
+
+                                class Setup {
+                                    fun validate(datastore: DatastoreImpl) {
+                                        datastore.save("entity")
+                                        val name = datastore.database.name
+                                        datastore.applyDocumentValidations()
+                                    }
+                                }
+
+                                class CustomDatastore(client: MongoClient) : DatastoreImpl(client, MorphiaConfig.load())
+                                """,
+                        """
+                                import com.mongodb.client.MongoClient
+                                import dev.morphia.Datastore
+                                import dev.morphia.config.MorphiaConfig
+
+                                class Setup {
+                                    fun validate(datastore: Datastore) {
+                                        datastore.save("entity")
+                                        val name = datastore.database.name
+                                        /*~~(Datastore has no applyDocumentValidations: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.applyDocumentValidations()
+                                    }
+                                }
+
+                                /*~~(DatastoreImpl is internal and can't be extended: wrap a Datastore instead)~~>*/class CustomDatastore(client: MongoClient) : Datastore(client, MorphiaConfig.load())
                                 """));
     }
 
