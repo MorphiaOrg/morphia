@@ -62,7 +62,7 @@
         <javapoet.version>1.13.0</javapoet.version>
         <kotlinpoet.version>1.19.1</kotlinpoet.version>
         <logback.version>1.6.8</logback.version>
-        <ksp.version>2.3.14</ksp.version>
+        <ksp.version>2.3.15</ksp.version>
         <maven.version>4.0.0-rc-7</maven.version>
         <morphia.minor.version>3.0</morphia.minor.version>
         <revapi.maven.plugin.version>0.15.1</revapi.maven.plugin.version>
@@ -281,7 +281,7 @@
             <dependency>
                 <groupId>io.smallrye.config</groupId>
                 <artifactId>smallrye-config</artifactId>
-                <version>4.2.2</version>
+                <version>4.3.0</version>
             </dependency>
 
             <dependency>
