@@ -153,7 +153,7 @@ public class MorphiaDatastore implements Datastore {
     public List<MorphiaCodecProvider> morphiaCodecProviders = new ArrayList<>();
     // loaded once, by the datastore that first registered their models; copies share them for their codec providers
     private final List<EntityModelImporter> importers;
-    private ClassLoader classLoader;
+    private final ClassLoader classLoader;
     private MongoDatabase database;
     // each entity type's collection, with the entity's write concern applied
     private final Map<Class<?>, MongoCollection<?>> collections = new ConcurrentHashMap<>();
@@ -204,7 +204,7 @@ public class MorphiaDatastore implements Datastore {
 
     private MorphiaDatastore(MongoClient client, MorphiaConfig config, Mapper mapper, ClassLoader classLoader,
             boolean mapPackages) {
-        this.classLoader = classLoader;
+        this.classLoader = classLoader != null ? classLoader : MorphiaDatastore.class.getClassLoader();
         this.mongoClient = client;
         appendMongoClientMetadata(client);
         this.mapper = mapper;

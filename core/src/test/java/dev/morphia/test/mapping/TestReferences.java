@@ -182,6 +182,65 @@ public class TestReferences extends ProxyTestBase {
     }
 
     @Test
+    public void testClassAndLazyReferenceWithNullDatastoreClassLoaderInSession() {
+        MorphiaDatastore originalDatastore = getDs();
+        LazyClassLoaderTarget target = new LazyClassLoaderTarget();
+        target.name = "target";
+        originalDatastore.save(target);
+
+        LazyClassLoaderHolder holder = new LazyClassLoaderHolder();
+        holder.target = target;
+        holder.targetClass = LazyClassLoaderTarget.class;
+        originalDatastore.save(holder);
+
+        MorphiaDatastore datastoreWithNullClassLoader;
+        ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(null);
+        try {
+            datastoreWithNullClassLoader =
+                    new MorphiaDatastore(getMongoClient(), morphiaConfig, originalDatastore.getMapper());
+        }
+        finally {
+            Thread.currentThread().setContextClassLoader(originalClassLoader);
+        }
+
+        datastoreWithNullClassLoader.withSession(session -> {
+            LazyClassLoaderHolder loaded = session.find(LazyClassLoaderHolder.class).first();
+            Assertions.assertNotNull(loaded);
+            Assertions.assertEquals(LazyClassLoaderTarget.class, loaded.targetClass);
+            assertIsProxy(loaded.target);
+            Assertions.assertEquals("target", loaded.target.getName());
+            return null;
+        });
+    }
+
+    @Test
+    public void testClassFieldWithNullDatastoreClassLoaderInSession() {
+        MorphiaDatastore originalDatastore = getDs();
+        ClassLoaderHolder holder = new ClassLoaderHolder();
+        holder.targetClass = LazyClassLoaderTarget.class;
+        originalDatastore.save(holder);
+
+        MorphiaDatastore datastoreWithNullClassLoader;
+        ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(null);
+        try {
+            datastoreWithNullClassLoader =
+                    new MorphiaDatastore(getMongoClient(), morphiaConfig, originalDatastore.getMapper());
+        }
+        finally {
+            Thread.currentThread().setContextClassLoader(originalClassLoader);
+        }
+
+        datastoreWithNullClassLoader.withSession(session -> {
+            ClassLoaderHolder loaded = session.find(ClassLoaderHolder.class).first();
+            Assertions.assertNotNull(loaded);
+            Assertions.assertEquals(LazyClassLoaderTarget.class, loaded.targetClass);
+            return null;
+        });
+    }
+
+    @Test
     public void testComplexIds() {
         ComplexParent parent = new ComplexParent();
         parent.complex = new Complex(new ChildId("Bob", 67), "Kelso");
@@ -2017,6 +2076,34 @@ public class TestReferences extends ProxyTestBase {
         private int age;
         @Reference
         private Buddy buddy;
+    }
+
+    @Entity("lazyClassLoaderTargets")
+    // Keep this type and getName() public: Byte Buddy's WRAPPER subclass is defined in a child class loader.
+    public static class LazyClassLoaderTarget {
+        @Id
+        private ObjectId id = new ObjectId();
+        private String name;
+
+        public String getName() {
+            return name;
+        }
+    }
+
+    @Entity("classLoaderHolders")
+    private static class ClassLoaderHolder {
+        @Id
+        private ObjectId id = new ObjectId();
+        private Class<?> targetClass;
+    }
+
+    @Entity("lazyClassLoaderHolders")
+    private static class LazyClassLoaderHolder {
+        @Id
+        private ObjectId id = new ObjectId();
+        @Reference(lazy = true)
+        private LazyClassLoaderTarget target;
+        private Class<?> targetClass;
     }
 
     @Entity("veterans")
