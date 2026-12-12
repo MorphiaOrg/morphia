@@ -23,9 +23,9 @@ fallback, so the gap is an upper bound on what generated codecs could save.
 | mixed decode (4 models) | 9,729 | 5,994 | 1.62× | 3,735 | 14,168 → 9,112 B |
 | mixed encode (4 models) | 9,181 | 4,494 | 2.04× | 4,687 | 8,480 → 7,944 B |
 
-Reflection is within noise of critter on every row. Encode allocates almost the same on both sides, so the encode gap
-is dispatch and per-property overhead that a generated codec would remove. Decode allocates ~570–1,600 B more in
-Morphia; about 500–850 B of that matches the session/peekId/`_t` costs the October probe measured, which a
+Reflection is within noise of critter on every row except LIFECYCLE encode, where it is ~6% slower (438 ± 4 vs
+414 ± 5 ns). Encode allocates almost the same on both sides, so the encode gap is dispatch and per-property overhead
+that a generated codec would remove. Decode allocates ~570–2,230 B more in Morphia (POLYMORPHIC is the largest); about 500–850 B of that matches the session/peekId/`_t` costs the October probe measured, which a
 generated codec still has to pay, so expect to recover less of the decode gap than of the encode gap.
 
 ## Since October (`jmh-<variant>.json` vs the baseline)
