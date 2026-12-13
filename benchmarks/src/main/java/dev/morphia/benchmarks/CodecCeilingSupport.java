@@ -28,18 +28,26 @@ final class CodecCeilingSupport {
 
     /**
      * Opens Morphia's registry for {@code variant}: reflection for {@code handwritten}, and critter with
-     * {@link DesignedEncoders} installed (and checked against critter's own encoders) for {@code designed}.
+     * the matching {@code Designed*Encoders} installed (and checked against critter's own encoders) for the
+     * {@code designed} variants.
      */
     static CodecRegistry morphiaRegistry(String variant, MongoClient client) {
         MapperVariant mapperVariant = MapperVariant.of(switch (variant) {
             case "handwritten" -> "reflection";
-            case "designed" -> "critter";
+            case "designed", "designed-direct", "designed-prim", "designed-plain", "designed-all" -> "critter";
             default -> variant;
         });
         MorphiaConfig config = Fixtures.config(mapperVariant);
         CodecRegistry registry = Fixtures.codecRegistry(client, config, Fixtures.mappedMapper(mapperVariant, config));
-        if (variant.equals("designed")) {
-            DesignedEncoders.install(registry);
+        if (variant.startsWith("designed")) {
+            switch (variant) {
+                case "designed" -> DesignedEncoders.install(registry);
+                case "designed-direct" -> DesignedDirectEncoders.install(registry);
+                case "designed-prim" -> DesignedPrimEncoders.install(registry);
+                case "designed-plain" -> DesignedPlainEncoders.install(registry);
+                case "designed-all" -> DesignedAllEncoders.install(registry);
+                default -> throw new IllegalArgumentException(variant);
+            }
             CodecRegistry shared = morphiaRegistry("critter", client);
             for (Models model : DesignedEncoders.MODELS) {
                 verifyEncode(codec(variant, registry, model), codec("critter", shared, model), model);

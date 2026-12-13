@@ -50,3 +50,51 @@ look, not a measurement: itimer samples can be charged to the wrong frame.
 
 `designed` decodes with the shared decoder, so its rows match `critter` within noise (e.g. SIMPLE 701 vs 704,
 mixed 7,949 vs 7,966). They are in the JSON only for completeness.
+
+## Section 1's deferred specializations (`jmh-options.json`)
+
+Each variant adds one specialization to `designed`. `benchmarks/bin/generate-designed-encoders` writes them all,
+and each is checked byte for byte against critter's encoders at setup. Encode only, one run, same settings.
+
+- `designed-direct`: String, int, long, double and boolean slots, and the ObjectId id, whose plan codec is the
+  driver default are written with the matching `BsonWriter` call, still read boxed through the accessor.
+- `designed-prim`: those slots are also read without boxing, through a static final `VarHandle` standing in for a
+  generated primitive getter. A primitive is never null, so these slots also skip `shouldSerialize` when the
+  property's rules are the defaults.
+- `designed-plain`: a null check replaces `shouldSerialize` on scalar slots whose rules are the defaults.
+- `designed-all`: all three. For these models every scalar slot has the default codec and rules, so it runs the
+  same code as `designed-prim`, and the difference between those two columns is noise.
+
+| ns/op (gap recovered) | critter | designed | direct | prim | plain | all | hand-written |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| SIMPLE | 768 | 666 (26%) | 649 (30%) | 469 (75%) | 482 (72%) | 472 (74%) | 369 |
+| NESTED | 2,249 | 2,089 (18%) | 2,050 (23%) | 1,548 (79%) | 1,581 (75%) | 1,549 (79%) | 1,363 |
+| POLYMORPHIC | 4,021 | 3,653 (19%) | 3,652 (19%) | 2,725 (67%) | 2,810 (63%) | 2,737 (67%) | 2,092 |
+| mixed | 8,016 | 7,094 (23%) | 7,072 (24%) | 5,209 (71%) | 5,433 (65%) | 5,258 (69%) | 4,035 |
+
+Direct writes recover 0–4 more points of the gap (up to 2.5% of encode time). `prim` beats `plain` by 3–6
+points, but that comparison also includes the direct writes, so unboxing alone is at most that. Almost all of the
+rest is `shouldSerialize`, and the two big wins don't add up because `prim` drops it too. The cost isn't the rules themselves. It is the
+`instanceof Map` and `instanceof Collection` checks on every non-null value, in one method that sees every
+property's values, so the JIT can't specialize them (on JDK 17, also JDK-8180450's secondary-supers cache).
+
+## With the shared `shouldSerialize` fix (`jmh-options-fixed.json`)
+
+That points at a fix in the shared path rather than in generated code. A per-property cache of the last value
+class known to be neither a Map nor a Collection skips the interface checks, and the results stay the same. In a
+separate `CodecBenchmark` run against master (not committed here), it made encode 18–41% faster under both
+mappers. Re-running the ceiling
+with it in core (not committed here):
+
+| ns/op (gap recovered) | critter | designed | direct | prim | all | hand-written |
+|---|---:|---:|---:|---:|---:|---:|
+| SIMPLE | 437 | 387 (62%) | 386 (63%) | 381 (69%) | 369 (83%) | 356 |
+| NESTED | 1,607 | 1,475 (47%) | 1,411 (70%) | 1,411 (70%) | 1,435 (62%) | 1,327 |
+| POLYMORPHIC | 3,051 | 2,821 (23%) | 2,785 (27%) | 2,699 (36%) | 2,681 (38%) | 2,065 |
+| mixed | 5,787 | 5,116 (38%) | 5,074 (40%) | 4,881 (51%) | 4,920 (49%) | 4,014 |
+
+The shared fix takes critter from 685 to 437 ns on SIMPLE (critter's 685 is from the first run above). With
+it, the design as written passes the one-third gate on SIMPLE, NESTED and mixed but not on POLYMORPHIC. In
+absolute terms generated encoders then save 7–12% of encode time, or 11–15% with every specialization.
+POLYMORPHIC's variants leave 616–756 ns. These runs don't isolate it, but the likely place is the shared
+collection codec and subtype handoff, which hand-written code skips and every variant keeps.

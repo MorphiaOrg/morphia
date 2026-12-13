@@ -1,16 +1,61 @@
 #!/usr/bin/env python3
-"""Writes DesignedEncoders.java: per-entity encoders shaped like design/generated-codecs.md section 1.
+"""Writes the Designed*Encoders benchmark classes: per-entity encoders shaped like design/generated-codecs.md section 1,
+plus variants that each add one of the specializations section 1 defers.
 
-Usage: benchmarks/bin/generate-designed-encoders (from the repository root), then ./mvnw spotless:apply -Dbenchmarks.
+Usage, from the repository root: benchmarks/bin/generate-designed-encoders, then ./mvnw spotless:apply -Dbenchmarks.
+
+Variants (the JMH `variant` parameter, and the class each is written to):
+  designed         DesignedEncoders         the design as written: per-slot fields and call sites, direct codec calls
+  designed-direct  DesignedDirectEncoders   + scalar slots whose codec is the driver default are written directly
+  designed-prim    DesignedPrimEncoders     + scalar slots are read without boxing, through typed reads (implies direct)
+  designed-plain   DesignedPlainEncoders    + a null check replaces shouldSerialize where the rules are the defaults
+  designed-all     DesignedAllEncoders      all of the above
 """
-specs = [  # entity, has id, non-id slot count
-    ("SimpleEntity", True, 7), ("NestedEntity", True, 4), ("Address", False, 4), ("Profile", False, 3),
-    ("Drawing", True, 2), ("Shape", False, 1), ("Circle", False, 2), ("Square", False, 2), ("Rectangle", False, 3),
-]
-out = []
-w = out.append
-w('''package dev.morphia.benchmarks;
+import os
+import sys
 
+# entity: (has an ObjectId id, [(property, java type, declaring class)] in slot order without the id)
+ENTITIES = {
+    "SimpleEntity": (True, [("name", "String", "SimpleEntity"), ("age", "int", "SimpleEntity"),
+                            ("count", "long", "SimpleEntity"), ("score", "double", "SimpleEntity"),
+                            ("active", "boolean", "SimpleEntity"), ("status", "Status", "SimpleEntity"),
+                            ("created", "LocalDateTime", "SimpleEntity")]),
+    "NestedEntity": (True, [("name", "String", "NestedEntity"), ("home", "Address", "NestedEntity"),
+                            ("work", "Address", "NestedEntity"), ("profile", "Profile", "NestedEntity")]),
+    "Address": (False, [("street", "String", "Address"), ("city", "String", "Address"),
+                        ("postCode", "String", "Address"), ("country", "String", "Address")]),
+    "Profile": (False, [("bio", "String", "Profile"), ("address", "Address", "Profile"),
+                        ("interests", "List", "Profile")]),
+    "Drawing": (True, [("title", "String", "Drawing"), ("shapes", "List", "Drawing")]),
+    "Shape": (False, [("color", "String", "Shape")]),
+    "Circle": (False, [("radius", "double", "Circle"), ("color", "String", "Shape")]),
+    "Square": (False, [("side", "double", "Square"), ("color", "String", "Shape")]),
+    "Rectangle": (False, [("width", "double", "Rectangle"), ("height", "double", "Rectangle"),
+                          ("color", "String", "Shape")]),
+}
+
+# java type: (driver codec class it must be bound to for a direct write, writer method, cast when read boxed)
+SCALARS = {
+    "String": ("StringCodec", "writeString", "String"),
+    "int": ("IntegerCodec", "writeInt32", "Integer"),
+    "long": ("LongCodec", "writeInt64", "Long"),
+    "double": ("DoubleCodec", "writeDouble", "Double"),
+    "boolean": ("BooleanCodec", "writeBoolean", "Boolean"),
+}
+
+VARIANTS = {
+    "DesignedEncoders": dict(direct=False, prim=False, plain=False),
+    "DesignedDirectEncoders": dict(direct=True, prim=False, plain=False),
+    "DesignedPrimEncoders": dict(direct=True, prim=True, plain=False),
+    "DesignedPlainEncoders": dict(direct=False, prim=False, plain=True),
+    "DesignedAllEncoders": dict(direct=True, prim=True, plain=True),
+}
+
+HEADER = '''package dev.morphia.benchmarks;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Function;
 
@@ -24,36 +69,28 @@ import dev.morphia.benchmarks.models.Rectangle;
 import dev.morphia.benchmarks.models.Shape;
 import dev.morphia.benchmarks.models.SimpleEntity;
 import dev.morphia.benchmarks.models.Square;
+import dev.morphia.benchmarks.models.Status;
 import dev.morphia.mapping.codec.pojo.EntityEncoder;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.MorphiaCodec;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
 
-
-
 import org.bson.BsonWriter;
+import org.bson.codecs.BooleanCodec;
 import org.bson.codecs.Codec;
+import org.bson.codecs.DoubleCodec;
 import org.bson.codecs.EncoderContext;
 import org.bson.codecs.IdGenerator;
-import org.bson.codecs.pojo.PropertyAccessor;
+import org.bson.codecs.IntegerCodec;
+import org.bson.codecs.LongCodec;
+import org.bson.codecs.ObjectIdCodec;
+import org.bson.codecs.StringCodec;
 import org.bson.codecs.configuration.CodecRegistry;
+import org.bson.codecs.pojo.PropertyAccessor;
+import org.bson.types.ObjectId;
+'''
 
-/**
- * Hand-written encoders shaped the way {@code design/generated-codecs.md} §1 says Critter will generate them: one
- * class per entity installed on Morphia's own {@link MorphiaCodec} through {@code setEncoder}, with each slot's
- * {@link PropertyModel}, {@link PropertyAccessor}, plan codec and mapped name bound from the final model into final
- * fields at construction, one call site per slot, and codecs called directly rather than through
- * {@link EncoderContext#encodeWithChildContext}. Unlike {@link HandwrittenCodecs} they bake in no names, write no
- * primitives directly and reach nested entities through the plan's codecs, so the gap between {@code critter} and this
- * {@code designed} variant is what the design itself can be expected to recover on encode.
- * <p>
- * Only encoders: a design-shaped decoder needs the core changes #4819's PR 1 and PR 3 make (the shared registration
- * and the handoff admission), so the {@code designed} variant decodes with Morphia's shared decoder. LIFECYCLE keeps
- * Morphia's lifecycle encoder, as the design does until #4745.
- * <p>
- * Generated by {@code benchmarks/bin/generate-designed-encoders}: change the script, not this file.
- */
-final class DesignedEncoders {
+BASE = '''
     static final EncoderContext CHILD = EncoderContext.builder().build();
 
     /**
@@ -61,27 +98,27 @@ final class DesignedEncoders {
      */
     static final List<Models> MODELS = List.of(Models.SIMPLE, Models.NESTED, Models.POLYMORPHIC);
 
-    private DesignedEncoders() {
-    }
-
     /**
-     * Installs a designed encoder on the registry's codec for every type the SIMPLE, NESTED and POLYMORPHIC models
-     * encode, embedded and subtype codecs included.
+     * A value no serialization rule treats specially, to tell whether a property's rules are the defaults.
      */
-    static void install(CodecRegistry registry) {
-''')
-for name, _, _ in specs:
-    w(f'        install(registry, {name}.class, {name}Encoder::new);\n')
-w('''    }
+    private static final Object PLAIN_PROBE = new Object();
 
     @SuppressWarnings("unchecked")
-    private static void install(CodecRegistry registry, Class<?> type, Function<MorphiaCodec<Object>, Designed> factory) {
+    static void install(CodecRegistry registry, Class<?> type, Function<MorphiaCodec<Object>, Designed> factory) {
         Codec<?> codec = registry.get(type);
         if (!(codec instanceof MorphiaCodec<?> morphia) || morphia.getClass() != MorphiaCodec.class
                 || morphia.getEncoder().getClass() != EntityEncoder.class) {
             throw new IllegalStateException("Expected a plain MorphiaCodec with the shared encoder for " + type.getName());
         }
         ((MorphiaCodec<Object>) morphia).setEncoder(factory.apply((MorphiaCodec<Object>) morphia));
+    }
+
+    static VarHandle field(Class<?> type, String name, Class<?> fieldType) {
+        try {
+            return MethodHandles.privateLookupIn(type, MethodHandles.lookup()).findVarHandle(type, name, fieldType);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**
@@ -111,8 +148,12 @@ w('''    }
             return getMorphiaCodec().getEntityModel().getIdProperty();
         }
 
-        protected final PropertyModel slot(int index) {
-            return order[index];
+        protected final PropertyModel slot(int index, String name) {
+            PropertyModel property = order[index];
+            if (!property.getName().equals(name)) {
+                throw new IllegalStateException("Slot %d is %s, not %s".formatted(index, property.getName(), name));
+            }
+            return property;
         }
 
         @SuppressWarnings("unchecked")
@@ -122,6 +163,22 @@ w('''    }
                 throw new IllegalStateException("No codec for " + property.getName());
             }
             return (Codec<Object>) codec;
+        }
+
+        /**
+         * @return true if the slot's codec is exactly the driver's default for its type, so writing the value directly
+         *         writes the same bytes
+         */
+        protected static boolean direct(Codec<?> codec, Class<?> defaultCodec) {
+            return codec.getClass() == defaultCodec;
+        }
+
+        /**
+         * @return true if the property's serialization rules are the defaults: a non-null scalar is written, a null
+         *         isn't, so a null check stands in for {@code shouldSerialize}
+         */
+        protected static boolean plain(PropertyModel property) {
+            return property.shouldSerialize(PLAIN_PROBE) && !property.shouldSerialize(null);
         }
 
         @Override
@@ -136,44 +193,57 @@ w('''    }
 
         protected abstract void encodeEntity(BsonWriter writer, Object value, EncoderContext context);
     }
-''')
-for name, has_id, n in specs:
-    first = 0 if has_id else 1
-    slots = list(range(first, n + 1))
-    w(f'\n    static final class {name}Encoder extends Designed {{\n')
-    for s in slots:
-        w(f'        private final PropertyModel p{s};\n        private final PropertyAccessor<Object> a{s};\n'
-          f'        private final Codec<Object> c{s};\n        private final String n{s};\n')
-    w(f'\n        {name}Encoder(MorphiaCodec<Object> codec) {{\n            super(codec, {str(has_id).lower()}, {n});\n')
-    for s in slots:
-        src = 'id()' if s == 0 else f'slot({s - 1})'
-        w(f'            p{s} = {src};\n            a{s} = p{s}.getAccessor();\n            c{s} = codec(p{s});\n'
-          f'            n{s} = p{s}.getMappedName();\n')
-    w('        }\n\n        @Override\n'
-      '        protected void encodeEntity(BsonWriter writer, Object value, EncoderContext context) {\n'
-      '            writer.writeStartDocument();\n')
-    if has_id:
-        w('''            Object v0 = a0.get(value);
-            if (v0 == null && context.isEncodingCollectibleDocument()) {
-                IdGenerator generator = getIdGenerator();
-                if (generator != null) {
-                    v0 = generator.generate();
-                    a0.set(value, v0);
-                }
-            }
-            if (p0.shouldSerialize(v0)) {
-                writer.writeName(n0);
-                if (v0 == null) {
-                    writer.writeNull();
-                } else {
-                    c0.encode(writer, v0, CHILD);
-                }
-            }
-''')
-    w('            writer.writeString(discriminatorKey, discriminator);\n')
-    for s in range(1, n + 1):
-        w(f'''            Object v{s} = a{s}.get(value);
-            if (p{s}.shouldSerialize(v{s})) {{
+'''
+
+JAVADOC = {
+    "DesignedEncoders": '''/**
+ * Hand-written encoders shaped the way {@code design/generated-codecs.md} §1 says Critter will generate them: one
+ * class per entity installed on Morphia's own {@link MorphiaCodec} through {@code setEncoder}, with each slot's
+ * {@link PropertyModel}, {@link PropertyAccessor}, plan codec and mapped name bound from the final model into final
+ * fields at construction, one call site per slot, and codecs called directly rather than through
+ * {@link EncoderContext#encodeWithChildContext}. Unlike {@link HandwrittenCodecs} they bake in no names, write no
+ * primitives directly and reach nested entities through the plan's codecs, so the gap between {@code critter} and this
+ * {@code designed} variant is what the design itself can be expected to recover on encode.
+ * <p>
+ * Only encoders: a design-shaped decoder needs the core changes #4819's PR 1 and PR 3 make (the shared registration
+ * and the handoff admission), so the {@code designed} variants decode with Morphia's shared decoder. LIFECYCLE keeps
+ * Morphia's lifecycle encoder, as the design does until #4745. The other {@code Designed*Encoders} each add one of the
+ * specializations §1 defers.
+ * <p>
+ * Generated by {@code benchmarks/bin/generate-designed-encoders}: change the script, not this file.
+ */''',
+    "DesignedDirectEncoders": '''/**
+ * {@link DesignedEncoders} plus direct writes: a String, int, long, double or boolean slot whose plan codec is the
+ * driver's default for its type is written with the matching {@code BsonWriter} call instead of through the codec,
+ * still reading the boxed value through the accessor.
+ * <p>
+ * Generated by {@code benchmarks/bin/generate-designed-encoders}: change the script, not this file.
+ */''',
+    "DesignedPrimEncoders": '''/**
+ * {@link DesignedDirectEncoders} plus typed reads: those slots are read without boxing, through a static final
+ * {@link VarHandle} standing in for a generated accessor with a primitive getter, when the slot's codec is the default
+ * and its serialization rules are too (a primitive is never null, so no boxed value is needed for
+ * {@code shouldSerialize}).
+ * <p>
+ * Generated by {@code benchmarks/bin/generate-designed-encoders}: change the script, not this file.
+ */''',
+    "DesignedPlainEncoders": '''/**
+ * {@link DesignedEncoders} plus plain serialization checks: where a property's serialization rules are the defaults, a
+ * scalar slot replaces {@code shouldSerialize} with a null check. Collections and embedded entities keep it.
+ * <p>
+ * Generated by {@code benchmarks/bin/generate-designed-encoders}: change the script, not this file.
+ */''',
+    "DesignedAllEncoders": '''/**
+ * {@link DesignedEncoders} with direct writes, typed reads and plain serialization checks together.
+ * <p>
+ * Generated by {@code benchmarks/bin/generate-designed-encoders}: change the script, not this file.
+ */''',
+}
+
+
+def generic_write(w, s, plain_check):
+    cond = f"pl{s} ? v{s} != null : p{s}.shouldSerialize(v{s})" if plain_check else f"p{s}.shouldSerialize(v{s})"
+    w(f'''            if ({cond}) {{
                 writer.writeName(n{s});
                 if (v{s} == null) {{
                     writer.writeNull();
@@ -182,9 +252,129 @@ for name, has_id, n in specs:
                 }}
             }}
 ''')
-    w('            writer.writeEndDocument();\n        }\n    }\n')
-w('}\n')
 
-import sys
-target = sys.argv[1] if len(sys.argv) > 1 else 'benchmarks/src/main/java/dev/morphia/benchmarks/DesignedEncoders.java'
-open(target, 'w').write(''.join(out))
+
+def generate(cls, flags):
+    out = []
+    w = out.append
+    w(HEADER)
+    w('\n' + JAVADOC[cls] + '\nfinal class ' + cls + ' {\n')
+    if cls == "DesignedEncoders":
+        w(BASE)
+    else:
+        w('    private static final EncoderContext CHILD = DesignedEncoders.CHILD;\n')
+    w(f'''
+    private {cls}() {{
+    }}
+
+    /**
+     * Installs these encoders on the registry's codec for every type the SIMPLE, NESTED and POLYMORPHIC models encode,
+     * embedded and subtype codecs included.
+     */
+    static void install(CodecRegistry registry) {{
+''')
+    for name in ENTITIES:
+        w(f'        DesignedEncoders.install(registry, {name}.class, {name}Encoder::new);\n')
+    w('    }\n')
+    for name, (has_id, slots) in ENTITIES.items():
+        n = len(slots)
+        w(f'\n    static final class {name}Encoder extends DesignedEncoders.Designed {{\n')
+        if flags["prim"]:
+            for i, (prop, jtype, owner) in enumerate(slots, 1):
+                if jtype in SCALARS:
+                    jcls = "String.class" if jtype == "String" else f"{jtype}.class"
+                    w(f'        private static final VarHandle F{i} = DesignedEncoders.field({owner}.class, "{prop}", {jcls});\n')
+        indices = ([0] if has_id else []) + list(range(1, n + 1))
+        for s in indices:
+            w(f'        private final PropertyModel p{s};\n        private final PropertyAccessor<Object> a{s};\n'
+              f'        private final Codec<Object> c{s};\n        private final String n{s};\n')
+            if flags["direct"] and (s == 0 or slots[s - 1][1] in SCALARS):
+                w(f'        private final boolean d{s};\n')
+            if (flags["plain"] or flags["prim"]) and s > 0 and slots[s - 1][1] in SCALARS:
+                w(f'        private final boolean pl{s};\n')
+        w(f'\n        {name}Encoder(MorphiaCodec<Object> codec) {{\n            super(codec, {str(has_id).lower()}, {n});\n')
+        for s in indices:
+            src = 'id()' if s == 0 else f'slot({s - 1}, "{slots[s - 1][0]}")'
+            w(f'            p{s} = {src};\n            a{s} = p{s}.getAccessor();\n            c{s} = codec(p{s});\n'
+              f'            n{s} = p{s}.getMappedName();\n')
+            if flags["direct"] and s == 0:
+                w(f'            d0 = direct(c0, ObjectIdCodec.class);\n')
+            elif flags["direct"] and slots[s - 1][1] in SCALARS:
+                w(f'            d{s} = direct(c{s}, {SCALARS[slots[s - 1][1]][0]}.class);\n')
+            if (flags["plain"] or flags["prim"]) and s > 0 and slots[s - 1][1] in SCALARS:
+                w(f'            pl{s} = plain(p{s});\n')
+        w('        }\n\n        @Override\n'
+          '        protected void encodeEntity(BsonWriter writer, Object value, EncoderContext context) {\n'
+          '            writer.writeStartDocument();\n')
+        if has_id:
+            write_id = ('if (d0) {\n                    writer.writeObjectId((ObjectId) v0);\n                } else {\n'
+                        '                    c0.encode(writer, v0, CHILD);\n                }') if flags["direct"] \
+                else 'c0.encode(writer, v0, CHILD);'
+            w(f'''            Object v0 = a0.get(value);
+            if (v0 == null && context.isEncodingCollectibleDocument()) {{
+                IdGenerator generator = getIdGenerator();
+                if (generator != null) {{
+                    v0 = generator.generate();
+                    a0.set(value, v0);
+                }}
+            }}
+            if (p0.shouldSerialize(v0)) {{
+                writer.writeName(n0);
+                if (v0 == null) {{
+                    writer.writeNull();
+                }} else {{
+                    {write_id}
+                }}
+            }}
+''')
+        w('            writer.writeString(discriminatorKey, discriminator);\n')
+        for s in range(1, n + 1):
+            prop, jtype, owner = slots[s - 1]
+            scalar = jtype in SCALARS
+            if scalar and flags["prim"]:
+                _, method, _ = SCALARS[jtype]
+                read = f"({jtype}) F{s}.get(({owner}) value)"
+                if jtype == "String":
+                    w(f'''            if (d{s} && pl{s}) {{
+                String t{s} = {read};
+                if (t{s} != null) {{
+                    writer.{method}(n{s}, t{s});
+                }}
+            }} else {{
+                Object v{s} = a{s}.get(value);
+''')
+                else:
+                    w(f'''            if (d{s} && pl{s}) {{
+                writer.{method}(n{s}, {read});
+            }} else {{
+                Object v{s} = a{s}.get(value);
+''')
+                generic_write(w, s, False)
+                w('            }\n')
+                continue
+            w(f'            Object v{s} = a{s}.get(value);\n')
+            if scalar and flags["direct"]:
+                _, method, box = SCALARS[jtype]
+                cond = f"pl{s} ? v{s} != null : p{s}.shouldSerialize(v{s})" if flags["plain"] else f"p{s}.shouldSerialize(v{s})"
+                w(f'''            if ({cond}) {{
+                writer.writeName(n{s});
+                if (v{s} == null) {{
+                    writer.writeNull();
+                }} else if (d{s}) {{
+                    writer.{method}(({box}) v{s});
+                }} else {{
+                    c{s}.encode(writer, v{s}, CHILD);
+                }}
+            }}
+''')
+            else:
+                generic_write(w, s, flags["plain"] and scalar)
+        w('            writer.writeEndDocument();\n        }\n    }\n')
+    w('}\n')
+    return ''.join(out)
+
+
+target = sys.argv[1] if len(sys.argv) > 1 else 'benchmarks/src/main/java/dev/morphia/benchmarks'
+for cls, flags in VARIANTS.items():
+    with open(os.path.join(target, cls + '.java'), 'w') as f:
+        f.write(generate(cls, flags))
