@@ -174,7 +174,7 @@ public class EntityDecoder<T> implements Decoder<T> {
             if (id != null && idProperty != null) {
                 if (tracking) {
                     key = id;
-                    eager = register(session, instanceCreator, key);
+                    eager = DecodeRegistration.register(session, classModel, instanceCreator, key);
                     registered = true;
                 }
                 instanceCreator.set(id, idProperty);
@@ -194,59 +194,34 @@ public class EntityDecoder<T> implements Decoder<T> {
                         if (readsAsKey(plan, idProperty, type)) {
                             // the property's codec reads the value just as references do, so one read serves as both
                             key = decoderContext.decodeWithChildContext(plan.codec(idProperty), reader);
-                            eager = register(session, instanceCreator, key);
+                            eager = DecodeRegistration.register(session, classModel, instanceCreator, key);
                             instanceCreator.set(key, idProperty);
                         } else {
                             // registered before the id is decoded: a compound id can hold a reference back to this entity
                             key = readKey(reader);
-                            eager = register(session, instanceCreator, key);
+                            eager = DecodeRegistration.register(session, classModel, instanceCreator, key);
                             decodeModel(reader, decoderContext, instanceCreator, plan, idProperty);
                         }
                         continue;
                     }
                     // a property comes before the id, so read the id ahead before decoding anything that might refer back
                     key = scanForId(reader);
-                    eager = register(session, instanceCreator, key);
+                    eager = DecodeRegistration.register(session, classModel, instanceCreator, key);
                 }
                 decodeModel(reader, decoderContext, instanceCreator, plan, model);
             }
             reader.readEndDocument();
             decoded = true;
         } finally {
-            if (key != null) {
-                if (decoded) {
-                    session.complete(classModel.collectionName(), key);
-                } else {
-                    session.discard(classModel.collectionName(), key);
-                }
-            }
+            DecodeRegistration.finish(session, classModel, key, decoded);
         }
 
         T instance = (T) instanceCreator.getInstance();
         if (tracking && !eager) {
-            // prefer the id as stored, which is what references look entities up by; the mapped value can differ for
-            // converted id types
-            Object stored = key != null ? key : morphiaCodec.getDatastore().getMapper().getId(instance);
-            if (stored != null) {
-                session.register(classModel.collectionName(), stored, instance);
-            }
+            // a constructor-built entity under the key read for it, or one no key could be read for under its mapped id
+            DecodeRegistration.registerLate(session, classModel, morphiaCodec.getDatastore().getMapper(), key, instance);
         }
         return instance;
-    }
-
-    /**
-     * @return true if the instance was published before its properties are decoded
-     */
-    private boolean register(DecodeSession session, MorphiaInstanceCreator instanceCreator, @Nullable Object key) {
-        if (key == null) {
-            return false;
-        }
-        if (instanceCreator.isEagerInstanceSafe()) {
-            session.registerInFlight(classModel.collectionName(), key, instanceCreator.getInstance());
-            return true;
-        }
-        session.registerConstructing(classModel.collectionName(), key);
-        return false;
     }
 
     /**

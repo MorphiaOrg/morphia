@@ -274,21 +274,12 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
             model.callLifecycleMethods(PostLoad.class, entity, document, datastore);
             decoded = true;
         } finally {
-            if (id != null) {
-                if (decoded) {
-                    session.complete(model.collectionName(), id);
-                } else {
-                    session.discard(model.collectionName(), id);
-                }
-            }
+            DecodeRegistration.finish(session, model, id, decoded);
         }
         if (id == null && session != null && idProperty != null) {
             // as EntityDecoder does when no id could be read ahead: cache the entity under its mapped id, so later
             // references to it reuse it. one read ahead was put in flight above and has been cached by complete()
-            Object key = datastore.getMapper().getId(entity);
-            if (key != null) {
-                session.register(model.collectionName(), key, entity);
-            }
+            DecodeRegistration.registerLate(session, model, datastore.getMapper(), null, entity);
         }
 
         return entity;
