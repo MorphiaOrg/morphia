@@ -23,6 +23,13 @@ public class MorphiaPropertySerialization implements PropertySerialization {
     private final List<Annotation> annotations;
     private final MorphiaConfig config;
     private final int modifiers;
+    /**
+     * The class of a value last seen to be neither a {@link Map} nor a {@link Collection}, which always holds for that
+     * class. Checking it first skips the interface checks, which are slow here: this one method sees every property's
+     * values, so the JIT can't specialize them. A racy cache of an immutable value: a stale read only costs the checks.
+     */
+    @Nullable
+    private Class<?> plainClass;
 
     /**
      * @param config   the configuration to use
@@ -42,13 +49,23 @@ public class MorphiaPropertySerialization implements PropertySerialization {
         if (config.ignoreFinals() && Modifier.isFinal(modifiers)) {
             return false;
         }
-        if (!config.storeEmpties()) {
-            if (value instanceof Map && ((Map<?, ?>) value).isEmpty()
-                    || value instanceof Collection && ((Collection<?>) value).isEmpty()) {
-                return false;
-            }
+        if (!config.storeEmpties() && value != null && value.getClass() != plainClass && isEmptyContainer(value)) {
+            return false;
         }
         return doesNotHaveAnnotation(LoadOnly.class) && doesNotHaveAnnotation(NotSaved.class);
+    }
+
+    /**
+     * @return true if the value is an empty Map or Collection. Remembers the class of a value that is neither.
+     */
+    private boolean isEmptyContainer(Object value) {
+        boolean map = value instanceof Map;
+        boolean collection = value instanceof Collection;
+        if (!map && !collection) {
+            plainClass = value.getClass();
+            return false;
+        }
+        return map && ((Map<?, ?>) value).isEmpty() || collection && ((Collection<?>) value).isEmpty();
     }
 
     private boolean doesNotHaveAnnotation(Class<? extends Annotation> annotationClass) {
