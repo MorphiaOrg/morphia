@@ -32,6 +32,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -109,7 +111,13 @@ public class TestLifecycleCallbacks {
     void anExternalEntitysCallbacksAreTheTargets() {
         for (Function<MorphiaConfig, Mapper> factory : mappers()) {
             Mapper mapper = factory.apply(MorphiaConfig.load());
-            for (Mapper current : List.of(mapper, mapper.copy())) {
+            EntityModel original = mapper.mapEntity(StandIn.class);
+            // copied after mapping, so the copy carries the original's model rather than discovering its own
+            Mapper copy = mapper.copy();
+            EntityModel copied = copy.getEntityModel(Target.class);
+            assertNotNull(copied, "the copy carries the mapped model");
+            assertNotSame(original, copied);
+            for (Mapper current : List.of(mapper, copy)) {
                 EntityModel model = current.mapEntity(StandIn.class);
                 assertEquals(Target.class, model.getType());
                 assertEquals(List.of("method " + Target.class.getName() + ".loaded []"),
