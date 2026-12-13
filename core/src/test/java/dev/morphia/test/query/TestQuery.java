@@ -1088,9 +1088,9 @@ public class TestQuery extends TestBase {
 
         assertArrayEquals(copy(ints, 0, 4),
                 getDs().find(IntVector.class).iterator(new FindOptions()
-                .projection().project("scalars", new ArraySlice(4))
-                .limit(1))
-                .next().scalars);
+                        .projection().project("scalars", new ArraySlice(4))
+                        .limit(1))
+                        .next().scalars);
         assertArrayEquals(copy(ints, 5, 4), getDs().find(IntVector.class).iterator(new FindOptions()
                 .projection()
                 .project("scalars", new ArraySlice(5, 4))
@@ -1098,14 +1098,14 @@ public class TestQuery extends TestBase {
                 .next().scalars);
         assertArrayEquals(copy(ints, ints.length - 10, 6),
                 getDs().find(IntVector.class).iterator(new FindOptions()
-                .projection().project("scalars", new ArraySlice(-10, 6))
-                .limit(1))
-                .next().scalars);
+                        .projection().project("scalars", new ArraySlice(-10, 6))
+                        .limit(1))
+                        .next().scalars);
         assertArrayEquals(copy(ints, ints.length - 12, 12),
                 getDs().find(IntVector.class).iterator(new FindOptions()
-                .projection().project("scalars", new ArraySlice(-12))
-                .limit(1))
-                .next().scalars);
+                        .projection().project("scalars", new ArraySlice(-12))
+                        .limit(1))
+                        .next().scalars);
     }
 
     private int[] copy(int[] array, int start, int count) {

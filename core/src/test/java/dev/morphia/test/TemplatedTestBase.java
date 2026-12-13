@@ -209,7 +209,7 @@ public abstract class TemplatedTestBase extends TestBase {
             Class<?> klass = Class.forName(element.getClassName(), true, Thread.currentThread().getContextClassLoader());
             Method method = klass.getDeclaredMethod(element.getMethodName());
 
-            return method.getAnnotation(Test.class) != null;
+            return method.getAnnotation(org.junit.jupiter.api.Test.class) != null;
         } catch (ReflectiveOperationException e) {
             return false;
         }

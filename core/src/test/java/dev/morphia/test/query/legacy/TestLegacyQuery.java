@@ -957,16 +957,16 @@ public class TestLegacyQuery extends TestBase {
                 .next().scalars);
         assertArrayEquals(copy(ints, ints.length - 10, 6),
                 getDs().find(IntVector.class)
-                .execute(new FindOptions()
-                        .projection().project("scalars", new ArraySlice(-10, 6))
-                        .limit(1))
-                .next().scalars);
+                        .execute(new FindOptions()
+                                .projection().project("scalars", new ArraySlice(-10, 6))
+                                .limit(1))
+                        .next().scalars);
         assertArrayEquals(copy(ints, ints.length - 12, 12),
                 getDs().find(IntVector.class)
-                .execute(new FindOptions()
-                        .projection().project("scalars", new ArraySlice(-12))
-                        .limit(1))
-                .next().scalars);
+                        .execute(new FindOptions()
+                                .projection().project("scalars", new ArraySlice(-12))
+                                .limit(1))
+                        .next().scalars);
     }
 
     private int[] copy(int[] array, int start, int count) {

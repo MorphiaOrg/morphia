@@ -129,10 +129,10 @@ public class IndexHelperTest extends TestBase {
         assertTrue(index.options().sparse());
         assertTrue(index.options().unique());
         assertEquals(fieldBuilder()
-                        .value("search_field")
-                        .type(IndexType.TEXT)
-                        .weight(4)
-                        .build(),
+                .value("search_field")
+                .type(IndexType.TEXT)
+                .weight(4)
+                .build(),
                 index.fields()[0]);
 
     }
