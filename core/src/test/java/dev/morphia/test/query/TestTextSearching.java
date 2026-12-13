@@ -13,12 +13,12 @@ import dev.morphia.test.TestBase;
 import dev.morphia.utils.IndexType;
 
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.filters.Filters.text;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestTextSearching extends TestBase {
     @Test
@@ -43,33 +43,33 @@ public class TestTextSearching extends TestBase {
                 .filter(text("good"))
                 .iterator(new FindOptions().sort(ascending("_id")))
                 .toList();
-        assertEquals(good.size(), 4);
-        assertEquals(good.get(0).value, "good morning");
-        assertEquals(good.get(1).value, "good afternoon");
-        assertEquals(good.get(2).value, "good night");
-        assertEquals(good.get(3).value, "good riddance");
+        assertEquals(4, good.size());
+        assertEquals("good morning", good.get(0).value);
+        assertEquals("good afternoon", good.get(1).value);
+        assertEquals("good night", good.get(2).value);
+        assertEquals("good riddance", good.get(3).value);
 
         good = getDs().find(Greeting.class)
                 .filter(text("good")
                         .language("english"))
                 .iterator(new FindOptions().sort(ascending("_id")))
                 .toList();
-        assertEquals(good.size(), 4);
-        assertEquals(good.get(0).value, "good morning");
-        assertEquals(good.get(1).value, "good afternoon");
-        assertEquals(good.get(2).value, "good night");
-        assertEquals(good.get(3).value, "good riddance");
+        assertEquals(4, good.size());
+        assertEquals("good morning", good.get(0).value);
+        assertEquals("good afternoon", good.get(1).value);
+        assertEquals("good night", good.get(2).value);
+        assertEquals("good riddance", good.get(3).value);
 
-        assertEquals(getDs().find(Greeting.class)
+        assertEquals(1, getDs().find(Greeting.class)
                 .filter(text("riddance"))
-                .iterator().toList().size(), 1);
-        assertEquals(getDs().find(Greeting.class)
+                .iterator().toList().size());
+        assertEquals(1, getDs().find(Greeting.class)
                 .filter(text("noches")
                         .language("spanish"))
-                .iterator().toList().size(), 1);
-        assertEquals(getDs().find(Greeting.class)
+                .iterator().toList().size());
+        assertEquals(1, getDs().find(Greeting.class)
                 .filter(text("Tag"))
-                .iterator().toList().size(), 1);
+                .iterator().toList().size());
     }
 
     @Test
@@ -87,8 +87,8 @@ public class TestTextSearching extends TestBase {
                 .filter(text("Dante Comedy"))
                 .iterator(new FindOptions().sort(Meta.textScore("score")))
                 .toList();
-        assertEquals(books.size(), 3);
-        assertEquals(books.get(0).title, "Divine Comedy");
+        assertEquals(3, books.size());
+        assertEquals("Divine Comedy", books.get(0).title);
     }
 
     @Test
@@ -106,8 +106,8 @@ public class TestTextSearching extends TestBase {
                 .filter(text("Dante"))
                 .iterator(new FindOptions().sort(Meta.textScore("score")))
                 .toList();
-        assertEquals(books.size(), 3);
-        assertEquals(books.get(0).author, "Dante");
+        assertEquals(3, books.size());
+        assertEquals("Dante", books.get(0).author);
     }
 
     @Test
@@ -125,9 +125,9 @@ public class TestTextSearching extends TestBase {
                 .filter(text("Dante"))
                 .iterator(new FindOptions().sort(Meta.textScore("score")))
                 .toList();
-        assertEquals(books.size(), 3);
+        assertEquals(3, books.size());
         for (Book book : books) {
-            assertEquals(book.author, "Dante");
+            assertEquals("Dante", book.author);
         }
     }
 

@@ -6,7 +6,7 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KClass
 import kotlin.reflect.full.declaredMemberProperties
 import kotlin.reflect.jvm.javaField
-import org.testng.annotations.Test
+import org.junit.jupiter.api.Test
 
 class KotlinTypeDataTest : TestBase() {
     @Test
@@ -34,11 +34,11 @@ class KotlinTypeDataTest : TestBase() {
         val typeData = TypeData.builder(field.javaField?.type).build()
 
         //        val typeData = TypeData.newInstance(field)
-        //        Assert.assertEquals(typeData.type, fieldType)
+        //        Assertions.assertEquals(typeData.type, fieldType)
         //        val typeParameters = typeData.typeParameters
-        //        Assert.assertEquals(typeParameters.size, parameterTypes.size)
+        //        Assertions.assertEquals(typeParameters.size, parameterTypes.size)
         //        for (i in parameterTypes.indices) {
-        //            Assert.assertEquals(typeParameters[i].type, parameterTypes[i])
+        //            Assertions.assertEquals(typeParameters[i].type, parameterTypes[i])
         //        }
     }
 }

@@ -7,7 +7,7 @@ import com.mongodb.client.MongoCollection;
 import dev.morphia.aggregation.stages.Group;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
 import static dev.morphia.aggregation.expressions.Expressions.meta;

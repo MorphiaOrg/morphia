@@ -2,7 +2,7 @@ package dev.morphia.test.aggregation.stages;
 
 import dev.morphia.test.aggregation.AggregationTest;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.Expressions.document;
 import static dev.morphia.aggregation.expressions.Expressions.value;

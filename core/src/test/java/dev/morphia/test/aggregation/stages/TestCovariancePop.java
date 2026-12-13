@@ -6,8 +6,8 @@ import dev.morphia.query.Sort;
 import dev.morphia.test.aggregation.AggregationTest;
 
 import org.bson.Document;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.DateExpressions.year;
 import static dev.morphia.aggregation.expressions.Expressions.field;
@@ -17,7 +17,7 @@ import static dev.morphia.aggregation.stages.SetWindowFields.setWindowFields;
 import static org.bson.Document.parse;
 
 public class TestCovariancePop extends AggregationTest {
-    @BeforeMethod
+    @BeforeEach
     public void versionCheck() {
         checkMinServerVersion("5.0.0");
     }

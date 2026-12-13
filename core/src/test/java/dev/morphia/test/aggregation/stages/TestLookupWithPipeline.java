@@ -8,7 +8,7 @@ import dev.morphia.aggregation.AggregationOptions;
 import dev.morphia.test.aggregation.AggregationTest;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.ArrayExpressions.array;
 import static dev.morphia.aggregation.expressions.Expressions.field;

@@ -16,13 +16,13 @@ import dev.morphia.test.aggregation.AggregationTest;
 import org.bson.Document;
 import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.stages.ChangeStream.changeStream;
 import static java.lang.String.format;
 import static java.time.LocalDateTime.now;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestChangeStream extends AggregationTest {
     @Test
@@ -62,10 +62,10 @@ public class TestChangeStream extends AggregationTest {
         codec.encode(writer, changeStream, EncoderContext.builder().build());
         Document document = writer.getDocument().get("$changeStream", Document.class);
         assertTrue(document.getBoolean("allChangesForCluster"));
-        assertEquals(document.getString("fullDocument"), FullDocument.REQUIRED.getValue());
-        assertEquals(document.getString("fullDocumentBeforeChange"), FullDocumentBeforeChange.REQUIRED.getValue());
-        assertEquals(document.get("resumeAfter", Document.class), new Document("resume", "after"));
-        assertEquals(document.get("startAfter", Document.class), new Document("start", "after"));
-        assertEquals(document.get("startAtOperationTime", LocalDateTime.class), startAtOperationTime.truncatedTo(ChronoUnit.MILLIS));
+        assertEquals(FullDocument.REQUIRED.getValue(), document.getString("fullDocument"));
+        assertEquals(FullDocumentBeforeChange.REQUIRED.getValue(), document.getString("fullDocumentBeforeChange"));
+        assertEquals(new Document("resume", "after"), document.get("resumeAfter", Document.class));
+        assertEquals(new Document("start", "after"), document.get("startAfter", Document.class));
+        assertEquals(startAtOperationTime.truncatedTo(ChronoUnit.MILLIS), document.get("startAtOperationTime", LocalDateTime.class));
     }
 }

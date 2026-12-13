@@ -11,10 +11,10 @@ import dev.morphia.test.TestBase;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class TestCommonTypes extends TestBase {
     @Test
@@ -35,7 +35,7 @@ public class TestCommonTypes extends TestBase {
 
         List<Money> monies = getDs().find(Money.class).iterator().toList();
 
-        assertEquals(monies.get(0).amount, monies.get(1).amount);
+        assertEquals(monies.get(1).amount, monies.get(0).amount);
     }
 
     @Entity

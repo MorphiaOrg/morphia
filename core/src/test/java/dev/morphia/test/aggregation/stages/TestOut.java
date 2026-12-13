@@ -7,8 +7,8 @@ import dev.morphia.test.aggregation.model.Author;
 import dev.morphia.test.aggregation.model.Book;
 
 import org.bson.Document;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.push;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
@@ -18,7 +18,7 @@ import static dev.morphia.aggregation.stages.Group.id;
 import static dev.morphia.aggregation.stages.Out.to;
 import static dev.morphia.query.filters.Filters.eq;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestOut extends AggregationTest {
     @Test
@@ -34,14 +34,14 @@ public class TestOut extends AggregationTest {
                         .field("books", push()
                                 .single(field("title"))))
                 .out(to(Author.class));
-        assertEquals(getDs().getCollection(Author.class).countDocuments(), 2);
+        assertEquals(2, getDs().getCollection(Author.class).countDocuments());
 
         getDs().aggregate(Book.class)
                 .group(group(id("author"))
                         .field("books", push()
                                 .single(field("title"))))
                 .out(to("different"));
-        assertEquals(getDatabase().getCollection("different").countDocuments(), 2);
+        assertEquals(2, getDatabase().getCollection("different").countDocuments());
     }
 
     @Test
@@ -65,7 +65,7 @@ public class TestOut extends AggregationTest {
                 .getDatabase("homer")
                 .getCollection("testAverage")
                 .find().iterator()) {
-            Assert.assertEquals(testAverage.next().get("copies"), 20);
+            Assertions.assertEquals(20, testAverage.next().get("copies"));
         }
         getMongoClient().getDatabase("homer").drop();
     }
@@ -84,7 +84,7 @@ public class TestOut extends AggregationTest {
                         .field("copies", sum(field("copies"))))
                 .out(to("testAverage"));
         try (MongoCursor<Document> testAverage = getDatabase().getCollection("testAverage").find().iterator()) {
-            Assert.assertEquals(testAverage.next().get("copies"), 20);
+            Assertions.assertEquals(20, testAverage.next().get("copies"));
         }
     }
 }

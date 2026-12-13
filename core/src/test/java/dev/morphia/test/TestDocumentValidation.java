@@ -42,8 +42,8 @@ import dev.morphia.test.models.DocumentValidation;
 import dev.morphia.test.models.User;
 
 import org.bson.Document;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.annotations.internal.ValidationBuilder.validationBuilder;
 import static dev.morphia.query.filters.Filters.eq;
@@ -51,10 +51,10 @@ import static dev.morphia.query.updates.UpdateOperators.set;
 import static dev.morphia.query.updates.UpdateOperators.unset;
 import static java.util.Arrays.asList;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class TestDocumentValidation extends TestBase {
     public TestDocumentValidation() {
@@ -65,7 +65,7 @@ public class TestDocumentValidation extends TestBase {
     @Test
     public void createValidation() {
         getDs().enableDocumentValidation();
-        assertEquals(parse(DocumentValidation.class.getAnnotation(Validation.class).value()), getValidator());
+        assertEquals(getValidator(), parse(DocumentValidation.class.getAnnotation(Validation.class).value()));
 
         try {
             getDs().save(new DocumentValidation("John", 1, new Date()));
@@ -95,7 +95,7 @@ public class TestDocumentValidation extends TestBase {
         options.bypassDocumentValidation(true);
         query.modify(set("number", 5)).execute(options);
 
-        Assert.assertNotNull(query.filter(eq("number", 5)).first());
+        Assertions.assertNotNull(query.filter(eq("number", 5)).first());
     }
 
     @Test
@@ -112,7 +112,7 @@ public class TestDocumentValidation extends TestBase {
 
         Query<DocumentValidation> query = getDs().find(DocumentValidation.class)
                 .filter(eq("number", 8));
-        Assert.assertNotNull(query.first());
+        Assertions.assertNotNull(query.first());
 
         List<DocumentValidation> list = asList(new DocumentValidation("Harold", 8, new Date()),
                 new DocumentValidation("John", 8, new Date()),
@@ -141,7 +141,7 @@ public class TestDocumentValidation extends TestBase {
                     parse("{ '_id': 2, 'name': 'Ivan', 'city': 'Vancouver' }")));
             getDs().applyDocumentValidations();
 
-            Assert.assertThrows(MongoWriteException.class,
+            Assertions.assertThrows(MongoWriteException.class,
                     () -> getDs().find(Contact.class)
                             .filter(eq("_id", 1))
                             .update(set("age", 42))
@@ -160,7 +160,7 @@ public class TestDocumentValidation extends TestBase {
             Document validator = parse("{ \"jelly\" : { \"$ne\" : \"rhubarb\" } }");
             MongoDatabase database = addValidation(validator);
 
-            assertEquals(validator, getValidator());
+            assertEquals(getValidator(), validator);
 
             Document rhubarb = new Document("jelly", "rhubarb").append("number", 20);
             database.getCollection("validation").insertOne(new Document("jelly", "grape"));
@@ -172,7 +172,7 @@ public class TestDocumentValidation extends TestBase {
             }
 
             getDs().applyDocumentValidations();
-            assertEquals(parse(DocumentValidation.class.getAnnotation(Validation.class).value()), getValidator());
+            assertEquals(getValidator(), parse(DocumentValidation.class.getAnnotation(Validation.class).value()));
 
             try {
                 database.getCollection("validation").insertOne(rhubarb);
@@ -203,7 +203,7 @@ public class TestDocumentValidation extends TestBase {
 
         Query<DocumentValidation> query = getDs().find(DocumentValidation.class)
                 .filter(eq("number", 8));
-        Assert.assertNotNull(query.first());
+        Assertions.assertNotNull(query.first());
 
         List<DocumentValidation> list = asList(new DocumentValidation("Harold", 8, new Date()),
                 new DocumentValidation("Harold", 8, new Date()),
@@ -235,7 +235,7 @@ public class TestDocumentValidation extends TestBase {
 
         getDs().save(user, new InsertOneOptions().bypassDocumentValidation(true));
 
-        assertEquals(getDs().find(User.class).count(), 1);
+        assertEquals(1, getDs().find(User.class).count());
     }
 
     @Test
@@ -256,7 +256,7 @@ public class TestDocumentValidation extends TestBase {
         options.bypassDocumentValidation(true);
         query.update(set("number", 5)).execute(options);
 
-        Assert.assertNotNull(query.filter(eq("number", 5)).first());
+        Assertions.assertNotNull(query.filter(eq("number", 5)).first());
     }
 
     @Test
@@ -291,7 +291,7 @@ public class TestDocumentValidation extends TestBase {
 
         Document validation = getValidation();
         for (String key : expected.keySet()) {
-            assertEquals(expected.get(key), validation.get(key));
+            assertEquals(validation.get(key), expected.get(key));
         }
     }
 

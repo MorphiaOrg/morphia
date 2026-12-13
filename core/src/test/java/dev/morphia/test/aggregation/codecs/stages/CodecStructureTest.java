@@ -33,7 +33,7 @@ import dev.morphia.test.TestBase;
 import org.bson.Document;
 import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.codecs.ExpressionHelper.document;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.push;
@@ -54,7 +54,7 @@ import static dev.morphia.aggregation.expressions.SystemVariables.ROOT;
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.exists;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class CodecStructureTest extends TestBase {
     @Test
@@ -219,7 +219,7 @@ public class CodecStructureTest extends TestBase {
                 .get(Sample.class)
                 .encode(writer, Sample.sample(15L), EncoderContext.builder().build());
         Document actual = writer.getDocument();
-        assertEquals(((Document) actual.get("$sample")).getLong("size").longValue(), 15L);
+        assertEquals(15L, ((Document) actual.get("$sample")).getLong("size").longValue());
     }
 
     @Test
@@ -229,7 +229,7 @@ public class CodecStructureTest extends TestBase {
                 .get(Skip.class)
                 .encode(writer, Skip.skip(15L), EncoderContext.builder().build());
         Document actual = writer.getDocument();
-        assertEquals(actual.getLong("$skip").longValue(), 15L);
+        assertEquals(15L, actual.getLong("$skip").longValue());
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })

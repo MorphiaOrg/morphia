@@ -16,14 +16,14 @@ import dev.morphia.test.models.generics.ChildEntity;
 import dev.morphia.test.models.methods.MethodMappedSpecializedEntity;
 
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class TestGenerics extends TestBase {
     public TestGenerics() {
@@ -39,7 +39,7 @@ public class TestGenerics extends TestBase {
 
         ChildEntity childEntity = getDs().find(ChildEntity.class).first();
 
-        Assert.assertEquals(childEntity, entity);
+        Assertions.assertEquals(entity, childEntity);
     }
 
     @Test
@@ -53,7 +53,7 @@ public class TestGenerics extends TestBase {
         EntityModel entityModel = getMapper().getEntityModel(SpecializedEntity.class);
 
         PropertyModel test = entityModel.getProperty("test");
-        assertEquals(test.getType(), UUID.class);
+        assertEquals(UUID.class, test.getType());
 
         SpecializedEntity beforeDB = new SpecializedEntity();
         beforeDB.setId(UUID.randomUUID());
@@ -64,9 +64,9 @@ public class TestGenerics extends TestBase {
                 .filter(eq("_id", beforeDB.getId()))
                 .first();
 
-        assertEquals(loaded.getId(), beforeDB.getId());
+        assertEquals(beforeDB.getId(), loaded.getId());
 
-        assertEquals(loaded.getTest(), beforeDB.getTest());
+        assertEquals(beforeDB.getTest(), loaded.getTest());
     }
 
     @Test
@@ -81,7 +81,7 @@ public class TestGenerics extends TestBase {
 
         getDs().save(ct);
         assertNotNull(ct.id);
-        assertEquals(getDs().find(ContainsThings.class).count(), 1);
+        assertEquals(1, getDs().find(ContainsThings.class).count());
         final ContainsThings ctLoaded = getDs().find(ContainsThings.class).first();
         assertNotNull(ctLoaded);
         assertNotNull(ctLoaded.id);
@@ -98,7 +98,7 @@ public class TestGenerics extends TestBase {
                     EntityModel entityModel = getMapper().getEntityModel(MethodMappedSpecializedEntity.class);
 
                     PropertyModel test = entityModel.getProperty("test");
-                    assertEquals(test.getType(), UUID.class);
+                    assertEquals(UUID.class, test.getType());
 
                     MethodMappedSpecializedEntity beforeDB = new MethodMappedSpecializedEntity();
                     beforeDB.setId(UUID.randomUUID());
@@ -109,9 +109,9 @@ public class TestGenerics extends TestBase {
                             .filter(eq("_id", beforeDB.getId()))
                             .first();
 
-                    assertEquals(loaded.getId(), beforeDB.getId());
+                    assertEquals(beforeDB.getId(), loaded.getId());
 
-                    assertEquals(loaded.getTest(), beforeDB.getTest());
+                    assertEquals(beforeDB.getTest(), loaded.getTest());
                 });
 
     }
@@ -129,7 +129,7 @@ public class TestGenerics extends TestBase {
     @Test
     public void testWildCards() {
         EntityModel model = getMapper().getEntityModel(WildCards.class);
-        assertEquals(model.getProperties().size(), 1);
+        assertEquals(1, model.getProperties().size());
     }
 
     @Entity

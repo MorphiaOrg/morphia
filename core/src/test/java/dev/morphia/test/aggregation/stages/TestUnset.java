@@ -7,17 +7,17 @@ import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Book;
 
 import org.bson.Document;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.Miscellaneous.unsetField;
 import static dev.morphia.aggregation.expressions.SystemVariables.ROOT;
 import static dev.morphia.aggregation.stages.ReplaceWith.replaceWith;
 import static dev.morphia.aggregation.stages.Unset.unset;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestUnset extends AggregationTest {
-    @BeforeMethod
+    @BeforeEach
     public void versionCheck() {
         checkMinServerVersion("5.0.0");
     }
@@ -41,7 +41,7 @@ public class TestUnset extends AggregationTest {
                 .execute(Document.class)
                 .toList();
 
-        assertEquals(documents, copies);
+        assertEquals(copies, documents);
 
     }
 

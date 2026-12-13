@@ -9,16 +9,18 @@ import java.util.Set;
 import dev.morphia.mapping.experimental.MorphiaReference;
 import dev.morphia.test.mapping.ProxyTestBase;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.mapping.experimental.MorphiaReference.wrap;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@Test(groups = "references")
+@Tag("references")
 public class TestLazyLoadingWithInterfaces extends ProxyTestBase {
     @SuppressWarnings("unchecked")
+    @Test
     public void interfaces() {
         getMapper().map(InterfaceA.class, InterfaceB.class, ClassA.class, ClassB1.class, ClassB2.class);
 
@@ -46,19 +48,19 @@ public class TestLazyLoadingWithInterfaces extends ProxyTestBase {
         final ClassA first = getDs().find(ClassA.class).first();
 
         assertNotNull(first.b);
-        assertEquals(b1.getId(), first.b.getId());
+        assertEquals(first.b.getId(), b1.getId());
 
         assertNotNull(first.reference);
-        assertEquals(b2, first.reference.get());
+        assertEquals(first.reference.get(), b2);
 
         assertNotNull(first.map);
-        assertEquals(map, first.map.get());
+        assertEquals(first.map.get(), map);
 
         assertNotNull(first.list);
-        assertEquals(list, first.list.get());
+        assertEquals(first.list.get(), list);
 
         assertNotNull(first.set);
-        assertEquals(set, first.set.get());
+        assertEquals(first.set.get(), set);
     }
 
 }

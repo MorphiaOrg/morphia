@@ -30,8 +30,8 @@ import dev.morphia.utils.IndexType;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.CollationAlternate.SHIFTED;
 import static com.mongodb.client.model.CollationCaseFirst.UPPER;
@@ -45,11 +45,12 @@ import static dev.morphia.annotations.internal.IndexedBuilder.indexedBuilder;
 import static dev.morphia.annotations.internal.TextBuilder.textBuilder;
 import static java.util.Arrays.asList;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class IndexHelperTest extends TestBase {
     private IndexHelper indexHelper;
@@ -104,9 +105,9 @@ public class IndexHelperTest extends TestBase {
                                 .type(IndexType.DESC)
                                 .build())
                 .build());
-        assertEquals(keys, new Document()
+        assertEquals(new Document()
                 .append("text", "text")
-                .append("nest", -1));
+                .append("nest", -1), keys);
     }
 
     @Test
@@ -123,16 +124,16 @@ public class IndexHelperTest extends TestBase {
                 .build();
 
         Index index = getIndexHelper().convert(text, "search_field");
-        assertEquals(index.options().name(), "index_name");
+        assertEquals("index_name", index.options().name());
         assertTrue(index.options().background());
         assertTrue(index.options().sparse());
         assertTrue(index.options().unique());
-        assertEquals(fieldBuilder()
-                .value("search_field")
-                .type(IndexType.TEXT)
-                .weight(4)
-                .build(),
-                index.fields()[0]);
+        assertEquals(index.fields()[0],
+                fieldBuilder()
+                        .value("search_field")
+                        .type(IndexType.TEXT)
+                        .weight(4)
+                        .build());
 
     }
 
@@ -149,13 +150,13 @@ public class IndexHelperTest extends TestBase {
             String name = document.get("name").toString();
             if (name.equals("latitude_1")) {
                 names.remove(name);
-                assertEquals(document.get("key"), parse("{ 'latitude' : 1 }"));
+                assertEquals(parse("{ 'latitude' : 1 }"), document.get("key"));
             } else if (name.equals("searchme")) {
                 names.remove(name);
-                assertEquals(document.get("weights"), parse("{ 'text' : 10 }"));
+                assertEquals(parse("{ 'text' : 10 }"), document.get("weights"));
             } else if (name.equals("indexName_1")) {
                 names.remove(name);
-                assertEquals(document.get("key"), parse("{'indexName': 1 }"));
+                assertEquals(parse("{'indexName': 1 }"), document.get("key"));
             } else {
                 if (!"_id_".equals(document.get("name"))) {
                     throw new MappingException("Found an index I wasn't expecting:  " + document);
@@ -176,19 +177,19 @@ public class IndexHelperTest extends TestBase {
         EntityModel model = getMapper().getEntityModel(IndexedClass.class);
 
         IndexOptions options = indexOptionsBuilder().build();
-        assertEquals(getIndexHelper().findField(model, options, "indexName"), "indexName");
-        assertEquals(getIndexHelper().findField(model, options, "nested.name"), "nest.name");
-        assertEquals(getIndexHelper().findField(model, options, "nest.name"), "nest.name");
+        assertEquals("indexName", getIndexHelper().findField(model, options, "indexName"));
+        assertEquals("nest.name", getIndexHelper().findField(model, options, "nested.name"));
+        assertEquals("nest.name", getIndexHelper().findField(model, options, "nest.name"));
 
         try {
-            assertEquals(getIndexHelper().findField(model, options, "nest.whatsit"), "nest.whatsit");
+            assertEquals("nest.whatsit", getIndexHelper().findField(model, options, "nest.whatsit"));
             fail("Should have failed on the bad index path");
         } catch (ValidationException e) {
             // alles ist gut
         }
-        assertEquals(getIndexHelper().findField(model, indexOptionsBuilder().disableValidation(true).build(),
-                "nest.whatsit.nested.more.deeply.than.the.object.model"),
-                "nest.whatsit.nested.more.deeply.than.the.object.model");
+        assertEquals("nest.whatsit.nested.more.deeply.than.the.object.model",
+                getIndexHelper().findField(model, indexOptionsBuilder().disableValidation(true).build(),
+                        "nest.whatsit.nested.more.deeply.than.the.object.model"));
     }
 
     public IndexHelper getIndexHelper() {
@@ -229,21 +230,21 @@ public class IndexHelperTest extends TestBase {
             if (document.get("name").equals("indexName")) {
                 checkIndex(document);
 
-                assertEquals(document.get("default_language"), "en");
-                assertEquals(document.get("language_override"), "de");
+                assertEquals("en", document.get("default_language"));
+                assertEquals("de", document.get("language_override"));
 
-                assertEquals(document.get("collation"),
-                        new Document()
-                                .append("locale", "en")
-                                .append("caseLevel", true)
-                                .append("caseFirst", "upper")
-                                .append("strength", 5)
-                                .append("numericOrdering", true)
-                                .append("alternate", "shifted")
-                                .append("maxVariable", "space")
-                                .append("backwards", true)
-                                .append("normalization", true)
-                                .append("version", "57.1"));
+                assertEquals(new Document()
+                        .append("locale", "en")
+                        .append("caseLevel", true)
+                        .append("caseFirst", "upper")
+                        .append("strength", 5)
+                        .append("numericOrdering", true)
+                        .append("alternate", "shifted")
+                        .append("maxVariable", "space")
+                        .append("backwards", true)
+                        .append("normalization", true)
+                        .append("version", "57.1"),
+                        document.get("collation"));
             }
         }
     }
@@ -252,13 +253,13 @@ public class IndexHelperTest extends TestBase {
     public void indexCollationConversion() {
         Collation collation = collation().build();
         com.mongodb.client.model.Collation driverCollation = getIndexHelper().convert(collation);
-        assertEquals(driverCollation.getLocale(), "en");
+        assertEquals("en", driverCollation.getLocale());
         assertTrue(driverCollation.getCaseLevel());
-        assertEquals(driverCollation.getCaseFirst(), UPPER);
-        assertEquals(driverCollation.getStrength(), IDENTICAL);
+        assertEquals(UPPER, driverCollation.getCaseFirst());
+        assertEquals(IDENTICAL, driverCollation.getStrength());
         assertTrue(driverCollation.getNumericOrdering());
-        assertEquals(driverCollation.getAlternate(), SHIFTED);
-        assertEquals(driverCollation.getMaxVariable(), SPACE);
+        assertEquals(SHIFTED, driverCollation.getAlternate());
+        assertEquals(SPACE, driverCollation.getMaxVariable());
         assertTrue(driverCollation.getNormalization());
         assertTrue(driverCollation.getBackwards());
 
@@ -273,7 +274,7 @@ public class IndexHelperTest extends TestBase {
                 .convert(collation()
                         .locale(Collation.DEFAULT_LOCALE)
                         .build());
-        assertEquals(driverCollation.getLocale(), defaultLocale.toString());
+        assertEquals(defaultLocale.toString(), driverCollation.getLocale());
 
         try {
             Locale.setDefault(Locale.CANADA_FRENCH);
@@ -281,7 +282,7 @@ public class IndexHelperTest extends TestBase {
                     .convert(collation()
                             .locale(Collation.DEFAULT_LOCALE)
                             .build());
-            assertEquals(driverCollation.getLocale(), "fr_CA");
+            assertEquals("fr_CA", driverCollation.getLocale());
         } finally {
             Locale.setDefault(defaultLocale);
         }
@@ -291,14 +292,14 @@ public class IndexHelperTest extends TestBase {
     public void indexOptionsConversion() {
         IndexOptions indexOptions = buildOptions(true);
         com.mongodb.client.model.IndexOptions options = getIndexHelper().convert(indexOptions);
-        assertEquals(options.getName(), "index_name");
+        assertEquals("index_name", options.getName());
         assertTrue(options.isBackground());
         assertTrue(options.isUnique());
         assertTrue(options.isSparse());
-        assertEquals(options.getExpireAfter(TimeUnit.SECONDS), Long.valueOf(42));
-        assertEquals(options.getDefaultLanguage(), "en");
-        assertEquals(options.getLanguageOverride(), "de");
-        assertEquals(getIndexHelper().convert(indexOptions.collation()), options.getCollation());
+        assertEquals(Long.valueOf(42), options.getExpireAfter(TimeUnit.SECONDS));
+        assertEquals("en", options.getDefaultLanguage());
+        assertEquals("de", options.getLanguageOverride());
+        assertEquals(options.getCollation(), getIndexHelper().convert(indexOptions.collation()));
 
         assertTrue(getIndexHelper().convert(indexOptions).isBackground());
         assertTrue(getIndexHelper().convert(indexOptions).isBackground());
@@ -350,11 +351,11 @@ public class IndexHelperTest extends TestBase {
                 .build();
 
         Index converted = getIndexHelper().convert(indexed, "oldstyle");
-        assertEquals(converted.options().name(), "index_name");
+        assertEquals("index_name", converted.options().name());
         assertTrue(converted.options().background());
         assertTrue(converted.options().sparse());
         assertTrue(converted.options().unique());
-        assertEquals(fieldBuilder().value("oldstyle").type(IndexType.DESC).build(), converted.fields()[0]);
+        assertEquals(converted.fields()[0], fieldBuilder().value("oldstyle").type(IndexType.DESC).build());
     }
 
     @Test
@@ -373,19 +374,21 @@ public class IndexHelperTest extends TestBase {
         findPartialIndex(Document.parse(text.options().partialFilter()));
     }
 
-    @Test(expectedExceptions = MappingException.class)
+    @Test
     public void weightsOnNonTextIndex() {
-        MongoCollection<Document> indexes = getDatabase().getCollection("indexes");
-        EntityModel model = getMapper().getEntityModel(IndexedClass.class);
+        assertThrows(MappingException.class, () -> {
+            MongoCollection<Document> indexes = getDatabase().getCollection("indexes");
+            EntityModel model = getMapper().getEntityModel(IndexedClass.class);
 
-        Index index = indexBuilder()
-                .fields(fieldBuilder()
-                        .value("name")
-                        .weight(10)
-                        .build())
-                .build();
+            Index index = indexBuilder()
+                    .fields(fieldBuilder()
+                            .value("name")
+                            .weight(10)
+                            .build())
+                    .build();
 
-        getIndexHelper().createIndex(indexes, model, index);
+            getIndexHelper().createIndex(indexes, model, index);
+        });
     }
 
     @Test
@@ -429,11 +432,11 @@ public class IndexHelperTest extends TestBase {
         assertTrue((Boolean) document.get("background"));
         assertTrue((Boolean) document.get("unique"));
         assertTrue((Boolean) document.get("sparse"));
-        assertEquals(document.get("expireAfterSeconds"), 42L);
-        assertEquals(document.get("key"), new Document("name", 1).append("text", -1));
+        assertEquals(42L, document.get("expireAfterSeconds"));
+        assertEquals(new Document("name", 1).append("text", -1), document.get("key"));
     }
 
-    @BeforeMethod
+    @BeforeEach
     private void clear() {
         indexHelper = null;
     }
@@ -455,7 +458,7 @@ public class IndexHelperTest extends TestBase {
         List<Document> indexInfo = getIndexInfo(IndexedClass.class);
         for (Document document : indexInfo) {
             if (!document.get("name").equals("_id_")) {
-                assertEquals(document.get("partialFilterExpression"), expected);
+                assertEquals(expected, document.get("partialFilterExpression"));
             }
         }
     }

@@ -3,7 +3,7 @@ package dev.morphia.test.aggregation.stages;
 import dev.morphia.test.aggregation.AggregationTest;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.ArrayExpressions.array;
 import static dev.morphia.aggregation.expressions.ArrayExpressions.size;
@@ -17,7 +17,7 @@ import static dev.morphia.aggregation.expressions.SystemVariables.PRUNE;
 import static dev.morphia.aggregation.stages.Redact.redact;
 import static dev.morphia.query.filters.Filters.eq;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestRedact extends AggregationTest {
     @Test
@@ -44,7 +44,7 @@ public class TestRedact extends AggregationTest {
                 + "content of section 1.' },{ 'subtitle' : 'Section 2: Analysis', 'tags' : [ 'STLW' ],'content' : "
                 + "'Section 2: This is the content of section 2.' }]}");
 
-        assertEquals(expected, actual);
+        assertEquals(actual, expected);
     }
 
 }

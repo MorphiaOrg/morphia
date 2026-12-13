@@ -6,7 +6,7 @@ import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Employee;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.Expressions.field;
 import static dev.morphia.aggregation.stages.GraphLookup.graphLookup;

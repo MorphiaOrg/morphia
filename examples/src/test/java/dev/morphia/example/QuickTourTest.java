@@ -7,18 +7,18 @@ import dev.morphia.Morphia;
 import dev.morphia.query.Query;
 import dev.morphia.test.TestBase;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.lte;
 import static dev.morphia.query.updates.UpdateOperators.inc;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * This class is used in the Quick Tour documentation and is used to demonstrate various Morphia features.
  */
-@Test
 public class QuickTourTest extends TestBase {
+    @Test
     public void demo() {
         final Datastore datastore = Morphia.createDatastore(getMongoClient());
         datastore.getDatabase().drop();
@@ -35,19 +35,19 @@ public class QuickTourTest extends TestBase {
         Query<Employee> query = datastore.find(Employee.class);
         final long employees = query.count();
 
-        assertEquals(employees, 3);
+        assertEquals(3, employees);
 
         long underpaid = datastore.find(Employee.class)
                 .filter(lte("salary", 30000))
                 .count();
-        assertEquals(underpaid, 1);
+        assertEquals(1, underpaid);
 
         final Query<Employee> underPaidQuery = datastore.find(Employee.class)
                 .filter(lte("salary", 30000));
         final UpdateResult results = underPaidQuery.update(inc("salary", 10000))
                 .execute();
 
-        assertEquals(results.getModifiedCount(), 1);
+        assertEquals(1, results.getModifiedCount());
 
         datastore.find(Employee.class)
                 .filter(gt("salary", 100000))

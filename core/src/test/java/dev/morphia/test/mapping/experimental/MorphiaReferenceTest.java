@@ -13,15 +13,15 @@ import dev.morphia.mapping.experimental.MorphiaReference;
 import dev.morphia.test.TestBase;
 
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.stages.Lookup.lookup;
 import static dev.morphia.aggregation.stages.Unwind.unwind;
 import static dev.morphia.mapping.experimental.MorphiaReference.wrap;
 import static dev.morphia.query.filters.Filters.eq;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MorphiaReferenceTest extends TestBase {
     @Test
@@ -32,8 +32,8 @@ public class MorphiaReferenceTest extends TestBase {
         final Book book = addBook(author);
 
         final Book loaded = getDs().find(Book.class).filter(eq("_id", book.id)).first();
-        Assert.assertFalse(loaded.author.isResolved());
-        assertEquals(author, loaded.author.get());
+        Assertions.assertFalse(loaded.author.isResolved());
+        assertEquals(loaded.author.get(), author);
         assertTrue(loaded.author.isResolved());
     }
 
@@ -70,10 +70,10 @@ public class MorphiaReferenceTest extends TestBase {
         getDs().save(author);
 
         final Author loaded = getDs().find(Author.class).filter(eq("_id", author.id)).first();
-        Assert.assertFalse(loaded.set.isResolved());
+        Assertions.assertFalse(loaded.set.isResolved());
         final Set<Book> set1 = loaded.set.get();
 
-        assertEquals(set1.size(), set.size());
+        assertEquals(set.size(), set1.size());
 
         for (Book book : set) {
             assertTrue(set1.contains(book), "Looking for " + book + " in " + set1);
@@ -120,11 +120,11 @@ public class MorphiaReferenceTest extends TestBase {
                 .execute(Book.class)
                 .next();
         assertTrue(foundBook.author.isResolved());
-        assertEquals(author, foundBook.author.get());
+        assertEquals(foundBook.author.get(), author);
 
         assertTrue(loaded.set.isResolved());
         final Set<Book> set1 = loaded.set.get();
-        assertEquals(set.size(), set1.size());
+        assertEquals(set1.size(), set.size());
         for (Book book1 : set) {
             assertTrue(set1.contains(book1), "Looking for " + book1 + " in " + set1);
         }
@@ -191,14 +191,14 @@ public class MorphiaReferenceTest extends TestBase {
     }
 
     protected void validateList(List<Book> list, Author loaded) {
-        Assert.assertFalse(loaded.list.isResolved());
-        assertEquals(list, loaded.list.get());
+        Assertions.assertFalse(loaded.list.isResolved());
+        assertEquals(loaded.list.get(), list);
         assertTrue(loaded.list.isResolved());
     }
 
     protected void validateMap(Map<String, Book> books, Author loaded) {
-        Assert.assertFalse(loaded.map.isResolved());
-        assertEquals(books, loaded.map.get());
+        Assertions.assertFalse(loaded.map.isResolved());
+        assertEquals(loaded.map.get(), books);
         assertTrue(loaded.map.isResolved());
     }
 
@@ -206,7 +206,7 @@ public class MorphiaReferenceTest extends TestBase {
         assertTrue(loaded.set.isResolved());
         final Set<Book> set1 = loaded.set.get();
 
-        assertEquals(set.size(), set1.size());
+        assertEquals(set1.size(), set.size());
 
         for (Book book : set) {
             assertTrue(set1.contains(book), "Looking for " + book + " in " + set1);

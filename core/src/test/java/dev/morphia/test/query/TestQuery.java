@@ -53,7 +53,7 @@ import dev.morphia.test.models.UsesCustomIdObject;
 import org.awaitility.Awaitility;
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.Collation.builder;
 import static dev.morphia.aggregation.expressions.Expressions.field;
@@ -82,14 +82,15 @@ import static java.util.regex.Pattern.quote;
 import static org.bson.Document.parse;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertThrows;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 @SuppressWarnings({ "unchecked", "unused", "removal" })
 public class TestQuery extends TestBase {
@@ -111,7 +112,7 @@ public class TestQuery extends TestBase {
         Query<GenericKeyValue> query = getDs()
                 .find(GenericKeyValue.class, new FindOptions().logQuery())
                 .filter(in("key", keys));
-        assertEquals(((GenericKeyValue<String>) query.first()).id, value.id);
+        assertEquals(value.id, ((GenericKeyValue<String>) query.first()).id);
         String loggedQuery = query.getLoggedQuery();
         assertTrue(loggedQuery.contains("{\"$in\": [\"key1\", \"key2\"]"), loggedQuery);
     }
@@ -130,7 +131,7 @@ public class TestQuery extends TestBase {
         KeyValue first = query.first();
         String loggedQuery = query.getLoggedQuery();
         assertTrue(loggedQuery.contains("{\"$in\": [\"key1\", \"key2\"]"), loggedQuery);
-        assertEquals(first.id, value.id);
+        assertEquals(value.id, first.id);
     }
 
     @Test
@@ -147,7 +148,7 @@ public class TestQuery extends TestBase {
         final ReferenceKeyValue byKey = getDs().find(ReferenceKeyValue.class)
                 .filter(eq("_id", key.id))
                 .first();
-        assertEquals(value.id, byKey.id);
+        assertEquals(byKey.id, value.id);
     }
 
     @Test
@@ -159,14 +160,14 @@ public class TestQuery extends TestBase {
                 .limit(1))
                 .tryNext();
         assertNotNull(r1);
-        assertEquals(r1.getWidth(), 1, 0);
+        assertEquals(1, r1.getWidth(), 0);
 
         r1 = getDs().find(Rectangle.class).iterator(new FindOptions()
                 .sort(descending("w"))
                 .limit(1))
                 .tryNext();
         assertNotNull(r1);
-        assertEquals(r1.getWidth(), 10, 0);
+        assertEquals(10, r1.getWidth(), 0);
     }
 
     @Test
@@ -175,9 +176,9 @@ public class TestQuery extends TestBase {
 
         getDs().getCollection(Photo.class)
                 .renameCollection(new MongoNamespace(getDatabase().getName(), "alternate"));
-        assertEquals(getDs().find(Photo.class).count(), 0);
+        assertEquals(0, getDs().find(Photo.class).count());
 
-        assertEquals(getDs().find("alternate", Photo.class).count(), 1);
+        assertEquals(1, getDs().find("alternate", Photo.class).count());
     }
 
     @Test
@@ -185,77 +186,77 @@ public class TestQuery extends TestBase {
         getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
         Pattern insensitive = Pattern.compile("PIC", Pattern.CASE_INSENSITIVE);
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", insensitive))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", insensitive).multiline())
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", insensitive).options("m"))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(insensitive)))
-                .count(), 4);
+                .count());
         // explicit options add to the Pattern's flags, whichever is set first
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(insensitive).options("m")))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).options("im").pattern(insensitive)))
-                .count(), 4);
+                .count());
 
         int supported = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL | Pattern.COMMENTS | Pattern.UNICODE_CASE;
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("PIC", supported)))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(Pattern.compile("PIC", supported))))
-                .count(), 4);
+                .count());
 
         // an inline flag keeps its scope: only "ic" is case-insensitive, so "P" doesn't match "p"
         Pattern inline = Pattern.compile("P(?i)IC");
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name", inline))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(inline)))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("p(?i)IC")))
-                .count(), 4);
+                .count());
 
         // an inline flag inside a COMMENTS comment isn't one
         Pattern commented = Pattern.compile("# (?i)\nPIC", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", commented))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(commented)))
-                .count(), 4);
+                .count());
         // an inline (?x) keeps its scope too: the space before it must match
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("p (?x)ic")))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(Pattern.compile("p (?x)ic"))))
-                .count(), 0);
+                .count());
         // a regex that only parses in COMMENTS mode still keeps its inline flags: only "IC" is case-insensitive
         Pattern commentsOnly = Pattern.compile("P(?i)IC # (", Pattern.COMMENTS);
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name", commentsOnly))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(commentsOnly)))
-                .count(), 0);
+                .count());
         // a regex that only parses with its flags keeps them all
         Pattern unbalanced = Pattern.compile("P I C # unbalanced (", Pattern.COMMENTS | Pattern.CASE_INSENSITIVE);
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", unbalanced))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(unbalanced)))
-                .count(), 4);
+                .count());
     }
 
     @Test
@@ -265,68 +266,68 @@ public class TestQuery extends TestBase {
         Pattern unsupported = Pattern.compile("PIC", Pattern.UNIX_LINES | Pattern.CANON_EQ | Pattern.UNICODE_CHARACTER_CLASS
                 | Pattern.CASE_INSENSITIVE);
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", unsupported))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(expr(regexMatch(field("name")).pattern(unsupported)))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("pic", Pattern.LITERAL)))
-                .count(), 4);
+                .count());
     }
 
     @Test
     public void testCaseVariants() {
         getDs().save(asList(new Pic("pic1"), new Pic("pic2"), new Pic("pic3"), new Pic("pic4")));
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("PIC"))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("PIC")
                         .options("i"))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", "PIC")
                         .options("i"))
-                .count(), 4);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name", Pattern.compile("PIC"))
                         .options("i"))
-                .count(), 4);
+                .count());
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("PIC1"))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("PIC1")
                         .options("i"))
-                .count(), 1);
+                .count());
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("C1$"))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("C1$")
                         .options("i"))
-                .count(), 1);
+                .count());
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("^PIC"))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(4, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("^PIC")
                         .options("i"))
-                .count(), 4);
+                .count());
     }
 
     @Test
@@ -336,77 +337,77 @@ public class TestQuery extends TestBase {
                 new Pic(">++('>   fish bones"),
                 new Pic("hacksaw [|^^^^^^^")));
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile(quote("^"))))
-                .count(), 1);
+                .count());
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile(quote("aw [|^^"))))
-                .count(), 1);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile(quote("AW [|^^"))))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile(quote("aw [|^^")))
                         .options("i"))
-                .count(), 1);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile(quote("AW [|^^")))
                         .options("i"))
-                .count(), 1);
+                .count());
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile("^" + quote(">++('>   fish"))))
-                .count(), 1);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile("^" + quote(">++('>   FIsh"))))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(compile("^" + quote(">++('>   FISH")))
                         .options("i"))
-                .count(), 1);
+                .count());
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(eq("name", ">++('>   fish bones"))
-                .count(), 1);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(eq("name", ">++('>   FISH BONES"))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name").pattern(quote(">++('>   fish bones")))
-                .count(), 1);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern("^" + quote(">++('>   FISH BONES") + "$")
                         .options("i"))
-                .count(), 1);
+                .count());
 
-        assertEquals(getDs().find(Pic.class)
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(quote(">++('>   fish bones") + "$"))
-                .count(), 1);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(0, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(quote("'>   FISH BONES") + "$"))
-                .count(), 0);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(quote("'>   fish bones") + "$")
                         .caseInsensitive())
-                .count(), 1);
-        assertEquals(getDs().find(Pic.class)
+                .count());
+        assertEquals(1, getDs().find(Pic.class)
                 .filter(regex("name")
                         .pattern(quote("'>   FISH BONES") + "$")
                         .caseInsensitive())
-                .count(), 1);
+                .count());
     }
 
     @Test
@@ -417,8 +418,8 @@ public class TestQuery extends TestBase {
 
         Query query = getDs().find(ContainsRenamedFields.class)
                 .filter(eq("last_name", "last"));
-        assertEquals(query.iterator().toList().size(), 1);
-        assertEquals(((Query) getDs().find(ContainsRenamedFields.class,
+        assertEquals(1, query.iterator().toList().size());
+        assertEquals(2, ((Query) getDs().find(ContainsRenamedFields.class,
                 new FindOptions()
                         .collation(builder()
                                 .locale("en")
@@ -426,14 +427,14 @@ public class TestQuery extends TestBase {
                                 .build()))
                 .filter(eq("last_name", "last"))).iterator()
                 .toList()
-                .size(), 2);
-        assertEquals(query.count(), 1);
-        assertEquals(query.count(new CountOptions()
-                .collation(builder()
-                        .locale("en")
-                        .collationStrength(CollationStrength.SECONDARY)
-                        .build())),
-                2);
+                .size());
+        assertEquals(1, query.count());
+        assertEquals(2,
+                query.count(new CountOptions()
+                        .collation(builder()
+                                .locale("en")
+                                .collationStrength(CollationStrength.SECONDARY)
+                                .build())));
     }
 
     @Test
@@ -445,19 +446,19 @@ public class TestQuery extends TestBase {
                 and(
                         eq("width", 10),
                         eq("height", 1)));
-        assertEquals(q.count(), 1);
+        assertEquals(1, q.count());
 
         q = getDs().find(Rectangle.class);
         q.filter(
                 or(eq("width", 10), eq("height", 10)));
-        assertEquals(q.count(), 3);
+        assertEquals(3, q.count());
 
         q = getDs().find(Rectangle.class);
         q.filter(
                 or(eq("width", 10),
                         and(eq("width", 5),
                                 eq("height", 8))));
-        assertEquals(q.count(), 3);
+        assertEquals(3, q.count());
     }
 
     @Test
@@ -472,7 +473,7 @@ public class TestQuery extends TestBase {
                 .toList();
 
         MongoCollection<Document> profileCollection = getDatabase().getCollection("system.profile");
-        assertNotEquals(profileCollection.countDocuments(), 0);
+        assertNotEquals(0, profileCollection.countDocuments());
 
         Document query = new Document("op", "query")
                 .append("ns", getDs().getCollection(Pic.class).getNamespace().getFullName())
@@ -480,7 +481,7 @@ public class TestQuery extends TestBase {
         Document profileRecord = profileCollection.find(query).first();
 
         if (profileRecord != null) {
-            assertEquals(getCommentFromProfileRecord(profileRecord), expectedComment,
+            assertEquals(expectedComment, getCommentFromProfileRecord(profileRecord),
                     profileRecord.toJson(getDs().getCodecRegistry().get(Document.class)));
         }
     }
@@ -518,8 +519,8 @@ public class TestQuery extends TestBase {
                         gt("score", 20),
                         lt("score", 100)))
                 .iterator().toList();
-        assertEquals(keywords.size(), 1);
-        assertEquals(oscar, keywords.get(0).keywords.get(0));
+        assertEquals(1, keywords.size());
+        assertEquals(keywords.get(0).keywords.get(0), oscar);
     }
 
     @Test
@@ -556,15 +557,15 @@ public class TestQuery extends TestBase {
     public void testComplexRangeQuery() {
         getDs().save(asList(new Rectangle(1, 10), new Rectangle(4, 2), new Rectangle(6, 10), new Rectangle(8, 5), new Rectangle(10, 4)));
 
-        assertEquals(getDs().find(Rectangle.class)
+        assertEquals(2, getDs().find(Rectangle.class)
                 .filter(gt("height", 3),
                         lt("height", 8))
-                .count(), 2);
-        assertEquals(getDs().find(Rectangle.class)
+                .count());
+        assertEquals(1, getDs().find(Rectangle.class)
                 .filter(gt("height", 3),
                         lt("height", 8),
                         eq("width", 10))
-                .count(), 1);
+                .count());
     }
 
     @Test
@@ -576,16 +577,16 @@ public class TestQuery extends TestBase {
                 .limit(1))
                 .tryNext();
         assertNotNull(r1);
-        assertEquals(r1.getWidth(), 1, 0);
-        assertEquals(r1.getHeight(), 10, 0);
+        assertEquals(1, r1.getWidth(), 0);
+        assertEquals(10, r1.getHeight(), 0);
 
         r1 = getDs().find(Rectangle.class).iterator(new FindOptions()
                 .sort(descending("height"), descending("width"))
                 .limit(1))
                 .tryNext();
         assertNotNull(r1);
-        assertEquals(r1.getWidth(), 10, 0);
-        assertEquals(r1.getHeight(), 10, 0);
+        assertEquals(10, r1.getWidth(), 0);
+        assertEquals(10, r1.getHeight(), 0);
     }
 
     @Test
@@ -616,7 +617,7 @@ public class TestQuery extends TestBase {
                         + "[{\"fieldD\": \"d\"}, {\"fieldE\": \"e\"}]}], \"fieldF\": \"f\","
                         + "\"_t\": { \"$in\" : [ \"User\"]}}");
 
-        assertEquals(parse, queryObject);
+        assertEquals(queryObject, parse);
     }
 
     @Test
@@ -649,12 +650,12 @@ public class TestQuery extends TestBase {
                 new Rectangle(10, 10),
                 new Rectangle(10, 10)));
 
-        assertEquals(getDs().find(Rectangle.class).count(), 5);
+        assertEquals(5, getDs().find(Rectangle.class).count());
         getDs().find(Rectangle.class)
                 .filter(eq("height", 1))
                 .delete(new DeleteOptions()
                         .multi(true));
-        assertEquals(getDs().find(Rectangle.class).count(), 2);
+        assertEquals(2, getDs().find(Rectangle.class).count());
     }
 
     @Test
@@ -687,7 +688,7 @@ public class TestQuery extends TestBase {
 
     private <T> void assertListEquals(List<T> list, MongoCursor<T> cursor) {
         for (T t : list) {
-            assertEquals(cursor.next(), t, list.toString());
+            assertEquals(t, cursor.next(), list.toString());
         }
     }
 
@@ -700,9 +701,9 @@ public class TestQuery extends TestBase {
 
         MongoCursor<Key<PhotoWithKeywords>> keys = getDs().find(PhotoWithKeywords.class).keys();
         assertTrue(keys.hasNext());
-        assertEquals(keys.next().getId(), pwk1.id);
-        assertEquals(keys.next().getId(), pwk2.id);
-        assertEquals(keys.next().getId(), pwk3.id);
+        assertEquals(pwk1.id, keys.next().getId());
+        assertEquals(pwk2.id, keys.next().getId());
+        assertEquals(pwk3.id, keys.next().getId());
     }
 
     @Test
@@ -715,7 +716,7 @@ public class TestQuery extends TestBase {
                         or(eq("keywords.keyword", "scott")),
                         or(eq("keywords.keyword", "hernandez"))));
 
-        assertEquals(q.count(), 1);
+        assertEquals(1, q.count());
     }
 
     @Test
@@ -730,7 +731,7 @@ public class TestQuery extends TestBase {
 
         FindOptions options = new FindOptions().logQuery();
         query.iterator();
-        assertEquals(query.count(), 1);
+        assertEquals(1, query.count());
     }
 
     @Test
@@ -743,7 +744,7 @@ public class TestQuery extends TestBase {
                         eq("keywords.keyword", "scott"),
                         eq("keywords.keyword", "ralph")));
 
-        assertEquals(q.count(), 1);
+        assertEquals(1, q.count());
     }
 
     @Test
@@ -761,11 +762,11 @@ public class TestQuery extends TestBase {
                 .filter(gt("_id", 5),
                         lt("_id", 20));
 
-        assertEquals(filter.count(), 2);
-        assertEquals(getDs().find(HasIntId.class)
+        assertEquals(2, filter.count());
+        assertEquals(1, getDs().find(HasIntId.class)
                 .filter(gt("_id", 0),
                         lt("_id", 11))
-                .count(), 1);
+                .count());
     }
 
     @Test
@@ -806,28 +807,28 @@ public class TestQuery extends TestBase {
         final Rectangle rect = new Rectangle(1000, 1);
 
         Rectangle rectangle = getDs().save(rect);
-        assertEquals(rectangle.getId(), rect.getId());
+        assertEquals(rect.getId(), rectangle.getId());
 
         final FacebookUser fbUser1 = new FacebookUser(1, "scott");
         final FacebookUser fbUser2 = new FacebookUser(2, "tom");
         final FacebookUser fbUser3 = new FacebookUser(3, "oli");
         final FacebookUser fbUser4 = new FacebookUser(4, "frank");
         final List<FacebookUser> users = getDs().save(asList(fbUser1, fbUser2, fbUser3, fbUser4));
-        assertEquals(fbUser1.getId(), 1);
+        assertEquals(1, fbUser1.getId());
 
         final List<Key<FacebookUser>> fbUserKeys = new ArrayList<>();
         for (FacebookUser user : users) {
             fbUserKeys.add(getMapper().getKey(user));
         }
 
-        assertEquals(fbUserKeys.get(0).getId(), fbUser1.getId());
-        assertEquals(fbUserKeys.get(1).getId(), fbUser2.getId());
-        assertEquals(fbUserKeys.get(2).getId(), fbUser3.getId());
-        assertEquals(fbUserKeys.get(3).getId(), fbUser4.getId());
+        assertEquals(fbUser1.getId(), fbUserKeys.get(0).getId());
+        assertEquals(fbUser2.getId(), fbUserKeys.get(1).getId());
+        assertEquals(fbUser3.getId(), fbUserKeys.get(2).getId());
+        assertEquals(fbUser4.getId(), fbUserKeys.get(3).getId());
 
         final Keys k1 = new Keys(getMapper().getKey(rectangle), fbUserKeys);
         final Keys keys = getDs().save(k1);
-        assertEquals(k1.getId(), keys.getId());
+        assertEquals(keys.getId(), k1.getId());
 
         final Datastore datastore = getDs();
 
@@ -852,9 +853,9 @@ public class TestQuery extends TestBase {
                 .find(PhotoWithKeywords.class)
                 .keys();
         assertTrue(keys.hasNext());
-        assertEquals(pwk1.id, keys.next().getId());
-        assertEquals(pwk2.id, keys.next().getId());
-        assertEquals(pwk3.id, keys.next().getId());
+        assertEquals(keys.next().getId(), pwk1.id);
+        assertEquals(keys.next().getId(), pwk2.id);
+        assertEquals(keys.next().getId(), pwk3.id);
 
         List<UsesCustomIdObject> list = asList(new UsesCustomIdObject(new CustomId("Turk"), "Turk"),
                 new UsesCustomIdObject(new CustomId("JD"), "Dorian"),
@@ -863,9 +864,9 @@ public class TestQuery extends TestBase {
 
         Iterator<Key<UsesCustomIdObject>> complexKeys = getDs().find(UsesCustomIdObject.class).keys();
         assertTrue(complexKeys.hasNext());
-        assertEquals(list.get(0).getId(), complexKeys.next().getId());
-        assertEquals(list.get(1).getId(), complexKeys.next().getId());
-        assertEquals(list.get(2).getId(), complexKeys.next().getId());
+        assertEquals(complexKeys.next().getId(), list.get(0).getId());
+        assertEquals(complexKeys.next().getId(), list.get(1).getId());
+        assertEquals(complexKeys.next().getId(), list.get(2).getId());
         assertFalse(complexKeys.hasNext());
     }
 
@@ -929,20 +930,20 @@ public class TestQuery extends TestBase {
             Map<String, Object> queryPlan = (Map<String, Object>) winningPlan.get("queryPlan");
             inputStage = (Map<String, Object>) queryPlan.get("inputStage");
         }
-        assertEquals(inputStage.get("stage"), "IXSCAN");
+        assertEquals("IXSCAN", inputStage.get("stage"));
     }
 
     @Test
     public void testNativeQuery() {
         User user = getDs().save(new User("Malcolm 'Mal' Reynolds", now()));
-        assertEquals(getDs().find(User.class, new Document("_id", user.getId())).first(), user);
-        assertEquals(getDs().find(User.class, new Document()).filter(eq("id", user.getId())).first(), user);
+        assertEquals(user, getDs().find(User.class, new Document("_id", user.getId())).first());
+        assertEquals(user, getDs().find(User.class, new Document()).filter(eq("id", user.getId())).first());
 
-        assertEquals(getDs().find(User.class, new Document("_id", user.getId())).first(),
-                user);
+        assertEquals(user,
+                getDs().find(User.class, new Document("_id", user.getId())).first());
 
-        assertEquals(getDs().find(User.class, new Document()).filter(eq("id", user.getId())).first(),
-                user);
+        assertEquals(user,
+                getDs().find(User.class, new Document()).filter(eq("id", user.getId())).first());
     }
 
     @Test
@@ -953,24 +954,24 @@ public class TestQuery extends TestBase {
                 .sort(naturalAscending()))
                 .toList();
 
-        assertEquals(results.size(), 4);
+        assertEquals(4, results.size());
 
         Rectangle r;
 
         r = results.get(0);
         assertNotNull(r);
-        assertEquals(r.getHeight(), 6, 0);
-        assertEquals(r.getWidth(), 10, 0);
+        assertEquals(6, r.getHeight(), 0);
+        assertEquals(10, r.getWidth(), 0);
 
         r = results.get(1);
         assertNotNull(r);
-        assertEquals(r.getHeight(), 3, 0);
-        assertEquals(r.getWidth(), 8, 0);
+        assertEquals(3, r.getHeight(), 0);
+        assertEquals(8, r.getWidth(), 0);
 
         r = results.get(2);
         assertNotNull(r);
-        assertEquals(r.getHeight(), 10, 0);
-        assertEquals(r.getWidth(), 10, 0);
+        assertEquals(10, r.getHeight(), 0);
+        assertEquals(10, r.getWidth(), 0);
     }
 
     @Test
@@ -981,24 +982,24 @@ public class TestQuery extends TestBase {
                 .sort(naturalDescending()))
                 .toList();
 
-        assertEquals(results.size(), 4);
+        assertEquals(4, results.size());
 
         Rectangle r;
 
         r = results.get(0);
         assertNotNull(r);
-        assertEquals(r.getHeight(), 10, 0);
-        assertEquals(r.getWidth(), 1, 0);
+        assertEquals(10, r.getHeight(), 0);
+        assertEquals(1, r.getWidth(), 0);
 
         r = results.get(1);
         assertNotNull(r);
-        assertEquals(r.getHeight(), 10, 0);
-        assertEquals(r.getWidth(), 10, 0);
+        assertEquals(10, r.getHeight(), 0);
+        assertEquals(10, r.getWidth(), 0);
 
         r = results.get(2);
         assertNotNull(r);
-        assertEquals(r.getHeight(), 3, 0);
-        assertEquals(r.getWidth(), 8, 0);
+        assertEquals(3, r.getHeight(), 0);
+        assertEquals(8, r.getWidth(), 0);
     }
 
     @Test
@@ -1010,9 +1011,9 @@ public class TestQuery extends TestBase {
                 new PhotoWithKeywords("1", "2"),
                 new PhotoWithKeywords("3", "4"),
                 new PhotoWithKeywords("5", "6")));
-        assertEquals(getDs().find(PhotoWithKeywords.class).iterator(new FindOptions()
+        assertEquals(2, getDs().find(PhotoWithKeywords.class).iterator(new FindOptions()
                 .batchSize(-2)).toList()
-                .size(), 2);
+                .size());
     }
 
     @Test
@@ -1085,26 +1086,26 @@ public class TestQuery extends TestBase {
         IntVector vector = new IntVector(ints);
         getDs().save(vector);
 
-        assertEquals(copy(ints, 0, 4),
-                getDs().find(IntVector.class).iterator(new FindOptions()
-                        .projection().project("scalars", new ArraySlice(4))
-                        .limit(1))
-                        .next().scalars);
-        assertEquals(copy(ints, 5, 4), getDs().find(IntVector.class).iterator(new FindOptions()
+        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
+                .projection().project("scalars", new ArraySlice(4))
+                .limit(1))
+                .next().scalars,
+                copy(ints, 0, 4));
+        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
                 .projection()
                 .project("scalars", new ArraySlice(5, 4))
                 .limit(1))
-                .next().scalars);
-        assertEquals(copy(ints, ints.length - 10, 6),
-                getDs().find(IntVector.class).iterator(new FindOptions()
-                        .projection().project("scalars", new ArraySlice(-10, 6))
-                        .limit(1))
-                        .next().scalars);
-        assertEquals(copy(ints, ints.length - 12, 12),
-                getDs().find(IntVector.class).iterator(new FindOptions()
-                        .projection().project("scalars", new ArraySlice(-12))
-                        .limit(1))
-                        .next().scalars);
+                .next().scalars, copy(ints, 5, 4));
+        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
+                .projection().project("scalars", new ArraySlice(-10, 6))
+                .limit(1))
+                .next().scalars,
+                copy(ints, ints.length - 10, 6));
+        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
+                .projection().project("scalars", new ArraySlice(-12))
+                .limit(1))
+                .next().scalars,
+                copy(ints, ints.length - 12, 12));
     }
 
     private int[] copy(int[] array, int start, int count) {
@@ -1141,15 +1142,15 @@ public class TestQuery extends TestBase {
                 new Rectangle(10, 10),
                 new Rectangle(10, 10)));
 
-        assertEquals(getDs().find(Rectangle.class)
+        assertEquals(3, getDs().find(Rectangle.class)
                 .filter(eq("height", 1D))
-                .count(), 3);
-        assertEquals(getDs().find(Rectangle.class)
+                .count());
+        assertEquals(2, getDs().find(Rectangle.class)
                 .filter(eq("height", 10D))
-                .count(), 2);
-        assertEquals(getDs().find(Rectangle.class)
+                .count());
+        assertEquals(5, getDs().find(Rectangle.class)
                 .filter(eq("width", 10D))
-                .count(), 5);
+                .count());
 
     }
 
@@ -1177,29 +1178,30 @@ public class TestQuery extends TestBase {
 
         getDs().save(cpk);
 
-        assertEquals(getDs().find(ContainsPic.class)
+        assertEquals(1, getDs().find(ContainsPic.class)
                 .filter(eq("lazyPic", p))
-                .count(), 1);
+                .count());
     }
 
-    @Test(expectedExceptions = ValidationException.class)
+    @Test
     public void testQueryOverReference() {
+        assertThrows(ValidationException.class, () -> {
+            final ContainsPic cpk = new ContainsPic();
+            final Pic p = new Pic();
+            getDs().save(p);
+            cpk.pic = p;
 
-        final ContainsPic cpk = new ContainsPic();
-        final Pic p = new Pic();
-        getDs().save(p);
-        cpk.pic = p;
+            getDs().save(cpk);
 
-        getDs().save(cpk);
+            final Query<ContainsPic> query = getDs().find(ContainsPic.class);
 
-        final Query<ContainsPic> query = getDs().find(ContainsPic.class);
+            Query<ContainsPic> pic = query.filter(eq("pic", p));
+            assertEquals(1, pic.count());
 
-        Query<ContainsPic> pic = query.filter(eq("pic", p));
-        assertEquals(pic.count(), 1);
-
-        getDs().find(ContainsPic.class)
-                .filter(eq("pic.name", "foo"))
-                .first();
+            getDs().find(ContainsPic.class)
+                    .filter(eq("pic.name", "foo"))
+                    .first();
+        });
     }
 
     @Test
@@ -1217,7 +1219,7 @@ public class TestQuery extends TestBase {
         query.disableValidation().filter(eq("someMap.someKey", "value"));
         Class1 retrievedValue = query.first();
         assertNotNull(retrievedValue);
-        assertEquals(retrievedValue.value1, "foo");
+        assertEquals("foo", retrievedValue.value1);
     }
 
     @Test
@@ -1228,39 +1230,41 @@ public class TestQuery extends TestBase {
                 new Rectangle(8, 5),
                 new Rectangle(10, 4)));
 
-        assertEquals(getDs().find(Rectangle.class)
+        assertEquals(4, getDs().find(Rectangle.class)
                 .filter(gt("height", 3))
-                .count(), 4);
-        assertEquals(getDs().find(Rectangle.class)
+                .count());
+        assertEquals(3, getDs().find(Rectangle.class)
                 .filter(gt("height", 3),
                         lt("height", 10))
-                .count(), 3);
-        assertEquals(getDs().find(Rectangle.class)
+                .count());
+        assertEquals(1, getDs().find(Rectangle.class)
                 .filter(gt("height", 9),
                         lt("width", 5))
-                .count(), 1);
-        assertEquals(getDs().find(Rectangle.class)
+                .count());
+        assertEquals(3, getDs().find(Rectangle.class)
                 .filter(lt("height", 7))
-                .count(), 3);
+                .count());
     }
 
-    @Test(expectedExceptions = ValidationException.class)
+    @Test
     public void testReferenceQuery() {
-        final Photo p = new Photo();
-        final HasPhotoReference cpk = new HasPhotoReference();
-        cpk.photo = getDs().save(p);
-        getDs().save(cpk);
+        assertThrows(ValidationException.class, () -> {
+            final Photo p = new Photo();
+            final HasPhotoReference cpk = new HasPhotoReference();
+            cpk.photo = getDs().save(p);
+            getDs().save(cpk);
 
-        Query<HasPhotoReference> query = getDs().find(HasPhotoReference.class,
-                new FindOptions().logQuery().limit(1))
-                .filter(eq("photo", p));
+            Query<HasPhotoReference> query = getDs().find(HasPhotoReference.class,
+                    new FindOptions().logQuery().limit(1))
+                    .filter(eq("photo", p));
 
-        assertNotNull(query.first(), query.getLoggedQuery());
+            assertNotNull(query.first(), query.getLoggedQuery());
 
-        assertNotNull(getDs().find(HasPhotoReference.class).filter(eq("photo", cpk.photo)).first());
-        assertNull(getDs().find(HasPhotoReference.class).filter(eq("photo", 1)).first());
+            assertNotNull(getDs().find(HasPhotoReference.class).filter(eq("photo", cpk.photo)).first());
+            assertNull(getDs().find(HasPhotoReference.class).filter(eq("photo", 1)).first());
 
-        assertNotNull(getDs().find(HasPhotoReference.class).filter(eq("photo.keywords", "foo")).first());
+            assertNotNull(getDs().find(HasPhotoReference.class).filter(eq("photo.keywords", "foo")).first());
+        });
     }
 
     @Test
@@ -1330,14 +1334,14 @@ public class TestQuery extends TestBase {
                 .limit(1))
                 .next();
         assertNotNull(r1);
-        assertEquals(r1.getWidth(), 1, 0);
+        assertEquals(1, r1.getWidth(), 0);
 
         r1 = getDs().find(Rectangle.class).iterator(new FindOptions()
                 .sort(descending("width"))
                 .limit(1))
                 .next();
         assertNotNull(r1);
-        assertEquals(r1.getWidth(), 10, 0);
+        assertEquals(10, r1.getWidth(), 0);
     }
 
     @Test
@@ -1349,7 +1353,7 @@ public class TestQuery extends TestBase {
                 .stream(new FindOptions().limit(50))
                 .map(City::getName)
                 .collect(Collectors.toList());
-        assertEquals(list.size(), 50);
+        assertEquals(50, list.size());
 
         int sum = getDs().find(City.class)
                 .stream()
@@ -1369,7 +1373,7 @@ public class TestQuery extends TestBase {
 
         final ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
 
-        assertEquals(query.count(), 0);
+        assertEquals(0, query.count());
 
         ScheduledFuture<?> scheduledFuture = executorService.scheduleAtFixedRate(
                 () -> ds.save(new CappedPic()), 0, 100, TimeUnit.MILLISECONDS);

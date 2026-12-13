@@ -10,8 +10,8 @@ import dev.morphia.test.aggregation.model.Artwork;
 import dev.morphia.test.aggregation.model.Book;
 
 import org.bson.Document;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.push;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
@@ -21,7 +21,8 @@ import static dev.morphia.aggregation.stages.Bucket.bucket;
 import static java.lang.Integer.valueOf;
 import static java.util.Arrays.asList;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TestBucket extends AggregationTest {
     @Test
@@ -52,19 +53,21 @@ public class TestBucket extends AggregationTest {
                 parse("{'_id': 0, 'count': 4, 'titles': ['The Pillars of Society', 'Dancer', 'The Great Wave off Kanagawa', 'Blue Flower']}"),
                 parse("{'_id': 200, 'count': 2, 'titles': ['Melancholy III', 'Composition VII']}"),
                 parse("{'_id': 'Other', 'count': 2, 'titles': ['The Persistence of Memory', 'The Scream']}"));
-        assertEquals(results, documents);
+        assertEquals(documents, results);
     }
 
-    @Test(expectedExceptions = RuntimeException.class)
+    @Test
     public void testBucketWithBoundariesWithSizeLessThanTwo() {
-        homer();
+        assertThrows(RuntimeException.class, () -> {
+            homer();
 
-        getDs().aggregate(Book.class)
-                .bucket(bucket()
-                        .groupBy(field("copies"))
-                        .boundaries(value(10))
-                        .outputField("count", sum(value(1))))
-                .execute(BucketResult.class);
+            getDs().aggregate(Book.class)
+                    .bucket(bucket()
+                            .groupBy(field("copies"))
+                            .boundaries(value(10))
+                            .outputField("count", sum(value(1))))
+                    .execute(BucketResult.class);
+        });
     }
 
     private void homer() {
@@ -88,26 +91,28 @@ public class TestBucket extends AggregationTest {
                 .execute(BucketResult.class);
 
         BucketResult result2 = aggregate.next();
-        Assert.assertEquals(result2.getId(), valueOf(-1));
-        Assert.assertEquals(result2.getCount(), 2);
+        Assertions.assertEquals(valueOf(-1), result2.getId());
+        Assertions.assertEquals(2, result2.getCount());
 
         BucketResult result1 = aggregate.next();
-        Assert.assertEquals(result1.getId(), valueOf(1));
-        Assert.assertEquals(result1.getCount(), 3);
+        Assertions.assertEquals(valueOf(1), result1.getId());
+        Assertions.assertEquals(3, result1.getCount());
 
     }
 
-    @Test(expectedExceptions = RuntimeException.class)
+    @Test
     public void testBucketWithUnsortedBoundaries() {
-        homer();
+        assertThrows(RuntimeException.class, () -> {
+            homer();
 
-        Iterator<BucketResult> aggregate = getDs().aggregate(Book.class)
-                .bucket(bucket()
-                        .groupBy(field("copies"))
-                        .boundaries(value(5), value(1), value(10))
-                        .defaultValue("test")
-                        .outputField("count", sum(value(1))))
-                .execute(BucketResult.class);
+            Iterator<BucketResult> aggregate = getDs().aggregate(Book.class)
+                    .bucket(bucket()
+                            .groupBy(field("copies"))
+                            .boundaries(value(5), value(1), value(10))
+                            .defaultValue("test")
+                            .outputField("count", sum(value(1))))
+                    .execute(BucketResult.class);
+        });
     }
 
     @Test
@@ -120,12 +125,12 @@ public class TestBucket extends AggregationTest {
                         .boundaries(value(1), value(5), value(12)))
                 .execute(BucketResult.class);
         BucketResult result1 = aggregate.next();
-        Assert.assertEquals(result1.getId(), 1);
-        Assert.assertEquals(result1.getCount(), 3);
+        Assertions.assertEquals(1, result1.getId());
+        Assertions.assertEquals(3, result1.getCount());
 
         BucketResult result2 = aggregate.next();
-        Assert.assertEquals(result2.getId(), valueOf(5));
-        Assert.assertEquals(result2.getCount(), 2);
+        Assertions.assertEquals(valueOf(5), result2.getId());
+        Assertions.assertEquals(2, result2.getCount());
     }
 
     @Entity

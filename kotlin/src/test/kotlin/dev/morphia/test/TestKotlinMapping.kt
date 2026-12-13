@@ -7,23 +7,22 @@ import dev.morphia.test.models.PlayerInfo
 import dev.morphia.test.models.VersionedDataClass
 import java.util.UUID
 import org.bson.types.ObjectId
-import org.testng.Assert.assertEquals
-import org.testng.Assert.assertFalse
-import org.testng.Assert.assertNotNull
-import org.testng.annotations.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Test
 
-@Test
 open class TestKotlinMapping : TestBase() {
     @Test
     open fun dataClasses() {
         val list = ds.mapper.map(MyClass::class.java, PlayerInfo::class.java)
         assertFalse(list.isEmpty())
         val myClass = ds.save(MyClass(ObjectId(), 42))
-        assertEquals(ds.find(MyClass::class.java).first(), myClass)
+        assertEquals(myClass, ds.find(MyClass::class.java).first())
 
         val uuid = UUID.randomUUID()
         val playerInfo = ds.save(PlayerInfo(uuid))
-        assertEquals(ds.find(PlayerInfo::class.java).filter(eq("uuid", uuid)).first(), playerInfo)
+        assertEquals(playerInfo, ds.find(PlayerInfo::class.java).filter(eq("uuid", uuid)).first())
     }
 
     @Test
@@ -33,8 +32,8 @@ open class TestKotlinMapping : TestBase() {
         ds.save(versioned)
         val loaded = ds.find(VersionedDataClass::class.java).first()
 
-        assertEquals(loaded, versioned)
-        assertEquals(loaded?.version, 1L)
+        assertEquals(versioned, loaded)
+        assertEquals(1L, loaded?.version)
     }
 
     @Test
@@ -46,6 +45,6 @@ open class TestKotlinMapping : TestBase() {
         val first = ds.find(DelegatedNull::class.java).first()
 
         assertNotNull(first)
-        assertEquals(first?.status, delegated.status)
+        assertEquals(delegated.status, first?.status)
     }
 }

@@ -5,13 +5,15 @@ import dev.morphia.annotations.Reference;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.TestEntity;
 
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
 
-@Test(groups = "references")
+@Tag("references")
 public class TestReferencesInEmbedded extends TestBase {
+    @Test
     public void testLazyReferencesInEmbedded() {
         final Container container = new Container();
         container.name = "lazy";
@@ -23,7 +25,7 @@ public class TestReferencesInEmbedded extends TestBase {
         container.embed.lazyRef = referencedEntity;
         getDs().save(container);
 
-        Assert.assertNotNull(getDs().find(Container.class)
+        Assertions.assertNotNull(getDs().find(Container.class)
                 .filter(eq("_id", container.getId()))
                 .first());
     }

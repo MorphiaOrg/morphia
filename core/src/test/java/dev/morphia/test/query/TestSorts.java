@@ -9,7 +9,7 @@ import dev.morphia.query.FindOptions;
 import dev.morphia.query.MorphiaQuery;
 import dev.morphia.test.TemplatedTestBase;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.Meta.textScore;
 import static dev.morphia.query.Sort.ascending;

@@ -16,13 +16,14 @@ import dev.morphia.test.query.TestQuery.ContainsPic;
 import dev.morphia.test.query.TestQuery.Pic;
 import dev.morphia.test.query.TestQuery.PicWithObjectId;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.exists;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TestQueriesOnReferences extends TestBase {
     @Test
@@ -55,7 +56,7 @@ public class TestQueriesOnReferences extends TestBase {
         assertNotNull(e1, "e1");
         assertNotNull(e2, "e2");
         assertNotNull(e2_i, "e2_1");
-        assertEquals(e2.getId(), e2_i.getId());
+        assertEquals(e2_i.getId(), e2.getId());
     }
 
     @Test
@@ -108,20 +109,22 @@ public class TestQueriesOnReferences extends TestBase {
         assertNotNull(e1, "e1");
         assertNotNull(e2, "e2");
         assertNotNull(e2_i, "e2_1");
-        assertEquals(e2.getId(), e2_i.getId());
+        assertEquals(e2_i.getId(), e2.getId());
     }
 
-    @Test(expectedExceptions = ReferenceException.class)
+    @Test
     public void testMissingReferences() {
-        final ContainsPic cpk = new ContainsPic();
-        final Pic p = new Pic();
-        cpk.setPic(p);
-        getDs().save(p);
-        getDs().save(cpk);
+        assertThrows(ReferenceException.class, () -> {
+            final ContainsPic cpk = new ContainsPic();
+            final Pic p = new Pic();
+            cpk.setPic(p);
+            getDs().save(p);
+            getDs().save(cpk);
 
-        getDs().delete(p);
+            getDs().delete(p);
 
-        getDs().find(ContainsPic.class).iterator().toList();
+            getDs().find(ContainsPic.class).iterator().toList();
+        });
     }
 
     @Test
@@ -169,7 +172,7 @@ public class TestQueriesOnReferences extends TestBase {
         Query<ContainsPic> query = getDs().find(ContainsPic.class)
                 .filter(eq("pic", new Key<>(Pic.class, "pic", p.getId())));
 
-        assertEquals(query.first(new FindOptions().logQuery().limit(1)).getId(), cpk.getId(), query.getLoggedQuery());
+        assertEquals(cpk.getId(), query.first(new FindOptions().logQuery().limit(1)).getId(), query.getLoggedQuery());
     }
 
     @Entity

@@ -6,11 +6,11 @@ import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Score;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.gt;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestCount extends AggregationTest {
     @Test
@@ -28,7 +28,7 @@ public class TestCount extends AggregationTest {
                 .count("passing_scores")
                 .execute(Document.class)
                 .next();
-        assertEquals(scores, parse("{ \"passing_scores\" : 4 }"));
+        assertEquals(parse("{ \"passing_scores\" : 4 }"), scores);
     }
 
 }

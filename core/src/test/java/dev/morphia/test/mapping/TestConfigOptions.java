@@ -19,15 +19,15 @@ import dev.morphia.test.TestBase;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.Morphia.*;
 import static dev.morphia.mapping.NamingStrategy.lowerCase;
 import static dev.morphia.query.filters.Filters.ne;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings({ "ConstantConditions", "unused" })
 public class TestConfigOptions extends TestBase {
@@ -118,7 +118,7 @@ public class TestConfigOptions extends TestBase {
                 new FindOptions().logQuery())
                 .filter(ne("name", "hi"));
         List<EntityDiscriminator2> list = query.iterator().toList();
-        assertEquals(list.size(), 1, query.getLoggedQuery());
+        assertEquals(1, list.size(), query.getLoggedQuery());
     }
 
     @Test
@@ -160,16 +160,16 @@ public class TestConfigOptions extends TestBase {
         datastore.getMapper().map(EntityDiscriminator.class, EmbeddedDiscriminator.class, HasMap.class);
 
         EntityModel entityModel = datastore.getMapper().getEntityModel(EntityDiscriminator.class);
-        assertEquals(entityModel.getDiscriminatorKey(), "_t");
-        assertEquals(entityModel.getDiscriminator(), "h");
+        assertEquals("_t", entityModel.getDiscriminatorKey());
+        assertEquals("h", entityModel.getDiscriminator());
 
         entityModel = datastore.getMapper().getEntityModel(EmbeddedDiscriminator.class);
-        assertEquals(entityModel.getDiscriminatorKey(), "_e");
-        assertEquals(entityModel.getDiscriminator(), "b");
+        assertEquals("_e", entityModel.getDiscriminatorKey());
+        assertEquals("b", entityModel.getDiscriminator());
 
         entityModel = datastore.getMapper().getEntityModel(HasMap.class);
-        assertEquals(entityModel.getDiscriminatorKey(), "_t");
-        assertEquals(entityModel.getDiscriminator(), HasMap.class.getSimpleName().toLowerCase());
+        assertEquals("_t", entityModel.getDiscriminatorKey());
+        assertEquals(HasMap.class.getSimpleName().toLowerCase(), entityModel.getDiscriminator());
     }
 
     @Test
@@ -177,13 +177,13 @@ public class TestConfigOptions extends TestBase {
         DummyEntity entity = new DummyEntity();
 
         String collectionName = getMapper().getEntityModel(entity.getClass()).getCollectionName();
-        assertEquals(collectionName, "dummyEntity", "camelCase");
+        assertEquals("dummyEntity", collectionName, "camelCase");
 
         withConfig(buildConfig()
                 .collectionNaming(lowerCase()), () -> {
 
                     String name = getMapper().getEntityModel(entity.getClass()).getCollectionName();
-                    assertEquals(name, "dummyentity", "lowercase");
+                    assertEquals("dummyentity", name, "lowercase");
                 });
     }
 
@@ -191,7 +191,7 @@ public class TestConfigOptions extends TestBase {
         datastore.save(hl);
         final Document document = getDocumentCollection(HasList.class).find().first();
         assertTrue(document.containsKey("names"), "Should find the field");
-        assertEquals(datastore.find(HasList.class).first().names, expected);
+        assertEquals(expected, datastore.find(HasList.class).first().names);
         cleanup();
     }
 
@@ -200,7 +200,7 @@ public class TestConfigOptions extends TestBase {
         datastore.save(hl);
         document = getDocumentCollection(HasMap.class).find().first();
         assertTrue(document.containsKey("properties"), "Should find the field");
-        assertEquals(datastore.find(HasMap.class).first().properties, expected);
+        assertEquals(expected, datastore.find(HasMap.class).first().properties);
         cleanup();
     }
 
@@ -211,7 +211,7 @@ public class TestConfigOptions extends TestBase {
         datastore.save(hm);
         document = getDocumentCollection(HasCollectionValuedMap.class).find().first();
         assertTrue(document.containsKey("properties"), "Should find the field");
-        assertEquals(datastore.find(HasCollectionValuedMap.class).first().properties, expected);
+        assertEquals(expected, datastore.find(HasCollectionValuedMap.class).first().properties);
         cleanup();
     }
 
@@ -220,7 +220,7 @@ public class TestConfigOptions extends TestBase {
         datastore.save(hm);
         document = getDocumentCollection(HasComplexObjectValuedMap.class).find().first();
         assertTrue(document.containsKey("properties"), "Should find the field");
-        assertEquals(datastore.find(HasComplexObjectValuedMap.class).first().properties, expected);
+        assertEquals(expected, datastore.find(HasComplexObjectValuedMap.class).first().properties);
         cleanup();
     }
 

@@ -3,8 +3,8 @@ package dev.morphia.test.aggregation.stages;
 import dev.morphia.test.aggregation.AggregationTest;
 
 import org.bson.Document;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.avg;
 import static dev.morphia.aggregation.expressions.DateExpressions.dateDiff;
@@ -14,10 +14,10 @@ import static dev.morphia.aggregation.expressions.MathExpressions.trunc;
 import static dev.morphia.aggregation.expressions.TimeUnit.DAY;
 import static dev.morphia.aggregation.stages.Group.group;
 import static dev.morphia.aggregation.stages.Projection.project;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestDateDiff extends AggregationTest {
-    @BeforeMethod
+    @BeforeEach
     public void versionCheck() {
         checkMinServerVersion("5.0.0");
     }
@@ -42,7 +42,7 @@ public class TestDateDiff extends AggregationTest {
 
         Document expected = new Document("numDays", 4.6D);
 
-        assertEquals(actual, expected);
+        assertEquals(expected, actual);
     }
 
 }

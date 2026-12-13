@@ -26,17 +26,17 @@ import dev.morphia.query.Query;
 import org.bson.Document;
 import org.bson.codecs.DecoderContext;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.testng.annotations.Test;
 
 import static java.lang.Character.toLowerCase;
 import static java.lang.String.format;
 import static java.util.stream.Collectors.toList;
 import static org.bson.json.JsonWriterSettings.builder;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public abstract class TemplatedTestBase extends TestBase {
     private static final Logger LOG = LoggerFactory.getLogger(TemplatedTestBase.class);
@@ -68,7 +68,7 @@ public abstract class TemplatedTestBase extends TestBase {
         List<Document> expected = loadExpected(resourceName);
 
         if (orderMatters) {
-            assertEquals(actual, expected);
+            assertEquals(expected, actual);
         } else {
             assertListEquals(actual, expected);
         }
@@ -84,7 +84,7 @@ public abstract class TemplatedTestBase extends TestBase {
         List<D> expected = map(query.getEntityClass(), loadExpected(resourceName));
 
         if (orderMatters) {
-            assertEquals(actual, expected);
+            assertEquals(expected, actual);
         } else {
             assertListEquals(actual, expected);
         }
@@ -156,7 +156,7 @@ public abstract class TemplatedTestBase extends TestBase {
                     .iterator();
             for (Document stage : pipeline) {
                 Object next = iterator.next();
-                assertEquals(mapper.readValue(stage.toJson(), Map.class), next,
+                assertEquals(next, mapper.readValue(stage.toJson(), Map.class),
                         pipeline.stream()
                                 .map(d -> d.toJson(builder()
                                         .indent(true)

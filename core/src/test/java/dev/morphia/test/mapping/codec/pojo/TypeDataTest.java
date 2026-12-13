@@ -17,24 +17,24 @@ import dev.morphia.test.mapping.codec.pojo.generics.Subtypes;
 import dev.morphia.test.models.Hotel;
 import dev.morphia.test.models.Hotel.Type;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TypeDataTest extends TestBase {
     @Test
     public void testWildcards() throws NoSuchFieldException {
         TypeData<?> typeData = TypeData.get(WildCard.class.getDeclaredField("listOfLists"));
 
-        assertEquals(typeData.getType(), List.class);
+        assertEquals(List.class, typeData.getType());
         List<TypeData<?>> typeParameters = typeData.getTypeParameters();
 
         typeData = typeParameters.get(0);
-        assertEquals(typeData.getType(), List.class);
+        assertEquals(List.class, typeData.getType());
         typeParameters = typeData.getTypeParameters();
 
         typeData = typeParameters.get(0);
-        assertEquals(typeData.getType(), String.class);
+        assertEquals(String.class, typeData.getType());
 
     }
 
@@ -97,11 +97,11 @@ public class TypeDataTest extends TestBase {
             throws NoSuchFieldException {
         Field field = owner.getDeclaredField(fieldName);
         TypeData<?> typeData = TypeData.get(field);
-        assertEquals(typeData.getType(), fieldType);
+        assertEquals(fieldType, typeData.getType());
         List<TypeData<?>> typeParameters = typeData.getTypeParameters();
-        assertEquals(typeParameters.size(), parameterTypes.length);
+        assertEquals(parameterTypes.length, typeParameters.size());
         for (int i = 0; i < parameterTypes.length; i++) {
-            assertEquals(typeParameters.get(i).getType(), parameterTypes[i]);
+            assertEquals(parameterTypes[i], typeParameters.get(i).getType());
         }
     }
 

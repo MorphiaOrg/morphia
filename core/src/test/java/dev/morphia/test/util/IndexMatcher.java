@@ -8,7 +8,7 @@ import org.hamcrest.Matcher;
 import org.hamcrest.TypeSafeMatcher;
 
 import static java.lang.String.format;
-import static org.testng.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Hamcrest matcher that can be used with a List of Documents representing the indexes on a Collection. This list, for example, might be

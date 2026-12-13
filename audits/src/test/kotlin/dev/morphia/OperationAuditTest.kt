@@ -1,7 +1,7 @@
 package dev.morphia
 
-import org.testng.Assert.assertEquals
-import org.testng.annotations.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class OperationAuditTest {
     @Test
@@ -64,6 +64,6 @@ class OperationAuditTest {
         }
 
         println("$remaining items to handle")
-        assertEquals(created, 0)
+        assertEquals(0, created)
     }
 }

@@ -5,9 +5,9 @@ import dev.morphia.annotations.Id;
 import dev.morphia.test.TestBase;
 
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class InstanceCreationTest extends TestBase {
     @Test
@@ -16,7 +16,7 @@ public class InstanceCreationTest extends TestBase {
         getDs().save(author);
 
         final Author loaded = getDs().find(Author.class).first();
-        assertEquals(author, loaded);
+        assertEquals(loaded, author);
     }
 
     private static class BaseEntity {

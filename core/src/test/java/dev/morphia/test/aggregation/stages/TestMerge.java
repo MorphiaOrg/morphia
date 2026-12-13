@@ -14,7 +14,7 @@ import dev.morphia.test.aggregation.model.Salary;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.MergeOptions.WhenMatched.KEEP_EXISTING;
 import static com.mongodb.client.model.MergeOptions.WhenMatched.REPLACE;
@@ -23,7 +23,7 @@ import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
 import static dev.morphia.aggregation.expressions.Expressions.field;
 import static dev.morphia.aggregation.stages.Group.id;
 import static dev.morphia.aggregation.stages.Merge.into;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestMerge extends AggregationTest {
     @Test
@@ -90,8 +90,8 @@ public class TestMerge extends AggregationTest {
                         .whenMatched(KEEP_EXISTING)
                         .whenNotMatched(INSERT));
 
-        assertEquals(getDatabase().getCollection("budgets").find().sort(new Document("_id", 1)).into(new ArrayList<>()),
-                List.of(new Document("_id", 1).append("employee", "old"), new Document("_id", 2).append("employee", "new")));
+        assertEquals(List.of(new Document("_id", 1).append("employee", "old"), new Document("_id", 2).append("employee", "new")),
+                getDatabase().getCollection("budgets").find().sort(new Document("_id", 1)).into(new ArrayList<>()));
     }
 
     @Entity

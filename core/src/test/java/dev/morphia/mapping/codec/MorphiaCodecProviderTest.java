@@ -6,10 +6,10 @@ import dev.morphia.DatastoreImpl;
 import dev.morphia.test.TestBase;
 
 import org.bson.codecs.pojo.PropertyCodecProvider;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.AssertJUnit.assertEquals;
-import static org.testng.AssertJUnit.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MorphiaCodecProviderTest extends TestBase {
 

@@ -19,7 +19,7 @@ import dev.morphia.test.models.User;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.DateExpressions.dateFromParts;
 import static dev.morphia.aggregation.expressions.DateExpressions.dateFromString;
@@ -43,7 +43,7 @@ import static dev.morphia.aggregation.expressions.Expressions.field;
 import static dev.morphia.aggregation.expressions.Expressions.value;
 import static dev.morphia.aggregation.stages.Projection.project;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestDateExpression extends ExpressionsTestBase {
     @Test
@@ -64,17 +64,17 @@ public class TestDateExpression extends ExpressionsTestBase {
                         .include("dayOfWeek", dayOfWeek(field("date")))
                         .include("week", week(field("date"))));
         Document dates = pipeline.execute(Document.class).tryNext();
-        assertEquals(dates.getInteger("_id").intValue(), 1);
-        assertEquals(dates.getInteger("year").intValue(), 2014);
-        assertEquals(dates.getInteger("month").intValue(), 1);
-        assertEquals(dates.getInteger("day").intValue(), 1);
-        assertEquals(dates.getInteger("hour").intValue(), 8);
-        assertEquals(dates.getInteger("minutes").intValue(), 15);
-        assertEquals(dates.getInteger("seconds").intValue(), 39);
-        assertEquals(dates.getInteger("milliseconds").intValue(), 736);
-        assertEquals(dates.getInteger("dayOfYear").intValue(), 1);
-        assertEquals(dates.getInteger("dayOfWeek").intValue(), 4);
-        assertEquals(dates.getInteger("week").intValue(), 0);
+        assertEquals(1, dates.getInteger("_id").intValue());
+        assertEquals(2014, dates.getInteger("year").intValue());
+        assertEquals(1, dates.getInteger("month").intValue());
+        assertEquals(1, dates.getInteger("day").intValue());
+        assertEquals(8, dates.getInteger("hour").intValue());
+        assertEquals(15, dates.getInteger("minutes").intValue());
+        assertEquals(39, dates.getInteger("seconds").intValue());
+        assertEquals(736, dates.getInteger("milliseconds").intValue());
+        assertEquals(1, dates.getInteger("dayOfYear").intValue());
+        assertEquals(4, dates.getInteger("dayOfWeek").intValue());
+        assertEquals(0, dates.getInteger("week").intValue());
     }
 
     @Test
@@ -104,8 +104,8 @@ public class TestDateExpression extends ExpressionsTestBase {
                 .execute(Document.class)
                 .next();
         result.remove("_id");
-        assertEquals(result, parse("{'date': ISODate('2017-02-08T12:00:00Z'), 'date_iso': ISODate('2017-02-08T12:00:00Z'),"
-                + "'date_timezone': ISODate('2017-01-01T04:46:12Z')}"));
+        assertEquals(parse("{'date': ISODate('2017-02-08T12:00:00Z'), 'date_iso': ISODate('2017-02-08T12:00:00Z'),"
+                + "'date_timezone': ISODate('2017-01-01T04:46:12Z')}"), result);
     }
 
     @Test
@@ -125,12 +125,12 @@ public class TestDateExpression extends ExpressionsTestBase {
                         .timeZone("America/New_York")))
                 .execute(Document.class)
                 .toList();
-        assertEquals(result, List.of(
+        assertEquals(List.of(
                 parse("{ '_id' : 1, 'date' : ISODate('2017-02-08T17:10:40.787Z') }"),
                 parse("{ '_id' : 2, 'date' : ISODate('2017-02-08T05:00:00Z') }"),
                 parse("{ '_id' : 3, 'date' : null }"),
                 parse("{ '_id' : 4, 'date' : ISODate('2017-02-09T05:00:00Z') }"),
-                parse("{ '_id' : 5, 'date' : ISODate('2017-02-09T08:35:02.055Z') }")));
+                parse("{ '_id' : 5, 'date' : ISODate('2017-02-09T08:35:02.055Z') }")), result);
 
         result = getDs().aggregate(LogMessage.class)
                 .project(project().include("date", dateFromString()
@@ -139,12 +139,12 @@ public class TestDateExpression extends ExpressionsTestBase {
                 .execute(Document.class)
                 .toList();
 
-        assertEquals(result, List.of(
+        assertEquals(List.of(
                 parse("{ '_id' : 1, 'date' : ISODate('2017-02-08T17:10:40.787Z') }"),
                 parse("{ '_id' : 2, 'date' : ISODate('2017-02-08T05:00:00Z') }"),
                 parse("{ '_id' : 3, 'date' : null }"),
                 parse("{ '_id' : 4, 'date' : ISODate('2017-02-09T00:00:00Z') }"),
-                parse("{ '_id' : 5, 'date' : ISODate('2017-02-08T22:05:02.055Z') }")));
+                parse("{ '_id' : 5, 'date' : ISODate('2017-02-08T22:05:02.055Z') }")), result);
     }
 
     @Test
@@ -182,7 +182,7 @@ public class TestDateExpression extends ExpressionsTestBase {
 
         MorphiaCursor<StringDates> it = pipeline.execute(StringDates.class);
         while (it.hasNext()) {
-            assertEquals(it.next().getString(), "2016-05-01");
+            assertEquals("2016-05-01", it.next().getString());
         }
     }
 
@@ -233,7 +233,7 @@ public class TestDateExpression extends ExpressionsTestBase {
                 parse("{'_id': 1, 'item': 'apple', 'qty': 5, 'order_date': '2018-03-10', 'convertedDate': ISODate('2018-03-10T00:00:00Z')}"),
                 parse("{'_id': 2, 'item': 'pie', 'qty': 10, 'order_date': '2018-03-12', 'convertedDate': ISODate('2018-03-12T00:00:00Z')}"));
 
-        assertEquals(result, documents);
+        assertEquals(documents, result);
     }
 
     @Entity("logmessages")
