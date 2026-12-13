@@ -20,6 +20,13 @@ public class MorphiaPropertySerialization implements PropertySerialization<Objec
     private final boolean storeEmpties;
     private final boolean neverSerialized;
     private final boolean ignoredFinal;
+    /**
+     * The class of a value last seen to be neither a {@link Map} nor a {@link Collection}, which always holds for that
+     * class. Checking it first skips the interface checks, which are slow here: this one method sees every property's
+     * values, so the JIT can't specialize them. A racy cache of an immutable value: a stale read only costs the checks.
+     */
+    @Nullable
+    private Class<?> plainClass;
 
     /**
      * @param config   the configuration to use
@@ -47,8 +54,19 @@ public class MorphiaPropertySerialization implements PropertySerialization<Objec
         if (value == null) {
             return storeNulls;
         }
-        return storeEmpties
-                || !(value instanceof Map && ((Map<?, ?>) value).isEmpty()
-                        || value instanceof Collection && ((Collection<?>) value).isEmpty());
+        if (storeEmpties) {
+            return true;
+        }
+        Class<?> type = value.getClass();
+        if (type == plainClass) {
+            return true;
+        }
+        boolean map = value instanceof Map;
+        boolean collection = value instanceof Collection;
+        if (!map && !collection) {
+            plainClass = type;
+            return true;
+        }
+        return !(map && ((Map<?, ?>) value).isEmpty() || collection && ((Collection<?>) value).isEmpty());
     }
 }
