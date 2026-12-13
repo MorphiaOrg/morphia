@@ -490,10 +490,11 @@ Verify every step with `-Dmorphia.mapper=critter` first, then `reflection`.
   is needed.
 - **Design-shaped ceiling (PR 0).** `HandwrittenCodecs` bakes names, writes primitives directly, switches on
   strings and calls nested codecs statically, all of which §1 defers, so A1's ceiling bounds a different design.
-  PR 0 adds a `designed` variant to `CodecCeilingBenchmark`/`MixedCodecCeilingBenchmark`: hand-written codecs
+  PR 0 adds a `designed` variant to `CodecCeilingBenchmark`/`MixedCodecCeilingBenchmark`: hand-written encoders
   shaped like §1's renderings (final per-slot `PropertyAccessor`/`Codec` fields bound from the model, direct codec
-  calls, `getProperty(name)` plus a slot switch, shared session and fallback code). Its gap to `critter` is what
-  generated codecs can be expected to recover, and it is the bar the gates in §9 are read against.
+  calls), installed on Morphia's codecs through `setEncoder`. Its gap to `critter` is what generated encoders can be
+  expected to recover, and it is the bar the gates in §9 are read against. It covers encode only: a design-shaped
+  decoder needs PR 1's registration and PR 3's handoff admission, so decode is first measured by PR 3 itself.
 
 ## 9. PR breakdown (#4819 steps 2–6)
 
@@ -504,13 +505,21 @@ easier than reviewing the Class-File API code that emits it.
 
 | PR | Step | Content | Size (lines, incl. tests) | Depends on |
 |---|---|---|---|---|
-| 0 | — | `designed` ceiling variant (§8) and its results. If `designed` itself is not at least a third of the way from `critter` to `handwritten` on the encode rows, this design can't pass PR 2's gate: revisit §1 before PR 2. | 250–400, plus JSON | #4818 |
+| 0 | — | `designed` encode ceiling variant (§8) and its results (#4825). If `designed` itself is not at least a third of the way from `critter` to `handwritten` on the encode rows, this design can't pass PR 2's gate: revisit §1 before PR 2. | 250–400, plus JSON | #4818 |
 | 1 | 2 | `DecodeRegistration` with its two modes. `EntityDecoder.decodeFields` and `LifecycleDecoder.decode` rewritten on it; `decodeMarked` extracted. No behavior change; the harness and `TestDecodeOrder`/`TestLifecycleStreaming` unchanged and passing. `CodecBenchmark` decode rows (both mappers) show no time or allocation regression. | 500–800 | — |
 | 2 | 3 | `GeneratedEntityEncoder`, shape computation and check, runtime encoder generation and the `RuntimeModels` cache, provider selection behind the internal switch (off by default). Harness and shape tests (including the no-`encodeWithChildContext` check) with the switch on. First-use benchmark (§8), encode side. Rendering: `SimpleEntity`, `Circle`. | 900–1,300 | 0 (can go in parallel with PR 1) |
 | 3 | 4 | `GeneratedEntityDecoder`, runtime decoder generation, the `continuingDecoder` admission, eager and constructor creation, fallback cases. Handoff tests and the no-`decodeWithChildContext` check. First-use benchmark, decode side. Rendering: `SimpleEntity`, `Drawing`/`Circle`, a constructor-mapped entity. Decode gate: ceiling benchmarks with the switch on, time and allocation. | 1,300–1,800 | 1, 2 |
 | 4 | 5a | Switch generated codecs on by default for critter. The "generated codec is in use" assertions across the harness and suites, integration tests (Kotlin runtime, refresh, references and identity, merge, mixed lifecycle hierarchies), fallback logging. | 700–1,000 | 3 |
 | 5 | 5b | **Deferred (Q1)** until the first-use benchmark shows runtime generation costs too much. Build plugin emits codecs (through a throwaway loader, §7); `__codecFormat`/`__codecShape`; AOT lookup and guard; invoker ITs (`generation-test`, `kotlin-entities`) and the CI AOT job asserting AOT codecs are used. Rendering of the emitted AOT classes. | 500–800 | 3 (ahead of PR 4 if first use is too slow) |
 | 6 | 6 | Benchmark re-run and results README; update the game plan with the recovered share. | small code, large JSON | 4; #4818 merged |
+
+**PR 0 result (#4825, 2026-12-13): the gate failed.** `designed` recovers 20% (SIMPLE), 19% (NESTED) and 17%
+(POLYMORPHIC) of the `critter` → `handwritten` encode gap, and 23% of the mixed one. Per-slot call sites and direct
+codec calls are worth about 10% of encode time. So §1 is to be revisited before PR 2, which waits until it is. The
+candidates are what §1 now defers or keeps: boxed accessors and codec calls for scalar slots (a first profile
+charges most SIMPLE time to the generated accessors), per-value `shouldSerialize`, names written apart from values,
+the `encodesDirectly` check, and the `MorphiaCodec` hop per nested entity. PR 1 doesn't depend on §1 and can
+proceed.
 
 Total without the deferred PR 5: 6 PRs, about 3.6–5.3k lines without the benchmark JSON, in line with #4819's
 3–5k estimate. Decode is the largest piece. PR 0 sets the expectation before any generator is written. After PR 2,
