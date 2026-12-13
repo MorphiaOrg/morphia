@@ -31,16 +31,16 @@ public class TestMapper extends TestBase {
     }
 
     private static void assertModelNotSame(EntityModel originalEntity, EntityModel clonedEntity) {
-        assertNotSame(clonedEntity, originalEntity,
+        assertNotSame(originalEntity, clonedEntity,
                 format("The models for %s should not be the same object reference", clonedEntity.getType().getName()));
         if (originalEntity.superClass == null) {
             assertNull(clonedEntity.superClass, "Cloned entity's superClass should also be null");
         } else {
-            assertNotSame(clonedEntity.superClass, originalEntity.superClass);
+            assertNotSame(originalEntity.superClass, clonedEntity.superClass);
         }
-        originalEntity.getSubtypes().forEach(subtype -> assertNotSame(findSubtype(clonedEntity, subtype), subtype));
-        originalEntity.getProperties().forEach(propertyModel -> assertNotSame(clonedEntity.getProperty(propertyModel.getName()),
-                propertyModel,
+        originalEntity.getSubtypes().forEach(subtype -> assertNotSame(subtype, findSubtype(clonedEntity, subtype)));
+        originalEntity.getProperties().forEach(propertyModel -> assertNotSame(propertyModel,
+                clonedEntity.getProperty(propertyModel.getName()),
                 format("The %s property on %s should not be the same", propertyModel.getName(), originalEntity.getType().getName())));
     }
 

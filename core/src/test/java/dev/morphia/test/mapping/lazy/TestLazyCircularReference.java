@@ -33,9 +33,9 @@ public class TestLazyCircularReference extends ProxyTestBase {
         getDs().save(asList(root, first, second));
 
         RootEntity rootEntity = getDs().find(RootEntity.class).first();
-        assertEquals(rootEntity.getR().getId(), first.getId());
-        assertEquals(rootEntity.getSecondReference().getId(), second.getId());
-        assertEquals(rootEntity.getR().getParent().getId(), root.getId());
+        assertEquals(first.getId(), rootEntity.getR().getId());
+        assertEquals(second.getId(), rootEntity.getSecondReference().getId());
+        assertEquals(root.getId(), rootEntity.getR().getParent().getId());
     }
 
     @Test

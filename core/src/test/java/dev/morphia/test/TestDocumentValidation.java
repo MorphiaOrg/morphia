@@ -65,7 +65,7 @@ public class TestDocumentValidation extends TestBase {
     @Test
     public void createValidation() {
         getDs().enableDocumentValidation();
-        assertEquals(getValidator(), parse(DocumentValidation.class.getAnnotation(Validation.class).value()));
+        assertEquals(parse(DocumentValidation.class.getAnnotation(Validation.class).value()), getValidator());
 
         try {
             getDs().save(new DocumentValidation("John", 1, new Date()));
@@ -160,7 +160,7 @@ public class TestDocumentValidation extends TestBase {
             Document validator = parse("{ \"jelly\" : { \"$ne\" : \"rhubarb\" } }");
             MongoDatabase database = addValidation(validator);
 
-            assertEquals(getValidator(), validator);
+            assertEquals(validator, getValidator());
 
             Document rhubarb = new Document("jelly", "rhubarb").append("number", 20);
             database.getCollection("validation").insertOne(new Document("jelly", "grape"));
@@ -172,7 +172,7 @@ public class TestDocumentValidation extends TestBase {
             }
 
             getDs().applyDocumentValidations();
-            assertEquals(getValidator(), parse(DocumentValidation.class.getAnnotation(Validation.class).value()));
+            assertEquals(parse(DocumentValidation.class.getAnnotation(Validation.class).value()), getValidator());
 
             try {
                 database.getCollection("validation").insertOne(rhubarb);
@@ -291,7 +291,7 @@ public class TestDocumentValidation extends TestBase {
 
         Document validation = getValidation();
         for (String key : expected.keySet()) {
-            assertEquals(validation.get(key), expected.get(key));
+            assertEquals(expected.get(key), validation.get(key));
         }
     }
 

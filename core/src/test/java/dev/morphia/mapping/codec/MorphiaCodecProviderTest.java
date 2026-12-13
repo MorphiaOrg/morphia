@@ -23,7 +23,7 @@ public class MorphiaCodecProviderTest extends TestBase {
 
         // then we expect that the custom provider we provided is the first codec in the list
         List<PropertyCodecProvider> providers = provider.getPropertyCodecProviders();
-        assertEquals(providers.size(), 3);
+        assertEquals(3, providers.size());
         assertTrue(providers.get(0) instanceof NoOpMorphiaPropertyCodecProvider);
     }
 }

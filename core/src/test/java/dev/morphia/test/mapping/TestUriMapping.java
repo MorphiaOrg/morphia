@@ -26,7 +26,7 @@ public class TestUriMapping extends TestBase {
         getDs().save(entity);
         final ContainsURI loaded = getDs().find(ContainsURI.class).first();
         assertNotNull(loaded.uri);
-        assertEquals(loaded.uri, testURI);
+        assertEquals(testURI, loaded.uri);
 
     }
 
@@ -40,7 +40,7 @@ public class TestUriMapping extends TestBase {
         final ContainsURIKeyedMap loaded = getDs().find(ContainsURIKeyedMap.class).first();
         assertNotNull(loaded.uris);
         assertEquals(1, loaded.uris.size());
-        assertEquals(loaded.uris.keySet().iterator().next(), testURI);
+        assertEquals(testURI, loaded.uris.keySet().iterator().next());
 
     }
 

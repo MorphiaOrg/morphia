@@ -39,17 +39,17 @@ public class BooleanMappingTest extends TestBase {
 
         Assertions.assertNotNull(loaded.id);
 
-        Assertions.assertArrayEquals(loaded.booleans.get(0), ent.booleans.get(0));
-        Assertions.assertArrayEquals(loaded.list.toArray(new Boolean[0]), ent.list.toArray(new Boolean[0]));
+        Assertions.assertArrayEquals(ent.booleans.get(0), loaded.booleans.get(0));
+        Assertions.assertArrayEquals(ent.list.toArray(new Boolean[0]), loaded.list.toArray(new Boolean[0]));
         compare("booleanPrimitives", ent.booleanPrimitives.get(0), loaded.booleanPrimitives.get(0));
 
-        Assertions.assertEquals(loaded.singlePrimitive, ent.singlePrimitive);
-        Assertions.assertEquals(loaded.singleWrapper, ent.singleWrapper);
+        Assertions.assertEquals(ent.singlePrimitive, loaded.singlePrimitive);
+        Assertions.assertEquals(ent.singleWrapper, loaded.singleWrapper);
 
         compare("primitiveArray", ent.primitiveArray, loaded.primitiveArray);
-        Assertions.assertArrayEquals(loaded.wrapperArray, ent.wrapperArray);
+        Assertions.assertArrayEquals(ent.wrapperArray, loaded.wrapperArray);
         compare(ent.nestedPrimitiveArray, loaded.nestedPrimitiveArray);
-        Assertions.assertArrayEquals(loaded.nestedWrapperArray, ent.nestedWrapperArray);
+        Assertions.assertArrayEquals(ent.nestedWrapperArray, loaded.nestedWrapperArray);
     }
 
     private void compare(String property, boolean[] expected, boolean[] received) {

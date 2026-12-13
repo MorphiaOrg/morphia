@@ -41,7 +41,7 @@ public class TestUnset extends AggregationTest {
                 .execute(Document.class)
                 .toList();
 
-        assertEquals(copies, documents);
+        assertEquals(documents, copies);
 
     }
 

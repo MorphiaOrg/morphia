@@ -54,7 +54,7 @@ public class PathTargetTest extends TestBase {
 
         PathTarget pathTarget = new PathTarget(mapper, entityModel, "listEmbeddedType.1.anotherField");
         Assertions.assertEquals("listEmbeddedType.1.anotherField", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(Another.class).getProperty("anotherField"));
+        Assertions.assertEquals(mapper.getEntityModel(Another.class).getProperty("anotherField"), pathTarget.target());
 
         Assertions.assertEquals("listEmbeddedType.$", new PathTarget(mapper, entityModel, "listEmbeddedType.$").translatedPath());
         Assertions.assertEquals("listEmbeddedType.1", new PathTarget(mapper, entityModel, "listEmbeddedType.1").translatedPath());
@@ -77,7 +77,7 @@ public class PathTargetTest extends TestBase {
 
         PathTarget pathTarget = new PathTarget(mapper, State.class, "biggestCity.population");
         Assertions.assertEquals("biggestCity.pop", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(CityPopulation.class).getProperty("population"));
+        Assertions.assertEquals(mapper.getEntityModel(CityPopulation.class).getProperty("population"), pathTarget.target());
     }
 
     @Test
@@ -90,11 +90,11 @@ public class PathTargetTest extends TestBase {
 
         PathTarget pathTarget = new PathTarget(mapper, entityModel, "mapped.value");
         Assertions.assertEquals("mapped.value", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(InterfaceTypeB.class).getProperty("value"));
+        Assertions.assertEquals(mapper.getEntityModel(InterfaceTypeB.class).getProperty("value"), pathTarget.target());
 
         pathTarget = new PathTarget(mapper, entityModel, "mapped.field");
         Assertions.assertEquals("mapped.field", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(InterfaceTypeA.class).getProperty("field"));
+        Assertions.assertEquals(mapper.getEntityModel(InterfaceTypeA.class).getProperty("field"), pathTarget.target());
     }
 
     @Test
@@ -105,11 +105,11 @@ public class PathTargetTest extends TestBase {
 
         PathTarget pathTarget = new PathTarget(mapper, entityModel, "grades.$.data.name");
         Assertions.assertEquals("grades.$.d.name", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(Grade.class).getProperty("data"));
+        Assertions.assertEquals(mapper.getEntityModel(Grade.class).getProperty("data"), pathTarget.target());
 
         pathTarget = new PathTarget(mapper, entityModel, "grades.$.d.name");
         Assertions.assertEquals("grades.$.d.name", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(Grade.class).getProperty("d"));
+        Assertions.assertEquals(mapper.getEntityModel(Grade.class).getProperty("d"), pathTarget.target());
     }
 
     @Test
@@ -120,11 +120,11 @@ public class PathTargetTest extends TestBase {
 
         PathTarget pathTarget = new PathTarget(mapper, entityModel, "name");
         Assertions.assertEquals("city", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), entityModel.getProperty("name"));
+        Assertions.assertEquals(entityModel.getProperty("name"), pathTarget.target());
 
         pathTarget = new PathTarget(mapper, entityModel, "city");
         Assertions.assertEquals("city", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), entityModel.getProperty("city"));
+        Assertions.assertEquals(entityModel.getProperty("city"), pathTarget.target());
     }
 
     @Test
@@ -134,7 +134,7 @@ public class PathTargetTest extends TestBase {
 
         PathTarget pathTarget = new PathTarget(mapper, FatherEntity.class, "embedded.anotherField");
         Assertions.assertEquals("embedded.anotherField", pathTarget.translatedPath());
-        Assertions.assertEquals(pathTarget.target(), mapper.getEntityModel(Another.class).getProperty("anotherField"));
+        Assertions.assertEquals(mapper.getEntityModel(Another.class).getProperty("anotherField"), pathTarget.target());
     }
 
     @Entity

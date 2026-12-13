@@ -20,7 +20,6 @@ public class MorphiaVersionTest {
 
         var version = Semver.parse(model.getVersion());
         String minorVersion = format("%s%s", version.getMajor(), version.getMinor());
-        //noinspection MisorderedAssertEqualsArguments
         assertEquals(minorVersion, MorphiaVersion25.class.getSimpleName().replaceAll("\\D", ""));
     }
 }

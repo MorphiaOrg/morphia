@@ -41,7 +41,7 @@ public class DiscriminantLifecycleTest extends TestBase {
         Child saved = (Child) getDs().find(baseClass).filter(Filters.eq("_id", id)).first();
         Assertions.assertTrue(childClass.isInstance(saved));
         Assertions.assertTrue(saved.getAudited());
-        Assertions.assertEquals(saved.getEmbed().embeddedValue, "embedded");
+        Assertions.assertEquals("embedded", saved.getEmbed().embeddedValue);
     }
 
     @ParameterizedTest

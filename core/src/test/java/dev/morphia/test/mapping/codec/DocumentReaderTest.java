@@ -95,7 +95,7 @@ public class DocumentReaderTest extends TestBase {
         Parent decode = getDs().getCodecRegistry().get(Parent.class)
                 .decode(new DocumentReader(first, getMapper().getConversions()), DecoderContext.builder().build());
 
-        assertEquals(decode, parent);
+        assertEquals(parent, decode);
     }
 
     @Test
@@ -112,7 +112,7 @@ public class DocumentReaderTest extends TestBase {
         step(BsonReader::readStartArray);
         for (int i = 1; i < 6; i++) {
             final int finalI = i;
-            step(r -> assertEquals(r.readInt32(), finalI));
+            step(r -> assertEquals(finalI, r.readInt32()));
         }
         step(BsonReader::readEndArray);
         step(r -> assertEquals("another", r.readName()));
@@ -274,8 +274,8 @@ public class DocumentReaderTest extends TestBase {
 
     private void readDocument(int count) {
         step(BsonReader::readStartDocument);
-        step(r -> assertEquals(r.readName(), "list" + count));
-        step(r -> assertEquals(r.readString(), "value" + count));
+        step(r -> assertEquals("list" + count, r.readName()));
+        step(r -> assertEquals("value" + count, r.readString()));
         step(BsonReader::readEndDocument);
     }
 

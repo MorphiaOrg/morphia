@@ -56,7 +56,7 @@ public class TestQueriesOnReferences extends TestBase {
         assertNotNull(e1, "e1");
         assertNotNull(e2, "e2");
         assertNotNull(e2_i, "e2_1");
-        assertEquals(e2_i.getId(), e2.getId());
+        assertEquals(e2.getId(), e2_i.getId());
     }
 
     @Test
@@ -109,7 +109,7 @@ public class TestQueriesOnReferences extends TestBase {
         assertNotNull(e1, "e1");
         assertNotNull(e2, "e2");
         assertNotNull(e2_i, "e2_1");
-        assertEquals(e2_i.getId(), e2.getId());
+        assertEquals(e2.getId(), e2_i.getId());
     }
 
     @Test

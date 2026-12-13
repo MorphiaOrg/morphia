@@ -94,7 +94,7 @@ public class TestDocumentWriter extends TestBase {
                     expected.put("entry " + j, j);
                 }
             });
-            Assertions.assertEquals(writer.getDocument(), expected);
+            Assertions.assertEquals(expected, writer.getDocument());
         }
     }
 
@@ -109,7 +109,7 @@ public class TestDocumentWriter extends TestBase {
             document(writer, () -> writer.writeString("nested", "string"));
         })));
         Document top = new Document("top", of(of(1, 2, 3, new Document("nested", "string"))));
-        Assertions.assertEquals(writer.getDocument(), top);
+        Assertions.assertEquals(top, writer.getDocument());
     }
 
     @Test

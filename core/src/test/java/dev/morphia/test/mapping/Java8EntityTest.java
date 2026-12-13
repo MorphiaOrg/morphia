@@ -54,10 +54,10 @@ public class Java8EntityTest extends TestBase {
         final Java8Entity loaded2 = getDs().find(Java8Entity.class).first();
 
         Assertions.assertNotEquals(created2, created);
-        Assertions.assertEquals(loaded2.getLocalDate(), loaded.getLocalDate());
-        Assertions.assertEquals(loaded2.getLocalDateTime(), loaded.getLocalDateTime());
+        Assertions.assertEquals(loaded.getLocalDate(), loaded2.getLocalDate());
+        Assertions.assertEquals(loaded.getLocalDateTime(), loaded2.getLocalDateTime());
 
-        Assertions.assertEquals(loaded3.getLocalDate(), loaded.getLocalDate());
+        Assertions.assertEquals(loaded.getLocalDate(), loaded3.getLocalDate());
     }
 
     @Test

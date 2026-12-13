@@ -16,7 +16,7 @@ public class InstanceCreationTest extends TestBase {
         getDs().save(author);
 
         final Author loaded = getDs().find(Author.class).first();
-        assertEquals(loaded, author);
+        assertEquals(author, loaded);
     }
 
     private static class BaseEntity {

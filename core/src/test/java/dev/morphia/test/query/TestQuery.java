@@ -148,7 +148,7 @@ public class TestQuery extends TestBase {
         final ReferenceKeyValue byKey = getDs().find(ReferenceKeyValue.class)
                 .filter(eq("_id", key.id))
                 .first();
-        assertEquals(byKey.id, value.id);
+        assertEquals(value.id, byKey.id);
     }
 
     @Test
@@ -520,7 +520,7 @@ public class TestQuery extends TestBase {
                         lt("score", 100)))
                 .iterator().toList();
         assertEquals(1, keywords.size());
-        assertEquals(keywords.get(0).keywords.get(0), oscar);
+        assertEquals(oscar, keywords.get(0).keywords.get(0));
     }
 
     @Test
@@ -617,7 +617,7 @@ public class TestQuery extends TestBase {
                         + "[{\"fieldD\": \"d\"}, {\"fieldE\": \"e\"}]}], \"fieldF\": \"f\","
                         + "\"_t\": { \"$in\" : [ \"User\"]}}");
 
-        assertEquals(queryObject, parse);
+        assertEquals(parse, queryObject);
     }
 
     @Test
@@ -828,7 +828,7 @@ public class TestQuery extends TestBase {
 
         final Keys k1 = new Keys(getMapper().getKey(rectangle), fbUserKeys);
         final Keys keys = getDs().save(k1);
-        assertEquals(keys.getId(), k1.getId());
+        assertEquals(k1.getId(), keys.getId());
 
         final Datastore datastore = getDs();
 
@@ -853,9 +853,9 @@ public class TestQuery extends TestBase {
                 .find(PhotoWithKeywords.class)
                 .keys();
         assertTrue(keys.hasNext());
-        assertEquals(keys.next().getId(), pwk1.id);
-        assertEquals(keys.next().getId(), pwk2.id);
-        assertEquals(keys.next().getId(), pwk3.id);
+        assertEquals(pwk1.id, keys.next().getId());
+        assertEquals(pwk2.id, keys.next().getId());
+        assertEquals(pwk3.id, keys.next().getId());
 
         List<UsesCustomIdObject> list = asList(new UsesCustomIdObject(new CustomId("Turk"), "Turk"),
                 new UsesCustomIdObject(new CustomId("JD"), "Dorian"),
@@ -864,9 +864,9 @@ public class TestQuery extends TestBase {
 
         Iterator<Key<UsesCustomIdObject>> complexKeys = getDs().find(UsesCustomIdObject.class).keys();
         assertTrue(complexKeys.hasNext());
-        assertEquals(complexKeys.next().getId(), list.get(0).getId());
-        assertEquals(complexKeys.next().getId(), list.get(1).getId());
-        assertEquals(complexKeys.next().getId(), list.get(2).getId());
+        assertEquals(list.get(0).getId(), complexKeys.next().getId());
+        assertEquals(list.get(1).getId(), complexKeys.next().getId());
+        assertEquals(list.get(2).getId(), complexKeys.next().getId());
         assertFalse(complexKeys.hasNext());
     }
 
@@ -1086,26 +1086,26 @@ public class TestQuery extends TestBase {
         IntVector vector = new IntVector(ints);
         getDs().save(vector);
 
-        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
+        assertArrayEquals(copy(ints, 0, 4),
+                getDs().find(IntVector.class).iterator(new FindOptions()
                 .projection().project("scalars", new ArraySlice(4))
                 .limit(1))
-                .next().scalars,
-                copy(ints, 0, 4));
-        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
+                .next().scalars);
+        assertArrayEquals(copy(ints, 5, 4), getDs().find(IntVector.class).iterator(new FindOptions()
                 .projection()
                 .project("scalars", new ArraySlice(5, 4))
                 .limit(1))
-                .next().scalars, copy(ints, 5, 4));
-        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
+                .next().scalars);
+        assertArrayEquals(copy(ints, ints.length - 10, 6),
+                getDs().find(IntVector.class).iterator(new FindOptions()
                 .projection().project("scalars", new ArraySlice(-10, 6))
                 .limit(1))
-                .next().scalars,
-                copy(ints, ints.length - 10, 6));
-        assertArrayEquals(getDs().find(IntVector.class).iterator(new FindOptions()
+                .next().scalars);
+        assertArrayEquals(copy(ints, ints.length - 12, 12),
+                getDs().find(IntVector.class).iterator(new FindOptions()
                 .projection().project("scalars", new ArraySlice(-12))
                 .limit(1))
-                .next().scalars,
-                copy(ints, ints.length - 12, 12));
+                .next().scalars);
     }
 
     private int[] copy(int[] array, int start, int count) {

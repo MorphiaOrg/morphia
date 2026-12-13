@@ -624,7 +624,7 @@ public class TestUpdateOperations extends TestBase {
 
         try (final MorphiaCursor<ContainsPic> iterator = finder.iterator()) {
             for (int i = 0; i < 3; i++) {
-                assertEquals(iterator.next().getSize(), i + 1);
+                assertEquals(i + 1, iterator.next().getSize());
             }
         }
     }
@@ -904,7 +904,7 @@ public class TestUpdateOperations extends TestBase {
         List<LogHolder> list = getDs().find(LogHolder.class).iterator().toList();
         for (int i = 0; i < list.size(); i++) {
             final LogHolder logHolder = list.get(i);
-            assertEquals(logHolder.raw, logHolder.id.equals(logs1.id) ? object : logs.get(i).raw);
+            assertEquals(logHolder.id.equals(logs1.id) ? object : logs.get(i).raw, logHolder.raw);
         }
     }
 
@@ -1128,7 +1128,7 @@ public class TestUpdateOperations extends TestBase {
     }
 
     private void assertUpdated(UpdateResult res, long count) {
-        assertEquals(res.getModifiedCount(), count);
+        assertEquals(count, res.getModifiedCount());
     }
 
     @SuppressWarnings("rawtypes")

@@ -48,19 +48,19 @@ public class TestLazyLoadingWithInterfaces extends ProxyTestBase {
         final ClassA first = getDs().find(ClassA.class).first();
 
         assertNotNull(first.b);
-        assertEquals(first.b.getId(), b1.getId());
+        assertEquals(b1.getId(), first.b.getId());
 
         assertNotNull(first.reference);
-        assertEquals(first.reference.get(), b2);
+        assertEquals(b2, first.reference.get());
 
         assertNotNull(first.map);
-        assertEquals(first.map.get(), map);
+        assertEquals(map, first.map.get());
 
         assertNotNull(first.list);
-        assertEquals(first.list.get(), list);
+        assertEquals(list, first.list.get());
 
         assertNotNull(first.set);
-        assertEquals(first.set.get(), set);
+        assertEquals(set, first.set.get());
     }
 
 }

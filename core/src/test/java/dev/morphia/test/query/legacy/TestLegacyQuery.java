@@ -65,6 +65,7 @@ import static java.util.Collections.singletonList;
 import static org.bson.Document.parse;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -136,7 +137,7 @@ public class TestLegacyQuery extends TestBase {
         final ReferenceKeyValue byKey = getDs().find(ReferenceKeyValue.class)
                 .filter("_id", key.id)
                 .first();
-        assertEquals(byKey.id, value.id);
+        assertEquals(value.id, byKey.id);
     }
 
     @Test
@@ -574,9 +575,9 @@ public class TestLegacyQuery extends TestBase {
 
         MongoCursor<Key<PhotoWithKeywords>> keys = getDs().find(PhotoWithKeywords.class).keys();
         assertTrue(keys.hasNext());
-        assertEquals(keys.next().getId(), pwk1.id);
-        assertEquals(keys.next().getId(), pwk2.id);
-        assertEquals(keys.next().getId(), pwk3.id);
+        assertEquals(pwk1.id, keys.next().getId());
+        assertEquals(pwk2.id, keys.next().getId());
+        assertEquals(pwk3.id, keys.next().getId());
     }
 
     @Test
@@ -694,14 +695,14 @@ public class TestLegacyQuery extends TestBase {
             fbUserKeys.add(getMapper().getKey(user));
         }
 
-        assertEquals(fbUserKeys.get(0).getId(), fbUser1.getId());
-        assertEquals(fbUserKeys.get(1).getId(), fbUser2.getId());
-        assertEquals(fbUserKeys.get(2).getId(), fbUser3.getId());
-        assertEquals(fbUserKeys.get(3).getId(), fbUser4.getId());
+        assertEquals(fbUser1.getId(), fbUserKeys.get(0).getId());
+        assertEquals(fbUser2.getId(), fbUserKeys.get(1).getId());
+        assertEquals(fbUser3.getId(), fbUserKeys.get(2).getId());
+        assertEquals(fbUser4.getId(), fbUserKeys.get(3).getId());
 
         final Keys k1 = new Keys(getMapper().getKey(rectangle), fbUserKeys);
         final Keys keys = getDs().save(k1);
-        assertEquals(keys.getId(), k1.getId());
+        assertEquals(k1.getId(), keys.getId());
 
         final Datastore datastore = getDs();
 
@@ -726,9 +727,9 @@ public class TestLegacyQuery extends TestBase {
                 .find(PhotoWithKeywords.class)
                 .keys();
         assertTrue(keys.hasNext());
-        assertEquals(keys.next().getId(), pwk1.id);
-        assertEquals(keys.next().getId(), pwk2.id);
-        assertEquals(keys.next().getId(), pwk3.id);
+        assertEquals(pwk1.id, keys.next().getId());
+        assertEquals(pwk2.id, keys.next().getId());
+        assertEquals(pwk3.id, keys.next().getId());
 
         List<Complex> list = asList(new Complex(new ChildId("Turk", 27), "Turk"),
                 new Complex(new ChildId("JD", 26), "Dorian"),
@@ -737,9 +738,9 @@ public class TestLegacyQuery extends TestBase {
 
         Iterator<Key<Complex>> complexKeys = getDs().find(Complex.class).keys();
         assertTrue(complexKeys.hasNext());
-        assertEquals(complexKeys.next().getId(), list.get(0).getId());
-        assertEquals(complexKeys.next().getId(), list.get(1).getId());
-        assertEquals(complexKeys.next().getId(), list.get(2).getId());
+        assertEquals(list.get(0).getId(), complexKeys.next().getId());
+        assertEquals(list.get(1).getId(), complexKeys.next().getId());
+        assertEquals(list.get(2).getId(), complexKeys.next().getId());
         assertFalse(complexKeys.hasNext());
     }
 
@@ -944,28 +945,28 @@ public class TestLegacyQuery extends TestBase {
         IntVector vector = new IntVector(ints);
         getDs().save(vector);
 
-        assertEquals(getDs().find(IntVector.class)
+        assertArrayEquals(copy(ints, 0, 4), getDs().find(IntVector.class)
                 .execute(new FindOptions()
                         .projection().project("scalars", new ArraySlice(4))
                         .limit(1))
-                .next().scalars, copy(ints, 0, 4));
-        assertEquals(getDs().find(IntVector.class)
+                .next().scalars);
+        assertArrayEquals(copy(ints, 5, 4), getDs().find(IntVector.class)
                 .execute(new FindOptions()
                         .projection().project("scalars", new ArraySlice(5, 4))
                         .limit(1))
-                .next().scalars, copy(ints, 5, 4));
-        assertEquals(getDs().find(IntVector.class)
+                .next().scalars);
+        assertArrayEquals(copy(ints, ints.length - 10, 6),
+                getDs().find(IntVector.class)
                 .execute(new FindOptions()
                         .projection().project("scalars", new ArraySlice(-10, 6))
                         .limit(1))
-                .next().scalars,
-                copy(ints, ints.length - 10, 6));
-        assertEquals(getDs().find(IntVector.class)
+                .next().scalars);
+        assertArrayEquals(copy(ints, ints.length - 12, 12),
+                getDs().find(IntVector.class)
                 .execute(new FindOptions()
                         .projection().project("scalars", new ArraySlice(-12))
                         .limit(1))
-                .next().scalars,
-                copy(ints, ints.length - 12, 12));
+                .next().scalars);
     }
 
     private int[] copy(int[] array, int start, int count) {

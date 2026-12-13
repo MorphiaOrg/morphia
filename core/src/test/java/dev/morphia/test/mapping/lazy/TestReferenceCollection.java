@@ -33,16 +33,16 @@ public class TestReferenceCollection extends ProxyTestBase {
         getDs().save(endpoint1);
         getDs().save(endpoint2);
 
-        Assertions.assertEquals(origin.lazyList.iterator().next().foo, "b1");
+        Assertions.assertEquals("b1", origin.lazyList.iterator().next().foo);
 
         getDs().save(origin);
 
         Origin reloaded = getDs().find(Origin.class)
                 .filter(eq("_id", origin.getId()))
                 .first();
-        Assertions.assertEquals(reloaded.lazyList.iterator().next().foo, "b1");
+        Assertions.assertEquals("b1", reloaded.lazyList.iterator().next().foo);
         Collections.swap(reloaded.lazyList, 0, 1);
-        Assertions.assertEquals(reloaded.lazyList.iterator().next().foo, "b2");
+        Assertions.assertEquals("b2", reloaded.lazyList.iterator().next().foo);
 
         getDs().save(reloaded);
 
@@ -50,9 +50,9 @@ public class TestReferenceCollection extends ProxyTestBase {
                 .filter(eq("_id", origin.getId()))
                 .first();
         final Collection<Endpoint> lbs = reloaded.lazyList;
-        Assertions.assertEquals(lbs.size(), 2);
+        Assertions.assertEquals(2, lbs.size());
         final Iterator<Endpoint> iterator = lbs.iterator();
-        Assertions.assertEquals(iterator.next().foo, "b2");
+        Assertions.assertEquals("b2", iterator.next().foo);
 
     }
 

@@ -84,7 +84,7 @@ public class TestReferences extends ProxyTestBase {
         map.strings.put("name", new TreeSet<>(asList("one", "two", "three")));
         getDs().save(map);
         final MapOfSet first = getDs().find(MapOfSet.class).first();
-        assertEquals(first, map);
+        assertEquals(map, first);
     }
 
     @Test
@@ -140,7 +140,7 @@ public class TestReferences extends ProxyTestBase {
                 .execute(Book.class)
                 .next();
         assertTrue(foundBook.author.isResolved());
-        assertEquals(foundBook.author.get(), author);
+        assertEquals(author, foundBook.author.get());
     }
 
     @Test
@@ -182,7 +182,7 @@ public class TestReferences extends ProxyTestBase {
         assertNotFetched(p);
 
         ObjectId idFromProxy = p.getId();
-        assertEquals(idFromProxy, id);
+        assertEquals(id, idFromProxy);
 
         // Since getId() is annotated with @IdGetter, it should not cause the
         // referenced entity to be fetched
@@ -412,9 +412,9 @@ public class TestReferences extends ProxyTestBase {
         a.lists = List.of(List.of(List.of(ref1), List.of(ref2)));
         getDs().save(asList(ref2, ref1, a));
 
-        assertEquals(getDs().find(MultiDimArrayOfReferences.class)
+        assertEquals(a, getDs().find(MultiDimArrayOfReferences.class)
                 .filter(eq("_id", a.getId()))
-                .first(), a);
+                .first());
     }
 
     @Test
@@ -482,7 +482,7 @@ public class TestReferences extends ProxyTestBase {
         entity.sibling = sibling;
         getDs().save(entity);
 
-        assertEquals(getDs().find(entity.getClass()).filter(eq("_id", entity.id)).first(), entity);
+        assertEquals(entity, getDs().find(entity.getClass()).filter(eq("_id", entity.id)).first());
     }
 
     @Test

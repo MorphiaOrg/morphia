@@ -47,7 +47,7 @@ public class TestDatastoreMerge extends TestBase {
         long version = test2.version;
         ds.merge(test2);
 
-        Assertions.assertEquals(test2.version, version + 1);
+        Assertions.assertEquals(version + 1, test2.version);
         test1 = ds.find(Test1.class).filter(eq("_id", test1.id)).first();
 
         assertNotNull(test1.name);
@@ -69,9 +69,9 @@ public class TestDatastoreMerge extends TestBase {
         te2.position = 5;
         Merger merge = getDs().merge(te2);
 
-        Assertions.assertEquals(merge.name, te.name);
-        Assertions.assertEquals(merge.foo, te.foo);
-        Assertions.assertEquals(merge.position, te2.position);
+        Assertions.assertEquals(te.name, merge.name);
+        Assertions.assertEquals(te.foo, merge.foo);
+        Assertions.assertEquals(te2.position, merge.position);
     }
 
     @Test
@@ -92,8 +92,8 @@ public class TestDatastoreMerge extends TestBase {
 
         Assertions.assertNull(merge.name);
         Assertions.assertNull(merge.foo);
-        Assertions.assertEquals(merge.id, te2.id);
-        Assertions.assertEquals(merge.position, te2.position);
+        Assertions.assertEquals(te2.id, merge.id);
+        Assertions.assertEquals(te2.position, merge.position);
     }
 
     @Test

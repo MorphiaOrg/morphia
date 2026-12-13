@@ -128,12 +128,12 @@ public class IndexHelperTest extends TestBase {
         assertTrue(index.options().background());
         assertTrue(index.options().sparse());
         assertTrue(index.options().unique());
-        assertEquals(index.fields()[0],
-                fieldBuilder()
+        assertEquals(fieldBuilder()
                         .value("search_field")
                         .type(IndexType.TEXT)
                         .weight(4)
-                        .build());
+                        .build(),
+                index.fields()[0]);
 
     }
 
@@ -299,7 +299,7 @@ public class IndexHelperTest extends TestBase {
         assertEquals(Long.valueOf(42), options.getExpireAfter(TimeUnit.SECONDS));
         assertEquals("en", options.getDefaultLanguage());
         assertEquals("de", options.getLanguageOverride());
-        assertEquals(options.getCollation(), getIndexHelper().convert(indexOptions.collation()));
+        assertEquals(getIndexHelper().convert(indexOptions.collation()), options.getCollation());
 
         assertTrue(getIndexHelper().convert(indexOptions).isBackground());
         assertTrue(getIndexHelper().convert(indexOptions).isBackground());
@@ -355,7 +355,7 @@ public class IndexHelperTest extends TestBase {
         assertTrue(converted.options().background());
         assertTrue(converted.options().sparse());
         assertTrue(converted.options().unique());
-        assertEquals(converted.fields()[0], fieldBuilder().value("oldstyle").type(IndexType.DESC).build());
+        assertEquals(fieldBuilder().value("oldstyle").type(IndexType.DESC).build(), converted.fields()[0]);
     }
 
     @Test

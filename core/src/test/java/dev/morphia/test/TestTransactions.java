@@ -218,9 +218,9 @@ public class TestTransactions extends TemplatedTestBase {
                     .execute();
 
             assertNull(getDs().find(Rectangle.class).first());
-            assertEquals(modified.getWidth(), rectangle.getWidth(), 0.5);
-            assertEquals(session.find(Rectangle.class)
-                    .first().getWidth(), rectangle.getWidth() + 13, 0.5);
+            assertEquals(rectangle.getWidth(), modified.getWidth(), 0.5);
+            assertEquals(rectangle.getWidth() + 13, session.find(Rectangle.class)
+                    .first().getWidth(), 0.5);
 
             return null;
         });

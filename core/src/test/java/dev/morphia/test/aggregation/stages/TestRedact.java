@@ -44,7 +44,7 @@ public class TestRedact extends AggregationTest {
                 + "content of section 1.' },{ 'subtitle' : 'Section 2: Analysis', 'tags' : [ 'STLW' ],'content' : "
                 + "'Section 2: This is the content of section 2.' }]}");
 
-        assertEquals(actual, expected);
+        assertEquals(expected, actual);
     }
 
 }

@@ -94,10 +94,10 @@ public class TestDatastore extends TestBase {
             EntityModel model = getMapper().getEntityModel(MultipleDSEntity.class);
             EntityModel copiedModel = copied.getMapper().getEntityModel(MultipleDSEntity.class);
 
-            assertNotSame(copiedModel, model);
-            assertNotSame(copiedModel.getProperty("_id"), model.getProperty("_id"));
-            assertNotSame(copiedModel.getProperty("name"), model.getProperty("name"));
-            assertNotSame(copiedModel.getProperty("count"), model.getProperty("count"));
+            assertNotSame(model, copiedModel);
+            assertNotSame(model.getProperty("_id"), copiedModel.getProperty("_id"));
+            assertNotSame(model.getProperty("name"), copiedModel.getProperty("name"));
+            assertNotSame(model.getProperty("count"), copiedModel.getProperty("count"));
         });
     }
 
@@ -375,8 +375,8 @@ public class TestDatastore extends TestBase {
         final Hotel hotelLoaded = getDs().find(Hotel.class)
                 .filter(eq("_id", borg.getId()))
                 .first();
-        assertEquals(hotelLoaded.getName(), borg.getName());
-        assertEquals(hotelLoaded.getAddress().getPostCode(), borg.getAddress().getPostCode());
+        assertEquals(borg.getName(), hotelLoaded.getName());
+        assertEquals(borg.getAddress().getPostCode(), hotelLoaded.getAddress().getPostCode());
     }
 
     @Test

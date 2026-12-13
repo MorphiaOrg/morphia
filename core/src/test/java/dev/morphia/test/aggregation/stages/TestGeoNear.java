@@ -37,9 +37,9 @@ public class TestGeoNear extends AggregationTest {
 
         // then
         Assertions.assertTrue(cities.hasNext());
-        Assertions.assertEquals(cities.next(), london);
-        Assertions.assertEquals(cities.next(), manchester);
-        Assertions.assertEquals(cities.next(), sevilla);
+        Assertions.assertEquals(london, cities.next());
+        Assertions.assertEquals(manchester, cities.next());
+        Assertions.assertEquals(sevilla, cities.next());
         Assertions.assertFalse(cities.hasNext());
     }
 

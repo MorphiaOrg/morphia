@@ -358,7 +358,7 @@ public class TestVersioning extends TestBase {
         this.getDs().merge(version1Updated);
 
         final Versioned versionedEntityFromDs = this.getDs().find(Versioned.class).filter(eq("_id", version1.getId())).first();
-        assertEquals(versionedEntityFromDs.getName(), version1Updated.getName());
+        assertEquals(version1Updated.getName(), versionedEntityFromDs.getName());
     }
 
     @Test

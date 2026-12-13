@@ -213,7 +213,7 @@ public class TestMapping extends TestBase {
 
         ConstructorBased first = getDs().find(ConstructorBased.class).first();
         assertNotNull(first);
-        assertEquals(first, instance);
+        assertEquals(instance, first);
     }
 
     @Test
@@ -357,7 +357,7 @@ public class TestMapping extends TestBase {
         final ContainsCollection loaded = getDs().find(ContainsCollection.class)
                 .filter(eq("_id", savedKey))
                 .first();
-        assertEquals(loaded.coll, (new ContainsCollection()).coll);
+        assertEquals((new ContainsCollection()).coll, loaded.coll);
         assertNotNull(loaded.id);
     }
 
@@ -682,8 +682,8 @@ public class TestMapping extends TestBase {
     public void testLongArrayMapping() {
         getDs().save(new ContainsLongAndStringArray());
         ContainsLongAndStringArray loaded = getDs().find(ContainsLongAndStringArray.class).first();
-        assertArrayEquals(loaded.longs, (new ContainsLongAndStringArray()).longs);
-        assertArrayEquals(loaded.strings, (new ContainsLongAndStringArray()).strings);
+        assertArrayEquals((new ContainsLongAndStringArray()).longs, loaded.longs);
+        assertArrayEquals((new ContainsLongAndStringArray()).strings, loaded.strings);
 
         final ContainsLongAndStringArray array = new ContainsLongAndStringArray();
         array.strings = new String[] { "a", "B", "c" };

@@ -32,7 +32,7 @@ public class TestUUIDs extends TestBase {
         assertNotNull(loaded);
         assertNotNull(loaded.id);
         assertNotNull(loaded.uuid);
-        assertEquals(loaded.uuid, before);
+        assertEquals(before, loaded.uuid);
     }
 
     @Test
@@ -43,7 +43,7 @@ public class TestUUIDs extends TestBase {
         final ContainsUuidId loaded = getDs().find(ContainsUuidId.class).filter(eq("_id", before)).first();
         assertNotNull(loaded);
         assertNotNull(loaded.id);
-        assertEquals(loaded.id, before);
+        assertEquals(before, loaded.id);
     }
 
     @Test
