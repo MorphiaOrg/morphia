@@ -98,3 +98,33 @@ it, the design as written passes the one-third gate on SIMPLE, NESTED and mixed 
 absolute terms generated encoders then save 7–12% of encode time, or 11–15% with every specialization.
 POLYMORPHIC's variants leave 616–756 ns. These runs don't isolate it, but the likely place is the shared
 collection codec and subtype handoff, which hand-written code skips and every variant keeps.
+
+## Subtype dispatch (`jmh-subtype-*.json`)
+
+Profiling POLYMORPHIC encode on a core with the `shouldSerialize` fix put 20% of `designed-all`'s time in
+`EntityEncoder.encodesDirectly`. Each list element reaches the base type's (`Shape`) encoder first, which asks the
+mapper whether the value's class is its own (`MAPPED_AS`, two map lookups, a model compare) before handing it to
+the subtype's codec. Each element takes two codec hops through shared call sites. Two fixes were tested, both on a
+core with the `shouldSerialize` fix:
+
+- **A cheaper shared lookup** (core, not committed here): `EntityEncoder.encode` first checks the codec's cache of
+  subtypes it has already handed off to, skipping the mapper for those classes, and keeps one call site for the
+  handoff. `critter` measures it; the designed encoders do their own handoff and don't use it.
+- **A per-base dispatcher** (`designed-dispatch`): `designed-all` plus a `Shape` encoder that switches on the
+  concrete class and calls `Circle`'s, `Square`'s or `Rectangle`'s encoder through its own call site, the way a
+  generated base encoder could.
+
+Kept with per-fork scores (`rawData`), since an earlier per-encoder handoff cache that added a second call site gave
+bimodal forks. These are stable: every fork is within about 5% of its run's score.
+
+| encode ns/op | SIMPLE | NESTED | POLYMORPHIC | mixed |
+|---|---:|---:|---:|---:|
+| critter, fix only (2 rounds) | 407 / 419 | 1,517 / 1,563 | 2,934 / 2,961 | 5,500 / 5,606 |
+| critter, fix + shared lookup (2 rounds) | 414 / 424 | 1,528 / 1,552 | 2,457 / 2,484 | 5,146 / 5,108 |
+| designed-all | 358 | 1,372 | 2,654 | 4,860 |
+| designed-dispatch | 367 | 1,372 | 2,113 | 4,265 |
+| hand-written | 337 | 1,275 | 1,980 | 3,865 |
+
+The shared lookup makes POLYMORPHIC 16% and mixed 6–9% faster without generated code, and leaves the other models
+unchanged. The dispatcher takes POLYMORPHIC to within 7% of hand-written: 20% faster than `designed-all` and 14%
+faster than critter with the shared lookup.

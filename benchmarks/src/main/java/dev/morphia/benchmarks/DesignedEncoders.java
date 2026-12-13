@@ -137,7 +137,7 @@ final class DesignedEncoders {
 
         @Override
         @SuppressWarnings({ "unchecked", "rawtypes" })
-        public final void encode(BsonWriter writer, Object value, EncoderContext context) {
+        public void encode(BsonWriter writer, Object value, EncoderContext context) {
             if (encodesDirectly(value, getMorphiaCodec().getEntityModel())) {
                 encodeEntity(writer, value, context);
             } else {

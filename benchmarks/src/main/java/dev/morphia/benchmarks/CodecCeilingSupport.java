@@ -34,7 +34,7 @@ final class CodecCeilingSupport {
     static CodecRegistry morphiaRegistry(String variant, MongoClient client) {
         MapperVariant mapperVariant = MapperVariant.of(switch (variant) {
             case "handwritten" -> "reflection";
-            case "designed", "designed-direct", "designed-prim", "designed-plain", "designed-all" -> "critter";
+            case "designed", "designed-direct", "designed-prim", "designed-plain", "designed-all", "designed-dispatch" -> "critter";
             default -> variant;
         });
         MorphiaConfig config = Fixtures.config(mapperVariant);
@@ -46,6 +46,7 @@ final class CodecCeilingSupport {
                 case "designed-prim" -> DesignedPrimEncoders.install(registry);
                 case "designed-plain" -> DesignedPlainEncoders.install(registry);
                 case "designed-all" -> DesignedAllEncoders.install(registry);
+                case "designed-dispatch" -> DesignedDispatchEncoders.install(registry);
                 default -> throw new IllegalArgumentException(variant);
             }
             CodecRegistry shared = morphiaRegistry("critter", client);

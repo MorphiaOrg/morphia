@@ -33,7 +33,8 @@ import org.openjdk.jmh.infra.Blackhole;
 @Fork(5)
 @State(Scope.Benchmark)
 public class MixedCodecCeilingBenchmark {
-    @Param({ "handwritten", "designed", "designed-direct", "designed-prim", "designed-plain", "designed-all", "reflection",
+    @Param({ "handwritten", "designed", "designed-direct", "designed-prim", "designed-plain", "designed-all", "designed-dispatch",
+            "reflection",
             "critter", "critter-runtime" })
     public String variant;
 

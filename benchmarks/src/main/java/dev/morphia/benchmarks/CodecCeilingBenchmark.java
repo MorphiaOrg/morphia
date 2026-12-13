@@ -31,7 +31,8 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(5)
 @State(Scope.Benchmark)
 public class CodecCeilingBenchmark {
-    @Param({ "handwritten", "designed", "designed-direct", "designed-prim", "designed-plain", "designed-all", "reflection",
+    @Param({ "handwritten", "designed", "designed-direct", "designed-prim", "designed-plain", "designed-all", "designed-dispatch",
+            "reflection",
             "critter", "critter-runtime" })
     public String variant;
 
