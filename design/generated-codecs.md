@@ -32,8 +32,8 @@ recovered. #4745 (lifecycle calls generated into codecs) is blocked on this back
    slot's profile. The benchmark gates in §9 test it before anything is switched on by default.
 3. **Compatibility is a structural check against the final model** when the codec is constructed. Kotlin's
    delegated-property convention only renames properties, swaps accessors and clears `isFinal`, all of which are read
-   at construction, so it passes. Any structural change fails the check. The fallback goes AOT codec → runtime-
-   generated codec → shared codecs, and the first one whose check passes is used.
+   at construction, so it passes. Any structural change fails the check. The fallback goes runtime-generated codec →
+   shared codecs (AOT codec first, once that deferred work lands), and the first one whose check passes is used.
 4. **Shared and unchanged:** decode-session coordination (extracted into one owner first), reading `_id` and `_t`
    ahead and handing off to subtypes, the fallbacks for reordered fields, unusual ids and schema drift, references,
    `MergingEncoder`, refresh, `LifecycleEncoder`/`LifecycleDecoder`, and customized codec subclasses.
@@ -42,6 +42,8 @@ recovered. #4745 (lifecycle calls generated into codecs) is blocked on this back
 6. **The handoff admits generated decoders through an internal base class, `GeneratedEntityDecoder`.** Its
    continuation entry point is final, so generated subclasses can't change the handoff. Custom subclasses still
    don't get the fast path.
+7. **Codecs are generated at runtime first.** Build-time (AOT) codecs are deferred until a first-use benchmark shows
+   runtime generation costs too much (Q1, §7).
 
 ## Current code (what the design builds on)
 
@@ -104,7 +106,7 @@ stay per datastore (`MorphiaCodec.java:303-320`).
 
 The generated decoder dispatches with `model.getProperty(name)`, the same lookup as today, which covers mapped
 names, `@AlsoLoad` names and Java names. It then switches on the slot. Baking a string switch on the names is left
-until measurements show the lookup matters (open question 3).
+until measurements show the lookup matters (Q3).
 
 Not specialized in this issue: writing primitives directly without boxing (accessors return `Object`), and lifecycle
 calls (#4745).
@@ -148,19 +150,28 @@ public final class SimpleEntityEncoder extends GeneratedEntityEncoder<Object> {
         }
         if (p0.shouldSerialize(id)) {
             writer.writeName(p0.getMappedName());
-            if (id == null) writer.writeNull(); else context.encodeWithChildContext(c0, writer, id);
+            if (id == null) writer.writeNull(); else c0.encode(writer, id, CHILD);
         }
         writer.writeString(discriminatorKey, discriminator);
         Object v1 = a1.get(value);
         if (p1.shouldSerialize(v1)) {
             writer.writeName(n1);
-            if (v1 == null) writer.writeNull(); else context.encodeWithChildContext(c1, writer, v1);
+            if (v1 == null) writer.writeNull(); else c1.encode(writer, v1, CHILD);
         }
         // ... slots 2-7, each its own call sites
         writer.writeEndDocument();
     }
 }
 ```
+
+`CHILD` is a static constant in each base class equal to the driver's default child context
+(`EncoderContext.builder().build()` and `DecoderContext.builder().build()`), which is all
+`encodeWithChildContext`/`decodeWithChildContext` pass on. The generated code calls the codec itself rather than
+going through those driver methods: they make the `encode`/`decode` call inside their own body, and HotSpot keeps
+one type profile for that call site however many callers it is inlined into. Every slot would share one
+megamorphic profile, defeating the per-slot call sites. Step 3's tests also check that no generated
+encoder calls `encodeWithChildContext`, and step 4's checks that no generated decoder calls
+`decodeWithChildContext`.
 
 `GeneratedEntityEncoder.encode` is final. It runs `encodesDirectly` and the subtype handoff
 (`EntityEncoder.java:40,54-55`) and calls `encodeEntity` only for values it encodes itself.
@@ -176,7 +187,7 @@ public final class SimpleEntityDecoder extends GeneratedEntityDecoder<Object> {
                 if (f1) { reader.skipValue(); return; }             // bound isIgnoredFinal(), as EntityDecoder.java:366-369
                 if (reader.getCurrentBsonType() == BsonType.NULL) { reader.readNull(); return; }
                 Object v = (d1 & (1 << reader.getCurrentBsonType().ordinal())) != 0
-                        ? context.decodeWithChildContext(c1, reader)
+                        ? c1.decode(reader, CHILD)
                         : decodeMarked(reader, context, c1, p1);    // shared: mark, fallback to Object + Conversions
                 Object entity = registration.instance();           // eager creator: the instance already exists
                 if (b1.isInstance(v)) a1.set(entity, v); else p1.setValue(entity, v);
@@ -280,7 +291,7 @@ Step 2 moves both into one owner, `DecodeRegistration` in `dev.morphia.mapping.c
 behavior**. The registration is started in one of two modes, `STREAMING` (today's `EntityDecoder` rules) and
 `CALLBACKS` (today's `LifecycleDecoder` rules), and the differences above live in the mode, not in the callers.
 Generated decoders use `STREAMING`. #4745 moves lifecycle entities onto `CALLBACKS`. Whether to converge the two
-modes is a separate behavior decision (open question 7). The owner covers:
+modes is a separate behavior decision (Q7). The owner covers:
 
 - **Stored-id normalization.** Keys are the id as stored, read the way references read ids: `readsAsKey`,
   `defaultIdClass`, `readSimpleId`, `ObjectCodec.forIds` (`EntityDecoder.java:256-342`). In `CALLBACKS` mode,
@@ -343,10 +354,11 @@ It runs in the `GeneratedEntityEncoder`/`GeneratedEntityDecoder` constructor, on
 datastore and entity.
 
 - **Kotlin delegated properties:** renames, accessor swaps and `isFinal` changes keep slot and order
-  (`EntityModel.java:189-212`), and all three are read at construction, so the AOT codec is used. The
+  (`EntityModel.java:189-212`), and all three are read at construction, so a codec generated before the convention ran (an AOT codec, once that
+  deferred work lands, or a runtime codec cached for the same shape) still applies. The
   `ReadWritePropertyAccessor` sits behind the slot's own call site.
 - **A convention that adds, removes or reorders properties, or changes the id or `@LoadOnly`:** the shape differs.
-  The AOT codec is rejected, and the codec is generated at runtime from the final model.
+  A cached or AOT codec for the old shape is rejected, and the codec is generated at runtime from the final model.
 - **The creator kind** depends on the final model's constructors and is part of the shape.
 
 The decisive test is whether a convention changes anything that is baked in. §1's table lists everything that is,
@@ -386,12 +398,13 @@ Where #4745 plugs in:
 **Selection.** `MorphiaCodecProvider.get`, after building the `MorphiaCodec`, asks the mapper for generated
 encoder and decoder factories when the mapper is a `CritterMapper`. This covers every entity a `CritterMapper` maps,
 including models that fell back to reflection. The codec needs only the final model, so that fallback doesn't
-matter (open question 2). `ReflectiveMapper` keeps the shared codecs. `getRefreshCodec` and merge don't change.
+matter (Q2). `ReflectiveMapper` keeps the shared codecs. `getRefreshCodec` and merge don't change.
 `MorphiaCodecProvider` subclasses that override `get` are unaffected.
 
-**Order, per entity type and codec direction:**
+**Order, per entity type and codec direction.** AOT codecs are deferred (Q1), so until that work lands the
+order is runtime, then shared; step 1 below describes the AOT lookup for when it does.
 
-1. **AOT.** Look up `<critterPackage>.<Simple>Encoder`/`Decoder` through the entity's loader, cached per class in a
+1. **AOT (deferred).** Look up `<critterPackage>.<Simple>Encoder`/`Decoder` through the entity's loader, cached per class in a
    `ClassValue` like `PREGENERATED` (`CritterMapper.java:73-101`). Accept it only if `__morphiaVersion` matches,
    `__codecFormat` equals the runtime's `CODEC_FORMAT`, and the shape matches the final model. An AOT pair has one
    fixed name per entity, so there is only one shape per entity on the classpath. No build-stamp check
@@ -407,15 +420,21 @@ matter (open question 2). `ReflectiveMapper` keeps the shared codecs. `getRefres
    (`CritterMapper.java:107-110`). A rejected AOT artifact logs once at `warn`, naming the reason. Falling to the
    shared codec also logs at `warn`.
 
-**Build plugin.** `CritterGenerator.generate(type, loader, false)` emits property generators and the model's
+**Build plugin (deferred, Q1).** `CritterGenerator.generate(type, loader, false)` emits property generators and the model's
 bytecode, not a finished `EntityModel`: conventions run only when a model is instantiated
 (`CritterEntityModel.java:177-179`). To get the shape and the creator kind, the plugin instantiates the model it
-just generated in its `CritterClassLoader`, against its `ReflectiveMapper` (`CritterProcessor.kt:26`), as
-`tryRuntimeGeneration` does at runtime (`CritterMapper.java:316-318`). That runs whatever conventions are on the
+just generated, against a new `ReflectiveMapper` built over a throwaway loader (described next), as `tryRuntimeGeneration` does at runtime (`CritterMapper.java:316-318`).
+It must not do that in the output `CritterClassLoader`: `findClass` removes a class's bytes from that loader's
+definitions when it defines it (`CritterClassLoader.java:83`), and `CritterProcessor.writeGeneratedClasses` writes
+only the definitions left (`CritterProcessor.kt:125-140`), so the instantiated models and their support classes
+would be missing from the output. The plugin instead copies the definitions (`getTypeDefinitions()` returns a
+copy) into a throwaway `CritterClassLoader`, builds a separate `ReflectiveMapper` over it, and instantiates there;
+the existing mapper (`CritterProcessor.kt:26`) is bound to the output loader and must not be used for this. The output loader is never asked to define
+anything, and an invoker IT asserts that every generated model class is still written. That runs whatever conventions are on the
 plugin's classpath and gives the build-time final model, from which the codec pair is emitted. If instantiating it
 fails in the plugin, no AOT codec is written for that entity, and runtime generation covers it. Conventions that
-differ at runtime are caught by the shape check. Whether the plugin can instantiate every model it emits is PR 5's
-main risk.
+differ at runtime are caught by the shape check. Whether the plugin can instantiate every model it emits is the AOT
+work's main risk.
 
 **Format marker.** `__codecFormat` is an `int` constant on each generated codec. It is bumped whenever the contract
 between generated code and `GeneratedEntityEncoder`/`GeneratedEntityDecoder`/`DecodeRegistration` changes, so the
@@ -432,21 +451,25 @@ Verify every step with `-Dmorphia.mapper=critter` first, then `reflection`.
   - an assertion in every critter case that the codec in use has a `GeneratedEntityEncoder`/
     `GeneratedEntityDecoder` wherever §6 allows one. A list of the cases expected to stay shared (lifecycle, refresh)
     is part of the test, so a silent fallback fails it;
-  - a critter run with generated codecs switched off through an internal system property (open question 4), so a
+  - a critter run with generated codecs switched off through the internal `morphia.internal.generatedCodecs=false`
+    system property (Q4), so a
     divergence can be traced to codec generation rather than to the critter models;
   - foreign documents for each fallback: reordered fields, an id after properties, an id under an `@AlsoLoad`
     name, a compound id, a late or missing `_t`, `_t` stored as non-string or null, schema drift for a direct and a
-    marked type, `@AlsoLoad` names, ignored finals (with the AOT codec built under a different `ignoreFinals`
-    setting than the runtime's), and a slot with no resolved codec. The known drifted-document divergence (#4451) stays as it is.
+    marked type, `@AlsoLoad` names, ignored finals (and, with the deferred AOT work, an AOT codec built under a
+    different `ignoreFinals` setting than the runtime's), and a slot with no resolved codec. The known drifted-document divergence (#4451) stays as it is.
 - **Shape tests.** A convention that adds or renames a property (a rename should pass, an addition should fail and
-  regenerate at runtime). An AOT artifact with a wrong `__codecFormat` or `__morphiaVersion`. A generator check that
-  every input the emitted bytecode reads is covered by the shape.
+  regenerate at runtime). With the deferred AOT work, an AOT artifact with a wrong `__codecFormat` or `__morphiaVersion`. A generator check that
+  every input the emitted bytecode reads is covered by the shape. A bytecode check that no generated encoder calls
+  `encodeWithChildContext` (PR 2) and no generated decoder calls `decodeWithChildContext` (PR 3), so codec calls
+  keep their per-slot call sites (§1).
 - **Handoff tests** (extend `TestDecodeOrder`): a generated base with a generated subtype, with a shared
   (`LifecycleDecoder`) subtype, and with a custom `MorphiaCodec` subclass subtype, which must not continue. A
   shared lifecycle base with a generated subtype.
 - **Integration (beyond the harness):**
-  - Kotlin: the `kotlin` module's delegated-property entities, encoded and decoded with the AOT codec in use
-    (`critter/src/it/kotlin-entities` gains a verify step) and at runtime (`TestKotlinMapping`).
+  - Kotlin: the `kotlin` module's delegated-property entities, encoded and decoded with the runtime-generated codec
+    in use (`TestKotlinMapping`), and with the AOT codec once that lands (`critter/src/it/kotlin-entities` gains a
+    verify step).
   - Refresh (`TestRefreshCodec`): refreshing an entity whose regular codec is generated gives the same results, and
     the refresh codec stays shared.
   - References (`TestReferences` and friends): eager cycles, constructor-cycle rejection, deduplication. Identity
@@ -456,14 +479,21 @@ Verify every step with `-Dmorphia.mapper=critter` first, then `reflection`.
   - Merge (`merge` with `unsetMissing`): the `$set`/`$unset` updates match the shared encoder's for the same entity.
   - Lifecycle (`TestLifecycleStreaming`): entities with callbacks still get the lifecycle codecs, and mixed
     hierarchies (a lifecycle base with generated subtypes, and the reverse) run each callback once.
-- **AOT.** CI's critter AOT job runs the harness and the integration tests against plugin-generated codecs, and
+- **AOT (deferred, Q1).** CI's critter AOT job runs the harness and the integration tests against plugin-generated codecs, and
   asserts that the AOT class, not a runtime one, is in use.
 - **Benchmarks (step 6).** Re-run `CodecCeilingBenchmark` and `MixedCodecCeilingBenchmark` (from #4818) and the full
   suite with the same machine, JVM and settings as `a1-4d75f5c70ac`, on a quiet machine. Record the results in
   `benchmarks/results/<step>-<sha>/` with the share of each row's gap that was recovered. Startup needs a new
-  measurement: `MappingBenchmark` only maps models, and `DatastoreBenchmark` resolves its codecs during setup. Add a
-  single-shot, fresh-fork benchmark of the first encode and decode per entity, with AOT codecs, with runtime
-  generation, and with shared codecs.
+  measurement: `MappingBenchmark` only maps models, and `DatastoreBenchmark` resolves its codecs during setup. PR 2 adds a
+  single-shot, fresh-fork benchmark of the first encode and decode per entity, with runtime generation and with
+  shared codecs (and AOT codecs once they exist). PR 2 covers the first encode and PR 3 adds the first decode. Its numbers decide whether the deferred AOT work
+  is needed.
+- **Design-shaped ceiling (PR 0).** `HandwrittenCodecs` bakes names, writes primitives directly, switches on
+  strings and calls nested codecs statically, all of which §1 defers, so A1's ceiling bounds a different design.
+  PR 0 adds a `designed` variant to `CodecCeilingBenchmark`/`MixedCodecCeilingBenchmark`: hand-written codecs
+  shaped like §1's renderings (final per-slot `PropertyAccessor`/`Codec` fields bound from the model, direct codec
+  calls, `getProperty(name)` plus a slot switch, shared session and fallback code). Its gap to `critter` is what
+  generated codecs can be expected to recover, and it is the bar the gates in §9 are read against.
 
 ## 9. PR breakdown (#4819 steps 2–6)
 
@@ -474,19 +504,27 @@ easier than reviewing the Class-File API code that emits it.
 
 | PR | Step | Content | Size (lines, incl. tests) | Depends on |
 |---|---|---|---|---|
+| 0 | — | `designed` ceiling variant (§8) and its results. If `designed` itself is not at least a third of the way from `critter` to `handwritten` on the encode rows, this design can't pass PR 2's gate: revisit §1 before PR 2. | 250–400, plus JSON | #4818 |
 | 1 | 2 | `DecodeRegistration` with its two modes. `EntityDecoder.decodeFields` and `LifecycleDecoder.decode` rewritten on it; `decodeMarked` extracted. No behavior change; the harness and `TestDecodeOrder`/`TestLifecycleStreaming` unchanged and passing. `CodecBenchmark` decode rows (both mappers) show no time or allocation regression. | 500–800 | — |
-| 2 | 3 | `GeneratedEntityEncoder`, shape computation and check, runtime encoder generation and the `RuntimeModels` cache, provider selection behind the internal switch (off by default). Harness and shape tests with the switch on. Rendering: `SimpleEntity`, `Circle`. | 900–1,300 | — (can go in parallel with PR 1) |
-| 3 | 4 | `GeneratedEntityDecoder`, runtime decoder generation, the `continuingDecoder` admission, eager and constructor creation, fallback cases. Handoff tests. Rendering: `SimpleEntity`, `Drawing`/`Circle`, a constructor-mapped entity. Decode gate: ceiling benchmarks with the switch on, time and allocation. | 1,300–1,800 | 1, 2 |
+| 2 | 3 | `GeneratedEntityEncoder`, shape computation and check, runtime encoder generation and the `RuntimeModels` cache, provider selection behind the internal switch (off by default). Harness and shape tests (including the no-`encodeWithChildContext` check) with the switch on. First-use benchmark (§8), encode side. Rendering: `SimpleEntity`, `Circle`. | 900–1,300 | 0 (can go in parallel with PR 1) |
+| 3 | 4 | `GeneratedEntityDecoder`, runtime decoder generation, the `continuingDecoder` admission, eager and constructor creation, fallback cases. Handoff tests and the no-`decodeWithChildContext` check. First-use benchmark, decode side. Rendering: `SimpleEntity`, `Drawing`/`Circle`, a constructor-mapped entity. Decode gate: ceiling benchmarks with the switch on, time and allocation. | 1,300–1,800 | 1, 2 |
 | 4 | 5a | Switch generated codecs on by default for critter. The "generated codec is in use" assertions across the harness and suites, integration tests (Kotlin runtime, refresh, references and identity, merge, mixed lifecycle hierarchies), fallback logging. | 700–1,000 | 3 |
-| 5 | 5b | Build plugin emits codecs; `__codecFormat`/`__codecShape`; AOT lookup and guard; invoker ITs (`generation-test`, `kotlin-entities`) and the CI AOT job asserting AOT codecs are used. Rendering of the emitted AOT classes. | 500–800 | 4 |
-| 6 | 6 | Benchmark re-run and results README; update the game plan with the recovered share. | small code, large JSON | 5; #4818 merged |
+| 5 | 5b | **Deferred (Q1)** until the first-use benchmark shows runtime generation costs too much. Build plugin emits codecs (through a throwaway loader, §7); `__codecFormat`/`__codecShape`; AOT lookup and guard; invoker ITs (`generation-test`, `kotlin-entities`) and the CI AOT job asserting AOT codecs are used. Rendering of the emitted AOT classes. | 500–800 | 3 (ahead of PR 4 if first use is too slow) |
+| 6 | 6 | Benchmark re-run and results README; update the game plan with the recovered share. | small code, large JSON | 4; #4818 merged |
 
-Total: 6 PRs, about 3.9–5.7k lines without the benchmark JSON, in line with #4819's 3–5k estimate. Decode is the
-largest piece. After PR 2, check the gate with a `CodecCeilingBenchmark` run on every encode row. If it recovers under
-a third of the encode gap, stop and revisit §1 (e.g. baking names, direct primitive writes) before PR 3. PR 3's gate
+Total without the deferred PR 5: 6 PRs, about 3.6–5.3k lines without the benchmark JSON, in line with #4819's
+3–5k estimate. Decode is the largest piece. PR 0 sets the expectation before any generator is written. After PR 2,
+check the gate with a `CodecCeilingBenchmark` run on the encode rows the design generates: SIMPLE, NESTED and
+POLYMORPHIC. LIFECYCLE stays on the shared lifecycle codecs until #4745 (§6), so it is reported but not gated, and
+the mixed rows, which include LIFECYCLE, are reported with that share noted. PR 0's check uses the same rows. The stop rule uses the `critter` →
+`handwritten` gap: if the generated encoder recovers under a third of it, stop and revisit §1 (e.g. baking names,
+direct primitive writes) before PR 3. The `designed` row doesn't change that rule; it says why a shortfall
+happened. Close to `designed` but short of the gate means the design is the limit; well short of `designed` means
+the generator emits worse code than the hand-written equivalent, which is fixed in PR 2. PR 3's gate
 runs all of `CodecCeilingBenchmark` and `MixedCodecCeilingBenchmark`, encode and decode, time and allocation, plus
-the first-use benchmark from §8. PR 4 doesn't switch generated codecs on by default unless every row is at least no
-worse than the shared path. PR 6 is then the final full-suite record, not the first look. From PR 4 on, any behavior change to the shared codecs needs a matching generator change, and the harness
+the first-use benchmark from §8. PR 4 doesn't switch generated codecs on by default unless every steady-state row,
+LIFECYCLE and mixed included, is at least no worse than the shared path. First use is judged separately: if
+runtime generation makes it too slow, the deferred AOT work (PR 5) is taken up and lands before PR 4. PR 6 is then the final full-suite record, not the first look. From PR 4 on, any behavior change to the shared codecs needs a matching generator change, and the harness
 enforces it.
 
 ## Options considered
@@ -499,23 +537,26 @@ enforces it.
   dispatch, which per-slot call sites remove without baking these in. Deferred until measured.
 - **Copy the session state machine into each generated decoder.** Rejected, for the reasons #4745 gives.
 
-## Open questions for the maintainer
+## Settled questions (2026-12-13)
 
-1. **Are AOT codecs worth it?** Runtime codec generation needs no special access (§1), so AOT codecs save only
-   generation time at startup. #4819 asks for them. This design keeps them in PR 5, which could be dropped or
-   deferred if startup numbers show runtime generation is cheap.
-2. **Should generated codecs cover critter entities whose model fell back to reflection** (a runtime nestmate
-   access failure)? Recommendation: yes, since the codec needs only the final model. The alternative is to limit
-   them to generated models.
-3. **Name dispatch:** keep `model.getProperty(name)` plus a slot switch (recommended), or bake a string `switch`.
-   Decide after PR 3's numbers.
-4. **The internal switch** for turning generated codecs off (a `@MorphiaInternal` system property, not
-   `MorphiaConfig`) is needed for PRs 2–3 and for the harness's comparison run. Is a system property acceptable, or
-   should it be a test-only hook?
-5. **The B2 codec key drops #4745 §2's model generation key** (§6). Agree, or keep it for defense in depth at the
-   cost of less sharing?
-6. **The gates after PR 2 and PR 3** (stop if under a third of the encode gap is recovered; no default-on unless
-   decode is no worse anywhere): are those thresholds right?
-7. **Converge the two registration modes?** `EntityDecoder` and `LifecycleDecoder` differ in how they find the key
-   and publish constructor-built entities (§4). Step 2 keeps both. Converging them would change behavior (for
-   example, an id that decodes as an entity), so it would need its own issue.
+The first draft's open questions, as the maintainer settled them. The body cites them as Q1–Q7, apart from the
+numbered summary at the top.
+
+- **Q1.** **AOT codecs are deferred.** Runtime codec generation needs no special access (§1), so AOT codecs only save
+   generation time at first use, and the plugin needs the throwaway-loader mechanism in §7. PR 5 waits for the
+   first-use benchmark (§8): it is taken up only if runtime generation measurably costs too much.
+- **Q2.** **Generated codecs cover critter entities whose model fell back to reflection.** The codec needs only the final
+   model.
+- **Q3.** **Name dispatch stays `model.getProperty(name)` plus a slot switch.** A baked string `switch` would tie the
+   bytecode to naming settings and put Kotlin's renamed properties off the generated path. Revisit after PR 3's
+   numbers.
+- **Q4.** **The off switch is the internal system property `morphia.internal.generatedCodecs`** (default on once PR 4
+   lands, off before), read by the critter codec selection. It is undocumented and not a `MorphiaConfig` setting,
+   so it adds no public API, but unlike a test-only hook it lets a user step around a generated-codec bug.
+- **Q5.** **The codec key leaves out the model generation key** (§6). The shape covers what the bytecode depends on, and
+   step 3's test that fails when the generator bakes in something the shape doesn't cover is the safety net.
+- **Q6.** **The gate thresholds stand** (§9), read against PR 0's `designed` ceiling as well as the hand-written one, with
+   direct codec calls (§1) in place, so the gate isn't the first measurement of the approach. The stop rule
+   stays on the `critter` → `handwritten` gap; `designed` diagnoses a shortfall.
+- **Q7.** **The two registration modes stay separate in #4819.** Converging them changes behavior; it gets its own issue
+   after #4745 moves lifecycle entities onto `CALLBACKS`.
