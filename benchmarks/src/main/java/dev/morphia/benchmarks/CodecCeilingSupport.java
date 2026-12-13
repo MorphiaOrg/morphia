@@ -27,12 +27,35 @@ final class CodecCeilingSupport {
     }
 
     /**
-     * Opens Morphia's registry for {@code variant}, or for reflection when {@code variant} is {@code handwritten}.
+     * Opens Morphia's registry for {@code variant}: reflection for {@code handwritten}, and critter with
+     * {@link DesignedEncoders} installed (and checked against critter's own encoders) for {@code designed}.
      */
     static CodecRegistry morphiaRegistry(String variant, MongoClient client) {
-        MapperVariant mapperVariant = MapperVariant.of(variant.equals("handwritten") ? "reflection" : variant);
+        MapperVariant mapperVariant = MapperVariant.of(switch (variant) {
+            case "handwritten" -> "reflection";
+            case "designed" -> "critter";
+            default -> variant;
+        });
         MorphiaConfig config = Fixtures.config(mapperVariant);
-        return Fixtures.codecRegistry(client, config, Fixtures.mappedMapper(mapperVariant, config));
+        CodecRegistry registry = Fixtures.codecRegistry(client, config, Fixtures.mappedMapper(mapperVariant, config));
+        if (variant.equals("designed")) {
+            DesignedEncoders.install(registry);
+            CodecRegistry shared = morphiaRegistry("critter", client);
+            for (Models model : DesignedEncoders.MODELS) {
+                verifyEncode(codec(variant, registry, model), codec("critter", shared, model), model);
+            }
+        }
+        return registry;
+    }
+
+    /**
+     * Encodes the same entity with the designed and the shared encoder; the bytes must match.
+     */
+    private static void verifyEncode(Codec<Object> designed, Codec<Object> shared, Models model) {
+        Object entity = model.sample();
+        if (!Arrays.equals(encode(designed, entity), encode(shared, entity))) {
+            throw new IllegalStateException("Designed encoder for %s disagrees with Morphia".formatted(model));
+        }
     }
 
     @SuppressWarnings("unchecked")

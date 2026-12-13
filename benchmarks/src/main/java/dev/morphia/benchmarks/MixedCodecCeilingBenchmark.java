@@ -33,7 +33,7 @@ import org.openjdk.jmh.infra.Blackhole;
 @Fork(5)
 @State(Scope.Benchmark)
 public class MixedCodecCeilingBenchmark {
-    @Param({ "handwritten", "reflection", "critter", "critter-runtime" })
+    @Param({ "handwritten", "designed", "reflection", "critter", "critter-runtime" })
     public String variant;
 
     private MongoClient client;
