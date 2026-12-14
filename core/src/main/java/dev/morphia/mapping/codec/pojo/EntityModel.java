@@ -43,13 +43,13 @@ import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.codec.Conversions;
 import dev.morphia.mapping.codec.MorphiaInstanceCreator;
 import dev.morphia.mapping.internal.Instantiator;
-import dev.morphia.mapping.lifecycle.EntityListenerAdapter;
-import dev.morphia.mapping.lifecycle.TypedListeners;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.CallbackMethod;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.MethodCall;
 import dev.morphia.sofia.Sofia;
 
 import org.bson.Document;
 
-import static dev.morphia.mapping.Mapper.LIFECYCLE_ANNOTATIONS;
 import static java.lang.String.format;
 import static java.util.Arrays.stream;
 import static java.util.Collections.emptyList;
@@ -94,15 +94,14 @@ public class EntityModel {
     private EntityModel superClass;
     private PropertyModel idProperty;
     private PropertyModel versionProperty;
-    // the entity's own lifecycle methods, or null when it has none
+    // the entity's annotated lifecycle methods, as its mapper discovered them; a copy reuses them rather than rediscovering
+    private List<MethodCall> lifecycleMethods = List.of();
+    // its own callbacks, without the global listeners; set up with the listeners
     @Nullable
-    private EntityListenerAdapter ownListener;
-    // instances of its @EntityListeners classes
-    private final List<EntityListener<?>> listeners = new ArrayList<>();
-    // bit i set when a listener handles Mapper.LIFECYCLE_ANNOTATIONS[i]; worked out when the listeners are set up
-    private int lifecycleEvents;
-    // bit i set when a listener's method for Mapper.LIFECYCLE_ANNOTATIONS[i] takes the Document
-    private int documentEvents;
+    private LifecycleCallbacks callbacks;
+    // its callbacks followed by those of the global listeners last asked for
+    @Nullable
+    private volatile LifecycleCallbacks chain;
 
     public EntityModel(Class<?> type) {
         if (!Modifier.isStatic(type.getModifiers()) && type.isMemberClass()) {
@@ -155,6 +154,7 @@ public class EntityModel {
         PropertyModel otherVersion = other.versionProperty;
         versionProperty = otherVersion != null ? getProperty(otherVersion.getName()) : null;
 
+        lifecycleMethods = other.lifecycleMethods;
         initializeListeners();
     }
 
@@ -242,20 +242,26 @@ public class EntityModel {
      * @param document  the document used in persistence, or null when no listener for the event takes one
      * @param datastore the Datastore to use
      */
-    @SuppressWarnings("rawtypes")
     public void callLifecycleMethods(Class<? extends Annotation> event, Object entity, @Nullable Document document,
             MorphiaDatastore datastore) {
-        if (hasLifecycle(event)) {
-            for (EntityListener<?> listener : listeners) {
-                TypedListeners.invoke(listener, event, entity, document, datastore);
-            }
-            if (ownListener != null) {
-                ownListener.invoke(event, entity, document, datastore);
-            }
+        lifecycle(datastore.getMapper().getGlobalListeners()).invoke(event, entity, document, datastore);
+    }
+
+    /**
+     * @param globalListeners the mapper's configured global listeners
+     * @return the entity's resolved callbacks, followed by the global listeners'
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public LifecycleCallbacks lifecycle(List<EntityListener<?>> globalListeners) {
+        LifecycleCallbacks resolved = chain;
+        // a model belongs to one mapper, whose list doesn't change, so this is worked out once
+        if (resolved == null || resolved.globalListeners() != globalListeners) {
+            resolved = callbacks().withGlobals(globalListeners, getType());
+            chain = resolved;
         }
-        for (EntityListener<?> listener : datastore.getMapper().getGlobalListeners()) {
-            TypedListeners.invoke(listener, event, entity, document, datastore);
-        }
+        return resolved;
     }
 
     public void discriminator(String discriminator) {
@@ -636,8 +642,7 @@ public class EntityModel {
      * @return true if that even has been configured
      */
     public boolean hasLifecycle(Class<? extends Annotation> type) {
-        int index = LIFECYCLE_ANNOTATIONS.indexOf(type);
-        return index >= 0 && (lifecycleEvents & (1 << index)) != 0;
+        return callbacks().handles(type);
     }
 
     /**
@@ -648,48 +653,43 @@ public class EntityModel {
      */
     @MorphiaInternal
     public boolean lifecycleUsesDocument(Class<? extends Annotation> type) {
-        int index = LIFECYCLE_ANNOTATIONS.indexOf(type);
-        return index >= 0 && (documentEvents & (1 << index)) != 0;
+        return callbacks().usesDocument(type);
     }
 
     /**
-     * Creates the instances of the {@code @EntityListeners} classes and finds the entity's own lifecycle methods.
-     * Whatever builds the model ({@link ReflectiveEntityModelBuilder}, or a generated {@code CritterEntityModel}) must
-     * call this after its properties have been set up.
+     * Creates the instances of the {@code @EntityListeners} classes and resolves the entity's own callbacks, with the
+     * annotated methods its mapper found. Whatever builds the model ({@link ReflectiveEntityModelBuilder}, or a generated
+     * {@code CritterEntityModel}) must call this after its properties have been set up.
      *
+     * @param methods the entity's annotated lifecycle methods, in {@link LifecycleCallbacks#callbackMethods} order
      * @throws MappingException if an {@code @EntityListeners} class can't be created, implements none of the per-event
-     *                          listener interfaces, or declares annotated lifecycle methods
+     *                          listener interfaces, or declares annotated lifecycle methods, or the entity implements
+     *                          two listener interfaces for one event
+     * @hidden
+     * @morphia.internal
      */
-    protected void initializeListeners() {
+    @MorphiaInternal
+    public void initializeListeners(List<CallbackMethod> methods) {
+        lifecycleMethods = LifecycleCallbacks.bind(getType(), methods);
+        initializeListeners();
+    }
+
+    private LifecycleCallbacks callbacks() {
+        // a model whose listeners were never set up has no callbacks of its own
+        LifecycleCallbacks own = callbacks;
+        return own != null ? own : LifecycleCallbacks.none(getType());
+    }
+
+    private void initializeListeners() {
+        List<EntityListener<?>> listeners = new ArrayList<>();
         final EntityListeners entityLisAnn = getAnnotation(EntityListeners.class);
         if (entityLisAnn != null) {
             for (Class<? extends EntityListener<?>> type : entityLisAnn.value()) {
-                listeners.add(EntityListenerAdapter.create(type));
+                listeners.add(LifecycleCallbacks.create(type));
             }
         }
-        ownListener = EntityListenerAdapter.listen(getType());
-
-        int events = 0;
-        int documents = 0;
-        for (int i = 0; i < LIFECYCLE_ANNOTATIONS.size(); i++) {
-            Class<? extends Annotation> event = LIFECYCLE_ANNOTATIONS.get(i);
-            for (EntityListener<?> listener : listeners) {
-                if (TypedListeners.handles(listener.getClass(), event, getType())) {
-                    events |= 1 << i;
-                    if (TypedListeners.usesDocument(listener.getClass(), event, getType())) {
-                        documents |= 1 << i;
-                    }
-                }
-            }
-            if (ownListener != null && ownListener.handles(event)) {
-                events |= 1 << i;
-                if (ownListener.usesDocument(event, getType())) {
-                    documents |= 1 << i;
-                }
-            }
-        }
-        lifecycleEvents = events;
-        documentEvents = documents;
+        callbacks = LifecycleCallbacks.resolve(getType(), listeners, lifecycleMethods);
+        chain = null;
     }
 
     @Override
