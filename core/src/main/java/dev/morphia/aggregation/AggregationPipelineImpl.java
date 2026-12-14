@@ -77,7 +77,7 @@ public class AggregationPipelineImpl implements AggregationPipeline {
     public <U> Iterator<U> aggregate(String collectionName, Class<U> target,
             AggregationOptions options,
             ReadPreference readPreference) {
-        LOG.debug("stages = " + stages);
+        LOG.debug("stages = {}", stages);
 
         AggregateIterable<U> cursor = collection.aggregate(stages, target);
         return cursor.iterator();

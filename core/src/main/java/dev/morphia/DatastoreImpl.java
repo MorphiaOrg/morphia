@@ -480,14 +480,14 @@ public class DatastoreImpl implements AdvancedDatastore {
                     if (collectionNames.contains(collName)) {
                         final Document dbResult = database.runCommand(new Document("collstats", collName));
                         if (dbResult.getBoolean("capped", false)) {
-                            LOG.debug("MongoCollection already exists and is capped already; doing nothing. " + dbResult);
+                            LOG.debug("MongoCollection already exists and is capped already; doing nothing. {}", dbResult);
                         } else {
                             LOG.warn("MongoCollection already exists with same name(" + collName
                                     + ") and is not capped; not creating capped version!");
                         }
                     } else {
                         getDatabase().createCollection(collName, dbCapOpts);
-                        LOG.debug("Created capped MongoCollection (" + collName + ") with opts " + dbCapOpts);
+                        LOG.debug("Created capped MongoCollection ({}) with opts {}", collName, dbCapOpts);
                     }
                 }
             }
@@ -570,7 +570,7 @@ public class DatastoreImpl implements AdvancedDatastore {
         if (shardKeys != null) {
             final Document collstats = database.runCommand(new Document("collstats", model.getCollectionName()));
             if (collstats.getBoolean("sharded", false)) {
-                LOG.debug("MongoCollection already exists and is sharded already; doing nothing. " + collstats);
+                LOG.debug("MongoCollection already exists and is sharded already; doing nothing. {}", collstats);
             } else {
                 ShardOptions options = shardKeys.options();
 
