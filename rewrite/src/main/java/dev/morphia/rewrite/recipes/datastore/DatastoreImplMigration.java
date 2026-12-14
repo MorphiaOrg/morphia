@@ -3,6 +3,8 @@ package dev.morphia.rewrite.recipes.datastore;
 import java.util.List;
 import java.util.stream.Stream;
 
+import com.mongodb.lang.Nullable;
+
 import org.jetbrains.annotations.NotNull;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.NlsRewrite.Description;
@@ -74,7 +76,9 @@ public class DatastoreImplMigration extends Recipe {
             @Override
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation invocation = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
-                return markImplOnly(invocation, invocation.getMethodType());
+                // the receiver as written: a cast to DatastoreImpl on it is gone by now
+                return markImplOnly(invocation, method.getSelect() == null ? null : method.getSelect().getType(),
+                        invocation.getMethodType());
             }
 
             @Override
@@ -84,21 +88,25 @@ public class DatastoreImplMigration extends Recipe {
                 if (type != null && type.isConstructor() && TypeUtils.isOfClassType(type.getDeclaringType(), DATASTORE_IMPL)) {
                     return SearchResult.found(reference, NEW_MESSAGE);
                 }
-                return markImplOnly(reference, type);
+                return markImplOnly(reference, memberRef.getContaining().getType(), type);
             }
 
             @Override
             public J visitFieldAccess(J.FieldAccess fieldAccess, ExecutionContext ctx) {
                 J.FieldAccess access = (J.FieldAccess) super.visitFieldAccess(fieldAccess, ctx);
                 JavaType.Variable field = access.getName().getFieldType();
-                // Datastore declares no fields, so any public DatastoreImpl field is implementation-only; a Kotlin property
-                // that reads a getter (datastore.database) resolves to a private field or none, so it isn't marked
-                return field != null && field.getOwner() instanceof JavaType.FullyQualified owner
-                        && TypeUtils.isOfClassType(owner, DATASTORE_IMPL)
-                        && owner.getMembers().stream()
-                                .anyMatch(member -> member.getName().equals(field.getName()) && member.hasFlags(Flag.Public))
-                                        ? SearchResult.found(access, message(field.getName()))
-                                        : access;
+                if (field == null || !(field.getOwner() instanceof JavaType.FullyQualified owner)
+                        || !TypeUtils.isOfClassType(owner, DATASTORE_IMPL)) {
+                    return access;
+                }
+                // Datastore declares no fields, so any public DatastoreImpl field is implementation-only. A Kotlin property
+                // reads a getter instead and resolves to its private backing field: datastore.database is fine, since
+                // Datastore has getDatabase(), but datastore.classLoader isn't
+                boolean publicField = owner.getMembers().stream()
+                        .anyMatch(member -> member.getName().equals(field.getName()) && member.hasFlags(Flag.Public));
+                return publicField || !hasGetter(findDatastore(owner), field.getName())
+                        ? SearchResult.found(access, message(field.getName()))
+                        : access;
             }
 
             @Override
@@ -124,17 +132,52 @@ public class DatastoreImplMigration extends Recipe {
         });
     }
 
-    private static <T extends J> T markImplOnly(T tree, JavaType.Method type) {
-        // a super(..) call is covered by the mark on its subclass
-        if (type == null || type.isConstructor() || !TypeUtils.isOfClassType(type.getDeclaringType(), DATASTORE_IMPL)) {
+    /**
+     * Marks a call to a {@code DatastoreImpl} method that {@code Datastore} doesn't declare. One declared on a supertype
+     * instead, such as {@code AdvancedDatastore}'s default {@code createRef(..)}, counts only when the receiver is a
+     * {@code DatastoreImpl}, so calls on an {@code AdvancedDatastore} or through a Kotlin extension ({@code run { }}) aren't
+     * marked. A super(..) call is covered by the mark on its subclass.
+     */
+    private static <T extends J> T markImplOnly(T tree, @Nullable JavaType receiver, @Nullable JavaType.Method type) {
+        if (type == null || type.isConstructor()) {
+            return tree;
+        }
+        JavaType.FullyQualified declaring = type.getDeclaringType();
+        JavaType.FullyQualified impl = TypeUtils.isOfClassType(declaring, DATASTORE_IMPL) ? declaring : impl(receiver);
+        if (impl == null || TypeUtils.isOfClassType(declaring, "java.lang.Object")
+                || !TypeUtils.isAssignableTo(declaring.getFullyQualifiedName(), impl)) {
             return tree;
         }
         // name and arity only: a generic call's parameter types are specialized, so they don't match the declaration's
-        JavaType.FullyQualified datastore = findDatastore(type.getDeclaringType());
+        JavaType.FullyQualified datastore = findDatastore(impl);
         boolean onDatastore = datastore != null && datastore.getMethods().stream()
                 .anyMatch(m -> m.getName().equals(type.getName())
                         && m.getParameterTypes().size() == type.getParameterTypes().size());
         return onDatastore ? tree : SearchResult.found(tree, message(type.getName()));
+    }
+
+    /**
+     * @return the {@code DatastoreImpl} type of a receiver, looking through a type variable's bounds, or null if it isn't one
+     */
+    @Nullable
+    private static JavaType.FullyQualified impl(@Nullable JavaType type) {
+        if (type instanceof JavaType.GenericTypeVariable variable) {
+            for (JavaType bound : variable.getBounds()) {
+                JavaType.FullyQualified found = impl(bound);
+                if (found != null) {
+                    return found;
+                }
+            }
+            return null;
+        }
+        return TypeUtils.isOfClassType(type, DATASTORE_IMPL) ? TypeUtils.asFullyQualified(type) : null;
+    }
+
+    private static boolean hasGetter(@Nullable JavaType.FullyQualified datastore, String property) {
+        String suffix = Character.toUpperCase(property.charAt(0)) + property.substring(1);
+        return datastore != null && datastore.getMethods().stream()
+                .anyMatch(m -> m.getParameterTypes().isEmpty()
+                        && (m.getName().equals("get" + suffix) || m.getName().equals("is" + suffix)));
     }
 
     private static String message(String member) {
@@ -142,7 +185,8 @@ public class DatastoreImplMigration extends Recipe {
                 .formatted(member);
     }
 
-    private static JavaType.FullyQualified findDatastore(JavaType.FullyQualified type) {
+    @Nullable
+    private static JavaType.FullyQualified findDatastore(@Nullable JavaType.FullyQualified type) {
         if (type == null) {
             return null;
         }

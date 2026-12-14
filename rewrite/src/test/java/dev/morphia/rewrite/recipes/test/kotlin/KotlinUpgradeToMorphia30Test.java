@@ -188,8 +188,14 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
                                     fun validate(datastore: DatastoreImpl) {
                                         datastore.save("entity")
                                         val name = datastore.database.name
+                                        val loader = datastore.classLoader
                                         datastore.applyDocumentValidations()
+                                        datastore.run { }
                                     }
+                                }
+
+                                fun DatastoreImpl.validateAll() {
+                                    applyDocumentValidations()
                                 }
 
                                 class CustomDatastore(client: MongoClient) : DatastoreImpl(client, MorphiaConfig.load())
@@ -203,8 +209,14 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
                                     fun validate(datastore: Datastore) {
                                         datastore.save("entity")
                                         val name = datastore.database.name
+                                        val loader = /*~~(Datastore has no classLoader: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.classLoader
                                         /*~~(Datastore has no applyDocumentValidations: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.applyDocumentValidations()
+                                        datastore.run { }
                                     }
+                                }
+
+                                fun Datastore.validateAll() {
+                                    /*~~(Datastore has no applyDocumentValidations: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/applyDocumentValidations()
                                 }
 
                                 /*~~(DatastoreImpl is internal and can't be extended: wrap a Datastore instead)~~>*/class CustomDatastore(client: MongoClient) : Datastore(client, MorphiaConfig.load())

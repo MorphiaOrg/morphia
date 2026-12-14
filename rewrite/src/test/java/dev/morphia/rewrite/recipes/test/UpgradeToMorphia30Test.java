@@ -157,6 +157,19 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 import dev.morphia.config.MorphiaConfig;
 
                                 public class Setup {
+                                    public void refs(dev.morphia.Datastore ds, dev.morphia.AdvancedDatastore advanced, DatastoreImpl datastore) {
+                                        Object ref = datastore.createRef(String.class, "id");
+                                        Object cast = ((DatastoreImpl) ds).createRef(String.class, "id");
+                                        java.util.function.Function<Object, Object> refs = datastore::createRef;
+                                        Object fine = advanced.createRef(String.class, "id");
+                                        int hash = datastore.hashCode();
+                                    }
+
+                                    public <T extends DatastoreImpl> void bounded(T datastore) {
+                                        datastore.applyDocumentValidations();
+                                        Object ref = datastore.createRef(String.class, "id");
+                                    }
+
                                     public void validate(MongoClient client) {
                                         DatastoreImpl datastore = new DatastoreImpl(client, MorphiaConfig.load());
                                         datastore.save("entity");
@@ -181,6 +194,19 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 import dev.morphia.config.MorphiaConfig;
 
                                 public class Setup {
+                                    public void refs(Datastore ds, dev.morphia.AdvancedDatastore advanced, Datastore datastore) {
+                                        Object ref = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.createRef(String.class, "id");
+                                        Object cast = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/(ds).createRef(String.class, "id");
+                                        java.util.function.Function<Object, Object> refs = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore::createRef;
+                                        Object fine = advanced.createRef(String.class, "id");
+                                        int hash = datastore.hashCode();
+                                    }
+
+                                    public <T extends Datastore> void bounded(T datastore) {
+                                        /*~~(Datastore has no applyDocumentValidations: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.applyDocumentValidations();
+                                        Object ref = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.createRef(String.class, "id");
+                                    }
+
                                     public void validate(MongoClient client) {
                                         Datastore datastore = /*~~(DatastoreImpl is internal and Datastore is an interface: create the datastore with Morphia.createDatastore(client, config))~~>*/new Datastore(client, MorphiaConfig.load());
                                         datastore.save("entity");
