@@ -18,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static dev.morphia.aggregation.codecs.ExpressionHelper.document;
-import static java.lang.String.format;
 
 /**
  * @param <T> the entity type
@@ -52,7 +51,7 @@ public class EntityEncoder<T> implements org.bson.codecs.Encoder<T> {
         Class type = value.getClass();
         Codec subtype = handoffs == null || type == model.getType() ? null : handoffs.get(type);
         if (subtype == null && areEquivalentTypes(type, model.getType())) {
-            LOG.debug(format("Encoding document using codec for %s'", morphiaCodec.getEntityModel().getType().getName()));
+            LOG.debug("Encoding document using codec for {}", morphiaCodec.getEntityModel().getType().getName());
 
             document(writer, () -> {
 
