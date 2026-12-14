@@ -178,9 +178,14 @@ public class PathTarget {
                 if (property.isMap()) {
                     resolved = true;
                 }
-            } else if (validateNames && (owner == null || !owner.useDiscriminator() || !segment.equals(owner.discriminatorKey()))) {
-                // the discriminator key (e.g., "_t") is stored on the document without being a mapped property
-                failValidation(segment);
+            } else if (validateNames) {
+                // the discriminator key (e.g., "_t") is stored on the document without being a mapped property, as a string,
+                // so nothing (not even an array index or operator) can follow it
+                if (owner == null || !owner.useDiscriminator() || !segment.equals(owner.discriminatorKey())) {
+                    failValidation(segment);
+                } else if (hasNext()) {
+                    failValidation(next());
+                }
             }
         }
         target = property;

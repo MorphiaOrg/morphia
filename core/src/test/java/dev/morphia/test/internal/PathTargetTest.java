@@ -75,6 +75,10 @@ public class PathTargetTest extends TestBase {
             Assertions.assertEquals("kind", new PathTarget(mapper, CustomKey.class, "kind").translatedPath());
             Assertions.assertThrows(ValidationException.class, () -> new PathTarget(mapper, CustomKey.class, "_t").translatedPath());
             Assertions.assertThrows(ValidationException.class, () -> new PathTarget(mapper, Tagged.class, "_t.name").translatedPath());
+            for (String suffix : List.of("0", "$", "$[element]")) {
+                Assertions.assertThrows(ValidationException.class,
+                        () -> new PathTarget(mapper, Tagged.class, "_t." + suffix).translatedPath(), suffix);
+            }
             Assertions.assertThrows(ValidationException.class, () -> new PathTarget(mapper, Untagged.class, "_t").translatedPath());
         });
     }
