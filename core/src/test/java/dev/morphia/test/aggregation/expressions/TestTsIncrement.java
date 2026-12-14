@@ -2,7 +2,7 @@ package dev.morphia.test.aggregation.expressions;
 
 import dev.morphia.test.aggregation.AggregationTest;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.DateExpressions.tsIncrement;
 import static dev.morphia.aggregation.expressions.Expressions.field;

@@ -7,10 +7,10 @@ import dev.morphia.annotations.Id;
 import dev.morphia.test.TestBase;
 
 import org.bson.BsonNull;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static java.util.List.of;
-import static org.testng.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class MorphiaMapCodecTest extends TestBase {
 
@@ -25,12 +25,12 @@ public class MorphiaMapCodecTest extends TestBase {
 
         var found = getDs().aggregate(SomeClass.class).execute(Map.class).toList();
         assertNotNull(found);
-        assertEquals(found.size(), 1);
+        assertEquals(1, found.size());
         var value = found.get(0);
-        assertEquals(value.size(), 3);
-        assertEquals(value.get("data"), "value");
-        assertEquals(value.get("_id"), 1L);
-        assertEquals(value.get("_t"), SomeClass.class.getName());
+        assertEquals(3, value.size());
+        assertEquals("value", value.get("data"));
+        assertEquals(1L, value.get("_id"));
+        assertEquals(SomeClass.class.getName(), value.get("_t"));
     }
 
     @Test
@@ -40,12 +40,12 @@ public class MorphiaMapCodecTest extends TestBase {
 
         var found = getDs().aggregate(SomeClass.class).execute(Map.class).toList();
         assertNotNull(found);
-        assertEquals(found.size(), 1);
+        assertEquals(1, found.size());
         var value = found.get(0);
-        assertEquals(value.size(), 3);
+        assertEquals(3, value.size());
         assertNull(value.get("data"));
-        assertEquals(value.get("_id"), 1L);
-        assertEquals(value.get("_t"), SomeClass.class.getName());
+        assertEquals(1L, value.get("_id"));
+        assertEquals(SomeClass.class.getName(), value.get("_t"));
     }
 
     @Entity(value = "SomeClass")

@@ -6,10 +6,10 @@ import dev.morphia.DatastoreImpl;
 import dev.morphia.test.TestBase;
 
 import org.bson.codecs.pojo.PropertyCodecProvider;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.AssertJUnit.assertEquals;
-import static org.testng.AssertJUnit.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MorphiaCodecProviderTest extends TestBase {
 
@@ -23,7 +23,7 @@ public class MorphiaCodecProviderTest extends TestBase {
 
         // then we expect that the custom provider we provided is the first codec in the list
         List<PropertyCodecProvider> providers = provider.getPropertyCodecProviders();
-        assertEquals(providers.size(), 3);
+        assertEquals(3, providers.size());
         assertTrue(providers.get(0) instanceof NoOpMorphiaPropertyCodecProvider);
     }
 }

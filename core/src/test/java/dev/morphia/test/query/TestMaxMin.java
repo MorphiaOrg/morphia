@@ -16,26 +16,29 @@ import dev.morphia.test.TestBase;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.Sort.descending;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TestMaxMin extends TestBase {
 
-    @BeforeMethod
+    @BeforeEach
     public void setUp() {
         getMapper().map(IndexedEntity.class);
         getDs().ensureIndexes();
     }
 
-    @Test(expectedExceptions = MongoException.class)
+    @Test
     public void testExceptionForIndexMismatch() {
-        getDs().find(IndexedEntity.class, new FindOptions()
-                .min(new Document("doesNotExist", 1)))
-                .first();
+        assertThrows(MongoException.class, () -> {
+            getDs().find(IndexedEntity.class, new FindOptions()
+                    .min(new Document("doesNotExist", 1)))
+                    .first();
+        });
     }
 
     @Test
@@ -51,21 +54,23 @@ public class TestMaxMin extends TestBase {
         ds.save(c);
 
         ds.ensureIndexes();
-        Assert.assertEquals(ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(descending("id"))
-                        .hint("testField")
-                        .max(new Document("testField", "c")))
-                .first().id,
+        Assertions.assertEquals(b.id,
 
-                b.id, "last");
-        Assert.assertEquals(ds.find(IndexedEntity.class,
-                new FindOptions()
-                        .sort(descending("id"))
-                        .hint("testField")
-                        .max(new Document("testField", "c")))
-                .first().id,
-                b.id, "last");
+                ds.find(IndexedEntity.class,
+                        new FindOptions()
+                                .sort(descending("id"))
+                                .hint("testField")
+                                .max(new Document("testField", "c")))
+                        .first().id,
+                "last");
+        Assertions.assertEquals(b.id,
+                ds.find(IndexedEntity.class,
+                        new FindOptions()
+                                .sort(descending("id"))
+                                .hint("testField")
+                                .max(new Document("testField", "c")))
+                        .first().id,
+                "last");
     }
 
     @Test
@@ -95,8 +100,8 @@ public class TestMaxMin extends TestBase {
                 .iterator()
                 .toList();
 
-        Assert.assertEquals(l.size(), 3, "size");
-        Assert.assertEquals(l.get(2).id, b1.id, "item");
+        Assertions.assertEquals(3, l.size(), "size");
+        Assertions.assertEquals(b1.id, l.get(2).id, "item");
 
         l = ds.find(IndexedEntity.class, new FindOptions()
                 .sort(ascending("testField"), ascending("id"))
@@ -106,8 +111,8 @@ public class TestMaxMin extends TestBase {
                 .iterator()
                 .toList();
 
-        Assert.assertEquals(l.size(), 3, "size");
-        Assert.assertEquals(l.get(2).id, b1.id, "item");
+        Assertions.assertEquals(3, l.size(), "size");
+        Assertions.assertEquals(b1.id, l.get(2).id, "item");
     }
 
     @Test
@@ -122,19 +127,21 @@ public class TestMaxMin extends TestBase {
         ds.save(b);
         ds.save(c);
 
-        Assert.assertEquals(ds.find(IndexedEntity.class, new FindOptions()
-                .sort(ascending("id"))
-                .hint("testField")
-                .min(new Document("testField", "b")))
-                .first().id,
-                b.id, "last");
+        Assertions.assertEquals(b.id,
+                ds.find(IndexedEntity.class, new FindOptions()
+                        .sort(ascending("id"))
+                        .hint("testField")
+                        .min(new Document("testField", "b")))
+                        .first().id,
+                "last");
 
-        Assert.assertEquals(ds.find(IndexedEntity.class, new FindOptions()
-                .sort(ascending("id"))
-                .hint("testField")
-                .min(new Document("testField", "b")))
-                .first().id,
-                b.id, "last");
+        Assertions.assertEquals(b.id,
+                ds.find(IndexedEntity.class, new FindOptions()
+                        .sort(ascending("id"))
+                        .hint("testField")
+                        .min(new Document("testField", "b")))
+                        .first().id,
+                "last");
     }
 
     @Test
@@ -163,8 +170,8 @@ public class TestMaxMin extends TestBase {
                 .iterator()
                 .toList();
 
-        Assert.assertEquals(l.size(), 4, "size");
-        Assert.assertEquals(l.get(0).id, b1.id, "item");
+        Assertions.assertEquals(4, l.size(), "size");
+        Assertions.assertEquals(b1.id, l.get(0).id, "item");
 
         l = ds.find(IndexedEntity.class).iterator(new FindOptions()
                 .sort(ascending("testField"), ascending("id"))
@@ -173,8 +180,8 @@ public class TestMaxMin extends TestBase {
                 .min(new Document("testField", "b").append("_id", b1.id)))
                 .toList();
 
-        Assert.assertEquals(l.size(), 4, "item");
-        Assert.assertEquals(l.get(0).id, b1.id, "item");
+        Assertions.assertEquals(4, l.size(), "item");
+        Assertions.assertEquals(b1.id, l.get(0).id, "item");
     }
 
     @Entity("IndexedEntity")

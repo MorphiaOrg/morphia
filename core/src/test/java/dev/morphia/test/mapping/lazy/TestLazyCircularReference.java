@@ -6,17 +6,19 @@ import dev.morphia.test.mapping.ProxyTestBase;
 import dev.morphia.test.models.TestEntity;
 
 import org.bson.types.ObjectId;
-import org.testng.annotations.Ignore;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@Test(groups = "references")
-@Ignore("references need caching")
+@Tag("references")
+@Disabled("references need caching")
 public class TestLazyCircularReference extends ProxyTestBase {
 
+    @Test
     public void testCircularReferences() {
         RootEntity root = new RootEntity();
         ReferencedEntity first = new ReferencedEntity();
@@ -36,6 +38,7 @@ public class TestLazyCircularReference extends ProxyTestBase {
         assertEquals(root.getId(), rootEntity.getR().getParent().getId());
     }
 
+    @Test
     public void testGetKeyWithoutFetching() {
         checkForProxyTypes();
 

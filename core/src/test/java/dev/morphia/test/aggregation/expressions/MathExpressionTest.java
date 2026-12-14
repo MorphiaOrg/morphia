@@ -2,8 +2,8 @@ package dev.morphia.test.aggregation.expressions;
 
 import dev.morphia.aggregation.expressions.MathExpressions;
 
+import org.junit.jupiter.api.Test;
 import org.semver4j.Semver;
-import org.testng.annotations.Test;
 
 import static dev.morphia.aggregation.expressions.Expressions.value;
 import static dev.morphia.aggregation.expressions.MathExpressions.trunc;

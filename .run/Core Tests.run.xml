@@ -1,19 +1,17 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Core Tests" type="TestNG">
+  <configuration default="false" name="Core Tests" type="JUnit" factoryName="JUnit">
     <module name="morphia-core" />
     <shortenClasspath name="NONE" />
     <useClassPathOnly />
-    <option name="SUITE_NAME" value="" />
     <option name="PACKAGE_NAME" value="" />
     <option name="MAIN_CLASS_NAME" value="" />
     <option name="METHOD_NAME" value="" />
-    <option name="GROUP_NAME" value="" />
-    <option name="TEST_OBJECT" value="PACKAGE" />
+    <option name="TEST_OBJECT" value="package" />
+    <option name="VM_PARAMETERS" value="-ea -Djunit.jupiter.testinstance.lifecycle.default=per_class" />
     <option name="PARAMETERS" value="" />
-    <option name="OUTPUT_DIRECTORY" value="" />
-    <option name="PROPERTIES_FILE" value="" />
-    <properties />
-    <listeners />
+    <option name="TEST_SEARCH_SCOPE">
+      <value defaultName="singleModule" />
+    </option>
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

@@ -9,16 +9,18 @@ import java.util.Set;
 import dev.morphia.mapping.experimental.MorphiaReference;
 import dev.morphia.test.mapping.ProxyTestBase;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.mapping.experimental.MorphiaReference.wrap;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@Test(groups = "references")
+@Tag("references")
 public class TestLazyLoadingWithInterfaces extends ProxyTestBase {
     @SuppressWarnings("unchecked")
+    @Test
     public void interfaces() {
         getMapper().map(InterfaceA.class, InterfaceB.class, ClassA.class, ClassB1.class, ClassB2.class);
 

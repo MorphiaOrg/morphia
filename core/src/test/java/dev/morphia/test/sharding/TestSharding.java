@@ -11,22 +11,22 @@ import dev.morphia.mapping.validation.ConstraintViolationException;
 import dev.morphia.test.TestBase;
 
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.mapping.ShardKeyType.HASHED;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestSharding extends TestBase {
-    @BeforeMethod
+    @BeforeEach
     public void versionCheck() {
         checkMinServerVersion("5.0.0");
     }
 
     @Test
     public void testMapping() {
-        Assert.assertThrows(ConstraintViolationException.class, () -> getMapper().map(BadShardKeys.class));
+        Assertions.assertThrows(ConstraintViolationException.class, () -> getMapper().map(BadShardKeys.class));
     }
 
     @Test
@@ -41,11 +41,11 @@ public class TestSharding extends TestBase {
             datastore.insert(new Sharded(new ObjectId(), "Linda Belcher"));
 
             Sharded bob = datastore.save(new Sharded(new ObjectId(), "Bob Belcher"));
-            assertEquals(bob.name, "Bob Belcher");
+            assertEquals("Bob Belcher", bob.name);
 
             bob.nickName = "Bob 'The Burger Guy' Belcher";
             Sharded replaced = datastore.replace(bob);
-            assertEquals(replaced.nickName, "Bob 'The Burger Guy' Belcher");
+            assertEquals("Bob 'The Burger Guy' Belcher", replaced.nickName);
 
             datastore.delete(bob);
         });

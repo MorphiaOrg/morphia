@@ -10,12 +10,12 @@ import dev.morphia.test.models.FacebookUser;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class TestUUIDs extends TestBase {
 
@@ -52,8 +52,8 @@ public class TestUUIDs extends TestBase {
         getDs().save(example);
 
         ContainsUuidId loaded = getDs().find(ContainsUuidId.class).first();
-        Assert.assertEquals(loaded.id, example.id);
-        Assert.assertTrue(loaded.preload);
+        Assertions.assertEquals(example.id, loaded.id);
+        Assertions.assertTrue(loaded.preload);
     }
 
     @Entity(useDiscriminator = false)

@@ -11,14 +11,16 @@ import dev.morphia.query.Query;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.TestEntity;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@Test(groups = "references")
+@Tag("references")
 public class LazyInEmbeddedTest extends TestBase {
+    @Test
     public void testLoadingOfRefInField() {
         checkForProxyTypes();
 

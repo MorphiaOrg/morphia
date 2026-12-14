@@ -6,12 +6,12 @@ import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Inventory;
 import dev.morphia.test.aggregation.model.Order;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.stages.Lookup.lookup;
 import static dev.morphia.aggregation.stages.Sort.sort;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestLookup extends AggregationTest {
     @Test
@@ -36,10 +36,10 @@ public class TestLookup extends AggregationTest {
                 .sort(sort().ascending("_id"))
                 .execute(Order.class)
                 .toList();
-        assertEquals(lookups.get(0).getInventoryDocs().get(0), inventories.get(0));
-        assertEquals(lookups.get(1).getInventoryDocs().get(0), inventories.get(3));
-        assertEquals(lookups.get(2).getInventoryDocs().get(0), inventories.get(4));
-        assertEquals(lookups.get(2).getInventoryDocs().get(1), inventories.get(5));
+        assertEquals(inventories.get(0), lookups.get(0).getInventoryDocs().get(0));
+        assertEquals(inventories.get(3), lookups.get(1).getInventoryDocs().get(0));
+        assertEquals(inventories.get(4), lookups.get(2).getInventoryDocs().get(0));
+        assertEquals(inventories.get(5), lookups.get(2).getInventoryDocs().get(1));
     }
 
 }

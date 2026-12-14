@@ -19,21 +19,22 @@ import dev.morphia.test.models.User;
 import dev.morphia.transactions.MorphiaSession;
 
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 import static com.mongodb.ClientSessionOptions.builder;
 import static com.mongodb.WriteConcern.MAJORITY;
 import static dev.morphia.query.updates.UpdateOperators.inc;
 import static dev.morphia.query.updates.UpdateOperators.set;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 //@Tags(@Tag("transactions"))
 public class TestTransactions extends TemplatedTestBase {
-    @BeforeMethod
+    @BeforeEach
     public void before() {
         checkMinServerVersion("4.0.0");
         checkForReplicaSet();
@@ -74,7 +75,7 @@ public class TestTransactions extends TemplatedTestBase {
             session.insert(rectangle);
 
             assertNull(getDs().find(Rectangle.class).first());
-            assertEquals(session.find(Rectangle.class).count(), 1);
+            assertEquals(1, session.find(Rectangle.class).count());
 
             return null;
         });
@@ -91,12 +92,12 @@ public class TestTransactions extends TemplatedTestBase {
             session.insert(rectangles);
 
             assertNull(getDs().find(Rectangle.class).first());
-            assertEquals(session.find(Rectangle.class).iterator().toList(), rectangles);
+            assertEquals(rectangles, session.find(Rectangle.class).iterator().toList());
 
             return null;
         });
 
-        assertEquals(getDs().find(Rectangle.class).count(), 2);
+        assertEquals(2, getDs().find(Rectangle.class).count());
     }
 
     @Test
@@ -109,7 +110,7 @@ public class TestTransactions extends TemplatedTestBase {
                     .execute();
 
             session.refresh(rectangle);
-            assertEquals(rectangle.getWidth(), 5.0);
+            assertEquals(5.0, rectangle.getWidth());
             return null;
         });
     }
@@ -123,7 +124,7 @@ public class TestTransactions extends TemplatedTestBase {
             rectangle.setWidth(5);
 
             session.refresh(rectangle);
-            assertEquals(rectangle.getWidth(), 1.0);
+            assertEquals(1.0, rectangle.getWidth());
             return null;
         });
     }
@@ -168,23 +169,23 @@ public class TestTransactions extends TemplatedTestBase {
         Rectangle rectangle = new Rectangle(1, 1);
 
         getDs().save(rectangle);
-        assertEquals(getDs().find(Rectangle.class).count(), 1);
+        assertEquals(1, getDs().find(Rectangle.class).count());
 
         getDs().withTransaction(session -> {
 
-            assertEquals(getDs().find(Rectangle.class).first(), new Rectangle(1, 1));
-            assertEquals(session.find(Rectangle.class).first(), new Rectangle(1, 1));
+            assertEquals(new Rectangle(1, 1), getDs().find(Rectangle.class).first());
+            assertEquals(new Rectangle(1, 1), session.find(Rectangle.class).first());
 
             rectangle.setWidth(20);
             session.merge(rectangle);
 
-            assertEquals(getDs().find(Rectangle.class).first().getWidth(), 1, 0.5);
-            assertEquals(session.find(Rectangle.class).first().getWidth(), 20, 0.5);
+            assertEquals(1, getDs().find(Rectangle.class).first().getWidth(), 0.5);
+            assertEquals(20, session.find(Rectangle.class).first().getWidth(), 0.5);
 
             return null;
         });
 
-        assertEquals(getDs().find(Rectangle.class).first().getWidth(), 20, 0.5);
+        assertEquals(20, getDs().find(Rectangle.class).first().getWidth(), 0.5);
     }
 
     @Test
@@ -224,7 +225,7 @@ public class TestTransactions extends TemplatedTestBase {
             return null;
         });
 
-        assertEquals(getDs().find(Rectangle.class).first().getWidth(), rectangle.getWidth() + 13, 0.5);
+        assertEquals(rectangle.getWidth() + 13, getDs().find(Rectangle.class).first().getWidth(), 0.5);
     }
 
     @Test
@@ -262,7 +263,7 @@ public class TestTransactions extends TemplatedTestBase {
             session.save(rectangle);
 
             assertNull(getDs().find(Rectangle.class).first());
-            assertEquals(session.find(Rectangle.class).first().getWidth(), 42, 0.5);
+            assertEquals(42, session.find(Rectangle.class).first().getWidth(), 0.5);
 
             return null;
         });
@@ -279,12 +280,12 @@ public class TestTransactions extends TemplatedTestBase {
             session.save(rectangles);
 
             assertNull(getDs().find(Rectangle.class).first());
-            assertEquals(session.find(Rectangle.class).count(), 2);
+            assertEquals(2, session.find(Rectangle.class).count());
 
             return null;
         });
 
-        assertEquals(getDs().find(Rectangle.class).count(), 2);
+        assertEquals(2, getDs().find(Rectangle.class).count());
     }
 
     @Test
@@ -304,13 +305,14 @@ public class TestTransactions extends TemplatedTestBase {
 
             var list = session.find(Employee.class).iterator().toList();
 
-            assertEquals(list.size(), 1);
+            assertEquals(1, list.size());
 
             return null;
         });
     }
 
-    @Test(description = "Eager references resolve on every session read path (nested queries during decode)")
+    @Test
+    @DisplayName("Eager references resolve on every session read path (nested queries during decode)")
     public void referencesInSessionReads() {
         checkMinServerVersion("5.0.0");
         getDs().withTransaction(session -> {
@@ -347,7 +349,7 @@ public class TestTransactions extends TemplatedTestBase {
     private static void assertCompany(Employee employee) {
         assertNotNull(employee);
         assertNotNull(employee.company);
-        assertEquals(employee.company.name, "test");
+        assertEquals("test", employee.company.name);
     }
 
     @Test
@@ -363,13 +365,13 @@ public class TestTransactions extends TemplatedTestBase {
                     .update(inc("width", 13))
                     .execute();
 
-            assertEquals(session.find(Rectangle.class).first().getWidth(), rectangle.getWidth() + 13, 0.5);
+            assertEquals(rectangle.getWidth() + 13, session.find(Rectangle.class).first().getWidth(), 0.5);
 
             assertNull(getDs().find(Rectangle.class).first());
             return null;
         });
 
-        assertEquals(getDs().find(Rectangle.class).first().getWidth(), rectangle.getWidth() + 13, 0.5);
+        assertEquals(rectangle.getWidth() + 13, getDs().find(Rectangle.class).first().getWidth(), 0.5);
     }
 
     @Test
@@ -389,9 +391,9 @@ public class TestTransactions extends TemplatedTestBase {
         root = getDs().find(RootEntity.class).filter(Filters.eq("_id", rootId)).first();
 
         final DeleteResult deleteResult = getDs().withTransaction((session) -> session.find(RootEntity.class).delete());
-        Assert.assertEquals(deleteResult.getDeletedCount(), 1);
+        Assertions.assertEquals(1, deleteResult.getDeletedCount());
 
-        Assert.assertEquals(root.getR().getId(), refId);
+        Assertions.assertEquals(refId, root.getR().getId());
     }
 
     @Entity

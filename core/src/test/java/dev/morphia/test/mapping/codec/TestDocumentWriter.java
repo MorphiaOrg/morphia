@@ -11,9 +11,9 @@ import dev.morphia.test.models.User;
 
 import org.bson.Document;
 import org.json.JSONException;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 import static dev.morphia.aggregation.codecs.ExpressionHelper.array;
 import static dev.morphia.aggregation.codecs.ExpressionHelper.document;
@@ -21,7 +21,7 @@ import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.or;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestDocumentWriter extends TestBase {
 
@@ -35,8 +35,8 @@ public class TestDocumentWriter extends TestBase {
         query.filter(Filters.lt("field2", 2000));
 
         Document document = query.toDocument();
-        assertEquals(((Map<?, ?>) document.get("field1")).size(), 2);
-        assertEquals(((Map<?, ?>) document.get("field2")).size(), 2);
+        assertEquals(2, ((Map<?, ?>) document.get("field1")).size());
+        assertEquals(2, ((Map<?, ?>) document.get("field2")).size());
     }
 
     @Test
@@ -68,8 +68,8 @@ public class TestDocumentWriter extends TestBase {
             writer.writeString("something simple");
         });
 
-        Assert.assertEquals(writer.getDocument(), new Document("stuff", asList("hello", 42))
-                .append("next", "something simple"));
+        Assertions.assertEquals(new Document("stuff", asList("hello", 42))
+                .append("next", "something simple"), writer.getDocument());
     }
 
     @Test
@@ -78,7 +78,7 @@ public class TestDocumentWriter extends TestBase {
 
         document(writer, () -> array(writer, "stuff", () -> document(writer, () -> writer.writeInt32("doc", 42))));
 
-        Assert.assertEquals(writer.getDocument(), new Document("stuff", of(new Document("doc", 42))));
+        Assertions.assertEquals(new Document("stuff", of(new Document("doc", 42))), writer.getDocument());
     }
 
     @Test
@@ -94,7 +94,7 @@ public class TestDocumentWriter extends TestBase {
                     expected.put("entry " + j, j);
                 }
             });
-            Assert.assertEquals(expected, writer.getDocument());
+            Assertions.assertEquals(expected, writer.getDocument());
         }
     }
 
@@ -109,7 +109,7 @@ public class TestDocumentWriter extends TestBase {
             document(writer, () -> writer.writeString("nested", "string"));
         })));
         Document top = new Document("top", of(of(1, 2, 3, new Document("nested", "string"))));
-        Assert.assertEquals(top, writer.getDocument());
+        Assertions.assertEquals(top, writer.getDocument());
     }
 
     @Test
@@ -147,7 +147,7 @@ public class TestDocumentWriter extends TestBase {
             document(writer, () -> writer.writeInt32("nested", 42));
         });
 
-        Assert.assertEquals(writer.getDocument(), new Document("subdoc", new Document("nested", 42)));
+        Assertions.assertEquals(new Document("subdoc", new Document("nested", 42)), writer.getDocument());
 
     }
 }

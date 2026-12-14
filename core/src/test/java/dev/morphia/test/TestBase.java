@@ -35,18 +35,17 @@ import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.json.JsonWriterSettings;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.DataProvider;
 
 import static dev.morphia.internal.MorphiaInternals.proxyClassesPresent;
 import static java.lang.String.format;
 import static java.nio.file.Files.lines;
 import static java.util.stream.Collectors.toList;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public abstract class TestBase extends MorphiaTestSetup {
     private static final Logger LOG = LoggerFactory.getLogger(TestBase.class);
@@ -61,7 +60,7 @@ public abstract class TestBase extends MorphiaTestSetup {
         super(config);
     }
 
-    @BeforeMethod
+    @BeforeEach
     public void beforeEach() {
         cleanup();
     }
@@ -121,16 +120,14 @@ public abstract class TestBase extends MorphiaTestSetup {
         assumeTrue(file.exists(), "Failed to process media files");
     }
 
-    @DataProvider(name = "mapperOptions")
-    public Object[][] mapperOptions() {
+    public static Object[][] mapperOptions() {
         return new Object[][] {
                 new Object[] { MapperOptions.DEFAULT },
                 new Object[] { MapperOptions.legacy().build() }
         };
     }
 
-    @DataProvider(name = "queryFactories")
-    public Object[][] queryFactories() {
+    public static Object[][] queryFactories() {
         return new Object[][] {
                 new Object[] { new DefaultQueryFactory() },
                 new Object[] { new LegacyQueryFactory() }
@@ -139,9 +136,9 @@ public abstract class TestBase extends MorphiaTestSetup {
 
     protected void assertCapped(Class<?> type, Integer max) {
         Document result = getOptions(type);
-        Assert.assertTrue(result.getBoolean("capped"));
-        assertEquals(result.get("max"), max);
-        assertEquals(result.get("size"), 1048576);
+        Assertions.assertTrue(result.getBoolean("capped"));
+        assertEquals(max, result.get("max"));
+        assertEquals(1048576, result.get("size"));
     }
 
     protected void assertDocumentEquals(Object actual, Object expected) {
@@ -157,7 +154,7 @@ public abstract class TestBase extends MorphiaTestSetup {
     }
 
     protected void assertListEquals(Collection<?> actual, Collection<?> expected) {
-        assertEquals(actual.size(), expected.size());
+        assertEquals(expected.size(), actual.size());
         expected.forEach(
                 d -> assertTrueLazy(actual.contains(d), () -> format("Should have found <<%s>> in the actual list:%n%s", d, actual)));
     }
@@ -225,7 +222,7 @@ public abstract class TestBase extends MorphiaTestSetup {
         collection.deleteMany(new Document());
         if (!list.isEmpty()) {
             InsertManyResult insertManyResult = collection.insertMany(list);
-            assertEquals(insertManyResult.getInsertedIds().size(), list.size());
+            assertEquals(list.size(), insertManyResult.getInsertedIds().size());
         }
     }
 
@@ -286,14 +283,14 @@ public abstract class TestBase extends MorphiaTestSetup {
                 }
             }
         } else {
-            assertEquals(actual, expected, format("mismatch found at %s:%n%s vs %s", path, expected, actual));
+            assertEquals(expected, actual, format("mismatch found at %s:%n%s vs %s", path, expected, actual));
         }
     }
 
     private void assertSameNullity(String path, Object expected, Object actual) {
         if (expected == null && actual != null
                 || actual == null && expected != null) {
-            assertEquals(actual, expected, format("mismatch found at %s:%n%s vs %s", path, expected, actual));
+            assertEquals(expected, actual, format("mismatch found at %s:%n%s vs %s", path, expected, actual));
         }
     }
 
@@ -302,7 +299,7 @@ public abstract class TestBase extends MorphiaTestSetup {
             return;
         }
         if (!expected.getClass().equals(actual.getClass())) {
-            assertEquals(actual, expected, format("mismatch found at %s:%n%s vs %s", path, expected, actual));
+            assertEquals(expected, actual, format("mismatch found at %s:%n%s vs %s", path, expected, actual));
         }
     }
 

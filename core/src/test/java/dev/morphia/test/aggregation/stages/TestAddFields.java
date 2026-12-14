@@ -6,14 +6,14 @@ import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Score;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
 import static dev.morphia.aggregation.expressions.Expressions.field;
 import static dev.morphia.aggregation.expressions.MathExpressions.add;
 import static dev.morphia.aggregation.stages.AddFields.addFields;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestAddFields extends AggregationTest {
     @Test
@@ -40,6 +40,6 @@ public class TestAddFields extends AggregationTest {
                 parse("{ '_id' : 2, 'student' : 'Ryan', 'homework' : [ 5, 6, 5 ],'quiz' : [ 8, 8 ],'extraCredit' : 8, 'totalHomework' : 16, "
                         + "'totalQuiz' : 16, 'totalScore' : 40 }"));
 
-        assertEquals(result, list);
+        assertEquals(list, result);
     }
 }

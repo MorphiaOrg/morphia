@@ -18,8 +18,8 @@ import dev.morphia.query.filters.Filter;
 import dev.morphia.query.filters.Filters;
 
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("removal")
 public class TestLegacyUpdate extends TestBase {
@@ -54,10 +54,10 @@ public class TestLegacyUpdate extends TestBase {
                 .addToSet("idSet", toAdd);
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument updated = findMyDocument();
-        Assert.assertTrue(updated.idSet.contains(toAdd));
+        Assertions.assertTrue(updated.idSet.contains(toAdd));
     }
 
     @Test
@@ -71,11 +71,11 @@ public class TestLegacyUpdate extends TestBase {
                 .addToSet("idSet", toAdd);
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument updated = findMyDocument();
         for (ObjectId added : toAdd) {
-            Assert.assertTrue(updated.idSet.contains(added));
+            Assertions.assertTrue(updated.idSet.contains(added));
         }
     }
 
@@ -88,10 +88,10 @@ public class TestLegacyUpdate extends TestBase {
                 .dec("intField");
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.intField, 0);
+        Assertions.assertEquals(0, resultDoc.intField);
     }
 
     @Test
@@ -103,10 +103,10 @@ public class TestLegacyUpdate extends TestBase {
                 .dec("intField", new Long(2));
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.intField, -1);
+        Assertions.assertEquals(-1, resultDoc.intField);
     }
 
     @Test
@@ -118,10 +118,10 @@ public class TestLegacyUpdate extends TestBase {
                 .inc("intField");
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.intField, 2);
+        Assertions.assertEquals(2, resultDoc.intField);
     }
 
     @Test
@@ -133,10 +133,10 @@ public class TestLegacyUpdate extends TestBase {
                 .max("intField", 9);
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.intField, 9);
+        Assertions.assertEquals(9, resultDoc.intField);
     }
 
     @Test
@@ -148,10 +148,10 @@ public class TestLegacyUpdate extends TestBase {
                 .min("intField", -1);
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.intField, -1);
+        Assertions.assertEquals(-1, resultDoc.intField);
     }
 
     @Test
@@ -164,10 +164,10 @@ public class TestLegacyUpdate extends TestBase {
                 .push("idSet", toAdd);
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertTrue(resultDoc.idSet.contains(toAdd));
+        Assertions.assertTrue(resultDoc.idSet.contains(toAdd));
     }
 
     @Test
@@ -182,10 +182,10 @@ public class TestLegacyUpdate extends TestBase {
                 .push("embeddedDocs.$.objectIds", toAdd, PushOptions.options().position(1));
 
         UpdateResult result = getDs().update(query, update, new UpdateOptions().multi(true));
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.embeddedDocs.get(0).objectIds.get(1), toAdd);
+        Assertions.assertEquals(toAdd, resultDoc.embeddedDocs.get(0).objectIds.get(1));
     }
 
     @Test
@@ -198,11 +198,11 @@ public class TestLegacyUpdate extends TestBase {
                 .push("idSet", toAdd);
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
         for (ObjectId added : toAdd) {
-            Assert.assertTrue(resultDoc.idSet.contains(added));
+            Assertions.assertTrue(resultDoc.idSet.contains(added));
         }
     }
 
@@ -217,10 +217,10 @@ public class TestLegacyUpdate extends TestBase {
                 .removeAll("embeddedDocs", onlyField2);
 
         UpdateResult result = getDs().update(query, removeAllOp);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc1));
+        Assertions.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc1));
     }
 
     @Test
@@ -233,10 +233,10 @@ public class TestLegacyUpdate extends TestBase {
                 .removeAll("embeddedDocs.$.objectIds", testObjectIds);
 
         UpdateResult result = getDs().update(query, removeAllOp);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertTrue(resultDoc.embeddedDocs.get(1).objectIds.isEmpty());
+        Assertions.assertTrue(resultDoc.embeddedDocs.get(1).objectIds.isEmpty());
     }
 
     @Test
@@ -250,11 +250,11 @@ public class TestLegacyUpdate extends TestBase {
                 .removeAll("embeddedDocs", filter);
 
         UpdateResult result = getDs().update(query, removeAllOp);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         Query<MyDocument> updatedQuery = getDs().find(MyDocument.class);
         MyDocument resultDoc = updatedQuery.first();
-        Assert.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc2));
+        Assertions.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc2));
     }
 
     @Test
@@ -266,13 +266,13 @@ public class TestLegacyUpdate extends TestBase {
                 .removeAll("embeddedDocs.$.objectIds", testObjectIds.get(0));
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         Query<MyDocument> updatedQuery = getDs().createQuery(MyDocument.class, query.toDocument());
         MyDocument resultDoc = updatedQuery.first();
         resultDoc.embeddedDocs.forEach((em) -> {
             if (em.field1.equals(testEmbeddedDoc1.field1)) {
-                Assert.assertFalse(em.objectIds.contains(testObjectIds.get(0)));
+                Assertions.assertFalse(em.objectIds.contains(testObjectIds.get(0)));
             }
         });
     }
@@ -286,10 +286,10 @@ public class TestLegacyUpdate extends TestBase {
                 .removeFirst("embeddedDocs");
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc1));
+        Assertions.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc1));
     }
 
     @Test
@@ -301,10 +301,10 @@ public class TestLegacyUpdate extends TestBase {
                 .removeLast("embeddedDocs");
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc2));
+        Assertions.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc2));
     }
 
     @Test
@@ -316,10 +316,10 @@ public class TestLegacyUpdate extends TestBase {
                 .set("intField", 100);
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.intField, 100);
+        Assertions.assertEquals(100, resultDoc.intField);
     }
 
     @Test
@@ -330,11 +330,11 @@ public class TestLegacyUpdate extends TestBase {
                 .setOnInsert("intField", 999);
 
         UpdateResult result = getDs().update(query, update, new UpdateOptions().upsert(true));
-        Assert.assertEquals(result.getModifiedCount(), 0);
-        Assert.assertEquals(result.getUpsertedId().asObjectId().getValue(), id);
+        Assertions.assertEquals(0, result.getModifiedCount());
+        Assertions.assertEquals(id, result.getUpsertedId().asObjectId().getValue());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertEquals(resultDoc.intField, 999);
+        Assertions.assertEquals(999, resultDoc.intField);
     }
 
     @Test
@@ -346,10 +346,10 @@ public class TestLegacyUpdate extends TestBase {
                 .unset("intField");
 
         UpdateResult result = getDs().update(query, update);
-        Assert.assertEquals(result.getModifiedCount(), 1);
+        Assertions.assertEquals(1, result.getModifiedCount());
 
         MyDocument resultDoc = findMyDocument();
-        Assert.assertNull(resultDoc.intField);
+        Assertions.assertNull(resultDoc.intField);
     }
 
     @Test
@@ -358,7 +358,7 @@ public class TestLegacyUpdate extends TestBase {
                 .removeAll("embeddedDocs", testEmbeddedDoc1);
 
         String test = update.toString();
-        Assert.assertTrue(test != null && !test.isEmpty());
+        Assertions.assertTrue(test != null && !test.isEmpty());
     }
 
     private MyDocument findMyDocument() {

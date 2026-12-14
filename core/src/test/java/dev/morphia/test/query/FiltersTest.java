@@ -21,8 +21,8 @@ import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
 
 import org.bson.Document;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.Expressions.field;
 import static dev.morphia.aggregation.expressions.Expressions.value;
@@ -49,9 +49,9 @@ import static dev.morphia.query.filters.Filters.where;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("resource")
 public class FiltersTest extends TestBase {
@@ -75,7 +75,7 @@ public class FiltersTest extends TestBase {
 
         Query<User> query = getDs().find(User.class);
         query.filter(type("name", Type.STRING));
-        Assert.assertTrue(query.count() > 0);
+        Assertions.assertTrue(query.count() > 0);
 
         for (Type value : Type.values()) {
             if ((value.val() < 0xFF)) {
@@ -101,12 +101,12 @@ public class FiltersTest extends TestBase {
         Query<User> query = getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAllClear("a", 35));
-        assertEquals(query.iterator().toList().size(), 2, query.getLoggedQuery());
+        assertEquals(2, query.iterator().toList().size(), query.getLoggedQuery());
 
         query = getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAllClear("a", new int[] { 1, 5 }));
-        assertEquals(query.iterator().toList().size(), 2, query.getLoggedQuery());
+        assertEquals(2, query.iterator().toList().size(), query.getLoggedQuery());
     }
 
     @Test
@@ -124,13 +124,13 @@ public class FiltersTest extends TestBase {
         Query<User> query = getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAllSet("a", 50));
-        assertEquals(query.iterator().toList().size(), 1, query.getLoggedQuery());
+        assertEquals(1, query.iterator().toList().size(), query.getLoggedQuery());
 
         query = getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAllSet("a", new int[] { 1, 5 }));
-        assertEquals(query.iterator()
-                .toList().size(), 1, query.getLoggedQuery());
+        assertEquals(1, query.iterator()
+                .toList().size(), query.getLoggedQuery());
     }
 
     @Test
@@ -148,13 +148,13 @@ public class FiltersTest extends TestBase {
         Query<User> query = getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAnyClear("a", 35));
-        assertEquals(query.iterator().toList().size(), 3, query.getLoggedQuery());
+        assertEquals(3, query.iterator().toList().size(), query.getLoggedQuery());
 
         query = getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAnyClear("a", new int[] { 1, 5 }));
-        assertEquals(query.iterator()
-                .toList().size(), 2, query.getLoggedQuery());
+        assertEquals(2, query.iterator()
+                .toList().size(), query.getLoggedQuery());
     }
 
     @Test
@@ -172,12 +172,12 @@ public class FiltersTest extends TestBase {
         Query<User> query = getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAnySet("a", 35));
-        assertEquals(query.iterator().toList().size(), 1, query.getLoggedQuery());
+        assertEquals(1, query.iterator().toList().size(), query.getLoggedQuery());
 
-        assertEquals(getDs().find(User.class, options)
+        assertEquals(1, getDs().find(User.class, options)
                 .disableValidation()
                 .filter(bitsAnySet("a", new int[] { 1, 5 })).iterator()
-                .toList().size(), 1, query.getLoggedQuery());
+                .toList().size(), query.getLoggedQuery());
     }
 
     @Test
@@ -193,7 +193,7 @@ public class FiltersTest extends TestBase {
                 .filter(expr(ComparisonExpressions.gt(field("spent"), field("budget")))).iterator()
                 .toList();
 
-        assertEquals(budgets.size(), 3);
+        assertEquals(3, budgets.size());
     }
 
     @Test
@@ -238,7 +238,7 @@ public class FiltersTest extends TestBase {
                 .iterator()
                 .toList();
 
-        Assert.assertFalse(inventory.isEmpty(), "Should find some matches");
+        Assertions.assertFalse(inventory.isEmpty(), "Should find some matches");
     }
 
     @Test
@@ -263,11 +263,11 @@ public class FiltersTest extends TestBase {
         List<Document> list = query
                 .iterator()
                 .toList();
-        assertEquals(list.size(), 4, query.getLoggedQuery());
+        assertEquals(4, list.size(), query.getLoggedQuery());
         Document document = list.stream().filter(d -> d.get("_id").equals(4))
                 .findFirst()
                 .orElseThrow();
-        assertEquals(document.get("score"), 1.0, query.getLoggedQuery());
+        assertEquals(1.0, document.get("score"), query.getLoggedQuery());
 
     }
 
@@ -304,7 +304,7 @@ public class FiltersTest extends TestBase {
         }
         String collectionName = "rand";
         InsertManyResult bulk = getDatabase().getCollection(collectionName).insertMany(list, new InsertManyOptions().ordered(false));
-        assertEquals(bulk.getInsertedIds().size(), count);
+        assertEquals(count, bulk.getInsertedIds().size());
         long matches = getDs().find(Document.class, new FindOptions()
                 .collection(collectionName))
                 .filter(expr(ComparisonExpressions.lt(value(0.5), rand())))
@@ -322,7 +322,7 @@ public class FiltersTest extends TestBase {
         }
         String collectionName = "sampleRate";
         InsertManyResult bulk = getDatabase().getCollection(collectionName).insertMany(list, new InsertManyOptions().ordered(false));
-        assertEquals(bulk.getInsertedIds().size(), count);
+        assertEquals(count, bulk.getInsertedIds().size());
         Document matches = getDs().aggregate(collectionName)
                 .match(Miscellaneous.sampleRate(0.33))
                 .count("numMatches")
@@ -340,13 +340,13 @@ public class FiltersTest extends TestBase {
                 .filter(size("likes", 3)).iterator()
                 .next();
 
-        assertEquals(likes.name, "John");
+        assertEquals("John", likes.name);
 
         likes = getDs().find(User.class)
                 .filter(size("likes", 2)).iterator()
                 .next();
 
-        assertEquals(likes.name, "Janice");
+        assertEquals("Janice", likes.name);
 
         likes = getDs().find(User.class)
                 .filter(size("likes", 20)).iterator()
@@ -366,7 +366,7 @@ public class FiltersTest extends TestBase {
                 .filter(where("return (hex_md5(this.name) == '9b53e667f30cd329dca1ec9e6a83e994')"))
                 .first();
 
-        assertEquals(player.name, "Anya");
+        assertEquals("Anya", player.name);
     }
 
     @Entity(value = "players", useDiscriminator = false)

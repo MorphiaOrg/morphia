@@ -26,12 +26,12 @@ import dev.morphia.test.models.User;
 
 import org.bson.Document;
 import org.jetbrains.annotations.NotNull;
-import org.testng.Assert;
+import org.junit.jupiter.api.Assertions;
 
 import static java.lang.String.format;
 import static java.util.Arrays.stream;
 import static java.util.stream.Collectors.toList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings({ "unused", "MismatchedQueryAndUpdateOfCollection" })
 public class AggregationTest extends TemplatedTestBase {
@@ -65,7 +65,7 @@ public class AggregationTest extends TemplatedTestBase {
     }
 
     protected void compare(int id, List<Document> expected, List<Document> actual) {
-        assertEquals(find(id, actual), find(id, expected));
+        assertEquals(find(id, expected), find(id, actual));
     }
 
     @SuppressWarnings("OptionalGetWithoutIsPresent")
@@ -77,7 +77,7 @@ public class AggregationTest extends TemplatedTestBase {
         Document current = document;
         for (String step : path) {
             Object next = current.get(step);
-            Assert.assertNotNull(next, format("Could not find %s in \n%s", step, current));
+            Assertions.assertNotNull(next, format("Could not find %s in \n%s", step, current));
             current = (Document) next;
         }
         return current;

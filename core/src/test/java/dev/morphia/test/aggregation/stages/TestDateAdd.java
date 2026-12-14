@@ -7,8 +7,8 @@ import dev.morphia.aggregation.stages.Merge;
 import dev.morphia.test.aggregation.AggregationTest;
 
 import org.bson.Document;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.DateExpressions.dateAdd;
 import static dev.morphia.aggregation.expressions.Expressions.field;
@@ -16,7 +16,7 @@ import static dev.morphia.aggregation.expressions.TimeUnit.DAY;
 import static dev.morphia.aggregation.stages.Projection.project;
 
 public class TestDateAdd extends AggregationTest {
-    @BeforeMethod
+    @BeforeEach
     public void versionCheck() {
         checkMinServerVersion("5.0.0");
     }

@@ -6,10 +6,10 @@ import dev.morphia.aggregation.Aggregation;
 import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.models.User;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestSample extends AggregationTest {
     @Test
@@ -22,7 +22,7 @@ public class TestSample extends AggregationTest {
                 .aggregate(User.class)
                 .sample(3);
 
-        assertEquals(pipeline.execute(User.class).toList().size(), 3);
+        assertEquals(3, pipeline.execute(User.class).toList().size());
     }
 
 }

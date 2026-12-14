@@ -35,8 +35,8 @@ import dev.morphia.utils.IndexType;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.CollationAlternate.SHIFTED;
 import static dev.morphia.test.util.IndexMatcher.hasIndexNamed;
@@ -46,10 +46,11 @@ import static java.util.stream.Collectors.toSet;
 import static org.bson.Document.parse;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestIndexes extends TestBase {
     public TestIndexes() {
@@ -60,12 +61,12 @@ public class TestIndexes extends TestBase {
 
     @Test
     public void indexTypefromValue() {
-        assertEquals(IndexType.fromValue(1), IndexType.ASC);
-        assertEquals(IndexType.fromValue(-1), IndexType.DESC);
-        assertEquals(IndexType.fromValue("2d"), IndexType.GEO2D);
-        assertEquals(IndexType.fromValue("2dsphere"), IndexType.GEO2DSPHERE);
-        assertEquals(IndexType.fromValue("hashed"), IndexType.HASHED);
-        assertEquals(IndexType.fromValue("text"), IndexType.TEXT);
+        assertEquals(IndexType.ASC, IndexType.fromValue(1));
+        assertEquals(IndexType.DESC, IndexType.fromValue(-1));
+        assertEquals(IndexType.GEO2D, IndexType.fromValue("2d"));
+        assertEquals(IndexType.GEO2DSPHERE, IndexType.fromValue("2dsphere"));
+        assertEquals(IndexType.HASHED, IndexType.fromValue("hashed"));
+        assertEquals(IndexType.TEXT, IndexType.fromValue("text"));
     }
 
     @Test
@@ -83,7 +84,7 @@ public class TestIndexes extends TestBase {
             entityWithSameName.setUnique(2);
             getDs().save(entityWithSameName);
 
-            Assert.fail("Should have gotten a duplicate key exception");
+            Assertions.fail("Should have gotten a duplicate key exception");
         } catch (Exception ignored) {
         }
 
@@ -99,26 +100,30 @@ public class TestIndexes extends TestBase {
             second.setUnique(value);
             getDs().save(second);
 
-            Assert.fail("Should have gotten a duplicate key exception");
+            Assertions.fail("Should have gotten a duplicate key exception");
         } catch (Exception ignored) {
         }
     }
 
-    @Test(expectedExceptions = MongoCommandException.class)
+    @Test
     public void shouldErrorWhenCreatingA2dIndexOnGeoJson() {
-        withConfig(buildConfig(Place2D.class)
-                .applyIndexes(false), () -> {
-                    Place2D pointB = new Place2D(new Point(new Position(3.1, 7.5)), "Point B");
-                    getDs().save(pointB);
+        assertThrows(MongoCommandException.class, () -> {
+            withConfig(buildConfig(Place2D.class)
+                    .applyIndexes(false), () -> {
+                        Place2D pointB = new Place2D(new Point(new Position(3.1, 7.5)), "Point B");
+                        getDs().save(pointB);
 
-                    getDs().applyIndexes();
-                });
+                        getDs().applyIndexes();
+                    });
+        });
     }
 
-    @Test(expectedExceptions = MongoCommandException.class)
+    @Test
     public void shouldNotAllowMultipleTextIndexes() {
-        getMapper().map(MultipleTextIndexes.class);
-        getDs().ensureIndexes();
+        assertThrows(MongoCommandException.class, () -> {
+            getMapper().map(MultipleTextIndexes.class);
+            getDs().ensureIndexes();
+        });
     }
 
     @Test
@@ -141,11 +146,11 @@ public class TestIndexes extends TestBase {
 
         assertNotNull(entityModel.getAnnotation(Indexes.class));
 
-        assertEquals(getIndexInfo(Circle.class)
-                .stream()
-                .map(i -> (String) i.get("name"))
-                .collect(toSet()),
-                Set.of("_id_", "radius_1", "description_1", "foo_1"));
+        assertEquals(Set.of("_id_", "radius_1", "description_1", "foo_1"),
+                getIndexInfo(Circle.class)
+                        .stream()
+                        .map(i -> (String) i.get("name"))
+                        .collect(toSet()));
     }
 
     @Test
@@ -153,7 +158,7 @@ public class TestIndexes extends TestBase {
         getDs().save(new ClassAnnotation());
 
         final List<Document> indexes = getIndexInfo(ClassAnnotation.class);
-        assertEquals(indexes.size(), 2);
+        assertEquals(2, indexes.size());
         Document index = null;
         for (Document candidateIndex : indexes) {
             if (candidateIndex.containsKey("expireAfterSeconds")) {
@@ -162,7 +167,7 @@ public class TestIndexes extends TestBase {
         }
         assertNotNull(index);
         assertTrue(index.containsKey("expireAfterSeconds"));
-        assertEquals(((Number) index.get("expireAfterSeconds")).intValue(), 5);
+        assertEquals(5, ((Number) index.get("expireAfterSeconds")).intValue());
     }
 
     @Test
@@ -172,7 +177,7 @@ public class TestIndexes extends TestBase {
         final List<Document> indexes = getIndexInfo(HasExpiryField.class);
 
         assertNotNull(indexes);
-        assertEquals(indexes.size(), 2);
+        assertEquals(2, indexes.size());
         Document index = null;
         for (Document candidateIndex : indexes) {
             if (candidateIndex.containsKey("expireAfterSeconds")) {
@@ -180,7 +185,7 @@ public class TestIndexes extends TestBase {
             }
         }
         assertNotNull(index);
-        assertEquals(((Number) index.get("expireAfterSeconds")).intValue(), 5);
+        assertEquals(5, ((Number) index.get("expireAfterSeconds")).intValue());
     }
 
     @Test
@@ -195,12 +200,12 @@ public class TestIndexes extends TestBase {
     public void testIndexes() {
         getDs().ensureIndexes(TestWithIndexOption.class);
         List<Document> indexInfo = getIndexInfo(TestWithIndexOption.class);
-        assertEquals(indexInfo.size(), 2);
+        assertEquals(2, indexInfo.size());
         assertBackground(indexInfo);
         for (Document document : indexInfo) {
             if (document.get("name").equals("collated")) {
-                assertEquals(document.get("partialFilterExpression"),
-                        parse("{ name : { $exists : true } }"));
+                assertEquals(parse("{ name : { $exists : true } }"),
+                        document.get("partialFilterExpression"));
                 Document collation = (Document) document.get("collation");
                 collation.remove("version");
 
@@ -213,16 +218,16 @@ public class TestIndexes extends TestBase {
                         + "'normalization': true,"
                         + "'numericOrdering': true,"
                         + "'strength': 5 }");
-                assertEquals(collation, parse, collation.toJson());
+                assertEquals(parse, collation, collation.toJson());
             }
         }
 
         getDs().ensureIndexes(TestWithDeprecatedIndex.class);
-        assertEquals(getIndexInfo(TestWithDeprecatedIndex.class).size(), 2);
+        assertEquals(2, getIndexInfo(TestWithDeprecatedIndex.class).size());
         assertBackground(getIndexInfo(TestWithDeprecatedIndex.class));
 
         getDs().ensureIndexes(TestWithHashedIndex.class);
-        assertEquals(getIndexInfo(TestWithHashedIndex.class).size(), 2);
+        assertEquals(2, getIndexInfo(TestWithHashedIndex.class).size());
         assertHashed(getIndexInfo(TestWithHashedIndex.class));
     }
 
@@ -237,21 +242,21 @@ public class TestIndexes extends TestBase {
     private void assertHashed(List<Document> indexInfo) {
         for (Document document : indexInfo) {
             if (!document.getString("name").equals("_id_")) {
-                assertEquals(((Document) document.get("key")).get("hashedValue"), "hashed");
+                assertEquals("hashed", ((Document) document.get("key")).get("hashedValue"));
             }
         }
     }
 
     @Test
     public void testInheritedFieldIndex() {
-        assertEquals(getIndexInfo(Circle.class).size(), 4);
+        assertEquals(4, getIndexInfo(Circle.class).size());
     }
 
     @Test
     public void testMethodMapping() {
         withConfig(buildConfig(MethodMappedUser.class)
                 .applyIndexes(true)
-                .propertyDiscovery(PropertyDiscovery.METHODS), () -> assertEquals(getIndexInfo(MethodMappedUser.class).size(), 3));
+                .propertyDiscovery(PropertyDiscovery.METHODS), () -> assertEquals(3, getIndexInfo(MethodMappedUser.class).size()));
     }
 
     @Test
@@ -278,19 +283,19 @@ public class TestIndexes extends TestBase {
     @Test
     public void testSingleAnnotation() {
         List<Document> indexInfo = getIndexInfo(CompoundTextIndex.class);
-        Assert.assertEquals(indexInfo.size(), 2);
+        Assertions.assertEquals(2, indexInfo.size());
         boolean found = false;
         for (Document document : indexInfo) {
             if (document.get("name").equals("indexing_test")) {
                 found = true;
-                Assert.assertEquals(document.get("default_language"), "russian", document.toString());
-                Assert.assertEquals(document.get("language_override"), "nativeTongue", document.toString());
-                Assert.assertEquals(((Document) document.get("weights")).get("name"), 1, document.toString());
-                Assert.assertEquals(((Document) document.get("weights")).get("nick"), 10, document.toString());
-                Assert.assertEquals(((Document) document.get("key")).get("age"), 1, document.toString());
+                Assertions.assertEquals("russian", document.get("default_language"), document.toString());
+                Assertions.assertEquals("nativeTongue", document.get("language_override"), document.toString());
+                Assertions.assertEquals(1, ((Document) document.get("weights")).get("name"), document.toString());
+                Assertions.assertEquals(10, ((Document) document.get("weights")).get("nick"), document.toString());
+                Assertions.assertEquals(1, ((Document) document.get("key")).get("age"), document.toString());
             }
         }
-        Assert.assertTrue(found);
+        Assertions.assertTrue(found);
     }
 
     @Test
@@ -298,17 +303,17 @@ public class TestIndexes extends TestBase {
         Class<SingleFieldTextIndex> clazz = SingleFieldTextIndex.class;
 
         List<Document> indexInfo = getIndexInfo(clazz);
-        Assert.assertEquals(indexInfo.size(), 2, indexInfo.toString());
+        Assertions.assertEquals(2, indexInfo.size(), indexInfo.toString());
         boolean found = false;
         for (Document document : indexInfo) {
             if (document.get("name").equals("single_annotation")) {
                 found = true;
-                Assert.assertEquals(document.get("default_language"), "english", document.toString());
-                Assert.assertEquals(document.get("language_override"), "nativeTongue", document.toString());
-                Assert.assertEquals(((Document) document.get("weights")).get("nickName"), 10, document.toString());
+                Assertions.assertEquals("english", document.get("default_language"), document.toString());
+                Assertions.assertEquals("nativeTongue", document.get("language_override"), document.toString());
+                Assertions.assertEquals(10, ((Document) document.get("weights")).get("nickName"), document.toString());
             }
         }
-        Assert.assertTrue(found, indexInfo.toString());
+        Assertions.assertTrue(found, indexInfo.toString());
 
     }
 

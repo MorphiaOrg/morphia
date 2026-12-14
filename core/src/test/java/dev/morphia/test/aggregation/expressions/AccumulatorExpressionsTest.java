@@ -9,7 +9,7 @@ import dev.morphia.aggregation.stages.Sort;
 import dev.morphia.test.models.User;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.accumulator;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.addToSet;

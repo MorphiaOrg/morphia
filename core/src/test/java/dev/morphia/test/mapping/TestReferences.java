@@ -41,8 +41,9 @@ import dev.morphia.test.models.methods.MethodMappedUser;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.Ignore;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.Morphia.createDatastore;
 import static dev.morphia.aggregation.stages.Lookup.lookup;
@@ -53,12 +54,13 @@ import static dev.morphia.query.filters.Filters.in;
 import static dev.morphia.query.updates.UpdateOperators.setOnInsert;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertSame;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestReferences extends ProxyTestBase {
 
@@ -208,7 +210,7 @@ public class TestReferences extends ProxyTestBase {
         ComplexParent loaded = getDs().find(ComplexParent.class)
                 .filter(eq("_id", parent.id))
                 .first();
-        assertEquals(loaded, parent);
+        assertEquals(parent, loaded);
     }
 
     @Test
@@ -223,7 +225,7 @@ public class TestReferences extends ProxyTestBase {
                 .find(new Document("_id", 1))
                 .first();
         ((List<Object>) loaded.get("friends"))
-                .forEach(f -> assertEquals(f.getClass(), DBRef.class));
+                .forEach(f -> assertEquals(DBRef.class, f.getClass()));
     }
 
     @Test
@@ -242,9 +244,9 @@ public class TestReferences extends ProxyTestBase {
 
         MongoCursor<Key<Complex>> keys = getDs().find(Complex.class).keys();
         assertTrue(keys.hasNext());
-        assertEquals(keys.next().getId(), list.get(0).getId());
-        assertEquals(keys.next().getId(), list.get(1).getId());
-        assertEquals(keys.next().getId(), list.get(2).getId());
+        assertEquals(list.get(0).getId(), keys.next().getId());
+        assertEquals(list.get(1).getId(), keys.next().getId());
+        assertEquals(list.get(2).getId(), keys.next().getId());
         assertFalse(keys.hasNext());
     }
 
@@ -299,7 +301,7 @@ public class TestReferences extends ProxyTestBase {
                 .find(new Document())
                 .first();
         ((List<Object>) loaded.get("list"))
-                .forEach(f -> assertEquals(f.getClass(), Long.class));
+                .forEach(f -> assertEquals(Long.class, f.getClass()));
     }
 
     @Test
@@ -312,13 +314,13 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(new Org("Test Org2", plan2));
 
         long count = getDs().find(Org.class).filter(eq("name", "Test Org1")).count();
-        assertEquals(count, 1);
+        assertEquals(1, count);
 
         count = getDs().find(Org.class).filter(in("plan", of(plan1))).count();
-        assertEquals(count, 1);
+        assertEquals(1, count);
 
         count = getDs().find(Org.class).filter(in("plan", of(plan1, plan2))).count();
-        assertEquals(count, 2);
+        assertEquals(2, count);
     }
 
     @Test
@@ -334,7 +336,7 @@ public class TestReferences extends ProxyTestBase {
         assertNotNull(entities.get(0));
         Entity1 reference = entities.get(0).getReference();
         assertNotNull(reference);
-        assertEquals(reference.getName(), "entity1", "name should cause a fetch");
+        assertEquals("entity1", reference.getName(), "name should cause a fetch");
         assertNotNull(reference.getId(), "ID shouldn't be null");
     }
 
@@ -353,41 +355,47 @@ public class TestReferences extends ProxyTestBase {
 
                     MethodMappedUser loaded = getDs().find(MethodMappedUser.class).first();
                     assertFalse(loaded.getFriends().isResolved());
-                    assertEquals(loaded.getFriend(), friend);
-                    assertEquals(loaded.getFriends().get().get(0), friend);
-                    assertEquals(loaded, user);
+                    assertEquals(friend, loaded.getFriend());
+                    assertEquals(friend, loaded.getFriends().get().get(0));
+                    assertEquals(user, loaded);
                 });
     }
 
-    @Test(expectedExceptions = ReferenceException.class)
+    @Test
     public void testMissingRef() {
-        final Source source = new Source();
-        source.setTarget(new Target());
+        assertThrows(ReferenceException.class, () -> {
+            final Source source = new Source();
+            source.setTarget(new Target());
 
-        getDs().save(source);
+            getDs().save(source);
 
-        getDs().find(Source.class).iterator().toList();
+            getDs().find(Source.class).iterator().toList();
+        });
     }
 
-    @Test(expectedExceptions = ReferenceException.class)
+    @Test
     public void testMissingRefLazy() {
-        final Source e = new Source();
-        e.setLazy(new Target());
+        assertThrows(ReferenceException.class, () -> {
+            final Source e = new Source();
+            e.setLazy(new Target());
 
-        getDs().save(e);
-        Source source = getDs().find(Source.class).first();
-        assertNull(source.getLazy().getFoo());
+            getDs().save(e);
+            Source source = getDs().find(Source.class).first();
+            assertNull(source.getLazy().getFoo());
+        });
     }
 
-    @Test(expectedExceptions = ReferenceException.class)
+    @Test
     public void testMissingRefLazyIgnoreMissing() {
-        final Source e = new Source();
-        e.setIgnoreMissing(new Target());
+        assertThrows(ReferenceException.class, () -> {
+            final Source e = new Source();
+            e.setIgnoreMissing(new Target());
 
-        getDs().save(e); // does not fail due to pre-initialized Ids
+            getDs().save(e); // does not fail due to pre-initialized Ids
 
-        Source source = getDs().find(Source.class).first();
-        source.getIgnoreMissing().getFoo();
+            Source source = getDs().find(Source.class).first();
+            source.getIgnoreMissing().getFoo();
+        });
     }
 
     @Test
@@ -441,8 +449,8 @@ public class TestReferences extends ProxyTestBase {
         assertNotNull(user);
         assertNotNull(datastore.find(FacebookUser.class).filter(eq("id", 3)).first());
 
-        assertEquals(user.friends.size(), 1, "Should find 1 friend");
-        assertEquals(user.friends.get(0).id, 3, "Should find the right friend");
+        assertEquals(1, user.friends.size(), "Should find 1 friend");
+        assertEquals(3, user.friends.get(0).id, "Should find the right friend");
 
         assertNull(datastore.find(FacebookUser.class).filter(eq("id", 2)).first());
         assertNull(datastore.find(FacebookUser.class).filter(eq("id", 4)).first());
@@ -455,11 +463,12 @@ public class TestReferences extends ProxyTestBase {
         final FacebookUser db2FoundUser = datastore.find(FacebookUser.class).filter(eq("id", 2)).first();
         assertNotNull(db2FoundUser);
         assertNotNull(datastore.find(FacebookUser.class).filter(eq("id", 4)).first());
-        assertEquals(db2FoundUser.friends.size(), 1, "Should find 1 friend");
-        assertEquals(db2FoundUser.friends.get(0).id, 4, "Should find the right friend");
+        assertEquals(1, db2FoundUser.friends.size(), "Should find 1 friend");
+        assertEquals(4, db2FoundUser.friends.get(0).id, "Should find the right friend");
     }
 
-    @Test(groups = "references")
+    @Test
+    @Tag("references")
     public void testReference() {
         getMapper().map(CompoundIdEntity.class, CompoundId.class);
 
@@ -486,13 +495,13 @@ public class TestReferences extends ProxyTestBase {
         getDs().save(parent1);
 
         List<Parent> parentList = getDs().find(Parent.class).iterator().toList();
-        assertEquals(parentList.size(), 1);
+        assertEquals(1, parentList.size());
 
-        withConfig(buildConfig(), () -> assertEquals(getDs().find(Parent.class).iterator().toList().size(), 1));
+        withConfig(buildConfig(), () -> assertEquals(1, getDs().find(Parent.class).iterator().toList().size()));
     }
 
     @Test
-    @Ignore("entity caching needs to be implemented")
+    @Disabled("entity caching needs to be implemented")
     public final void testSameProxy() {
         checkForProxyTypes();
 
@@ -509,7 +518,7 @@ public class TestReferences extends ProxyTestBase {
         root = getDs().find(RootEntity.class)
                 .filter(eq("_id", root.getId()))
                 .first();
-        assertSame(root.r, root.secondReference);
+        assertSame(root.secondReference, root.r);
     }
 
     @Test
@@ -525,8 +534,8 @@ public class TestReferences extends ProxyTestBase {
                         .upsert(true),
                         setOnInsert(Map.of("unique", id, "child", child)));
 
-        assertEquals(parent.unique, id.toString());
-        assertEquals(parent.child.name, child.name);
+        assertEquals(id.toString(), parent.unique);
+        assertEquals(child.name, parent.child.name);
     }
 
     @Test
@@ -568,7 +577,8 @@ public class TestReferences extends ProxyTestBase {
         assertNotFetched(root.secondReference);
     }
 
-    @Test(enabled = false)
+    @Test
+    @Disabled
     public void testTypeCacheMemoryLeak() {
         MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
         MemoryUsage beforeUsage = memoryBean.getHeapMemoryUsage();
@@ -838,7 +848,7 @@ public class TestReferences extends ProxyTestBase {
                     Objects.equals(complex, that.complex) &&
                     Objects.equals(list, that.list));
 
-            assertEquals(lazyList.size(), that.lazyList.size());
+            assertEquals(that.lazyList.size(), lazyList.size());
             lazyList.forEach(
                     d -> equals.set(equals.get() && that.lazyList.contains(d)));
 

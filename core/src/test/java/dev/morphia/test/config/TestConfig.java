@@ -14,11 +14,11 @@ import dev.morphia.config.MorphiaConfigHelper;
 import dev.morphia.mapping.MappingException;
 import dev.morphia.test.TestBase;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TestConfig extends TestBase {
     @Test
@@ -30,8 +30,8 @@ public class TestConfig extends TestBase {
     public void loadSpecificConfigFiles() {
         var config = MorphiaConfig.load("META-INF/morphia-config-packageless.properties");
 
-        assertEquals(config.database(), "morphia");
-        assertEquals(config.packages(), List.of(".*"));
+        assertEquals("morphia", config.database());
+        assertEquals(List.of(".*"), config.packages());
 
         // this will fail because some of the test entities are intentionally invalid to test validations.  But that it fails at all
         // means that the mapper is scanning *all* the classes as expected when no packages are specified.

@@ -4,10 +4,10 @@ import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Book;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestLimit extends AggregationTest {
     @Test
@@ -18,10 +18,10 @@ public class TestLimit extends AggregationTest {
                 new Book("The Odyssey", "Homer", 10),
                 new Book("Iliad", "Homer", 10)));
 
-        assertEquals(getDs().aggregate(Book.class)
+        assertEquals(2, getDs().aggregate(Book.class)
                 .limit(2)
                 .execute(Document.class)
-                .toList().size(), 2);
+                .toList().size());
     }
 
 }

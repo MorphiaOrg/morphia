@@ -80,8 +80,10 @@ import org.hamcrest.CoreMatchers;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.jetbrains.annotations.NotNull;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static dev.morphia.aggregation.expressions.Expressions.literal;
 import static dev.morphia.aggregation.expressions.SystemVariables.NOW;
@@ -118,12 +120,12 @@ import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.arrayContaining;
 import static org.hamcrest.Matchers.hasItem;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertThrows;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 @SuppressWarnings({ "ConstantConditions", "unused", "removal" })
 public class TestUpdateOperations extends TestBase {
@@ -154,7 +156,8 @@ public class TestUpdateOperations extends TestBase {
         getDs().find(MapsOfStuff.class).first();
     }
 
-    @Test(description = "see https://github.com/MorphiaOrg/morphia/issues/2472 for details")
+    @Test
+    @DisplayName("see https://github.com/MorphiaOrg/morphia/issues/2472 for details")
     public void testUpdateWithDocumentConversion() {
         getDs().find(Hotel.class).filter(eq("_id", ObjectId.get()))
                 .disableValidation()
@@ -206,7 +209,7 @@ public class TestUpdateOperations extends TestBase {
         assertThat(get(cIntArray), is(new Integer[] { 1, 2, 3, 4 }));
 
         //add unique (4) -- noop
-        assertEquals(query.update(addToSet("values", 4)).execute().getMatchedCount(), 1);
+        assertEquals(1, query.update(addToSet("values", 4)).execute().getMatchedCount());
         assertThat(get(cIntArray), is(new Integer[] { 1, 2, 3, 4 }));
 
         //add dup 4
@@ -229,7 +232,7 @@ public class TestUpdateOperations extends TestBase {
         assertThat(get(cIntArray), is(new Integer[] { 1, 2, 3, 4, 5 }));
 
         //add them again... noop
-        assertEquals(query.update(addToSet("values", newValues)).execute().getMatchedCount(), 1);
+        assertEquals(1, query.update(addToSet("values", newValues)).execute().getMatchedCount());
         assertThat(get(cIntArray), is(new Integer[] { 1, 2, 3, 4, 5 }));
 
         //add dups [4,5]
@@ -289,7 +292,7 @@ public class TestUpdateOperations extends TestBase {
         assertUpdated(query.update(addToSet("values", asList(8, 9))).execute(), 1);
         assertThat(query.first().values, is(new Integer[] { 1, 2, 3, 5, 4, 8, 9 }));
 
-        assertEquals(query.update(addToSet("values", asList(4, 5))).execute().getMatchedCount(), 1);
+        assertEquals(1, query.update(addToSet("values", asList(4, 5))).execute().getMatchedCount());
         assertThat(query.first().values, is(new Integer[] { 1, 2, 3, 5, 4, 8, 9 }));
 
         assertUpdated(query.update(addToSet("values", new HashSet<>(asList(10, 11)))).execute(), 1);
@@ -310,7 +313,7 @@ public class TestUpdateOperations extends TestBase {
         ContainsInt first = getDs().find(ContainsInt.class)
                 .first();
 
-        assertEquals(first.val, 8);
+        assertEquals(8, first.val);
     }
 
     @Test
@@ -518,8 +521,8 @@ public class TestUpdateOperations extends TestBase {
         assertInserted(query.update(setOnInsert(Map.of("radius", originalValue)))
                 .execute(new UpdateOptions().upsert(true)));
 
-        assertEquals(query.update(max("radius", 1D))
-                .execute(new UpdateOptions().upsert(true)).getMatchedCount(), 1);
+        assertEquals(1, query.update(max("radius", 1D))
+                .execute(new UpdateOptions().upsert(true)).getMatchedCount());
 
         MatcherAssert.assertThat(ds.find(Circle.class)
                 .filter(eq("_id", id))
@@ -541,7 +544,7 @@ public class TestUpdateOperations extends TestBase {
         ContainsInt first = getDs().find(ContainsInt.class)
                 .first();
 
-        assertEquals(first.val, 16);
+        assertEquals(16, first.val);
     }
 
     @Test
@@ -555,14 +558,14 @@ public class TestUpdateOperations extends TestBase {
         UpdateResult updated = getDs().find(User.class)
                 .update(max("joined", now()))
                 .execute(new UpdateOptions().multi(true));
-        assertEquals(updated.getModifiedCount(), 3);
+        assertEquals(3, updated.getModifiedCount());
 
         getDs().find(User.class).delete();
         getDs().save(entities);
         updated = getDs().find(User.class)
                 .update(max("joined", Instant.now()))
                 .execute(new UpdateOptions().multi(true));
-        assertEquals(updated.getModifiedCount(), 3);
+        assertEquals(3, updated.getModifiedCount());
 
         getDs().find(User.class).delete();
         getDs().save(entities);
@@ -572,7 +575,7 @@ public class TestUpdateOperations extends TestBase {
         updated = getDs().find(User.class)
                 .update(max("joined", date))
                 .execute(new UpdateOptions().multi(true));
-        assertEquals(updated.getModifiedCount(), 3);
+        assertEquals(3, updated.getModifiedCount());
     }
 
     @Test
@@ -587,14 +590,14 @@ public class TestUpdateOperations extends TestBase {
         UpdateResult updated = getDs().find(User.class)
                 .update(min("joined", LocalDate.of(1985, 10, 12)))
                 .execute(new UpdateOptions().multi(true));
-        assertEquals(updated.getModifiedCount(), 3);
+        assertEquals(3, updated.getModifiedCount());
 
         getDs().find(User.class).delete();
         getDs().save(entities);
         updated = getDs().find(User.class)
                 .update(min("joined", Instant.now().minus(70, DAYS)))
                 .execute(new UpdateOptions().multi(true));
-        assertEquals(updated.getModifiedCount(), 2);
+        assertEquals(2, updated.getModifiedCount());
 
         getDs().find(User.class).delete();
         getDs().save(entities);
@@ -604,7 +607,7 @@ public class TestUpdateOperations extends TestBase {
         updated = getDs().find(User.class)
                 .update(min("joined", date))
                 .execute(new UpdateOptions().multi(true));
-        assertEquals(updated.getModifiedCount(), 3);
+        assertEquals(3, updated.getModifiedCount());
     }
 
     @Test
@@ -640,7 +643,7 @@ public class TestUpdateOperations extends TestBase {
         ContainsInt first = getDs().find(ContainsInt.class)
                 .first();
 
-        assertEquals(first.val, 24);
+        assertEquals(24, first.val);
     }
 
     @Test
@@ -659,7 +662,7 @@ public class TestUpdateOperations extends TestBase {
                     Shape first = ds.find(Shape.class).first();
                     assertNotNull(first);
                     assertTrue(first instanceof Circle);
-                    assertEquals(((Circle) first).getRadius(), originalValue);
+                    assertEquals(originalValue, ((Circle) first).getRadius());
                 });
     }
 
@@ -683,10 +686,10 @@ public class TestUpdateOperations extends TestBase {
                         .pattern("ID")
                         .caseInsensitive());
 
-        assertEquals(query.first().fromArray.size(), 2);
+        assertEquals(2, query.first().fromArray.size());
         query.update(pull("fromArray", Filters.eq("name", "something else")))
                 .execute();
-        assertEquals(query.first().fromArray.size(), 1);
+        assertEquals(1, query.first().fromArray.size());
     }
 
     @Test
@@ -763,9 +766,9 @@ public class TestUpdateOperations extends TestBase {
                 .update(pullAll("logs", singletonList(new Log(3))))
                 .execute();
 
-        assertEquals(results.getModifiedCount(), 1);
+        assertEquals(1, results.getModifiedCount());
         LogHolder updated = ds.find(LogHolder.class).first();
-        assertEquals(updated.logs.size(), 4);
+        assertEquals(4, updated.logs.size());
         assertTrue(updated.logs.stream()
                 .allMatch(log -> log.equals(new Log(1))
                         || log.equals(new Log(2))));
@@ -831,17 +834,17 @@ public class TestUpdateOperations extends TestBase {
                 .execute(new UpdateOptions()
                         .upsert(true)));
 
-        assertEquals(query.update(setOnInsert(Map.of("radius", 2D)))
+        assertEquals(1, query.update(setOnInsert(Map.of("radius", 2D)))
                 .execute(new UpdateOptions()
                         .upsert(true))
-                .getMatchedCount(), 1);
+                .getMatchedCount());
 
         final Circle updatedCircle = getDs().find(Circle.class)
                 .filter(eq("_id", id))
                 .first();
 
         assertNotNull(updatedCircle);
-        assertEquals(updatedCircle.getRadius(), 1D, 0.1);
+        assertEquals(1D, updatedCircle.getRadius(), 0.1);
     }
 
     @Test
@@ -868,19 +871,19 @@ public class TestUpdateOperations extends TestBase {
 
         ds.save(article);
 
-        assertEquals(ds.find(Book.class).update(set("title", "Some Title")).execute().getModifiedCount(), 1);
+        assertEquals(1, ds.find(Book.class).update(set("title", "Some Title")).execute().getModifiedCount());
         assertNotNull(ds.find(Book.class).filter(eq("title", "Some Title")).first());
         assertNotNull(ds.find(Book.class).filter(eq("name", "Some Title")).first());
 
-        assertEquals(ds.find(Book.class).update(unset("name")).execute().getModifiedCount(), 1);
+        assertEquals(1, ds.find(Book.class).update(unset("name")).execute().getModifiedCount());
         assertNull(ds.find(Book.class).filter(eq("title", "Some Title")).first());
         assertNull(ds.find(Book.class).filter(eq("name", "Some Title")).first());
 
-        assertEquals(ds.find(Book.class).update(set("name", "Some Title")).execute().getModifiedCount(), 1);
+        assertEquals(1, ds.find(Book.class).update(set("name", "Some Title")).execute().getModifiedCount());
         assertNotNull(ds.find(Book.class).filter(eq("title", "Some Title")).first());
         assertNotNull(ds.find(Book.class).filter(eq("name", "Some Title")).first());
 
-        assertEquals(ds.find(Book.class).update(unset("title")).execute().getModifiedCount(), 1);
+        assertEquals(1, ds.find(Book.class).update(unset("title")).execute().getModifiedCount());
         assertNull(ds.find(Book.class).filter(eq("title", "Some Title")).first());
         assertNull(ds.find(Book.class).filter(eq("name", "Some Title")).first());
     }
@@ -1001,7 +1004,7 @@ public class TestUpdateOperations extends TestBase {
                 .filter(eq("name", cp.getName()));
         UpdateResult result = query.update(set("pic", pic))
                 .execute();
-        assertEquals(result.getModifiedCount(), 1);
+        assertEquals(1, result.getModifiedCount());
 
         //test reading the object.
         final ContainsPic cp2 = getDs().find(ContainsPic.class).first();
@@ -1031,7 +1034,7 @@ public class TestUpdateOperations extends TestBase {
         final UpdateResult res = query.update(inc("val", 1.1D)).execute();
         assertUpdated(res, 1);
 
-        assertEquals(query.first().val, 22);
+        assertEquals(22, query.first().val);
     }
 
     @Test
@@ -1050,14 +1053,16 @@ public class TestUpdateOperations extends TestBase {
                 .field("test3", literal(98))
                 .field("modified", NOW));
 
-        assertEquals(query.first().test3, 98);
+        assertEquals(98, query.first().test3);
     }
 
-    @Test(expectedExceptions = ValidationException.class)
+    @Test
     public void testValidationBadFieldName() {
-        Query<Circle> query = getDs().find(Circle.class)
-                .filter(eq("radius", 0));
-        query.update(inc("rad", 1D)).execute();
+        assertThrows(ValidationException.class, () -> {
+            Query<Circle> query = getDs().find(Circle.class)
+                    .filter(eq("radius", 0));
+            query.update(inc("rad", 1D)).execute();
+        });
     }
 
     @Test
@@ -1114,12 +1119,12 @@ public class TestUpdateOperations extends TestBase {
         ContainsInt first = getDs().find(ContainsInt.class)
                 .first();
 
-        assertEquals(first.val, 16);
+        assertEquals(16, first.val);
     }
 
     private void assertInserted(UpdateResult res) {
         assertNotNull(res.getUpsertedId());
-        assertEquals(res.getModifiedCount(), 0);
+        assertEquals(0, res.getModifiedCount());
     }
 
     private void assertUpdated(UpdateResult res, long count) {
@@ -1138,7 +1143,7 @@ public class TestUpdateOperations extends TestBase {
                 .first().values,
                 is(new Integer[] { 1, 2, 3 }));
 
-        assertEquals(result.getMatchedCount(), 1);
+        assertEquals(1, result.getMatchedCount());
         assertThat(getDs().find(ContainsIntArray.class)
                 .filter(eq("_id", updated.id))
                 .first().values,
@@ -1457,7 +1462,6 @@ public class TestUpdateOperations extends TestBase {
 
     }
 
-    @DataProvider
     private static Iterator<TranslationParams> paths() {
         List<TranslationParams> list = new ArrayList<>();
 
@@ -1518,7 +1522,8 @@ public class TestUpdateOperations extends TestBase {
         }
     }
 
-    @Test(dataProvider = "paths")
+    @ParameterizedTest
+    @MethodSource("paths")
     public void testPathTranslations(TranslationParams params) {
         Update<Hotel> update = getDs().find(Hotel.class)
                 .update(params.operator);

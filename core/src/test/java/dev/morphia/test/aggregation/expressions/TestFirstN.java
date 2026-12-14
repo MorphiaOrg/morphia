@@ -3,7 +3,7 @@ package dev.morphia.test.aggregation.expressions;
 import dev.morphia.aggregation.expressions.ComparisonExpressions;
 import dev.morphia.test.aggregation.AggregationTest;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.firstN;
 import static dev.morphia.aggregation.expressions.ArrayExpressions.array;

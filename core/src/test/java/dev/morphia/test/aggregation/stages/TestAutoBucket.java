@@ -12,8 +12,8 @@ import dev.morphia.test.aggregation.model.BooksBucketResult;
 import dev.morphia.test.aggregation.model.BucketAutoResult;
 
 import org.bson.Document;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.addToSet;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
@@ -23,7 +23,7 @@ import static dev.morphia.aggregation.stages.AutoBucket.autoBucket;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singleton;
 import static org.bson.Document.parse;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestAutoBucket extends AggregationTest {
     @Test
@@ -53,7 +53,7 @@ public class TestAutoBucket extends AggregationTest {
                 parse("{'_id': { 'min': NumberDecimal('199.99'), 'max': NumberDecimal('385.00') },'count': 2 }"),
                 parse("{'_id': { 'min': NumberDecimal('385.00'), 'max': NumberDecimal('483.00') },'count': 2 }"));
 
-        assertEquals(results, documents);
+        assertEquals(documents, results);
     }
 
     @Test
@@ -72,23 +72,23 @@ public class TestAutoBucket extends AggregationTest {
                         .outputField("count", sum(value(1))))
                 .execute(BooksBucketResult.class);
         BooksBucketResult result1 = aggregate.next();
-        Assert.assertEquals(result1.getId().getMin(), 4);
-        Assert.assertEquals(result1.getId().getMax(), 8);
-        Assert.assertEquals(result1.getCount(), 2);
-        Assert.assertEquals(result1.getAuthors(), singleton("Dante"));
+        Assertions.assertEquals(4, result1.getId().getMin());
+        Assertions.assertEquals(8, result1.getId().getMax());
+        Assertions.assertEquals(2, result1.getCount());
+        Assertions.assertEquals(singleton("Dante"), result1.getAuthors());
 
         result1 = aggregate.next();
-        Assert.assertEquals(result1.getId().getMin(), 8);
-        Assert.assertEquals(result1.getId().getMax(), 32);
-        Assert.assertEquals(result1.getCount(), 1);
-        Assert.assertEquals(result1.getAuthors(), singleton("Homer"));
+        Assertions.assertEquals(8, result1.getId().getMin());
+        Assertions.assertEquals(32, result1.getId().getMax());
+        Assertions.assertEquals(1, result1.getCount());
+        Assertions.assertEquals(singleton("Homer"), result1.getAuthors());
 
         result1 = aggregate.next();
-        Assert.assertEquals(result1.getId().getMin(), 32);
-        Assert.assertEquals(result1.getId().getMax(), 64);
-        Assert.assertEquals(result1.getCount(), 1);
-        Assert.assertEquals(result1.getAuthors(), singleton("Dante"));
-        Assert.assertFalse(aggregate.hasNext());
+        Assertions.assertEquals(32, result1.getId().getMin());
+        Assertions.assertEquals(64, result1.getId().getMax());
+        Assertions.assertEquals(1, result1.getCount());
+        Assertions.assertEquals(singleton("Dante"), result1.getAuthors());
+        Assertions.assertFalse(aggregate.hasNext());
 
     }
 
@@ -106,14 +106,14 @@ public class TestAutoBucket extends AggregationTest {
                         .buckets(2))
                 .execute(BucketAutoResult.class);
         BucketAutoResult result1 = aggregate.next();
-        Assert.assertEquals(result1.getId().getMin(), 5);
-        Assert.assertEquals(result1.getId().getMax(), 21);
-        Assert.assertEquals(result1.getCount(), 2);
+        Assertions.assertEquals(5, result1.getId().getMin());
+        Assertions.assertEquals(21, result1.getId().getMax());
+        Assertions.assertEquals(2, result1.getCount());
         result1 = aggregate.next();
-        Assert.assertEquals(result1.getId().getMin(), 21);
-        Assert.assertEquals(result1.getId().getMax(), 40);
-        Assert.assertEquals(result1.getCount(), 2);
-        Assert.assertFalse(aggregate.hasNext());
+        Assertions.assertEquals(21, result1.getId().getMin());
+        Assertions.assertEquals(40, result1.getId().getMax());
+        Assertions.assertEquals(2, result1.getCount());
+        Assertions.assertFalse(aggregate.hasNext());
 
     }
 }

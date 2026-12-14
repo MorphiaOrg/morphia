@@ -10,13 +10,13 @@ import dev.morphia.test.models.User;
 
 import org.bson.Document;
 import org.bson.codecs.EncoderContext;
-import org.testng.annotations.BeforeMethod;
+import org.junit.jupiter.api.BeforeEach;
 
 import static dev.morphia.aggregation.codecs.ExpressionHelper.document;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ExpressionsTestBase extends TemplatedTestBase {
-    @BeforeMethod
+    @BeforeEach
     public void seed() {
         getDs().getCollection(User.class).drop();
         getDs().save(new User("", LocalDate.now()));
@@ -36,6 +36,6 @@ public class ExpressionsTestBase extends TemplatedTestBase {
                         .include("test", value))
                 .execute(Document.class)
                 .next();
-        assertEquals(test.get("test"), expectedValue);
+        assertEquals(expectedValue, test.get("test"));
     }
 }

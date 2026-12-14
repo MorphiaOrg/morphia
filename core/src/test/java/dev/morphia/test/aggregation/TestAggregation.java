@@ -26,8 +26,8 @@ import dev.morphia.test.models.User;
 import dev.morphia.test.models.geo.GeoCity;
 
 import org.bson.Document;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.push;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.sum;
@@ -45,7 +45,7 @@ import static java.lang.Integer.valueOf;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
 import static java.util.stream.Collectors.groupingBy;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings({ "unused", "RedundantSuppression" })
 public class TestAggregation extends TestBase {
@@ -70,9 +70,9 @@ public class TestAggregation extends TestBase {
         Map<Object, List<Author>> authors = aggregate.toList()
                 .stream()
                 .collect(groupingBy(a -> a.getName()));
-        Assert.assertEquals(authors.size(), 2, "Expecting two results");
-        Assert.assertEquals(authors.get("Dante").get(0).getBooks(), of("The Banquet", "Divine Comedy", "Eclogues"), authors.toString());
-        Assert.assertEquals(authors.get("Homer").get(0).getBooks(), of("The Odyssey", "Iliad"), authors.toString());
+        Assertions.assertEquals(2, authors.size(), "Expecting two results");
+        Assertions.assertEquals(of("The Banquet", "Divine Comedy", "Eclogues"), authors.get("Dante").get(0).getBooks(), authors.toString());
+        Assertions.assertEquals(of("The Odyssey", "Iliad"), authors.get("Homer").get(0).getBooks(), authors.toString());
     }
 
     @Test
@@ -103,7 +103,7 @@ public class TestAggregation extends TestBase {
                                 .date(field("joined"))));
 
         for (Iterator<StringDates> it = pipeline.execute(StringDates.class); it.hasNext();) {
-            Assert.assertEquals(it.next().getString(), "2016-05-01");
+            Assertions.assertEquals("2016-05-01", it.next().getString());
         }
     }
 
@@ -124,11 +124,11 @@ public class TestAggregation extends TestBase {
 
         CountResult result1 = aggregation.next();
         CountResult result2 = aggregation.next();
-        Assert.assertFalse(aggregation.hasNext(), "Expecting two results");
-        Assert.assertEquals(result1.getAuthor(), "Dante");
-        Assert.assertEquals(result1.getCount(), 3);
-        Assert.assertEquals(result2.getAuthor(), "Homer");
-        Assert.assertEquals(result2.getCount(), 2);
+        Assertions.assertFalse(aggregation.hasNext(), "Expecting two results");
+        Assertions.assertEquals("Dante", result1.getAuthor());
+        Assertions.assertEquals(3, result1.getCount());
+        Assertions.assertEquals("Homer", result2.getAuthor());
+        Assertions.assertEquals(2, result2.getCount());
     }
 
     @Test
@@ -142,7 +142,7 @@ public class TestAggregation extends TestBase {
                 .group(Group.group()
                         .field("count", sum(value(1))));
 
-        assertEquals(pipeline.execute(Document.class).next().getInteger("count"), valueOf(4));
+        assertEquals(valueOf(4), pipeline.execute(Document.class).next().getInteger("count"));
     }
 
     @Test
@@ -156,8 +156,8 @@ public class TestAggregation extends TestBase {
                 .execute(Human.class)
                 .toList();
         Human human = execute.get(0);
-        assertEquals(human.id, martian.id);
-        assertEquals(human.name, martian.name);
+        assertEquals(martian.id, human.id);
+        assertEquals(martian.name, human.name);
     }
 
     @Test
@@ -175,8 +175,8 @@ public class TestAggregation extends TestBase {
                         .collection(alternate))
                 .toList();
         Human human = execute.get(0);
-        assertEquals(human.id, martian.id);
-        assertEquals(human.name, martian.name);
+        assertEquals(martian.id, human.id);
+        assertEquals(martian.name, human.name);
     }
 
     @Test
@@ -189,9 +189,9 @@ public class TestAggregation extends TestBase {
                 .match(gte("name", "b"))
                 .execute(Document.class, new AggregationOptions().collection("hinted").hint("by_name"))
                 .toList();
-        assertEquals(found.size(), 1);
+        assertEquals(1, found.size());
 
-        Assert.assertThrows(MongoCommandException.class, () -> getDs().aggregate(Martian.class)
+        Assertions.assertThrows(MongoCommandException.class, () -> getDs().aggregate(Martian.class)
                 .match(gte("name", "b"))
                 .execute(Document.class, new AggregationOptions().collection("hinted").hint("no_such_index"))
                 .toList());

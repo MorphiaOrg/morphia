@@ -12,7 +12,7 @@ import dev.morphia.test.models.Grade;
 import dev.morphia.test.models.Student;
 
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.lt;
@@ -20,9 +20,9 @@ import static dev.morphia.query.updates.UpdateOperators.inc;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static java.lang.String.format;
 import static java.util.Collections.singletonMap;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class TestArrayUpdates extends TestBase {
     @Test
@@ -72,15 +72,15 @@ public class TestArrayUpdates extends TestBase {
         BatchData data = getDs().find(BatchData.class)
                 .filter(eq("_id", id)).first();
 
-        assertEquals(data.files.get(0).fileHash, "new hash");
-        assertEquals(data.files.get(1).fileHash, "fileHash2");
+        assertEquals("new hash", data.files.get(0).fileHash);
+        assertEquals("fileHash2", data.files.get(1).fileHash);
 
         data = getDs().find(BatchData.class)
                 .filter(eq("_id", id2))
                 .first();
 
-        assertEquals(data.files.get(0).fileHash, "fileHash3");
-        assertEquals(data.files.get(1).fileHash, "fileHash4");
+        assertEquals("fileHash3", data.files.get(0).fileHash);
+        assertEquals("fileHash4", data.files.get(1).fileHash);
     }
 
     @Test

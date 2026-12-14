@@ -8,8 +8,8 @@ import com.mongodb.client.model.geojson.Position;
 import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.models.geo.GeoCity;
 
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.stages.GeoNear.geoNear;
 
@@ -36,11 +36,11 @@ public class TestGeoNear extends AggregationTest {
                 .execute(GeoCity.class);
 
         // then
-        Assert.assertTrue(cities.hasNext());
-        Assert.assertEquals(london, cities.next());
-        Assert.assertEquals(manchester, cities.next());
-        Assert.assertEquals(sevilla, cities.next());
-        Assert.assertFalse(cities.hasNext());
+        Assertions.assertTrue(cities.hasNext());
+        Assertions.assertEquals(london, cities.next());
+        Assertions.assertEquals(manchester, cities.next());
+        Assertions.assertEquals(sevilla, cities.next());
+        Assertions.assertFalse(cities.hasNext());
     }
 
 }

@@ -2,7 +2,7 @@ package dev.morphia.test.aggregation.expressions;
 
 import java.util.List;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.Expressions.value;
 import static dev.morphia.aggregation.expressions.SetExpressions.allElementsTrue;

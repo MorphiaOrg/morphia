@@ -9,18 +9,26 @@ import dev.morphia.mapping.validation.ConstraintViolationException;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.TestEntity;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class MapKeyTypeConstraintTest extends TestBase {
 
-    @Test(expectedExceptions = ConstraintViolationException.class)
+    @Test
     public void testInvalidKeyType() {
-        getMapper().map(MapWithWrongKeyType3.class);
+        assertThrows(ConstraintViolationException.class, () -> {
+            getMapper().map(MapWithWrongKeyType3.class);
+        });
     }
 
-    @Test(groups = "references", expectedExceptions = ConstraintViolationException.class)
+    @Test
+    @Tag("references")
     public void testInvalidReferenceType() {
-        getMapper().map(MapWithWrongKeyType2.class);
+        assertThrows(ConstraintViolationException.class, () -> {
+            getMapper().map(MapWithWrongKeyType2.class);
+        });
     }
 
     private static class MapWithWrongKeyType2 extends TestEntity {

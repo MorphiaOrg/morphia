@@ -34,15 +34,15 @@ import dev.morphia.test.TestBase;
 import org.bson.BsonString;
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.Sort.descending;
 import static dev.morphia.query.filters.Filters.lte;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ConstructorCreatorTest extends TestBase {
 
@@ -65,13 +65,13 @@ public class ConstructorCreatorTest extends TestBase {
                 .filter(lte("orderDate", LocalDateTime.now().plusDays(5)))
                 .iterator();
         List<Invoice> list = criteria1.toList();
-        assertEquals(list.get(0).getAddresses().get(0).getCity(), "NYC",
+        assertEquals("NYC", list.get(0).getAddresses().get(0).getCity(),
                 list.stream().map(Invoice::getId).collect(Collectors.toList()).toString());
-        assertEquals(list.get(0), invoice, list.stream().map(Invoice::getId).collect(Collectors.toList()).toString());
+        assertEquals(invoice, list.get(0), list.stream().map(Invoice::getId).collect(Collectors.toList()).toString());
 
         MorphiaCursor<Invoice> criteria2 = getDs().find(Invoice.class,
                 new FindOptions().sort(descending("addresses"))).iterator();
-        assertEquals(criteria2.toList().get(0).getAddresses().get(0).getCity(), "New York City");
+        assertEquals("New York City", criteria2.toList().get(0).getAddresses().get(0).getCity());
     }
 
     @Test
@@ -79,18 +79,18 @@ public class ConstructorCreatorTest extends TestBase {
 
         Constructor<?> constructor = ConstructorCreator.bestConstructor(getDs().getMapper().map(SomeProps.class).get(0));
         assertNotNull(constructor);
-        assertEquals(constructor.getParameterCount(), 2);
+        assertEquals(2, constructor.getParameterCount());
 
         constructor = ConstructorCreator.bestConstructor(getDs().getMapper().map(AllProps.class).get(0));
         assertNotNull(constructor);
-        assertEquals(constructor.getParameterCount(), 3);
+        assertEquals(3, constructor.getParameterCount());
 
         constructor = ConstructorCreator.bestConstructor(getDs().getMapper().map(NoProps.class).get(0));
         assertNull(constructor);
 
         constructor = ConstructorCreator.bestConstructor(getDs().getMapper().map(Default.class).get(0));
         assertNotNull(constructor);
-        assertEquals(constructor.getParameterCount(), 0);
+        assertEquals(0, constructor.getParameterCount());
     }
 
     @Test
@@ -103,11 +103,11 @@ public class ConstructorCreatorTest extends TestBase {
         InsertOneResult result = collection
                 .withDocumentClass(Document.class)
                 .insertOne(document);
-        assertEquals(((BsonString) result.getInsertedId()).getValue(), "2");
+        assertEquals("2", ((BsonString) result.getInsertedId()).getValue());
 
         var first = getDs().find(MyEntity.class).first();
-        assertEquals(first.id, 2L);
-        assertEquals(first.embedded.myId, 1234L);
+        assertEquals(2L, first.id);
+        assertEquals(1234L, first.embedded.myId);
 
     }
 

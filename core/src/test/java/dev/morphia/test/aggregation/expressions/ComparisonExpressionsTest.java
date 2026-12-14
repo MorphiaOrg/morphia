@@ -1,6 +1,6 @@
 package dev.morphia.test.aggregation.expressions;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.ComparisonExpressions.cmp;
 import static dev.morphia.aggregation.expressions.ComparisonExpressions.eq;

@@ -5,7 +5,7 @@ import java.util.List;
 import dev.morphia.aggregation.stages.Projection;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.ConditionalExpressions.condition;
 import static dev.morphia.aggregation.expressions.Expressions.field;

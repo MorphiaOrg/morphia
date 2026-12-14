@@ -3,8 +3,8 @@ package dev.morphia.test.aggregation.stages;
 import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Book;
 
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static java.util.Arrays.asList;
 
@@ -21,9 +21,9 @@ public class TestSkip extends AggregationTest {
                 .skip(2)
                 .execute(Book.class)
                 .next();
-        Assert.assertEquals(book.getTitle(), "Eclogues");
-        Assert.assertEquals(book.getAuthor(), "Dante");
-        Assert.assertEquals(book.getCopies().intValue(), 2);
+        Assertions.assertEquals("Eclogues", book.getTitle());
+        Assertions.assertEquals("Dante", book.getAuthor());
+        Assertions.assertEquals(2, book.getCopies().intValue());
     }
 
 }

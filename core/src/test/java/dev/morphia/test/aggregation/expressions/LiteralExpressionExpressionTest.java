@@ -2,7 +2,7 @@ package dev.morphia.test.aggregation.expressions;
 
 import dev.morphia.aggregation.expressions.Expressions;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 public class LiteralExpressionExpressionTest extends ExpressionsTestBase {
     @Test

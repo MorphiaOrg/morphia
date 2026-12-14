@@ -6,8 +6,8 @@ import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.aggregation.model.Book;
 import dev.morphia.test.aggregation.model.SortByCountResult;
 
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.Expressions.field;
 import static java.util.Arrays.asList;
@@ -25,12 +25,12 @@ public class TestSortByCount extends AggregationTest {
                 .sortByCount(field("author"))
                 .execute(SortByCountResult.class);
         SortByCountResult result1 = aggregate.next();
-        Assert.assertEquals(result1.getId(), "Dante");
-        Assert.assertEquals(result1.getCount(), 3);
+        Assertions.assertEquals("Dante", result1.getId());
+        Assertions.assertEquals(3, result1.getCount());
 
         SortByCountResult result2 = aggregate.next();
-        Assert.assertEquals(result2.getId(), "Homer");
-        Assert.assertEquals(result2.getCount(), 2);
+        Assertions.assertEquals("Homer", result2.getId());
+        Assertions.assertEquals(2, result2.getCount());
 
     }
 

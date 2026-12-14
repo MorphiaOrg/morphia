@@ -6,15 +6,15 @@ import java.util.Iterator;
 import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.models.User;
 
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.aggregation.stages.Unwind.unwind;
 import static java.time.LocalDate.parse;
 import static java.time.format.DateTimeFormatter.ofPattern;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestUnwind extends AggregationTest {
     @Test
@@ -36,27 +36,27 @@ public class TestUnwind extends AggregationTest {
             User user = aggregate.next();
             switch (count) {
                 case 0:
-                    assertEquals(user.name, "jane");
-                    assertEquals(user.likes.get(0), "golf");
+                    assertEquals("jane", user.name);
+                    assertEquals("golf", user.likes.get(0));
                     break;
                 case 1:
-                    assertEquals(user.name, "jane");
-                    assertEquals(user.likes.get(0), "racquetball");
+                    assertEquals("jane", user.name);
+                    assertEquals("racquetball", user.likes.get(0));
                     break;
                 case 2:
-                    assertEquals(user.name, "joe");
-                    assertEquals(user.likes.get(0), "tennis");
+                    assertEquals("joe", user.name);
+                    assertEquals("tennis", user.likes.get(0));
                     break;
                 case 3:
-                    assertEquals(user.name, "joe");
-                    assertEquals(user.likes.get(0), "golf");
+                    assertEquals("joe", user.name);
+                    assertEquals("golf", user.likes.get(0));
                     break;
                 case 4:
-                    assertEquals(user.name, "joe");
-                    assertEquals(user.likes.get(0), "swimming");
+                    assertEquals("joe", user.name);
+                    assertEquals("swimming", user.likes.get(0));
                     break;
                 default:
-                    Assert.fail("Should only find 5 elements");
+                    Assertions.fail("Should only find 5 elements");
             }
             count++;
         }
@@ -74,31 +74,31 @@ public class TestUnwind extends AggregationTest {
             User user = aggregate.next();
             switch (count) {
                 case 0:
-                    assertEquals(user.name, "jane");
-                    assertEquals(user.likes.get(0), "golf");
+                    assertEquals("jane", user.name);
+                    assertEquals("golf", user.likes.get(0));
                     break;
                 case 1:
-                    assertEquals(user.name, "jane");
-                    assertEquals(user.likes.get(0), "racquetball");
+                    assertEquals("jane", user.name);
+                    assertEquals("racquetball", user.likes.get(0));
                     break;
                 case 2:
-                    assertEquals(user.name, "joe");
-                    assertEquals(user.likes.get(0), "tennis");
+                    assertEquals("joe", user.name);
+                    assertEquals("tennis", user.likes.get(0));
                     break;
                 case 3:
-                    assertEquals(user.name, "joe");
-                    assertEquals(user.likes.get(0), "golf");
+                    assertEquals("joe", user.name);
+                    assertEquals("golf", user.likes.get(0));
                     break;
                 case 4:
-                    assertEquals(user.name, "joe");
-                    assertEquals(user.likes.get(0), "swimming");
+                    assertEquals("joe", user.name);
+                    assertEquals("swimming", user.likes.get(0));
                     break;
                 case 5:
-                    assertEquals(user.name, "john");
-                    Assert.assertNull(user.likes);
+                    assertEquals("john", user.name);
+                    Assertions.assertNull(user.likes);
                     break;
                 default:
-                    Assert.fail("Should only find 6 elements");
+                    Assertions.fail("Should only find 6 elements");
             }
             count++;
         }

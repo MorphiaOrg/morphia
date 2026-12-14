@@ -6,13 +6,13 @@ import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.generics.ChildEntity;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static java.lang.String.format;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotSame;
-import static org.testng.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class TestMapper extends TestBase {
     @Test
@@ -22,7 +22,7 @@ public class TestMapper extends TestBase {
             assertFalse(mapper.getMappedEntities().isEmpty());
 
             var cloned = new Mapper(mapper);
-            assertEquals(cloned.getMappedEntities().size(), mapper.getMappedEntities().size(),
+            assertEquals(mapper.getMappedEntities().size(), cloned.getMappedEntities().size(),
                     "Should find an equal number of mapped entities");
             mapper.getMappedEntities()
                     .forEach(originalEntity -> assertModelNotSame(originalEntity, cloned.getEntityModel(originalEntity.getType())));

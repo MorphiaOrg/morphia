@@ -8,14 +8,14 @@ import dev.morphia.aggregation.stages.Densify.Range;
 import dev.morphia.test.aggregation.AggregationTest;
 
 import org.bson.Document;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.TimeUnit.HOUR;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestDensify extends AggregationTest {
-    @BeforeMethod
+    @BeforeEach
     public void versionCheck() {
         checkMinServerVersion("5.1.0");
     }
@@ -48,7 +48,7 @@ public class TestDensify extends AggregationTest {
                 "{ timestamp: ISODate('2021-05-18T07:00:00.000Z') }",
                 "{ metadata: { sensorId: 5578, type: 'temperature' }, timestamp: ISODate ('2021-05-18T08:00:00.000Z'), temp: 11 }",
                 "{ metadata: { sensorId: 5578, type: 'temperature' }, timestamp: ISODate ('2021-05-18T12:00:00.000Z'), temp: 12 }");
-        assertEquals(removeIds(result), removeIds(expected));
+        assertEquals(removeIds(expected), removeIds(result));
     }
 
 }

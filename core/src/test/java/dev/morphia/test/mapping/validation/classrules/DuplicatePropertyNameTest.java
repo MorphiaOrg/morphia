@@ -9,22 +9,30 @@ import dev.morphia.mapping.validation.ConstraintViolationException;
 import dev.morphia.test.TestBase;
 
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DuplicatePropertyNameTest extends TestBase {
-    @Test(expectedExceptions = ConstraintViolationException.class)
+    @Test
     public void testDuplicatedPropertyNameDifferentType() {
-        getMapper().map(DuplicatedPropertyName2.class);
+        assertThrows(ConstraintViolationException.class, () -> {
+            getMapper().map(DuplicatedPropertyName2.class);
+        });
     }
 
-    @Test(expectedExceptions = ConstraintViolationException.class)
+    @Test
     public void testDuplicatedPropertyNameSameType() {
-        getMapper().map(DuplicatedPropertyName.class);
+        assertThrows(ConstraintViolationException.class, () -> {
+            getMapper().map(DuplicatedPropertyName.class);
+        });
     }
 
-    @Test(expectedExceptions = ConstraintViolationException.class)
+    @Test
     public void testNameShadowMapping() {
-        getMapper().map(MappingToExistingFieldName.class);
+        assertThrows(ConstraintViolationException.class, () -> {
+            getMapper().map(MappingToExistingFieldName.class);
+        });
     }
 
     @Entity

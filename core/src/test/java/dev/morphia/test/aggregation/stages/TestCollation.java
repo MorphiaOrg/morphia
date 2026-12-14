@@ -9,12 +9,12 @@ import dev.morphia.aggregation.AggregationOptions;
 import dev.morphia.test.aggregation.AggregationTest;
 import dev.morphia.test.models.User;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static com.mongodb.client.model.CollationStrength.SECONDARY;
 import static dev.morphia.query.filters.Filters.eq;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestCollation extends AggregationTest {
     @Test
@@ -24,15 +24,15 @@ public class TestCollation extends AggregationTest {
         Aggregation<User> pipeline = getDs()
                 .aggregate(User.class)
                 .match(eq("name", "john doe"));
-        assertEquals(countResults(pipeline.execute(User.class)), 1);
+        assertEquals(1, countResults(pipeline.execute(User.class)));
 
-        assertEquals(countResults(pipeline.execute(User.class,
-                new AggregationOptions()
-                        .collation(Collation.builder()
-                                .locale("en")
-                                .collationStrength(SECONDARY)
-                                .build()))),
-                2);
+        assertEquals(2,
+                countResults(pipeline.execute(User.class,
+                        new AggregationOptions()
+                                .collation(Collation.builder()
+                                        .locale("en")
+                                        .collationStrength(SECONDARY)
+                                        .build()))));
     }
 
 }

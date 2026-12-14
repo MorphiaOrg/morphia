@@ -10,10 +10,10 @@ import dev.morphia.annotations.Id;
 import dev.morphia.test.TestBase;
 
 import org.bson.types.ObjectId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class TestUriMapping extends TestBase {
 
@@ -39,7 +39,7 @@ public class TestUriMapping extends TestBase {
         getDs().save(entity);
         final ContainsURIKeyedMap loaded = getDs().find(ContainsURIKeyedMap.class).first();
         assertNotNull(loaded.uris);
-        assertEquals(loaded.uris.size(), 1);
+        assertEquals(1, loaded.uris.size());
         assertEquals(testURI, loaded.uris.keySet().iterator().next());
 
     }

@@ -19,8 +19,8 @@ import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.Test;
 import org.semver4j.Semver;
-import org.testng.annotations.Test;
 
 import static java.lang.String.format;
 import static java.util.List.of;

@@ -34,18 +34,18 @@ import dev.morphia.test.models.versioned.Versioned;
 import dev.morphia.test.models.versioned.VersionedChildEntity;
 
 import org.bson.types.ObjectId;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.updates.UpdateOperators.inc;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertThrows;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestVersioning extends TestBase {
     public TestVersioning() {
@@ -62,15 +62,15 @@ public class TestVersioning extends TestBase {
         datastore.save(entity);
 
         entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).first();
-        assertEquals(entity.getName(), "Value 1");
-        assertEquals(entity.getVersion().longValue(), 1);
+        assertEquals("Value 1", entity.getName());
+        assertEquals(1, entity.getVersion().longValue());
 
         entity.setName("Value 2");
         datastore.save(entity);
 
         entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).first();
-        assertEquals(entity.getName(), "Value 2");
-        assertEquals(entity.getVersion().longValue(), 2);
+        assertEquals("Value 2", entity.getName());
+        assertEquals(2, entity.getVersion().longValue());
 
         Query<Versioned> query = datastore.find(Versioned.class);
         query.filter(eq("id", entity.getId()));
@@ -78,8 +78,8 @@ public class TestVersioning extends TestBase {
                 .execute();
 
         entity = datastore.find(Versioned.class).filter(eq("_id", entity.getId())).first();
-        assertEquals(entity.getName(), "Value 3");
-        assertEquals(entity.getVersion().longValue(), 3);
+        assertEquals("Value 3", entity.getName());
+        assertEquals(3, entity.getVersion().longValue());
     }
 
     @Test
@@ -143,15 +143,15 @@ public class TestVersioning extends TestBase {
     public void testConcurrentModification() {
         assertThrows(VersionMismatchException.class, () -> {
             final VersionedType a = new VersionedType();
-            assertEquals(a.version, 0);
+            assertEquals(0, a.version);
             getDs().save(a);
-            assertEquals(a.version, 1);
+            assertEquals(1, a.version);
 
             Query<VersionedType> query = getDs().find(VersionedType.class)
                     .filter(eq("_id", a.getId()));
             getDs().save(query.iterator().next());
 
-            assertEquals(query.iterator().next().version, 2);
+            assertEquals(2, query.iterator().next().version);
 
             getDs().save(a);
         });
@@ -171,8 +171,8 @@ public class TestVersioning extends TestBase {
                         .returnDocument(ReturnDocument.AFTER)
                         .upsert(true));
 
-        assertEquals(entity.getName(), "Value 3");
-        assertEquals(entity.getVersion().longValue(), 1);
+        assertEquals("Value 3", entity.getName());
+        assertEquals(1, entity.getVersion().longValue());
         assertNotNull(entity.getId());
     }
 
@@ -182,8 +182,8 @@ public class TestVersioning extends TestBase {
         version1.setCount(0);
         getDs().save(version1);
 
-        assertEquals(version1.getVersion(), Long.valueOf(1));
-        assertEquals(version1.getCount(), 0);
+        assertEquals(Long.valueOf(1), version1.getVersion());
+        assertEquals(0, version1.getCount());
 
         Query<Versioned> query = getDs().find(Versioned.class);
         query.filter(eq("_id", version1.getId()));
@@ -194,8 +194,8 @@ public class TestVersioning extends TestBase {
                 .filter(eq("_id", version1.getId()))
                 .first();
 
-        assertEquals(version2.getVersion(), Long.valueOf(2));
-        assertEquals(version2.getCount(), 1);
+        assertEquals(Long.valueOf(2), version2.getVersion());
+        assertEquals(1, version2.getCount());
     }
 
     @Test
@@ -206,7 +206,7 @@ public class TestVersioning extends TestBase {
         InittedPrimitive first = getDs().find(InittedPrimitive.class)
                 .first();
 
-        assertEquals(first.hubba, Primitive.hubba);
+        assertEquals(Primitive.hubba, first.hubba);
     }
 
     @Test
@@ -217,7 +217,7 @@ public class TestVersioning extends TestBase {
         InittedWrapper first = getDs().find(InittedWrapper.class)
                 .first();
 
-        assertEquals(first.hubba, wrapper.hubba);
+        assertEquals(wrapper.hubba, first.hubba);
 
         assertThrows(VersionMismatchException.class, () -> {
             InittedWrapper hasId = new InittedWrapper();
@@ -253,7 +253,7 @@ public class TestVersioning extends TestBase {
     public void testMerge() {
         assertThrows(VersionMismatchException.class, () -> {
             final NamedVersion a = new NamedVersion();
-            Assert.assertNull(a.v);
+            Assertions.assertNull(a.v);
             getDs().save(a);
 
             a.text = " foosdfds ";
@@ -270,9 +270,9 @@ public class TestVersioning extends TestBase {
     public void testMethodMapping() {
         withConfig(buildConfig(MethodMappedUser.class).propertyDiscovery(PropertyDiscovery.METHODS), () -> {
             MethodMappedUser user = new MethodMappedUser();
-            assertEquals(user.getVersion(), null);
+            assertEquals(null, user.getVersion());
             getDs().save(user);
-            assertEquals(user.getVersion(), Long.valueOf(1L));
+            assertEquals(Long.valueOf(1L), user.getVersion());
         });
     }
 
@@ -289,8 +289,8 @@ public class TestVersioning extends TestBase {
 
         for (int i = 0, loadedSize = loaded.size(); i < loadedSize; i++) {
             final VersionedType type = loaded.get(i);
-            assertEquals(type.id, initial.get(i).id);
-            assertEquals(type.version, initial.get(i).version + 1);
+            assertEquals(initial.get(i).id, type.id);
+            assertEquals(initial.get(i).version + 1, type.version);
         }
 
         assertThrows(VersionMismatchException.class, () -> getDs().save(initial));
@@ -304,7 +304,7 @@ public class TestVersioning extends TestBase {
         Primitive first = getDs().find(Primitive.class)
                 .first();
 
-        assertEquals(first.hubba, Primitive.hubba);
+        assertEquals(Primitive.hubba, first.hubba);
     }
 
     @Test
@@ -331,7 +331,7 @@ public class TestVersioning extends TestBase {
         UpdateResult results = ds.find(VersionedType.class)
                 .update(set("text", "some new value"))
                 .execute();
-        assertEquals(results.getModifiedCount(), 1);
+        assertEquals(1, results.getModifiedCount());
         List<VersionedType> postUpdate = ds.find(VersionedType.class,
                 new FindOptions()
                         .sort(Sort.ascending("_id")))
@@ -341,7 +341,7 @@ public class TestVersioning extends TestBase {
 
         for (int i = 0, postUpdateSize = postUpdate.size(); i < postUpdateSize; i++) {
             final VersionedType versionedType = postUpdate.get(i);
-            assertEquals(versionedType.version, initial.get(i).version + 1);
+            assertEquals(initial.get(i).version + 1, versionedType.version);
         }
     }
 
@@ -364,7 +364,7 @@ public class TestVersioning extends TestBase {
     @Test
     public void testVersionFieldNameContribution() {
         final PropertyModel mappedFieldByJavaField = getMapper().getEntityModel(NamedVersion.class).getProperty("v");
-        assertEquals(mappedFieldByJavaField.getMappedName(), "v");
+        assertEquals("v", mappedFieldByJavaField.getMappedName());
     }
 
     @Test
@@ -374,18 +374,18 @@ public class TestVersioning extends TestBase {
         final VersionInHashcode model = new VersionInHashcode();
         model.data = "whatever";
         getDs().save(model);
-        Assert.assertNotNull(model.version);
+        Assertions.assertNotNull(model.version);
     }
 
     @Test
     public void testVersionNumbersIncrementWithEachSave() {
         final Versioned version1 = new Versioned();
         getDs().save(version1);
-        assertEquals(version1.getVersion(), Long.valueOf(1));
+        assertEquals(Long.valueOf(1), version1.getVersion());
 
         final Versioned version2 = getDs().find(Versioned.class).filter(eq("_id", version1.getId())).first();
         getDs().save(version2);
-        assertEquals(version2.getVersion(), Long.valueOf(2));
+        assertEquals(Long.valueOf(2), version2.getVersion());
     }
 
     @Test
@@ -411,23 +411,23 @@ public class TestVersioning extends TestBase {
                 .execute(new UpdateOptions().upsert(true));
 
         entity = datastore.find(Versioned.class).first();
-        assertEquals(entity.getName(), "Value 3");
-        assertEquals(entity.getVersion().longValue(), 1);
+        assertEquals("Value 3", entity.getName());
+        assertEquals(1, entity.getVersion().longValue());
     }
 
     @Test
     public void testVersions() {
         final VersionedType a = new VersionedType();
-        assertEquals(a.version, 0);
+        assertEquals(0, a.version);
         getDs().save(a);
-        assertEquals(a.version, 1);
+        assertEquals(1, a.version);
         final long version1 = a.version;
 
         getDs().save(a);
-        assertEquals(a.version, 2);
+        assertEquals(2, a.version);
         final long version2 = a.version;
 
-        Assert.assertNotEquals(version1, version2);
+        Assertions.assertNotEquals(version2, version1);
     }
 
     @Test
@@ -438,7 +438,7 @@ public class TestVersioning extends TestBase {
         Wrapper first = getDs().find(Wrapper.class)
                 .first();
 
-        assertEquals(first.hubba, wrapper.hubba);
+        assertEquals(wrapper.hubba, first.hubba);
     }
 
     private static class InittedPrimitive extends TestEntity {

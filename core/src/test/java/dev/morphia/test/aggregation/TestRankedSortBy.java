@@ -7,7 +7,7 @@ import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.test.TestBase;
 
 import org.bson.Document;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.bottom;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.topN;
@@ -17,7 +17,7 @@ import static dev.morphia.aggregation.stages.Group.group;
 import static dev.morphia.aggregation.stages.Group.id;
 import static dev.morphia.query.Sort.ascending;
 import static dev.morphia.query.Sort.descending;
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The ranked accumulators ({@code $top}, {@code $bottom}, {@code $topN}, {@code $bottomN}) take one {@code sortBy}
@@ -38,14 +38,14 @@ public class TestRankedSortBy extends TestBase {
 
         Document stage = ((AggregationImpl<Document>) aggregation).pipeline().get(0).get("$group", Document.class);
         Document sortBy = new Document("score", -1L).append("player", 1L);
-        assertEquals(stage.get("best", Document.class).get("$topN", Document.class).get("sortBy"), sortBy);
-        assertEquals(List.copyOf(stage.get("best", Document.class).get("$topN", Document.class)
-                .get("sortBy", Document.class).keySet()), List.of("score", "player"));
-        assertEquals(stage.get("worst", Document.class).get("$bottom", Document.class).get("sortBy"), sortBy);
+        assertEquals(sortBy, stage.get("best", Document.class).get("$topN", Document.class).get("sortBy"));
+        assertEquals(List.of("score", "player"), List.copyOf(stage.get("best", Document.class).get("$topN", Document.class)
+                .get("sortBy", Document.class).keySet()));
+        assertEquals(sortBy, stage.get("worst", Document.class).get("$bottom", Document.class).get("sortBy"));
 
         // The server accepts it, and breaks the tie on score by player.
         Document result = aggregation.execute(Document.class).next();
-        assertEquals(result.get("best"), List.of("a", "b"));
-        assertEquals(result.get("worst"), "c");
+        assertEquals(List.of("a", "b"), result.get("best"));
+        assertEquals("c", result.get("worst"));
     }
 }
