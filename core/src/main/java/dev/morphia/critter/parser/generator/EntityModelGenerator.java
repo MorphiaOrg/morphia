@@ -165,6 +165,7 @@ public class EntityModelGenerator extends BaseGenerator {
 
             if (buildId != null) {
                 constant(cb, CritterEntityModel.MORPHIA_VERSION_FIELD, CritterEntityModel.MORPHIA_VERSION);
+                constant(cb, CritterEntityModel.MODEL_FORMAT_FIELD, CritterEntityModel.MODEL_FORMAT);
                 constant(cb, CritterEntityModel.GENERATION_KEY, CritterEntityModel.generationKey(mapper.getConfig()));
                 constant(cb, CritterEntityModel.BUILD_ID, buildId);
                 constant(cb, CritterEntityModel.WOVEN_CLASSES, String.join(",", wovenClasses));
