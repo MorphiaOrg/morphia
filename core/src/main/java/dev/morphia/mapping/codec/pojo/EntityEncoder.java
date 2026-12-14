@@ -2,6 +2,7 @@ package dev.morphia.mapping.codec.pojo;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.mongodb.lang.Nullable;
 
@@ -30,17 +31,27 @@ public class EntityEncoder<T> implements org.bson.codecs.Encoder<T> {
 
     public static final ObjectIdGenerator OBJECT_ID_GENERATOR = new ObjectIdGenerator();
     private final MorphiaCodec<T> morphiaCodec;
+    /**
+     * The codecs this encoder has handed subtypes to, so later values of the same class skip the registry lookup. Only
+     * for this class and {@link LifecycleEncoder}, whose decision depends on the class alone; null for a subclass that
+     * may decide otherwise.
+     */
+    @Nullable
+    private final Map<Class<?>, Codec<?>> handoffs;
     private IdGenerator idGenerator;
 
     protected EntityEncoder(MorphiaCodec<T> morphiaCodec) {
         this.morphiaCodec = morphiaCodec;
+        handoffs = getClass() == EntityEncoder.class || getClass() == LifecycleEncoder.class ? new ConcurrentHashMap<>() : null;
     }
 
     @Override
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public void encode(BsonWriter writer, T value, EncoderContext encoderContext) {
         EntityModel model = morphiaCodec.getEntityModel();
-        if (areEquivalentTypes(value.getClass(), model.getType())) {
+        Class type = value.getClass();
+        Codec subtype = handoffs == null || type == model.getType() ? null : handoffs.get(type);
+        if (subtype == null && areEquivalentTypes(type, model.getType())) {
             LOG.debug(format("Encoding document using codec for %s'", morphiaCodec.getEntityModel().getType().getName()));
 
             document(writer, () -> {
@@ -60,9 +71,13 @@ public class EntityEncoder<T> implements org.bson.codecs.Encoder<T> {
                 }
             });
         } else {
-            morphiaCodec.getRegistry()
-                    .get((Class) value.getClass())
-                    .encode(writer, value, encoderContext);
+            if (subtype == null) {
+                subtype = morphiaCodec.getRegistry().get(type);
+                if (handoffs != null && subtype != morphiaCodec) {
+                    handoffs.putIfAbsent(type, subtype);
+                }
+            }
+            subtype.encode(writer, value, encoderContext);
         }
     }
 
