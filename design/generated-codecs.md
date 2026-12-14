@@ -1,5 +1,14 @@
 # Generated per-entity codecs in Critter (#4819)
 
+> **Status: not pursued (2026-12-13).** Measuring this design before building it found that most of the gap it
+> targeted was in shared code, not in dispatch. Two small shared fixes recovered most of it for both mappers:
+> #4827 (`shouldSerialize`'s container checks, 18–41% faster encode) and #4831 (remembering subtype handoffs,
+> 15% faster polymorphic encode). Each is backported to 2.5.x and 2.4.x. On top of those, encoders shaped like this
+> design would save only 7–15% of encode time. The design's decoders would also have to work around a C2 inlining
+> cliff that #4826 ran into. That doesn't justify ~3.6–5.3k lines of generator kept in step with the shared codecs,
+> so #4819 and #4745 were closed. The measurements are in #4825 (`benchmarks/results/a0-designed-59f625128f1/`).
+> The rest of this document is the design as reviewed, kept for the record.
+
 Step 1 of #4819. It settles what Critter generates for each entity's codec, what stays shared, how generated codecs
 are admitted, checked and found, and in what order the work lands. The design is about internals, so it names
 internal classes. Line references are to `origin/master` at `4d75f5c70ac`.
