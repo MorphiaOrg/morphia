@@ -43,7 +43,7 @@ public class InstanceCreatorFactoryImpl implements InstanceCreatorFactory {
                 if (constructor != null) {
                     creator = (c) -> new ConstructorCreator(model, constructor, c);
                 } else {
-                    LOG.debug("using old creator approach: " + model.getType().getName());
+                    LOG.debug("using old creator approach: {}", model.getType().getName());
                     try {
                         Constructor<?> declared = model.getType().getDeclaredConstructor();
                         creator = (c) -> new NoArgCreator(declared);

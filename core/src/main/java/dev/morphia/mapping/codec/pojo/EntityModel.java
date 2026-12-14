@@ -212,7 +212,9 @@ public class EntityModel {
                 invokeLifecycleEvent(event, entity, document, datastore, listener);
         });
         datastore.getMapper().getInterceptors().forEach((listener) -> {
-            LOG.debug(Sofia.callingInterceptorMethod(event.getSimpleName(), listener));
+            if (LOG.isDebugEnabled()) {
+                LOG.debug(Sofia.callingInterceptorMethod(event.getSimpleName(), listener));
+            }
             if (listener.hasAnnotation(event))
                 invokeLifecycleEvent(event, entity, document, datastore, listener);
         });
