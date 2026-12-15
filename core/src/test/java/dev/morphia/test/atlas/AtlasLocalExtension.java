@@ -19,7 +19,6 @@ import com.mongodb.client.MongoDatabase;
 
 import org.bson.Document;
 import org.bson.UuidRepresentation;
-import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.slf4j.Logger;
@@ -42,7 +41,7 @@ import static org.awaitility.Awaitility.await;
  * {@code atlas deployments setup --type local} or a real Atlas cluster; or {@code local}, short for
  * {@code mongodb://localhost:27017/?directConnection=true}.
  */
-public class AtlasLocalExtension implements BeforeAllCallback, AfterAllCallback {
+public class AtlasLocalExtension implements BeforeAllCallback {
     private static final Logger LOG = LoggerFactory.getLogger(AtlasLocalExtension.class);
     private static final Object LOCK = new Object();
 
@@ -170,14 +169,6 @@ public class AtlasLocalExtension implements BeforeAllCallback, AfterAllCallback 
                 LOG.warn("Could not write container log to " + file, e);
             }
         }
-    }
-
-    @Override
-    public void afterAll(ExtensionContext context) {
-        if (mongoClient == null) {
-            return;
-        }
-        mongoClient.getDatabase(AtlasSearchTestBase.databaseName(context.getRequiredTestClass())).drop();
     }
 
     public static MongoClient getMongoClient() {
