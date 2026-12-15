@@ -18,7 +18,6 @@ Rules:
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
 
 ## Code quality
 - After making changes, run `./mvnw spotless:apply` to ensure code formatting is consistent.
@@ -61,6 +60,9 @@ Rules:
   property get/set — and may become the default mapper. Fix critter/reflection divergence inside the generators
   (shared rules + parity tests); never fold critter back onto reflective discovery. Prefer designs that move work to
   generated code.
+- A PR that changes what critter generates includes, in its description, a Java source rendering of the generated
+  class(es) for a representative entity (before and after when changing existing output). Reviewers read that source
+  rather than the Class-File API code that emits it. Keep it in sync when the generator changes during review.
 
 ## Code Reviews
 - When reviewing code, summarize all concerns and recommended changes in a file so they don't get lost.

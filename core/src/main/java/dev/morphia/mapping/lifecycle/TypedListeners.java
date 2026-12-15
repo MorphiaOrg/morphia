@@ -65,34 +65,21 @@ public final class TypedListeners {
     /**
      * @param listenerType a listener class
      * @param event        the lifecycle event annotation
+     * @return the class's method for the event, or null if it doesn't implement the event's listener interface
+     * @throws MappingException if the class implements two listener interfaces for one event
+     */
+    @Nullable
+    public static Handler handler(Class<?> listenerType, Class<? extends Annotation> event) {
+        return HANDLERS.get(listenerType).get(event);
+    }
+
+    /**
+     * @param listenerType a listener class
+     * @param event        the lifecycle event annotation
      * @return true if the class implements the event's listener interface
      */
     public static boolean handles(Class<?> listenerType, Class<? extends Annotation> event) {
         return HANDLERS.get(listenerType).containsKey(event);
-    }
-
-    /**
-     * @param listenerType a listener class
-     * @param event        the lifecycle event annotation
-     * @param entityType   an entity type
-     * @return true if the class's method for the event may be called for entities of the type or of one of its subtypes
-     */
-    public static boolean handles(Class<?> listenerType, Class<? extends Annotation> event, Class<?> entityType) {
-        Handler handler = HANDLERS.get(listenerType).get(event);
-        return handler != null && handler.mayAccept(entityType);
-    }
-
-    /**
-     * @param listenerType a listener class
-     * @param event        the lifecycle event annotation
-     * @param entityType   an entity type
-     * @return true if the class's method for the event takes the {@code Document} and accepts every entity of the type. One
-     *         that accepts only a subtype doesn't count: a codec checks the subtype's own needs once it knows the entity is
-     *         one
-     */
-    public static boolean usesDocument(Class<?> listenerType, Class<? extends Annotation> event, Class<?> entityType) {
-        Handler handler = HANDLERS.get(listenerType).get(event);
-        return handler != null && handler.document() && handler.entityType().isAssignableFrom(entityType);
     }
 
     /**
@@ -204,12 +191,15 @@ public final class TypedListeners {
      * @param eventInterface the interface it implements for the event
      * @param entityType     the entities it accepts
      * @param document       whether it takes the {@code Document}
+     * @hidden
+     * @morphia.internal
      */
-    private record Handler(Class<?> eventInterface, Class<?> entityType, boolean document) {
+    @MorphiaInternal
+    public record Handler(Class<?> eventInterface, Class<?> entityType, boolean document) {
         /**
          * @return true if the method may be called for entities of the type: they're all accepted, or a subtype is
          */
-        boolean mayAccept(Class<?> type) {
+        public boolean mayAccept(Class<?> type) {
             return entityType.isAssignableFrom(type) || type.isAssignableFrom(entityType);
         }
     }

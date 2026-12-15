@@ -2,12 +2,14 @@ package dev.morphia.mapping.codec.pojo;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
 
 import org.bson.BsonWriter;
+import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
 import org.bson.codecs.IdGenerator;
 import org.bson.codecs.ObjectIdGenerator;
@@ -23,6 +25,13 @@ import org.slf4j.LoggerFactory;
  */
 @MorphiaInternal
 public class EntityEncoder<T> implements org.bson.codecs.Encoder<T> {
+    /**
+     * The codecs this encoder has handed subtypes to, so later values of the same class skip the mapper lookups in
+     * {@link #encodesDirectly}. Only for this class and {@link LifecycleEncoder}, whose decision depends on the class
+     * alone; null for a subclass that may decide otherwise.
+     */
+    @Nullable
+    private final Map<Class<?>, Codec<?>> handoffs;
     private static final Logger LOG = LoggerFactory.getLogger(EntityEncoder.class);
 
     public static final ObjectIdGenerator OBJECT_ID_GENERATOR = new ObjectIdGenerator();
@@ -30,6 +39,7 @@ public class EntityEncoder<T> implements org.bson.codecs.Encoder<T> {
     private IdGenerator idGenerator;
 
     protected EntityEncoder(MorphiaCodec<T> morphiaCodec) {
+        handoffs = getClass() == EntityEncoder.class || getClass() == LifecycleEncoder.class ? new ConcurrentHashMap<>() : null;
         this.morphiaCodec = morphiaCodec;
     }
 
@@ -37,7 +47,9 @@ public class EntityEncoder<T> implements org.bson.codecs.Encoder<T> {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public void encode(BsonWriter writer, T value, EncoderContext encoderContext) {
         EntityModel model = morphiaCodec.getEntityModel();
-        if (encodesDirectly(value, model)) {
+        Class type = value.getClass();
+        Codec subtype = handoffs == null || type == model.getType() ? null : handoffs.get(type);
+        if (subtype == null && encodesDirectly(value, model)) {
             LOG.debug("Encoding document using codec for {}", morphiaCodec.getEntityModel().getType().getName());
 
             // written out rather than through CodecHelper.document, whose lambda would capture these locals per encode
@@ -51,8 +63,13 @@ public class EntityEncoder<T> implements org.bson.codecs.Encoder<T> {
             }
             writer.writeEndDocument();
         } else {
-            morphiaCodec.codecForSubtype((Class) value.getClass())
-                    .encode(writer, value, encoderContext);
+            if (subtype == null) {
+                subtype = morphiaCodec.codecForSubtype(type);
+                if (handoffs != null && subtype != morphiaCodec) {
+                    handoffs.putIfAbsent(type, subtype);
+                }
+            }
+            subtype.encode(writer, value, encoderContext);
         }
     }
 

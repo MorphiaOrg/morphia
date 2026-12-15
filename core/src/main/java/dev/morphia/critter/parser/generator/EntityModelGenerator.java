@@ -16,6 +16,7 @@ import dev.morphia.mapping.Mapper;
 import dev.morphia.mapping.codec.pojo.ClassHierarchy;
 import dev.morphia.mapping.codec.pojo.critter.CritterEntityModel;
 import dev.morphia.mapping.internal.Instantiator;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.CallbackMethod;
 
 import io.smallrye.classfile.ClassBuilder;
 import io.smallrye.classfile.ClassFile;
@@ -38,6 +39,7 @@ public class EntityModelGenerator extends BaseGenerator {
     private final ExternalEntity externalEntity;
     private final List<Annotation> morphiaAnnotations;
     private List<InstantiatorGenerator> instantiators = List.of();
+    private List<CallbackMethod> lifecycleMethods = List.of();
     private String buildId;
     private List<String> wovenClasses;
 
@@ -109,6 +111,15 @@ public class EntityModelGenerator extends BaseGenerator {
     }
 
     /**
+     * @param lifecycleMethods the entity's annotated lifecycle methods, in the order they're called
+     * @return this generator
+     */
+    public EntityModelGenerator lifecycleMethods(List<CallbackMethod> lifecycleMethods) {
+        this.lifecycleMethods = lifecycleMethods;
+        return this;
+    }
+
+    /**
      * Makes the model a pre-generated one, which records what the mapper checks before using it: the Morphia version and
      * configuration it was generated with, and the build that wove the classes it calls into.
      *
@@ -154,6 +165,7 @@ public class EntityModelGenerator extends BaseGenerator {
 
             if (buildId != null) {
                 constant(cb, CritterEntityModel.MORPHIA_VERSION_FIELD, CritterEntityModel.MORPHIA_VERSION);
+                constant(cb, CritterEntityModel.MODEL_FORMAT_FIELD, CritterEntityModel.MODEL_FORMAT);
                 constant(cb, CritterEntityModel.GENERATION_KEY, CritterEntityModel.generationKey(mapper.getConfig()));
                 constant(cb, CritterEntityModel.BUILD_ID, buildId);
                 constant(cb, CritterEntityModel.WOVEN_CLASSES, String.join(",", wovenClasses));
@@ -220,7 +232,18 @@ public class EntityModelGenerator extends BaseGenerator {
                             emitInstantiator(cod, thisDesc, entityModelDesc, instantiator);
                         }
 
-                        // configureProperties(mapper)
+                        for (CallbackMethod method : lifecycleMethods) {
+                            cod.aload(0);
+                            cod.ldc(method.event().getName());
+                            cod.ldc(method.declaringClass());
+                            cod.ldc(method.name());
+                            cod.ldc(method.descriptor());
+                            cod.invokevirtual(thisDesc, "lifecycleMethod", MethodTypeDesc.of(ConstantDescs.CD_void,
+                                    ConstantDescs.CD_String, ConstantDescs.CD_String, ConstantDescs.CD_String,
+                                    ConstantDescs.CD_String));
+                        }
+
+                        // configureProperties(mapper), which resolves the lifecycle methods with the listeners
                         cod.aload(0);
                         cod.aload(1);
                         cod.invokevirtual(thisDesc, "configureProperties",
