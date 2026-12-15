@@ -57,7 +57,7 @@ The current development branch targets **Java 17**, **Maven 4**, and the **Mongo
 ./mvnw surefire:test -Ddriver.version=5.3.0
 ```
 
-Use `test-all.sh` for an interactive matrix test across multiple server / driver combinations.
+Use `bin/test-all.sh` for an interactive matrix test across multiple server / driver combinations.
 
 ---
 
