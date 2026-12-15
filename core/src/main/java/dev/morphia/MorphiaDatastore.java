@@ -449,8 +449,8 @@ public class MorphiaDatastore implements Datastore {
 
     @Override
     public <T> DeleteResult delete(T entity, DeleteOptions options) {
-        if (entity instanceof Class<?>) {
-            throw new MappingException(Sofia.deleteWithClass(entity.getClass().getName()));
+        if (entity instanceof Class<?> type) {
+            throw new MappingException(Sofia.deleteWithClass(type.getSimpleName()));
         }
         Object id = mapper.getId(entity);
         return id != null
