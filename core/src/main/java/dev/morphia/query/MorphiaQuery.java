@@ -244,8 +244,12 @@ public class MorphiaQuery<T> implements Query<T> {
 
     @Override
     public Stream<T> stream() {
-        Spliterator<T> spliterator = Spliterators.spliteratorUnknownSize(iterator(), 0);
-        return StreamSupport.stream(spliterator, false);
+        // the driver closes a cursor of its own accord only once it is exhausted, so a stream that stops early would
+        // leave the server cursor open until the server times it out
+        MorphiaCursor<T> cursor = iterator();
+        Spliterator<T> spliterator = Spliterators.spliteratorUnknownSize(cursor, 0);
+        return StreamSupport.stream(spliterator, false)
+                .onClose(cursor::close);
     }
 
     /**
