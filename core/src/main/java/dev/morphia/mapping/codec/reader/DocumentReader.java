@@ -15,6 +15,7 @@ import dev.morphia.sofia.Sofia;
 
 import org.bson.BsonBinary;
 import org.bson.BsonDbPointer;
+import org.bson.BsonInvalidOperationException;
 import org.bson.BsonJavaScript;
 import org.bson.BsonJavaScriptWithScope;
 import org.bson.BsonReader;
@@ -242,6 +243,8 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public void readMaxKey() {
+        verifyBsonType("readMaxKey", BsonType.MAX_KEY);
+        stage().advance();
     }
 
     @Override
@@ -252,6 +255,8 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public void readMinKey() {
+        verifyBsonType("readMinKey", BsonType.MIN_KEY);
+        stage().advance();
     }
 
     @Override
@@ -359,6 +364,8 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public void readUndefined() {
+        verifyBsonType("readUndefined", BsonType.UNDEFINED);
+        stage().advance();
     }
 
     @Override
@@ -392,6 +399,23 @@ public class DocumentReader implements BsonReader {
             throw new BsonSerializationException(format("Expected element name to be '%s', not '%s'.",
                     expectedName, actualName));
         }
+    }
+
+    /**
+     * Rejects a value of another BSON type before reading it, as {@code BsonReader} does, so a caller that marked the
+     * reader can still rewind and convert the value.
+     */
+    private void verifyBsonType(String method, BsonType expected) {
+        BsonType actual = getCurrentBsonType();
+        if (actual != expected) {
+            throw wrongType(method, expected, actual);
+        }
+    }
+
+    private static BsonInvalidOperationException wrongType(String method, BsonType expected, BsonType actual) {
+        return new BsonInvalidOperationException(format(
+                "%s can only be called when CurrentBSONType is %s, not when CurrentBSONType is %s.",
+                method, expected, actual));
     }
 
     @Override
