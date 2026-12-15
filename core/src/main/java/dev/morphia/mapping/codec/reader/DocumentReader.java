@@ -40,6 +40,8 @@ public class DocumentReader implements BsonReader {
         private final Map<Class<?>, BsonType> localMap = new HashMap<>();
         {
             localMap.put(BsonBinary.class, BsonType.BINARY);
+            localMap.put(BsonJavaScript.class, BsonType.JAVASCRIPT);
+            localMap.put(BsonJavaScriptWithScope.class, BsonType.JAVASCRIPT_WITH_SCOPE);
         }
 
         @Override
