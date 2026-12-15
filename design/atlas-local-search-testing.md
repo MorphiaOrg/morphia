@@ -78,7 +78,7 @@ from the repo.
    `getCollection(...)` and should switch to those builders when they merge. `$search`/`$searchMeta` have no builder
    or open PR yet.
 5. Docs: none needed until a user-facing search API ships.
-6. Test classes run concurrently (`junit-platform.properties`) against one shared mongot. Each class uses its own
+6. Test classes run concurrently (`junit-platform.properties`) against one shared mongot. Each test uses its own
    database, but as the suite grows, concurrent index builds may need a longer `INDEX_TIMEOUT` or a lower
    concurrency for this tag.
 

@@ -22,8 +22,9 @@ import dev.morphia.test.config.ManualMorphiaTestConfig;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.conversions.Bson;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.semver4j.Semver;
 
@@ -45,6 +46,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  */
 @Tag("atlas-search")
 @ExtendWith(AtlasLocalExtension.class)
+@TestInstance(TestInstance.Lifecycle.PER_METHOD)
 public abstract class AtlasSearchTestBase {
     private static final Duration INDEX_TIMEOUT = Duration.ofSeconds(60);
     private static final Duration RESULTS_TIMEOUT = Duration.ofSeconds(30);
@@ -52,14 +54,13 @@ public abstract class AtlasSearchTestBase {
     private MorphiaDatastore datastore;
 
     /**
-     * Distinguishes this JVM's databases from those of other runs against the same deployment (a connection string or
-     * {@code local}), so one run's cleanup never drops another's data.
+     * Unique per test: the suite defaults to PER_CLASS, but PER_METHOD gives each test its own instance. mongot drops a
+     * database's search indexes a moment after the database itself, and ignores a request for an index whose namespace
+     * and name match one it hasn't dropped yet, so a test that reused a name could wait forever for its index (#4775,
+     * #4851). This also keeps runs that share a deployment (a connection string or {@code local}) apart.
      */
-    private static final String RUN_ID = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-
-    static String databaseName(Class<?> testClass) {
-        return testClass.getSimpleName() + "_" + RUN_ID;
-    }
+    private final String databaseName = getClass().getSimpleName() + "_"
+            + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
 
     protected abstract List<Class<?>> entities();
 
@@ -85,7 +86,7 @@ public abstract class AtlasSearchTestBase {
     public MorphiaDatastore getDs() {
         if (datastore == null) {
             MorphiaConfig config = new ManualMorphiaTestConfig()
-                    .database(databaseName(getClass()))
+                    .database(databaseName)
                     .mapper(MapperType.valueOf(System.getProperty("morphia.mapper", "reflection").toUpperCase()))
                     .packages(entities().stream().map(Class::getPackageName).distinct().toList())
                     .codecProviders(codecProviders());
@@ -99,7 +100,7 @@ public abstract class AtlasSearchTestBase {
         return datastore;
     }
 
-    @BeforeEach
+    @AfterEach
     public void dropDatabase() {
         getDs().getDatabase().drop();
     }
