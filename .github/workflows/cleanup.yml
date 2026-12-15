@@ -16,7 +16,6 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           days-ago: 30
-          keep-latest: 10
       - name: Remove prior Clean Up runs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
