@@ -295,7 +295,7 @@ public class MorphiaDatastore implements Datastore {
                         }
                     } else {
                         getDatabase().createCollection(collName, dbCapOpts);
-                        LOG.debug("Created capped MongoCollection (" + collName + ") with opts " + dbCapOpts);
+                        LOG.debug("Created capped MongoCollection ({}) with opts {}", collName, dbCapOpts);
                     }
                 }
             }

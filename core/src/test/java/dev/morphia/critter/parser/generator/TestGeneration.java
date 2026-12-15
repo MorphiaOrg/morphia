@@ -113,6 +113,14 @@ public class TestGeneration {
     }
 
     @Test
+    public void testBuildTimeModelRecordsItsFormat() throws Exception {
+        // the critter plugin's models record the format this Morphia reads, so CritterMapper accepts them and rejects older ones
+        EntityModelGenerator generator = new CritterGenerator(defaultMapper()).generate(Example.class, critterClassLoader, false);
+        Class<?> model = critterClassLoader.loadClass(generator.getGeneratedType());
+        Assertions.assertEquals(CritterEntityModel.MODEL_FORMAT, model.getField(CritterEntityModel.MODEL_FORMAT_FIELD).get(null));
+    }
+
+    @Test
     public void testGenerator() throws Exception {
         new CritterGenerator(defaultMapper()).generate(Example.class, critterClassLoader, false);
         critterClassLoader.loadClass("dev.morphia.critter.sources.__morphia.example.AgeAccessor").getConstructor().newInstance();

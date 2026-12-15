@@ -263,6 +263,18 @@ public class TestIndexes extends TestBase {
     }
 
     @Test
+    public void discriminatorKeyInCompoundIndex() {
+        withTestConfig(buildConfig().applyIndexes(true), List.of(Event.class, CustomEvent.class, TaskEvent.class), () -> {
+            Document keys = getIndexInfo(Event.class).stream()
+                    .map(index -> (Document) index.get("key"))
+                    .filter(key -> key.containsKey("_t"))
+                    .findFirst()
+                    .orElseThrow();
+            Assertions.assertEquals(parse("{category: -1, start: -1, _t: 1}"), keys);
+        });
+    }
+
+    @Test
     public void testSingleAnnotation() {
         List<Document> indexInfo = getIndexInfo(CompoundTextIndex.class);
         Assertions.assertEquals(2, indexInfo.size());
@@ -297,6 +309,22 @@ public class TestIndexes extends TestBase {
         }
         Assertions.assertTrue(found, indexInfo.toString());
 
+    }
+
+    @Entity("events")
+    @Indexes(@Index(fields = { @Field(value = "category", type = DESC), @Field(value = "start", type = DESC),
+            @Field("_t") }))
+    private abstract static class Event {
+        @Id
+        private ObjectId id;
+        private String category;
+        private Date start;
+    }
+
+    private static class CustomEvent extends Event {
+    }
+
+    private static class TaskEvent extends Event {
     }
 
     @Entity
