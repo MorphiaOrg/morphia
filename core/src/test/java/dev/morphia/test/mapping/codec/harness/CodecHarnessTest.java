@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -37,6 +38,7 @@ import dev.morphia.PostPersistListener;
 import dev.morphia.PreLoadListener;
 import dev.morphia.PrePersistListener;
 import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
 import dev.morphia.annotations.PostLoad;
 import dev.morphia.annotations.PostPersist;
 import dev.morphia.annotations.PreLoad;
@@ -432,6 +434,90 @@ public class CodecHarnessTest {
         }
     }
 
+    @Test
+    void decodesValidAnd64BitDatesConsistentlyAcrossListeners() {
+        BsonDocument validDates = BsonDocument.parse("""
+                {"created": {"$date": {"$numberLong": "1709214330123"}},
+                 "updated": {"$date": {"$numberLong": "1700000000000"}}}""");
+        BsonDocument epoch64Dates = BsonDocument.parse("""
+                {"created": {"$numberLong": "1709214330123"},
+                 "updated": {"$numberLong": "1700000000000"}}""");
+
+        String expected = null;
+        for (MapperType mapper : MapperType.values()) {
+            for (GlobalListener listener : GlobalListener.values()) {
+                Codec<HarnessScalars> codec = codec(datastore(Variant.DEFAULTS, mapper, listener), HarnessScalars.class);
+                String decodedValid = json(encode(codec, decode(codec, bytes(validDates)), PLAIN));
+                String decodedEpoch64 = json(encode(codec, decode(codec, bytes(epoch64Dates)), PLAIN));
+                if (expected == null) {
+                    expected = decodedValid;
+                }
+                assertEquals(expected, decodedValid, mapper + ", " + listener + " valid dates");
+                assertEquals(expected, decodedEpoch64, mapper + ", " + listener + " 64-bit dates");
+            }
+        }
+    }
+
+    @Test
+    void rejectsInvalidScalarDatesConsistentlyAcrossListeners() {
+        Map<String, String> inputs = new LinkedHashMap<>();
+        inputs.put("boolean", "{\"updated\": true}");
+        inputs.put("integer", "{\"updated\": 42}");
+        inputs.put("invalid string", "{\"updated\": \"not-a-date\"}");
+        inputs.put("numeric string", "{\"updated\": \"1700000000000\"}");
+
+        for (MapperType mapper : MapperType.values()) {
+            Codec<HarnessScalars> plainCodec = codec(datastore(Variant.DEFAULTS, mapper, GlobalListener.NONE),
+                    HarnessScalars.class);
+            Codec<HarnessScalars> documentCodec = codec(datastore(Variant.DEFAULTS, mapper, GlobalListener.DOCUMENT),
+                    HarnessScalars.class);
+            Codec<HarnessScalars> streamingCodec = codec(datastore(Variant.DEFAULTS, mapper, GlobalListener.STREAMING),
+                    HarnessScalars.class);
+
+            for (Map.Entry<String, String> entry : inputs.entrySet()) {
+                byte[] encoded = bytes(BsonDocument.parse(entry.getValue()));
+                RuntimeException plainError = assertThrows(RuntimeException.class, () -> decode(plainCodec, encoded),
+                        mapper + " plain should reject " + entry.getKey());
+                RuntimeException documentError = assertThrows(RuntimeException.class, () -> decode(documentCodec, encoded),
+                        mapper + " DOCUMENT listener should reject " + entry.getKey());
+                RuntimeException streamingError = assertThrows(RuntimeException.class, () -> decode(streamingCodec, encoded),
+                        mapper + " STREAMING listener should reject " + entry.getKey());
+
+                assertEquals(plainError.getClass(), documentError.getClass(),
+                        mapper + " DOCUMENT listener parity for " + entry.getKey());
+                assertEquals(plainError.getClass(), streamingError.getClass(),
+                        mapper + " STREAMING listener parity for " + entry.getKey());
+            }
+        }
+    }
+
+    @Test
+    void decodesListOfIntegersForDateListConsistentlyAcrossListeners() {
+        byte[] validDates = bytes(BsonDocument.parse("""
+                {"dates": [{"$date": {"$numberLong": "1700000000000"}}, {"$date": {"$numberLong": "0"}}]}"""));
+        byte[] intList = bytes(BsonDocument.parse("{\"dates\": [1, 2]}"));
+
+        for (MapperType mapper : MapperType.values()) {
+            for (GlobalListener listener : GlobalListener.values()) {
+                MorphiaDatastore datastore = datastore(Variant.DEFAULTS, mapper, listener);
+                datastore.getMapper().map(HarnessDateList.class);
+                if (mapper == MapperType.CRITTER) {
+                    assertInstanceOf(CritterEntityModel.class, datastore.getMapper().getEntityModel(HarnessDateList.class),
+                            "HarnessDateList should use a critter model");
+                }
+                Codec<HarnessDateList> codec = codec(datastore, HarnessDateList.class);
+
+                HarnessDateList decodedDates = decode(codec, validDates);
+                assertEquals(List.of(new Date(1_700_000_000_000L), new Date(0L)), decodedDates.dates,
+                        mapper + ", " + listener + " valid List<Date>");
+
+                HarnessDateList decodedInts = decode(codec, intList);
+                assertEquals(List.of(1, 2), decodedInts.dates,
+                        mapper + ", " + listener + " List<Date> with integers should recover like the plain codec");
+            }
+        }
+    }
+
     /**
      * @return case name → recorded results (encoding, round trip, or decoded foreign document) as canonical JSON
      */
@@ -752,5 +838,12 @@ public class CodecHarnessTest {
         String file() {
             return name().toLowerCase().replace('_', '-') + ".json";
         }
+    }
+
+    @Entity("harness_date_list")
+    public static class HarnessDateList {
+        @Id
+        private ObjectId id;
+        private List<Date> dates;
     }
 }

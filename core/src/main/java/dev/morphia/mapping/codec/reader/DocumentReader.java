@@ -1,5 +1,6 @@
 package dev.morphia.mapping.codec.reader;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +52,6 @@ public class DocumentReader implements BsonReader {
         }
     };
     private final ReaderState start;
-    private final Conversions conversions;
     private ReaderState current;
 
     /**
@@ -63,7 +63,6 @@ public class DocumentReader implements BsonReader {
     public DocumentReader(Document document, Conversions conversions) {
         current = new DocumentState(this, document);
         start = current;
-        this.conversions = conversions;
     }
 
     /**
@@ -155,16 +154,8 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public long readDateTime() {
-        // dates are also stored as epoch numbers and numeric strings; a document or array is not one of those
-        BsonType type = getCurrentBsonType();
-        if (type == BsonType.DOCUMENT || type == BsonType.ARRAY) {
-            throw wrongType("readDateTime", BsonType.DATE_TIME, type);
-        }
-        Long value = conversions.convert(stage().value(), long.class);
-        if (value == null) {
-            throw wrongType("readDateTime", BsonType.DATE_TIME, type);
-        }
-        return value;
+        verifyBsonType("readDateTime", BsonType.DATE_TIME);
+        return stage().<Date> value().getTime();
     }
 
     @Override
