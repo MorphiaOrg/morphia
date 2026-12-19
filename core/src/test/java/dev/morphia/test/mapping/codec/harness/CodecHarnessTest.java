@@ -75,6 +75,7 @@ import dev.morphia.test.mapping.codec.harness.models.HarnessRenames;
 import dev.morphia.test.mapping.codec.harness.models.HarnessScalars;
 import dev.morphia.test.mapping.codec.harness.models.HarnessShape;
 import dev.morphia.test.mapping.codec.harness.models.HarnessStringListBox;
+import dev.morphia.test.mapping.codec.harness.models.HarnessTerminalValues;
 
 import org.bson.BsonBinaryReader;
 import org.bson.BsonBinaryWriter;
@@ -466,6 +467,7 @@ public class CodecHarnessTest {
         sample(results, datastore, "id-field", HarnessIdField.class, HarnessIdField::sample);
         sample(results, datastore, "lifecycle", HarnessLifecycle.class, HarnessLifecycle::sample);
         sample(results, datastore, "generic-binding", HarnessStringListBox.class, HarnessStringListBox::sample);
+        sample(results, datastore, "terminal-values", HarnessTerminalValues.class, HarnessTerminalValues::sample);
         sample(results, datastore, "polymorphic-root", HarnessPet.class, HarnessPet::sample);
         sample(results, datastore, "polymorphic-string-id", HarnessKeyedTicket.class, HarnessKeyedTicket::sample);
         encodeOnly(results, datastore, "references", HarnessReferences.class, HarnessReferences::sample);
