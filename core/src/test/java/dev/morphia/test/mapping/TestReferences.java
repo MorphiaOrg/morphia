@@ -38,6 +38,7 @@ import dev.morphia.test.models.FacebookUser;
 import dev.morphia.test.models.TestEntity;
 import dev.morphia.test.models.methods.MethodMappedFriend;
 import dev.morphia.test.models.methods.MethodMappedUser;
+import dev.morphia.transactions.MorphiaSession;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -157,6 +158,38 @@ public class TestReferences extends ProxyTestBase {
         getDs().find(ArrayOfReferences.class)
                 .filter(eq("_id", a.getId()))
                 .first();
+    }
+
+    @Test
+    public void testClassFieldInSession() {
+        ClassLoaderHolder holder = new ClassLoaderHolder();
+        holder.targetClass = SessionTarget.class;
+        getDs().save(holder);
+
+        try (MorphiaSession session = getDs().startSession()) {
+            ClassLoaderHolder loaded = session.find(ClassLoaderHolder.class).first();
+            assertNotNull(loaded);
+            assertEquals(SessionTarget.class, loaded.targetClass);
+        }
+    }
+
+    @Test
+    public void testLazyReferenceInSession() {
+        checkForProxyTypes();
+        SessionTarget target = new SessionTarget();
+        target.name = "target";
+        getDs().save(target);
+
+        LazyReferenceHolder holder = new LazyReferenceHolder();
+        holder.target = target;
+        getDs().save(holder);
+
+        try (MorphiaSession session = getDs().startSession()) {
+            LazyReferenceHolder loaded = session.find(LazyReferenceHolder.class).first();
+            assertNotNull(loaded);
+            assertIsProxy(loaded.target);
+            assertEquals("target", loaded.target.getName());
+        }
     }
 
     @Test
@@ -1380,5 +1413,32 @@ public class TestReferences extends ProxyTestBase {
         public ObjectId getId() {
             return id;
         }
+    }
+
+    @Entity("sessionTargets")
+    // Keep this type and getName() public: Byte Buddy's WRAPPER subclass is defined in a child class loader.
+    public static class SessionTarget {
+        @Id
+        private ObjectId id = new ObjectId();
+        private String name;
+
+        public String getName() {
+            return name;
+        }
+    }
+
+    @Entity("classLoaderHolders")
+    private static class ClassLoaderHolder {
+        @Id
+        private ObjectId id = new ObjectId();
+        private Class<?> targetClass;
+    }
+
+    @Entity("lazyReferenceHolders")
+    private static class LazyReferenceHolder {
+        @Id
+        private ObjectId id = new ObjectId();
+        @Reference(lazy = true)
+        private SessionTarget target;
     }
 }
