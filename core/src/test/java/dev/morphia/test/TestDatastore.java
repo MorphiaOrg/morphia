@@ -265,6 +265,16 @@ public class TestDatastore extends TestBase {
     }
 
     @Test
+    public void testDeleteWithAClassNamesTheEntity() {
+        // the guard reads the class of its argument, which is java.lang.Class when a caller passes a type
+        MappingException exception = Assertions.assertThrows(MappingException.class,
+                () -> getDs().delete(City.class));
+
+        Assertions.assertTrue(exception.getMessage().contains("ds.find(City.class).delete()"),
+                "The message should name the entity: " + exception.getMessage());
+    }
+
+    @Test
     public void testDoesNotExistAfterDelete() {
         // given
         long id = System.currentTimeMillis();
