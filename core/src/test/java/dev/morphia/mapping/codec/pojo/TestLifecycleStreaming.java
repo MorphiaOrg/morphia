@@ -1,6 +1,10 @@
 package dev.morphia.mapping.codec.pojo;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import com.mongodb.client.MongoClient;
@@ -23,6 +27,7 @@ import dev.morphia.annotations.PreLoad;
 import dev.morphia.annotations.PrePersist;
 import dev.morphia.config.ManualMorphiaConfig;
 import dev.morphia.config.MorphiaConfig;
+import dev.morphia.mapping.DateStorage;
 import dev.morphia.mapping.MapperType;
 import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.codec.DecodeSession;
@@ -168,6 +173,23 @@ public class TestLifecycleStreaming {
             decode(codec, encode(codec, entity));
 
             Assertions.assertEquals(List.of("PreLoad:null:preloaded"), CALLS);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(MapperType.class)
+    void aPreLoadCallbackCanPutAnInstantInTheDocument(MapperType mapperType) {
+        try (MongoClient client = MongoClients.create("mongodb://localhost:1")) {
+            MorphiaConfig config = config(mapperType).dateStorage(DateStorage.UTC);
+            MorphiaCodec<Dated> codec = codec(datastore(client, config), Dated.class);
+
+            Dated decoded = decode(codec, encode(codec, new Dated()));
+
+            Assertions.assertEquals(Date.from(Dated.WHEN), decoded.date);
+            Assertions.assertEquals(Dated.WHEN, decoded.instant);
+            Assertions.assertEquals(LocalDate.ofInstant(Dated.WHEN, ZoneOffset.UTC), decoded.localDate);
+            Assertions.assertEquals(List.of(Date.from(Dated.WHEN)), decoded.dates);
+            Assertions.assertEquals(Date.from(Dated.WHEN), decoded.untyped);
         }
     }
 
@@ -761,6 +783,28 @@ public class TestLifecycleStreaming {
         @Override
         public void postLoad(Object entity, Datastore datastore) {
             CALLS.add("PostLoad:" + entity.getClass().getSimpleName());
+        }
+    }
+
+    @Entity
+    static class Dated {
+        static final Instant WHEN = Instant.ofEpochMilli(1_700_000_000_123L);
+
+        @Id
+        ObjectId id = new ObjectId();
+        Date date;
+        Instant instant;
+        LocalDate localDate;
+        List<Date> dates;
+        Object untyped;
+
+        @PreLoad
+        void preLoad(Document document) {
+            document.append("date", WHEN)
+                    .append("instant", WHEN)
+                    .append("localDate", WHEN)
+                    .append("dates", List.of(WHEN))
+                    .append("untyped", WHEN);
         }
     }
 }

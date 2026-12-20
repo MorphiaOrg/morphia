@@ -1,6 +1,6 @@
 package dev.morphia.mapping.codec.reader;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +43,8 @@ public class DocumentReader implements BsonReader {
             localMap.put(BsonBinary.class, BsonType.BINARY);
             localMap.put(BsonJavaScript.class, BsonType.JAVASCRIPT);
             localMap.put(BsonJavaScriptWithScope.class, BsonType.JAVASCRIPT_WITH_SCOPE);
+            // never decoded from BSON, but a pre-load callback can put one in the Document
+            localMap.put(Instant.class, BsonType.DATE_TIME);
         }
 
         @Override
@@ -52,6 +54,7 @@ public class DocumentReader implements BsonReader {
         }
     };
     private final ReaderState start;
+    private final Conversions conversions;
     private ReaderState current;
 
     /**
@@ -63,6 +66,7 @@ public class DocumentReader implements BsonReader {
     public DocumentReader(Document document, Conversions conversions) {
         current = new DocumentState(this, document);
         start = current;
+        this.conversions = conversions;
     }
 
     /**
@@ -155,7 +159,7 @@ public class DocumentReader implements BsonReader {
     @Override
     public long readDateTime() {
         verifyBsonType("readDateTime", BsonType.DATE_TIME);
-        return stage().<Date> value().getTime();
+        return conversions.convert(stage().value(), long.class);
     }
 
     @Override
