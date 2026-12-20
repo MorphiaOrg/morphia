@@ -1,5 +1,6 @@
 package dev.morphia.mapping.codec.reader;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,6 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.codec.BsonTypeMap;
 import dev.morphia.mapping.codec.Conversions;
-import dev.morphia.sofia.Sofia;
 
 import org.bson.BsonBinary;
 import org.bson.BsonDbPointer;
@@ -41,6 +41,10 @@ public class DocumentReader implements BsonReader {
         private final Map<Class<?>, BsonType> localMap = new HashMap<>();
         {
             localMap.put(BsonBinary.class, BsonType.BINARY);
+            localMap.put(BsonJavaScript.class, BsonType.JAVASCRIPT);
+            localMap.put(BsonJavaScriptWithScope.class, BsonType.JAVASCRIPT_WITH_SCOPE);
+            // never decoded from BSON, but a pre-load callback can put one in the Document
+            localMap.put(Instant.class, BsonType.DATE_TIME);
         }
 
         @Override
@@ -84,6 +88,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public BsonBinary readBinaryData() {
+        verifyBsonType("readBinaryData", BsonType.BINARY);
         Object value = stage().value();
         if (value instanceof UUID) {
             return new BsonBinary((UUID) value);
@@ -136,6 +141,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public boolean readBoolean() {
+        verifyBsonType("readBoolean", BsonType.BOOLEAN);
         return stage().value();
     }
 
@@ -152,11 +158,8 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public long readDateTime() {
-        Long value = conversions.convert(stage().value(), long.class);
-        if (value != null) {
-            return value;
-        }
-        throw new IllegalStateException(Sofia.valueCannotBeNull());
+        verifyBsonType("readDateTime", BsonType.DATE_TIME);
+        return conversions.convert(stage().value(), long.class);
     }
 
     @Override
@@ -167,6 +170,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public double readDouble() {
+        verifyBsonType("readDouble", BsonType.DOUBLE);
         return stage().value();
     }
 
@@ -188,6 +192,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public int readInt32() {
+        verifyBsonType("readInt32", BsonType.INT32);
         return stage().value();
     }
 
@@ -199,6 +204,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public long readInt64() {
+        verifyBsonType("readInt64", BsonType.INT64);
         return stage().value();
     }
 
@@ -210,6 +216,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public Decimal128 readDecimal128() {
+        verifyBsonType("readDecimal128", BsonType.DECIMAL128);
         return stage().value();
     }
 
@@ -221,6 +228,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public String readJavaScript() {
+        verifyBsonType("readJavaScript", BsonType.JAVASCRIPT);
         return stage().<BsonJavaScript> value().getCode();
     }
 
@@ -232,6 +240,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public String readJavaScriptWithScope() {
+        verifyBsonType("readJavaScriptWithScope", BsonType.JAVASCRIPT_WITH_SCOPE);
         return stage().<BsonJavaScriptWithScope> value().getCode();
     }
 
@@ -288,6 +297,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public ObjectId readObjectId() {
+        verifyBsonType("readObjectId", BsonType.OBJECT_ID);
         return stage().value();
     }
 
@@ -299,6 +309,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public BsonRegularExpression readRegularExpression() {
+        verifyBsonType("readRegularExpression", BsonType.REGULAR_EXPRESSION);
         return stage().value();
     }
 
@@ -310,6 +321,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public BsonDbPointer readDBPointer() {
+        verifyBsonType("readDBPointer", BsonType.DB_POINTER);
         return stage().value();
     }
 
@@ -331,6 +343,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public String readString() {
+        verifyBsonType("readString", BsonType.STRING);
         return stage().value();
     }
 
@@ -342,6 +355,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public String readSymbol() {
+        verifyBsonType("readSymbol", BsonType.SYMBOL);
         return stage().value();
     }
 
@@ -353,6 +367,7 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public BsonTimestamp readTimestamp() {
+        verifyBsonType("readTimestamp", BsonType.TIMESTAMP);
         return stage().value();
     }
 

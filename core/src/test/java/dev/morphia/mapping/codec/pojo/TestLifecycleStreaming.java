@@ -1,6 +1,10 @@
 package dev.morphia.mapping.codec.pojo;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import com.mongodb.client.MongoClient;
@@ -23,6 +27,7 @@ import dev.morphia.annotations.PreLoad;
 import dev.morphia.annotations.PrePersist;
 import dev.morphia.config.ManualMorphiaConfig;
 import dev.morphia.config.MorphiaConfig;
+import dev.morphia.mapping.DateStorage;
 import dev.morphia.mapping.MapperType;
 import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.codec.DecodeSession;
@@ -173,6 +178,23 @@ public class TestLifecycleStreaming {
 
     @ParameterizedTest
     @EnumSource(MapperType.class)
+    void aPreLoadCallbackCanPutAnInstantInTheDocument(MapperType mapperType) {
+        try (MongoClient client = MongoClients.create("mongodb://localhost:1")) {
+            MorphiaConfig config = config(mapperType).dateStorage(DateStorage.UTC);
+            MorphiaCodec<Dated> codec = codec(datastore(client, config), Dated.class);
+
+            Dated decoded = decode(codec, encode(codec, new Dated()));
+
+            Assertions.assertEquals(Date.from(Dated.WHEN), decoded.date);
+            Assertions.assertEquals(Dated.WHEN, decoded.instant);
+            Assertions.assertEquals(LocalDate.ofInstant(Dated.WHEN, ZoneOffset.UTC), decoded.localDate);
+            Assertions.assertEquals(List.of(Date.from(Dated.WHEN)), decoded.dates);
+            Assertions.assertEquals(Date.from(Dated.WHEN), decoded.untyped);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(MapperType.class)
     void entitiesCanTakeTheDocumentThroughTheInterfaces(MapperType mapperType) {
         try (MongoClient client = MongoClients.create("mongodb://localhost:1")) {
             MorphiaCodec<SelfDocumenting> codec = codec(datastore(client, config(mapperType)), SelfDocumenting.class);
@@ -240,16 +262,20 @@ public class TestLifecycleStreaming {
 
     @ParameterizedTest
     @EnumSource(MapperType.class)
-    void aNullDiscriminatorIsReadAsAbsent(MapperType mapperType) {
+    void aNullDiscriminatorIsRejected(MapperType mapperType) {
         try (MongoClient client = MongoClients.create("mongodb://localhost:1")) {
             BsonDocument stored = BsonDocument.parse("{ _id: { $oid: '%s' }, _t: null, name: 'plain' }".formatted(new ObjectId()));
-            // streaming, and through a Document
+            BsonDocument missing = BsonDocument.parse("{ _id: { $oid: '%s' }, name: 'plain' }".formatted(new ObjectId()));
+            // streaming, and through a Document: a stored null is rejected, as the plain codec does, and a missing key is absent
             for (EntityListener<?> listener : List.<EntityListener<?>> of(new RecordsLoads(), new LoadsAnyDocument())) {
                 MorphiaConfig config = config(mapperType).listeners(List.of(listener));
                 MorphiaCodec<Shape> shapes = codec(datastore(client, config), Shape.class);
 
-                Shape decoded = decode(shapes, stored);
+                CodecConfigurationException e = Assertions.assertThrows(CodecConfigurationException.class,
+                        () -> decode(shapes, stored));
+                Assertions.assertEquals("The discriminator '_t' must be stored as a string, not as NULL.", e.getMessage());
 
+                Shape decoded = decode(shapes, missing);
                 Assertions.assertSame(Shape.class, decoded.getClass());
                 Assertions.assertEquals("plain", decoded.name);
             }
@@ -757,6 +783,28 @@ public class TestLifecycleStreaming {
         @Override
         public void postLoad(Object entity, Datastore datastore) {
             CALLS.add("PostLoad:" + entity.getClass().getSimpleName());
+        }
+    }
+
+    @Entity
+    static class Dated {
+        static final Instant WHEN = Instant.ofEpochMilli(1_700_000_000_123L);
+
+        @Id
+        ObjectId id = new ObjectId();
+        Date date;
+        Instant instant;
+        LocalDate localDate;
+        List<Date> dates;
+        Object untyped;
+
+        @PreLoad
+        void preLoad(Document document) {
+            document.append("date", WHEN)
+                    .append("instant", WHEN)
+                    .append("localDate", WHEN)
+                    .append("dates", List.of(WHEN))
+                    .append("untyped", WHEN);
         }
     }
 }
