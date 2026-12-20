@@ -1,6 +1,7 @@
 package dev.morphia.config;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.MappingException;
 
 import org.eclipse.microprofile.config.spi.Converter;
@@ -21,7 +22,7 @@ public class ClassNameConverter<T> implements Converter<Object> {
             return null;
         }
         try {
-            ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+            ClassLoader classLoader = MorphiaInternals.contextClassLoader();
             return Class.forName(value, true, classLoader).getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException e) {
             throw new MappingException(e.getMessage(), e);

@@ -33,6 +33,14 @@ public final class MorphiaInternals {
     }
 
     /**
+     * @return the thread's context class loader, or Morphia's own if the thread has none: a null loader only finds JDK classes
+     */
+    public static ClassLoader contextClassLoader() {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        return classLoader != null ? classLoader : MorphiaInternals.class.getClassLoader();
+    }
+
+    /**
      * Checks that the dependencies to support lazy proxies are present
      *
      * @return true the dependencies are found
