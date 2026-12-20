@@ -15,8 +15,10 @@ Morphia gives it no help. Today there are two workarounds:
    and `$lookup` has to remember to filter on it. One missed filter is a cross-tenant data leak, and nothing in Morphia
    notices: `datastore.find(Invoice.class).filter(eq("status", "open")).delete()` deletes every tenant's open invoices.
 
-Neither approach scales, and the second is unsafe by default. This design offers three ways Morphia could support
-tenancy, says what each costs in work and in API, and recommends an order to build them.
+Neither approach scales, and the second is unsafe by default. This design describes three ways Morphia could support
+tenancy, says what each costs in work and in API, gives them one structure so an application can choose the model that
+fits it, and recommends which to build and in what order. The work is tracked in
+[#3566](https://github.com/MorphiaOrg/morphia/issues/3566).
 
 ## How MongoDB can separate tenants
 
@@ -38,7 +40,8 @@ How a datastore reaches the server today decides how hard each option is:
 
 - **A datastore is bound to one database at construction.** `MorphiaConfig.database()` is read once; the datastore holds
   a `MongoDatabase` with its codec registry and a per-type cache of `MongoCollection`s. `getCollection(type)` and every
-  query, update, delete, insert, replace and change stream go through that cache.
+  query, update, delete, single insert, replace and change stream go through that cache. Batch inserts keep their own
+  collections and codec registry per datastore, and resolve the collection name separately.
 - **The mapper holds no database-bound state.** A session datastore is already a cheap copy that shares the mapper and
   only rebuilds codecs, and both mappers have a copy constructor that takes a new config without remapping. Pointing a
   datastore at another database is therefore cheap to add.
@@ -48,22 +51,25 @@ How a datastore reaches the server today decides how hard each option is:
   "shared collection" check behind discriminator filtering, and the decode-session cache keys.
 - **There's one place every query filter is built.** A `Query`'s filter document is assembled in one method, which
   already appends the discriminator `$in` for polymorphic and shared collections. `find`, `count`, `update`, `delete`,
-  `findAndModify`, `delete(entity)` and reference loading all pass through it. `replace`, `merge` and `save` build
-  their own id/version filters, and aggregations and change streams build none. That filter is not unconditional: the
+  `findAndModify`, `merge`, `delete(entity)` and reference loading all pass through it. `replace`, `save` and
+  `refresh` build their own filters, and aggregations and change streams build none. That filter is not unconditional: the
   discriminator is skipped when the query already selects by `_id` or by discriminator, a shortcut a tenant filter must
   not inherit.
 - **Almost every driver call goes through one internal operations interface** (`find`, `insertOne`, `insertMany`,
-  `replaceOne`, `updateOne`, `aggregate`, `watch`, ...), with a plain and a session implementation. It's a choke
-  point where a write could be checked or stamped.
-- **`refresh` bypasses both.** It reads the driver collection directly with an `{_id: ...}` filter, so it reaches
-  neither the filter builder nor the operations interface, and has to be rerouted before either can be relied on.
+  `replaceOne`, `updateOne`, `aggregate`, `watch`, ...), with a plain and a session implementation. Each call carries
+  the resolved collection and the encoded filter, update or pipeline, so one layer there can scope them all, including
+  the hand-built filters of `replace`, `save` and `refresh`. Inserts and replaces carry the entity, not a
+  document. Index creation, validation, caps and some administrative commands go straight to the driver.
+- **Reference loading uses the datastore its codec was built with.** Every datastore copy, sessions included, builds
+  its own codec registry for this reason. Two tenant handles sharing one registry would load references through the
+  wrong datastore.
 - **A collection can be named per call.** `FindOptions.collection("invoices")`, the same option on update, delete,
   modify and insert, and `AggregationOptions.collection(...)` send an operation for one Java type to any collection,
   so the Java type alone doesn't say which data an operation touches.
 - **Reference loading ignores a `DBRef`'s database.** References are fetched through the current datastore by
   collection name and id, and the reference cache is keyed the same way, so a database named in a `DBRef` is dropped.
-- **`QueryFactory` is already pluggable** through config, so an application can wrap every `Query` today, though not
-  aggregations, inserts or replaces.
+- **References can also load from a cache.** Nested loads share a decode cache keyed by collection and id, and a hit
+  returns an entity without sending a query, so no operation is there to scope.
 
 ## Who picks the tenant
 
@@ -102,6 +108,65 @@ transaction retries use the tenant the operation started with, even if the conte
 Both answers resolve to the same tenant-scoped datastore internally, so the resolver is a thin layer on top of the
 handle and can ship later.
 
+## One API, selectable strategies
+
+The three models differ in where they act, not in how an application uses them. The application picks one in config,
+and `tenant(...)` returns a handle that follows it:
+
+```java
+MorphiaConfig config = MorphiaConfig.load()
+    .tenancy(Tenancy.FIELD);      // or Tenancy.DATABASE; default: Tenancy.NONE
+Datastore datastore = Morphia.createDatastore(client, config);
+Datastore acme = datastore.tenant("acme");
+```
+
+With `Tenancy.NONE`, `tenant(...)` fails instead of returning an unscoped datastore. On a tenant handle, `tenant(...)`
+and `withDatabase(...)` are rejected, so code given a handle can't leave its tenant through them. The setting applies to
+the whole datastore; choosing per entity is a possible follow-up (see Recommendation).
+
+### Where a strategy acts
+
+Internally, the choice selects a tenancy strategy that the datastore consults at four points. No model fits in one of
+them alone:
+
+| Point | Database per tenant (A) | Collection per tenant (B) | Tenant field (C) |
+|---|---|---|---|
+| Resolve the database and collection | Tenant's database | Tenant's collection, everywhere a name is used | Unchanged |
+| Scope an operation (filter, update, pipeline) | Reject stages naming another database | Nothing: names in pipelines are resolved as stages are encoded, while a typed `from` can still be told from a string | Add the tenant to filters and pipelines; reject changes to the tenant key |
+| Prepare an entity for writing | Nothing | Nothing | Stamp the tenant; reject another tenant's entity; write the handle's tenant whatever callbacks do |
+| Provision indexes, validation and caps | Per tenant database | Per tenant collection | Once, with tenant-aware index rules |
+
+The tenant key itself (option C) is part of the mapping, so it's outside the strategy and handled by both mappers.
+
+### Rules for the structure
+
+- **Scoping wraps the operations layer; it isn't a kind of datastore.** Sessions already supply their own operations,
+  so the tenant scope wraps whichever implementation is in use, plain or session. A datastore subclass per model would
+  need a session variant of each. A session opened on a handle keeps the handle's strategy and tenant.
+- **Operations are scoped where they're sent, not where a query is built.** That covers every filter, including those
+  that don't come from a `Query`, and leaves no shortcut like the discriminator's to inherit. The collection is already
+  resolved by then, which is what option C scopes on.
+- **An opt-out has to reach that layer.** `allTenants()` is set on an operation's options, which not every operations
+  call receives today. It has to be carried there explicitly; a missing opt-out means scoped or rejected, never
+  unscoped.
+- **Entities are checked twice.** Stamping and rejecting happen before the write is sent. The last check, after
+  lifecycle callbacks, can only happen in the handle's entity codecs, because the driver encodes the entity after the
+  operations layer has passed it on.
+- **Each handle has its own codecs.** They're needed for references to load in the handle's tenant and for that last
+  check. That costs a registry per cached handle (two once it has done a batch insert), and a rebuild after eviction.
+  It's acceptable for option A's tenant counts, but has to be measured early for option C, where one process may serve
+  many thousands of tenants. If it's too expensive, the alternative is passing the tenant to reference loading through
+  the decode instead.
+- **The decode cache is keyed by tenant and database too.** A lifecycle callback can query another tenant's handle in
+  the middle of a load. Without the tenant in the key, the nested load could be given the outer tenant's cached entity,
+  and scoping operations wouldn't catch it, because a cache hit sends none.
+- **Handles are cached for every model**, in the bounded cache described under option A.
+- **The strategies are a fixed set, not an extension point.** A custom strategy that misses one case leaks data, and a
+  public interface would freeze these internals as API. Applications configure a strategy (database naming, tenant key)
+  but don't supply one.
+- **The setting isn't a free switch.** Calling code stays the same, but the models store data differently: changing
+  the setting on an application with data needs a data migration.
+
 ## Option A: database per tenant
 
 ### API
@@ -111,6 +176,7 @@ Datastore acme = datastore.tenant("acme");          // database named by the ten
 Datastore other = datastore.withDatabase("archive"); // general form, useful beyond tenancy
 
 MorphiaConfig.load()
+    .tenancy(Tenancy.DATABASE)
     .tenantDatabase(tenant -> "app_" + tenant)       // naming; default: the tenant id itself
     .tenantProvisioning(Provisioning.ON_FIRST_USE);   // apply indexes/validation/caps to a new tenant database
 ```
@@ -148,7 +214,7 @@ MorphiaConfig.load()
 - Aggregations whose `$lookup`/`$out`/`$merge` name no database already resolve relative to the datastore's database,
   so they follow the tenant for free. `aggregateDatabase(..., options.database(x))` stays an explicit override on a
   plain or `withDatabase` datastore. On a tenant handle, naming another database is rejected, whether through that
-  option or a database-qualified `$out`, `$merge`, `$lookup` or `$unionWith`: cross-database work goes through the
+  option or a database-qualified `$out` or `$merge`: cross-database work goes through the
   root datastore, where it's visibly unscoped.
 - The decode cache that resolves references within one load is keyed by collection and id and is shared by nested
   loads, so a lifecycle callback that queries another tenant's handle mid-load could be handed the first tenant's
@@ -186,7 +252,9 @@ removed or changed, so no rewrite recipe or migration-guide entry is needed.
 ### API
 
 ```java
-MorphiaConfig.load().tenantCollection((tenant, name) -> name + "_" + tenant);
+MorphiaConfig.load()
+    .tenancy(Tenancy.COLLECTION)                      // only if this option is built
+    .tenantCollection((tenant, name) -> name + "_" + tenant);
 Datastore acme = datastore.tenant("acme");
 acme.find(Invoice.class)...     // reads invoices_acme
 ```
@@ -198,7 +266,7 @@ Entities could opt out with `@Entity(tenancy = SHARED)` for global data (plans, 
 The collection name stops being a property of the model and becomes a function of (model, tenant), resolved where the
 operation runs:
 
-- The per-type collection cache becomes per tenant handle.
+- The per-type collection cache, and the separate one for batch inserts, resolve the tenant's collection name.
 - `$lookup`, `$graphLookup`, `$unionWith`, `$out` and `$merge` encode the tenant's collection for a typed `from`. An
   untyped `from("invoices")` string can't be translated reliably and has to be documented as the caller's job.
 - Reference loading groups ids by collection and maps collection names back to classes; that reverse lookup has to
@@ -234,10 +302,11 @@ mappers. Not recommended unless users ask for it specifically.
 @Entity
 public class Invoice {
     @Id ObjectId id;
-    @TenantId String tenant;     // or a type-level @Entity(tenantKey = "tenantId") for a hidden field
+    @TenantId String tenantId;   // or a type-level @Entity(tenantKey = "tenantId") for a hidden field
     ...
 }
 
+// config has .tenancy(Tenancy.FIELD)
 Datastore acme = datastore.tenant("acme");
 acme.save(invoice);                          // tenant stamped to "acme"
 acme.find(Invoice.class).filter(...)         // { tenantId: "acme", ... } added
@@ -250,8 +319,7 @@ forgetting to scope is an error, not a leak.
 
 ### What changes inside
 
-Morphia already appends a discriminator to every query filter; the tenant filter is the same mechanism, with stricter
-coverage rules:
+The tenant is added in the operations layer (see One API, selectable strategies), under these coverage rules:
 
 - **Scoping follows the collection, not the Java type.** Whether an operation is tenant-scoped is decided by the
   collection it resolves to. `acme.find(Document.class, new FindOptions().collection("invoices"))` and
@@ -259,23 +327,29 @@ coverage rules:
   entities, though `Document` has no tenant property; the same goes for a string `from` in `$lookup` or `$unionWith`.
   Mapping fails if the types sharing a collection disagree (some with a tenant key and some without, or under
   different names), so an unannotated base type can't become an unscoped path to a tenant subclass.
+- **Unknown collections are rejected.** A collection no entity maps to, such as one named only by
+  `new FindOptions().collection("invoice_archive")` or a string `$lookup`, may still hold tenant documents, and Morphia
+  can't tell. A tenant handle refuses it unless config declares it as tenant-scoped or global.
 - **Queries** (find, count, update, delete, find-and-modify, delete-by-entity, reference loading): intersect with
-  `tenantId: <tenant>` in the one place query filters are built. The intersection is unconditional: it applies to
-  by-id queries too, and a caller's own `tenantId` predicate is ANDed with it, never replaced by it or replacing it.
+  `tenantId: <tenant>` as the operation is sent. The intersection is unconditional: it applies to by-id queries too,
+  and a caller's own `tenantId` predicate is ANDed with it, never replaced by it or replacing it.
   A collation applies to the tenant predicate like any other, so under a case-insensitive one `acme` also matches
   `ACME`: tenant ids have to stay distinct under every collation the application uses.
-- **Refresh**: rerouted through the same scoped, session-aware read, so `acme.refresh(aGlobexInvoice)` fails instead
-  of reloading another tenant's document.
+- **Refresh**: already reads through the operations layer, so its by-id filter is scoped like any other and
+  `acme.refresh(aGlobexInvoice)` fails instead of reloading another tenant's document.
 - **Updates**: the tenant key is immutable. An update whose operators or pipeline stages set, unset, rename (from or
   to) or replace the tenant key or an ancestor path of it is rejected, on upserts as well; otherwise an acme-scoped
   `update(set("tenantId", "globex"))` would hand the document to globex.
 - **Upserts**: the equality filter already copies `tenantId` into an inserted document.
 - **Inserts, saves, replaces, merges**: stamp the tenant on the entity before encoding; reject an entity that already
-  carries a different tenant. Replace and merge filters add the tenant next to the id and version.
+  carries a different tenant. Lifecycle callbacks run during encoding and can change the entity or its document, so the
+  handle's codec enforces the tenant again on the final document, after the last callback. `merge` is sent as an update
+  built from the entity; its tenant key is left out of that update, which would otherwise break the immutability rule
+  above. Replace and merge filters add the tenant next to the id and version.
 - **Aggregations**: scope the source by stage, not by always prepending a `$match`. An ordinary pipeline gets a
   leading `$match`. A stage that must come first is scoped through its own filter (`$geoNear`'s `query`,
   `$vectorSearch`'s `filter`, and a `compound` `filter` clause wrapped around a `$search` or `$searchMeta` operator;
-  the last two need the tenant key in the search index). A `$match` after `$search` isn't enough, because
+  each of the search stages needs the tenant key in its index). A `$match` after `$search` isn't enough, because
   `$$SEARCH_META` would still report counts and facets for every tenant. A first stage that reports on the whole
   collection (`$collStats`, `$indexStats`) is rejected on a tenant handle. The tenant is also added to
   `$lookup`/`$graphLookup` (as a `pipeline` match, or a `restrictSearchWithMatch`), to `$unionWith` sources and to
@@ -311,7 +385,7 @@ coverage rules:
 - Scales to any number of tenants with one set of collections and indexes; onboarding a tenant is free.
 - Cross-tenant reporting is an ordinary query with `allTenants()`.
 - Fits SaaS products with many small tenants, which is the commonest case and the one options A and B serve worst.
-- Builds on the discriminator machinery, so the query-side work is a known shape.
+- Every filter Morphia sends passes through one layer, so the query-side work is contained.
 
 ### Cons
 
@@ -329,7 +403,7 @@ coverage rules:
 ### Effort
 
 **Large: about 6–10 weeks.** About 2–3 weeks for the annotation, model support in both mappers, stamping, query
-filters, refresh and update checks; about 3–4 weeks for collection-based scoping, aggregation stages, change streams,
+filters and update checks; about 3–4 weeks for collection-based scoping, aggregation stages, change streams,
 index rules and sharding; the rest for a coverage test
 suite that runs every operation through a tenant handle and checks no other tenant's documents are read or written.
 
@@ -338,7 +412,7 @@ suite that runs every operation through a tenant handle and checks no other tena
 | | A: database per tenant | B: collection per tenant | C: tenant field |
 |---|---|---|---|
 | Isolation | Physical (namespace) | Physical (namespace) | Logical (filter) |
-| Failure mode of a Morphia bug | Wrong database, rare | Base collection used, data mixed | Cross-tenant read or write |
+| Failure mode of a Morphia bug | Wrong database, rare; a forgotten `tenant(...)` uses the default database (see Open questions) | Base collection used, data mixed | Cross-tenant read or write |
 | Tenant count | Hundreds–low thousands | Same or lower | Unbounded |
 | Onboarding a tenant | Create indexes/validation | Create indexes/validation | Nothing |
 | Offboarding a tenant | `dropDatabase` | Drop each collection | `deleteMany` per collection |
@@ -364,13 +438,20 @@ suite that runs every operation through a tenant handle and checks no other tena
 
 ## Recommendation
 
-1. **Build A first**, with the tenant handle and `withDatabase`. It's small, safe, has no breaking change, gives users
-   the strongest isolation, and lays down the handle and provisioning API that C reuses.
-2. **Add the ambient resolver** (and the Kotlin coroutine element) once the handle exists, if users ask for it.
-3. **Build C next** as the scalable option, behind the same handle API, so the calling code looks the same under
-   either model. Moving a tenant between models is still a data migration (ids, indexes, references), not a config
-   change. Start C with the coverage test suite, not the implementation, so every gap shows up as a failing test.
-4. **Don't build B** unless users with no way to create databases ask for it; it costs the most for the least.
+Support a choice of models, but ship two: the tenant field (C) and database per tenant (A). They cover opposite needs,
+many small tenants against strong isolation. Which to ship first is still to be decided; the current leaning is C.
+
+1. **Build the tenant handle and the strategy structure**, with A at least as a prototype. A is small (about 2 weeks)
+   and acts at different points from C, so having both shows whether the structure is right before C's larger work
+   depends on it.
+2. **Build C**, as the option that scales to any number of tenants. Start with the coverage test suite, not the
+   implementation, so every gap shows up as a failing test, and measure the cost of a codec registry per handle before
+   settling on it.
+3. **Finish and ship A** (provisioning, `withDatabase`, docs) before or after C. It doesn't depend on C, so it can go
+   first if strong isolation turns out to be the more pressing need.
+4. **Add the ambient resolver** (and the Kotlin coroutine element) once the handle exists, if users ask for it.
+5. **Don't build B** without more demand; it costs a lot and offers little over A. One user has asked for it so far
+   ([#2935](https://github.com/MorphiaOrg/morphia/issues/2935), now #3566). The structure leaves room to add it.
 
 A tenancy strategy per entity (`@Entity(tenancy = DATABASE | FIELD | SHARED)`) is a natural follow-up once A and C both
 exist, for applications that keep large tenants in their own databases and small ones in shared collections.
@@ -383,9 +464,10 @@ exist, for applications that keep large tenants in their own databases and small
 
 ## Docs and migration
 
-All three options only add API, so none needs a rewrite recipe or a migration-guide entry. Each needs a new page in
-morphia-docs (`content/morphia/3.0/`) on choosing a model and using tenant handles, and option C needs its effect on
-unique indexes called out wherever `@Indexed(unique = true)` is documented.
+All three options are opt-in and only add API: indexes on existing entities change only once an application adds a
+tenant key. So none needs a rewrite recipe or a migration-guide entry. Each needs a new page in morphia-docs (for the
+3.x release that ships it) on choosing a model and using tenant handles, and option C needs its effect on unique indexes
+called out wherever `@Indexed(unique = true)` is documented.
 
 Option C also needs an adoption procedure in the docs for applications that already have data, because Morphia won't
 do these steps while building a handle and never drops an index on its own:
@@ -401,6 +483,13 @@ do these steps while building a handle and never drops an index on its own:
 
 ## Open questions
 
+- Which model ships first: C, the current leaning, or A?
+- With `Tenancy.DATABASE`, should the root datastore reject entity operations? Otherwise a forgotten `tenant(...)`
+  silently uses the configured default database, where option C would fail.
+- With `Tenancy.DATABASE`, how are tenant ids that make bad database names handled (`admin`, `local`, `config`, the
+  root datastore's own database, invalid characters, names that are too long or differ only in case)?
+- What should an entity with a tenant key do when tenancy isn't `FIELD`? Failing at mapping catches a forgotten
+  setting; treating the key as an ordinary property makes a staged rollout, and rolling back, easier.
 - Should a tenant handle on a plain `Datastore` be `Datastore` itself, or a `TenantDatastore` subtype that exposes the
   tenant id and rejects foreign sessions? A subtype is clearer, a plain `Datastore` is easier to inject.
 - For option C, a visible `@TenantId` property or a hidden key declared on `@Entity`? Visible is simpler to map and

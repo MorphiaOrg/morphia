@@ -353,4 +353,28 @@ public class TestVarHandleAccessor {
             Thread.currentThread().setContextClassLoader(prev);
         }
     }
+
+    /**
+     * With no context class loader (#4864), a generated accessor loads the entity through its own.
+     */
+    @Test
+    public void testAccessorWithNullContextClassLoader() throws Exception {
+        CritterClassLoader loader = new CritterClassLoader();
+        new VarHandleAccessorGenerator(Example.class, loader,
+                new FieldInfo("name", "Ljava/lang/String;", null, ClassFile.ACC_PRIVATE, List.of())).emit();
+        Class<?> accessorClass = loader.loadClass(Critter.critterPackage(Example.class) + ".NameAccessor");
+
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        thread.setContextClassLoader(null);
+        try {
+            @SuppressWarnings("unchecked")
+            PropertyAccessor<Object> accessor = (PropertyAccessor<Object>) accessorClass.getConstructor().newInstance();
+            Example example = new Example();
+            accessor.set(example, "updated");
+            Assertions.assertEquals("updated", accessor.get(example));
+        } finally {
+            thread.setContextClassLoader(original);
+        }
+    }
 }

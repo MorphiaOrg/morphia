@@ -57,6 +57,7 @@ import dev.morphia.internal.BulkWriteFailures;
 import dev.morphia.internal.CollectionConfigurable;
 import dev.morphia.internal.CollectionConfiguration;
 import dev.morphia.internal.DispatchingCodec;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.internal.ReadConfigurable;
 import dev.morphia.internal.WriteConfigurable;
 import dev.morphia.mapping.CritterMapper;
@@ -153,7 +154,7 @@ public class MorphiaDatastore implements Datastore {
     private final List<MorphiaCodecProvider> morphiaCodecProviders = new ArrayList<>();
     // loaded once, by the datastore that first registered their models; copies share them for their codec providers
     private final List<EntityModelImporter> importers;
-    private ClassLoader classLoader;
+    private final ClassLoader classLoader;
     private MongoDatabase database;
     // each entity type's collection, with the entity's write concern applied
     private final Map<Class<?>, MongoCollection<?>> collections = new ConcurrentHashMap<>();
@@ -170,7 +171,7 @@ public class MorphiaDatastore implements Datastore {
      */
     @MorphiaInternal
     public MorphiaDatastore(MongoClient client, MorphiaConfig config) {
-        this(client, config, Thread.currentThread().getContextClassLoader());
+        this(client, config, MorphiaInternals.contextClassLoader());
     }
 
     /**
@@ -199,12 +200,12 @@ public class MorphiaDatastore implements Datastore {
      */
     @MorphiaInternal
     public MorphiaDatastore(MongoClient client, MorphiaConfig config, Mapper mapper) {
-        this(client, config, mapper, Thread.currentThread().getContextClassLoader(), false);
+        this(client, config, mapper, MorphiaInternals.contextClassLoader(), false);
     }
 
     private MorphiaDatastore(MongoClient client, MorphiaConfig config, Mapper mapper, ClassLoader classLoader,
             boolean mapPackages) {
-        this.classLoader = classLoader;
+        this.classLoader = classLoader != null ? classLoader : MorphiaDatastore.class.getClassLoader();
         this.mongoClient = client;
         appendMongoClientMetadata(client);
         this.mapper = mapper;
@@ -449,8 +450,8 @@ public class MorphiaDatastore implements Datastore {
 
     @Override
     public <T> DeleteResult delete(T entity, DeleteOptions options) {
-        if (entity instanceof Class<?>) {
-            throw new MappingException(Sofia.deleteWithClass(entity.getClass().getName()));
+        if (entity instanceof Class<?> type) {
+            throw new MappingException(Sofia.deleteWithClass(type.getSimpleName()));
         }
         Object id = mapper.getId(entity);
         return id != null

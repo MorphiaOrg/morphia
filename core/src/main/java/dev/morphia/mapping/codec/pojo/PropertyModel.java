@@ -32,6 +32,7 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.Reference;
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.codec.Conversions;
 import dev.morphia.mapping.codec.MorphiaPropertySerialization;
 import dev.morphia.mapping.codec.references.MorphiaProxy;
@@ -338,7 +339,7 @@ public class PropertyModel {
             return;
         }
         Conversions c = conversions != null ? conversions
-                : new Conversions(Thread.currentThread().getContextClassLoader());
+                : new Conversions(MorphiaInternals.contextClassLoader());
         getAccessor().set(instance, c.convert(value, getType()));
     }
 

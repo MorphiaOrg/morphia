@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 
 /**
  * A class loader that supports registering and loading dynamically generated Critter classes from byte arrays.
@@ -44,7 +45,7 @@ public class CritterClassLoader extends ClassLoader {
      * Creates a new CritterClassLoader with the current thread's context classloader as parent.
      */
     public CritterClassLoader() {
-        this(Thread.currentThread().getContextClassLoader());
+        this(MorphiaInternals.contextClassLoader());
     }
 
     /**
