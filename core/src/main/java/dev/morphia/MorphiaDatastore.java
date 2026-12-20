@@ -557,6 +557,8 @@ public class MorphiaDatastore implements Datastore {
                 if (infos != null) {
                     infos[item.index()] = bumped.computeIfAbsent(item.entity(),
                             entity -> updateVersioning(mapper.getEntityModel(entity.getClass()), entity));
+                } else {
+                    recordWrite(mapper.getEntityModel(item.entity().getClass()), item.entity());
                 }
             }
 
@@ -615,6 +617,19 @@ public class MorphiaDatastore implements Datastore {
     @MorphiaInternal
     protected boolean inTransaction() {
         return false;
+    }
+
+    /**
+     * Called before a write that can bump the entity's version or generate its id, so a session can undo both if its
+     * transaction aborts.
+     *
+     * @param model  the entity's model
+     * @param entity the entity about to be written
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    protected void recordWrite(EntityModel model, Object entity) {
     }
 
     private static <T> void rollback(List<Indexed<T>> batch, @Nullable VersionBumpInfo[] infos) {
@@ -1045,7 +1060,7 @@ public class MorphiaDatastore implements Datastore {
     @Nullable
     protected <T> T doTransaction(SessionDatastore morphiaSession, MorphiaTransaction<T> body) {
         try (morphiaSession) {
-            return morphiaSession.getSession().withTransaction(() -> body.execute(morphiaSession));
+            return morphiaSession.withTransaction(() -> body.execute(morphiaSession));
         }
     }
 
@@ -1160,6 +1175,7 @@ public class MorphiaDatastore implements Datastore {
     }
 
     private <T> VersionBumpInfo updateVersioning(EntityModel entityModel, T entity) {
+        recordWrite(entityModel, entity);
         PropertyModel versionProperty = entityModel.getVersionProperty();
         if (versionProperty != null) {
             Long value = (Long) versionProperty.getValue(entity);
