@@ -16,6 +16,7 @@ import dev.morphia.config.converters.EntityListenerConverter;
 import dev.morphia.config.converters.NamingStrategyConverter;
 import dev.morphia.config.converters.PropertyAnnotationProviderConverter;
 import dev.morphia.config.converters.QueryFactoryConverter;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.DateStorage;
 import dev.morphia.mapping.DiscriminatorFunction;
 import dev.morphia.mapping.MapperType;
@@ -39,7 +40,6 @@ import static dev.morphia.config.MorphiaConfigHelper.dumpConfigurationFile;
 import static dev.morphia.mapping.DiscriminatorFunction.className;
 import static dev.morphia.mapping.NamingStrategy.identity;
 import static io.smallrye.config.PropertiesConfigSourceLoader.*;
-import static java.lang.Thread.currentThread;
 
 /**
  * Morphia's configuration. As of 3.0, the format and naming of the existing configuration values are stable.
@@ -78,7 +78,7 @@ public interface MorphiaConfig {
      * @since 3.0
      */
     static MorphiaConfig load(String location) {
-        return load(location, currentThread().getContextClassLoader());
+        return load(location, MorphiaInternals.contextClassLoader());
     }
 
     /**
@@ -92,16 +92,19 @@ public interface MorphiaConfig {
      */
     @SuppressWarnings({ "unchecked", "rawtypes" })
     static MorphiaConfig load(String location, ClassLoader classLoader) {
-        List<ConfigSource> configSources = inClassPath(location, 0, classLoader);
+        ClassLoader loader = MorphiaInternals.classLoaderOrDefault(classLoader);
+        List<ConfigSource> configSources = inClassPath(location, 0, loader);
         rejectRenamedKeys(configSources);
         if (configSources.isEmpty()) {
             Sofia.logMissingConfigFile(location);
             return new ManualMorphiaConfig();
         }
         return new SmallRyeConfigBuilder()
+                // smallrye uses the thread's loader too, and fails if there is none
+                .forClassLoader(MorphiaInternals.contextClassLoader())
                 .addDefaultInterceptors()
                 // registered by type rather than with @WithConverter, which smallrye applies to the whole unsplit list
-                .withConverter(EntityListener.class, 100, (Converter) new EntityListenerConverter(classLoader))
+                .withConverter(EntityListener.class, 100, (Converter) new EntityListenerConverter(loader))
                 .withMapping(MorphiaConfig.class)
                 .withSources(configSources)
                 .addDefaultSources()

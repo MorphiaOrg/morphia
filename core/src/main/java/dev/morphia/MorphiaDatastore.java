@@ -57,6 +57,7 @@ import dev.morphia.internal.BulkWriteFailures;
 import dev.morphia.internal.CollectionConfigurable;
 import dev.morphia.internal.CollectionConfiguration;
 import dev.morphia.internal.DispatchingCodec;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.internal.ReadConfigurable;
 import dev.morphia.internal.WriteConfigurable;
 import dev.morphia.mapping.CritterMapper;
@@ -170,7 +171,7 @@ public class MorphiaDatastore implements Datastore {
      */
     @MorphiaInternal
     public MorphiaDatastore(MongoClient client, MorphiaConfig config) {
-        this(client, config, Thread.currentThread().getContextClassLoader());
+        this(client, config, MorphiaInternals.contextClassLoader());
     }
 
     /**
@@ -199,7 +200,7 @@ public class MorphiaDatastore implements Datastore {
      */
     @MorphiaInternal
     public MorphiaDatastore(MongoClient client, MorphiaConfig config, Mapper mapper) {
-        this(client, config, mapper, Thread.currentThread().getContextClassLoader(), false);
+        this(client, config, mapper, MorphiaInternals.contextClassLoader(), false);
     }
 
     private MorphiaDatastore(MongoClient client, MorphiaConfig config, Mapper mapper, ClassLoader classLoader,

@@ -22,6 +22,7 @@ import dev.morphia.EntityListener;
 import dev.morphia.annotations.ExternalEntity;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.config.MorphiaConfig;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.codec.Conversions;
 import dev.morphia.mapping.codec.pojo.ClassHierarchy;
 import dev.morphia.mapping.codec.pojo.EntityModel;
@@ -91,7 +92,7 @@ public abstract class AbstractMapper implements Mapper {
      */
     @MorphiaInternal
     protected AbstractMapper(MorphiaConfig config) {
-        this(config, Thread.currentThread().getContextClassLoader());
+        this(config, MorphiaInternals.contextClassLoader());
     }
 
     /**
@@ -105,9 +106,9 @@ public abstract class AbstractMapper implements Mapper {
     @MorphiaInternal
     protected AbstractMapper(MorphiaConfig config, ClassLoader classLoader) {
         this.config = config;
-        this.classLoader = classLoader;
-        this.conversions = new Conversions(classLoader);
-        this.discriminatorLookup = new DiscriminatorLookup(classLoader);
+        this.classLoader = MorphiaInternals.classLoaderOrDefault(classLoader);
+        this.conversions = new Conversions(this.classLoader);
+        this.discriminatorLookup = new DiscriminatorLookup(this.classLoader);
         this.globalListeners = globalListeners(config);
     }
 

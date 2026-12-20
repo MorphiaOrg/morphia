@@ -24,6 +24,7 @@ import dev.morphia.critter.CritterClassLoader;
 import dev.morphia.critter.parser.generator.CritterGenerator;
 import dev.morphia.critter.parser.generator.EntityModelGenerator;
 import dev.morphia.critter.parser.generator.NestmateAccessException;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.codec.pojo.ClassHierarchy;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.ReflectiveEntityModelBuilder;
@@ -167,7 +168,7 @@ public class CritterMapper extends AbstractMapper {
      */
     @MorphiaInternal
     public CritterMapper(MorphiaConfig config) {
-        this(config, Thread.currentThread().getContextClassLoader());
+        this(config, MorphiaInternals.contextClassLoader());
     }
 
     /**
@@ -183,7 +184,7 @@ public class CritterMapper extends AbstractMapper {
         super(config, classLoader);
         this.generationKey = CritterEntityModel.generationKey(config);
         this.comparableKey = comparableKey(config, generationKey);
-        this.runtimeModels = RuntimeModels.forConfig(config, generationKey, classLoader);
+        this.runtimeModels = RuntimeModels.forConfig(config, generationKey, this.classLoader);
         this.generator = new CritterGenerator(this);
     }
 
