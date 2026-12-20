@@ -229,11 +229,26 @@ public class MorphiaQuery<T> implements Query<T> {
         return iterator(options);
     }
 
+    /**
+     * @return true if the documents read are stored as this type or a supertype of it, so an entity decoded from them can
+     *         be keyed under the collection they come from. A model read from another type's collection is not that type,
+     *         and must not be found by a reference to it.
+     */
+    private boolean readsOwnCollection() {
+        for (EntityModel m = model; m != null; m = m.getSuperClass()) {
+            if (collectionName.equals(m.collectionName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private MorphiaCursor<T> iterator(FindOptions options) {
         // projected documents decode to partial entities, which must not be handed out later as the full entity
-        DecodeSession session = options.returnsPartialDocuments()
+        DecodeSession session = (options.returnsPartialDocuments()
                 ? DecodeSession.forPartialResults(datastore.getMapper().getConfig())
-                : DecodeSession.forConfig(datastore.getMapper().getConfig());
+                : DecodeSession.forConfig(datastore.getMapper().getConfig()))
+                .readingFrom(readsOwnCollection() ? collectionName : null);
         if (DeferredDecoding.required(datastore)) {
             return new MorphiaCursor<>(session,
                     () -> DeferredDecoding.cursor(prepareCursor(options, DeferredDecoding.raw(collection)),
