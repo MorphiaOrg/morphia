@@ -92,7 +92,8 @@ public interface MorphiaConfig {
      */
     @SuppressWarnings({ "unchecked", "rawtypes" })
     static MorphiaConfig load(String location, ClassLoader classLoader) {
-        ClassLoader loader = MorphiaInternals.classLoaderOrDefault(classLoader);
+        // smallrye reads a null loader as the thread's, so keep that lookup and fall back to Morphia's only if the thread has none
+        ClassLoader loader = classLoader != null ? classLoader : MorphiaInternals.contextClassLoader();
         List<ConfigSource> configSources = inClassPath(location, 0, loader);
         rejectRenamedKeys(configSources);
         if (configSources.isEmpty()) {
@@ -118,6 +119,7 @@ public interface MorphiaConfig {
      */
     private static void rejectRenamedKeys(List<ConfigSource> configSources) {
         SmallRyeConfig raw = new SmallRyeConfigBuilder()
+                .forClassLoader(MorphiaInternals.contextClassLoader())
                 .addDefaultInterceptors()
                 .withSources(configSources)
                 .addDefaultSources()

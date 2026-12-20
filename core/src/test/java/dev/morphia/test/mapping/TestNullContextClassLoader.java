@@ -1,5 +1,9 @@
 package dev.morphia.test.mapping;
 
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
 
@@ -10,9 +14,13 @@ import dev.morphia.MorphiaDatastore;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.config.MorphiaConfig;
+import dev.morphia.critter.CritterClassLoader;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.Mapper;
 import dev.morphia.mapping.MapperType;
 import dev.morphia.mapping.codec.EnumCodecProvider;
+import dev.morphia.mapping.codec.pojo.EntityModel;
+import dev.morphia.mapping.codec.pojo.critter.CritterEntityModel;
 import dev.morphia.mapping.discriminator.LowerClassNameDiscriminator;
 import dev.morphia.mapping.strategy.KebabCase;
 import dev.morphia.mapping.strategy.SnakeCase;
@@ -46,17 +54,41 @@ public class TestNullContextClassLoader extends TestBase {
     @ParameterizedTest
     @EnumSource(MapperType.class)
     public void createsADatastoreWithANullClassLoader(MapperType mapperType) {
-        MorphiaConfig config = buildConfig().mapper(mapperType).packages(List.of(ScanChild.class.getPackageName()));
-        Mapper mapper = ((MorphiaDatastore) Morphia.createDatastore(getMongoClient(), config, null)).getMapper();
+        // a discriminator key of its own keeps critter from reusing models generated under another loader
+        MorphiaConfig config = buildConfig().mapper(mapperType).discriminatorKey("_nullLoader")
+                .packages(List.of(ScanChild.class.getPackageName()));
+        Datastore datastore = Morphia.createDatastore(getMongoClient(), config, null);
 
-        Assertions.assertTrue(mapper.isMapped(ScanChild.class));
+        assertUsable(datastore);
+        Mapper mapper = ((MorphiaDatastore) datastore).getMapper();
         Assertions.assertEquals(Holder.class, mapper.getConversions().convert(Holder.class.getName(), Class.class));
+        if (mapperType == MapperType.CRITTER) {
+            EntityModel model = mapper.getEntityModel(ScanChild.class);
+            Assertions.assertInstanceOf(CritterEntityModel.class, model);
+            ClassLoader generatedBy = model.getClass().getClassLoader();
+            Assertions.assertInstanceOf(CritterClassLoader.class, generatedBy, "the model should be generated at runtime");
+            Assertions.assertSame(MorphiaInternals.class.getClassLoader(), generatedBy.getParent());
+        }
     }
 
     @Test
     public void loadsConfig() throws Exception {
         assertLoaded(withNullContextClassLoader(() -> MorphiaConfig.load(CONFIG)));
         assertLoaded(MorphiaConfig.load(CONFIG, null));
+    }
+
+    @Test
+    public void nullLoaderStillReadsTheThreadsLoader() throws Exception {
+        Path dir = Files.createTempDirectory("morphia-config");
+        Files.writeString(dir.resolve("thread-loader-only.properties"), "morphia.database=thread_loader_only");
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        try (URLClassLoader threadLoader = new URLClassLoader(new URL[] { dir.toUri().toURL() }, original)) {
+            thread.setContextClassLoader(threadLoader);
+            Assertions.assertEquals("thread_loader_only", MorphiaConfig.load("thread-loader-only.properties", null).database());
+        } finally {
+            thread.setContextClassLoader(original);
+        }
     }
 
     private static void assertUsable(Datastore datastore) {
