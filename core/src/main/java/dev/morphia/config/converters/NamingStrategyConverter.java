@@ -1,6 +1,7 @@
 package dev.morphia.config.converters;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.MappingException;
 import dev.morphia.mapping.NamingStrategy;
 
@@ -33,7 +34,7 @@ public class NamingStrategyConverter implements Converter<NamingStrategy> {
                 case "snakeCase":
                     return snakeCase();
                 default:
-                    ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+                    ClassLoader classLoader = MorphiaInternals.contextClassLoader();
                     return (NamingStrategy) Class.forName(value, true, classLoader)
                             .getDeclaredConstructor()
                             .newInstance();

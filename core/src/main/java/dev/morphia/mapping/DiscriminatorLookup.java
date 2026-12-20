@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.sofia.Sofia;
 
@@ -54,7 +55,7 @@ public final class DiscriminatorLookup {
      *
      */
     public DiscriminatorLookup() {
-        this(Thread.currentThread().getContextClassLoader());
+        this(MorphiaInternals.contextClassLoader());
     }
 
     /**

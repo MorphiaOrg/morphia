@@ -5,6 +5,7 @@ import java.lang.reflect.InvocationTargetException;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.MappingException;
 import dev.morphia.sofia.Sofia;
 
@@ -23,7 +24,7 @@ public class CodecProviderConverter implements Converter<CodecProvider> {
      * Loads provider classes through the thread's context class loader.
      */
     public CodecProviderConverter() {
-        this(Thread.currentThread().getContextClassLoader());
+        this(MorphiaInternals.contextClassLoader());
     }
 
     /**
