@@ -1,6 +1,7 @@
 package dev.morphia.config;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.DiscriminatorFunction;
 import dev.morphia.mapping.MappingException;
 
@@ -30,7 +31,7 @@ public class DiscriminatorFunctionConverter implements Converter<DiscriminatorFu
                 case "simpleName":
                     return simpleName();
                 default:
-                    ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+                    ClassLoader classLoader = MorphiaInternals.contextClassLoader();
                     return (DiscriminatorFunction) Class.forName(value, true, classLoader).getDeclaredConstructor()
                             .newInstance();
             }

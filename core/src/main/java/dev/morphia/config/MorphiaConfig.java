@@ -10,6 +10,7 @@ import dev.morphia.annotations.Property;
 import dev.morphia.annotations.Validation;
 import dev.morphia.annotations.internal.MorphiaExperimental;
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.DateStorage;
 import dev.morphia.mapping.DiscriminatorFunction;
 import dev.morphia.mapping.MapperOptions.PropertyDiscovery;
@@ -31,7 +32,6 @@ import io.smallrye.config.WithDefault;
 import static dev.morphia.mapping.DiscriminatorFunction.className;
 import static dev.morphia.mapping.NamingStrategy.identity;
 import static io.smallrye.config.PropertiesConfigSourceProvider.classPathSources;
-import static java.lang.Thread.currentThread;
 
 /**
  * Please note that there is every expectation that this format/naming is stable. However, based on usage feedback prior to 3.0 some
@@ -72,7 +72,7 @@ public interface MorphiaConfig {
      * @since 3.0
      */
     static MorphiaConfig load(String path) {
-        return load(path, currentThread().getContextClassLoader());
+        return load(path, MorphiaInternals.contextClassLoader());
     }
 
     /**
@@ -85,12 +85,16 @@ public interface MorphiaConfig {
      * @since 3.0
      */
     static MorphiaConfig load(String path, ClassLoader classLoader) {
-        List<ConfigSource> configSources = classPathSources(path, classLoader);
+        // smallrye reads a null loader as the thread's, which may be null too
+        List<ConfigSource> configSources = classPathSources(path,
+                classLoader != null ? classLoader : MorphiaInternals.contextClassLoader());
         if (configSources.isEmpty()) {
             LoggerFactory.getLogger(MorphiaConfig.class).warn(Sofia.missingConfigFile(path));
             return new ManualMorphiaConfig();
         }
         return new SmallRyeConfigBuilder()
+                // smallrye uses the thread's loader too, and fails if there is none
+                .forClassLoader(MorphiaInternals.contextClassLoader())
                 .addDefaultInterceptors()
                 .withMapping(MorphiaConfig.class)
                 .withSources(configSources)
