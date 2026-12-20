@@ -175,6 +175,15 @@ public class VarHandleAccessorGenerator extends BaseGenerator {
                             MethodTypeDesc.of(ClassDesc.of("java.lang.Thread")));
                     tryBody.invokevirtual(ClassDesc.of("java.lang.Thread"), "getContextClassLoader",
                             MethodTypeDesc.of(ClassDesc.of("java.lang.ClassLoader")));
+                    // if the thread has none, the accessor's own loader, which can see the entity when Morphia's can't
+                    var hasContextLoader = tryBody.newLabel();
+                    tryBody.dup();
+                    tryBody.ifnonnull(hasContextLoader);
+                    tryBody.pop();
+                    tryBody.ldc(thisDesc);
+                    tryBody.invokevirtual(ConstantDescs.CD_Class, "getClassLoader",
+                            MethodTypeDesc.of(ClassDesc.of("java.lang.ClassLoader")));
+                    tryBody.labelBinding(hasContextLoader);
                     int tcclSlot = tryBody.allocateLocal(TypeKind.REFERENCE);
                     tryBody.astore(tcclSlot);
 

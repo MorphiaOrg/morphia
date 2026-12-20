@@ -6,6 +6,7 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.EntityListener;
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.MappingException;
 import dev.morphia.sofia.Sofia;
 
@@ -24,7 +25,7 @@ public class EntityListenerConverter implements Converter<EntityListener<?>> {
      * Loads listener classes through the thread's context class loader.
      */
     public EntityListenerConverter() {
-        this(Thread.currentThread().getContextClassLoader());
+        this(MorphiaInternals.contextClassLoader());
     }
 
     /**

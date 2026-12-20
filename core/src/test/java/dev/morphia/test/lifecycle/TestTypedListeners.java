@@ -43,11 +43,12 @@ import org.junit.jupiter.params.provider.EnumSource;
  * alone, and only with entities of the interface's type argument.
  */
 public class TestTypedListeners {
-    static final List<String> CALLS = new ArrayList<>();
+    // per thread: another test class scanning every package builds Listened's Counting listener concurrently
+    static final ThreadLocal<List<String>> CALLS = ThreadLocal.withInitial(ArrayList::new);
 
     @BeforeEach
     void reset() {
-        CALLS.clear();
+        CALLS.get().clear();
     }
 
     @ParameterizedTest
@@ -55,14 +56,14 @@ public class TestTypedListeners {
     void aTypedLambdaSeesEveryEntityToo(MapperType mapperType) {
         try (MongoClient client = MongoClients.create("mongodb://localhost:1")) {
             // the lambda's class implements the raw interface, so its type argument is lost, as the interfaces' javadoc says
-            PrePersistListener<Plain> lambda = (entity, ds) -> CALLS.add(entity.name);
+            PrePersistListener<Plain> lambda = (entity, ds) -> CALLS.get().add(entity.name);
             MorphiaDatastore datastore = datastore(client, mapperType, lambda);
             datastore.getMapper().map(Other.class);
             Plain plain = new Plain();
             plain.name = "plain";
 
             encode(datastore.getCodecRegistry().get(Plain.class), plain);
-            Assertions.assertEquals(List.of("plain"), CALLS);
+            Assertions.assertEquals(List.of("plain"), CALLS.get());
             Codec<Other> others = datastore.getCodecRegistry().get(Other.class);
             Assertions.assertThrows(ClassCastException.class, () -> encode(others, new Other()));
         }
@@ -75,7 +76,7 @@ public class TestTypedListeners {
             MorphiaDatastore datastore = datastore(client, mapperType, new PrePersistListener<Plain>() {
                 @Override
                 public void prePersist(Plain entity, Datastore ds) {
-                    CALLS.add(entity.name);
+                    CALLS.get().add(entity.name);
                 }
             });
             datastore.getMapper().map(Other.class);
@@ -85,7 +86,7 @@ public class TestTypedListeners {
             encode(datastore.getCodecRegistry().get(Plain.class), plain);
             encode(datastore.getCodecRegistry().get(Other.class), new Other());
 
-            Assertions.assertEquals(List.of("plain"), CALLS);
+            Assertions.assertEquals(List.of("plain"), CALLS.get());
         }
     }
 
@@ -99,7 +100,7 @@ public class TestTypedListeners {
 
             decode(codec, encode(codec, new Listened()));
 
-            Assertions.assertEquals(List.of("created", "typed:1", "postLoad"), CALLS);
+            Assertions.assertEquals(List.of("created", "typed:1", "postLoad"), CALLS.get());
         }
     }
 
@@ -147,7 +148,7 @@ public class TestTypedListeners {
             MorphiaDatastore datastore = datastore(client, mapperType);
             datastore.getMapper().map(Listened.class);
 
-            Assertions.assertEquals(List.of("created"), CALLS);
+            Assertions.assertEquals(List.of("created"), CALLS.get());
         }
     }
 
@@ -162,7 +163,7 @@ public class TestTypedListeners {
 
             decode(codec, encode(codec, entity));
 
-            Assertions.assertEquals(List.of("self:" + entity.id), CALLS);
+            Assertions.assertEquals(List.of("self:" + entity.id), CALLS.get());
         }
     }
 
@@ -173,11 +174,11 @@ public class TestTypedListeners {
         Assertions.assertFalse(TypedListeners.handlesAny(MarkerOnly.class));
 
         TypedListeners.invoke(new PlainOnly(), PrePersist.class, new Other(), new Document(), null);
-        Assertions.assertEquals(List.of(), CALLS);
+        Assertions.assertEquals(List.of(), CALLS.get());
         Plain plain = new Plain();
         plain.name = "typed";
         TypedListeners.invoke(new PlainOnly(), PrePersist.class, plain, new Document(), null);
-        Assertions.assertEquals(List.of("plainOnly:typed"), CALLS);
+        Assertions.assertEquals(List.of("plainOnly:typed"), CALLS.get());
     }
 
     @Test
@@ -185,11 +186,11 @@ public class TestTypedListeners {
         PlainInner listener = new PlainInner(new Outer<>());
 
         TypedListeners.invoke(listener, PrePersist.class, new Other(), new Document(), null);
-        Assertions.assertEquals(List.of(), CALLS);
+        Assertions.assertEquals(List.of(), CALLS.get());
         Plain plain = new Plain();
         plain.name = "inner";
         TypedListeners.invoke(listener, PrePersist.class, plain, new Document(), null);
-        Assertions.assertEquals(List.of("inner:inner"), CALLS);
+        Assertions.assertEquals(List.of("inner:inner"), CALLS.get());
     }
 
     private static MorphiaDatastore datastore(MongoClient client, MapperType mapperType, EntityListener<?>... listeners) {
@@ -247,7 +248,7 @@ public class TestTypedListeners {
 
         @Override
         public void postLoad(SelfListening entity, Datastore datastore) {
-            CALLS.add("self:" + id);
+            CALLS.get().add("self:" + id);
         }
     }
 
@@ -260,7 +261,7 @@ public class TestTypedListeners {
     public static class PlainOnly extends Typed<Plain> {
         @Override
         public void prePersist(Plain entity, Datastore datastore) {
-            CALLS.add("plainOnly:" + entity.name);
+            CALLS.get().add("plainOnly:" + entity.name);
         }
     }
 
@@ -279,7 +280,7 @@ public class TestTypedListeners {
 
         @Override
         public void prePersist(Plain entity, Datastore datastore) {
-            CALLS.add("inner:" + entity.name);
+            CALLS.get().add("inner:" + entity.name);
         }
     }
 
@@ -287,17 +288,17 @@ public class TestTypedListeners {
         private int count;
 
         Counting() {
-            CALLS.add("created");
+            CALLS.get().add("created");
         }
 
         @Override
         public void prePersist(Listened entity, Datastore datastore) {
-            CALLS.add("typed:" + ++count);
+            CALLS.get().add("typed:" + ++count);
         }
 
         @Override
         public void postLoad(Listened entity, Datastore datastore) {
-            CALLS.add("postLoad");
+            CALLS.get().add("postLoad");
         }
     }
 

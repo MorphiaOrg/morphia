@@ -2,6 +2,7 @@ package dev.morphia.config.converters;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.config.PropertyAnnotationProvider;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.MappingException;
 
 import org.eclipse.microprofile.config.spi.Converter;
@@ -16,7 +17,7 @@ import org.eclipse.microprofile.config.spi.Converter;
 public class PropertyAnnotationProviderConverter implements Converter<PropertyAnnotationProvider<?>> {
     @Override
     public PropertyAnnotationProvider<?> convert(String value) {
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        ClassLoader classLoader = MorphiaInternals.contextClassLoader();
         try {
             return (PropertyAnnotationProvider<?>) Class.forName(value.trim(), true, classLoader)
                     .getConstructor()
