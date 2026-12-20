@@ -62,12 +62,16 @@ public interface MorphiaConfig {
      * @since 3.0
      */
     static MorphiaConfig load(String path) {
-        List<ConfigSource> configSources = classPathSources(path, currentThread().getContextClassLoader());
+        ClassLoader contextLoader = currentThread().getContextClassLoader();
+        // a thread can have no context class loader, and a null loader only finds JDK classes and resources
+        ClassLoader loader = contextLoader != null ? contextLoader : MorphiaConfig.class.getClassLoader();
+        List<ConfigSource> configSources = classPathSources(path, loader);
         if (configSources.isEmpty()) {
             LoggerFactory.getLogger(MorphiaConfig.class).warn(Sofia.missingConfigFile(path));
             return new ManualMorphiaConfig();
         }
         return new SmallRyeConfigBuilder()
+                .forClassLoader(loader)
                 .addDefaultInterceptors()
                 .withMapping(MorphiaConfig.class)
                 .withSources(configSources)
