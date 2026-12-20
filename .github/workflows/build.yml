@@ -25,11 +25,6 @@ jobs:
     with:
       java: 17
 
-  AtlasSearch:
-    uses: ./.github/workflows/atlas-search.yml
-    with:
-      java: 17
-
   Build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -122,6 +117,14 @@ jobs:
       version_matrix: ${{ steps.versions.outputs.mongo_versions }}
       releasable: ${{ steps.releasable.outputs.releasable }}
       driver_snapshot: ${{ steps.versions.outputs.driver_snapshot }}
+
+  AtlasSearch:
+    uses: ./.github/workflows/atlas-search.yml
+    needs:
+      - Build
+    with:
+      java: 17
+
 
   ServerTests:
     name: Server
