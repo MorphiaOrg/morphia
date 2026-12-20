@@ -1,14 +1,19 @@
 package dev.morphia.mapping.codec.writer;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
 
+import org.bson.BsonRegularExpression;
 import org.bson.Document;
 
 /**
@@ -44,7 +49,12 @@ public class DocumentState extends ValueState<Map<String, Object>> {
     @Override
     void end() {
         finished = new Document();
-        values.forEach(v -> merge(finished, v.name(), v.value()));
+        if (isQueryClauses()) {
+            Set<String> moved = new HashSet<>();
+            values.forEach(v -> mergeClause(finished, moved, v.name(), v.value()));
+        } else {
+            values.forEach(v -> merge(finished, v.name(), v.value()));
+        }
         super.end();
     }
 
@@ -53,6 +63,82 @@ public class DocumentState extends ValueState<Map<String, Object>> {
         NameState state = new NameState(getWriter(), name, this);
         values.add(state);
         return state;
+    }
+
+    /**
+     * @return true if this document holds query clauses: a query's root document or an {@code $elemMatch} inside one
+     */
+    private boolean isQueryClauses() {
+        WriteState previous = previous();
+        return getWriter().isQuery()
+                && (previous instanceof RootState || previous instanceof NameState name && name.name().equals("$elemMatch"));
+    }
+
+    /**
+     * Adds a clause to a set of query clauses. A clause on a field that's already constrained folds into that field's operator
+     * document when the two don't share an operator (a plain value becomes {@code $eq}); otherwise both clauses move to an
+     * {@code $and} in this document, as do any later clauses on that field.
+     *
+     * @param target the clauses to update
+     * @param moved  the keys whose clauses have moved to {@code $and}
+     * @param key    the key to set
+     * @param value  the value to add
+     */
+    static void mergeClause(Document target, Set<String> moved, String key, @Nullable Object value) {
+        if (moved.contains(key)) {
+            and(target, new Document(key, value));
+        } else if (!target.containsKey(key)) {
+            target.put(key, value);
+        } else {
+            Object current = target.get(key);
+            if (key.equals("$and") && current instanceof List<?> clauses && value instanceof List<?> more) {
+                List<Object> all = new ArrayList<>(clauses);
+                all.addAll(more);
+                target.put(key, all);
+                return;
+            }
+            Object combined = key.startsWith("$") ? null : combine(current, value);
+            if (combined != null) {
+                target.put(key, combined);
+            } else {
+                target.remove(key);
+                moved.add(key);
+                and(target, new Document(key, current));
+                and(target, new Document(key, value));
+            }
+        }
+    }
+
+    @Nullable
+    private static Document combine(@Nullable Object current, @Nullable Object value) {
+        boolean currentOperators = isOperators(current);
+        boolean valueOperators = isOperators(value);
+        // {field: /re/} matches the pattern but {$eq: /re/} only a stored regex, so a pattern can't become $eq
+        if (!currentOperators && !valueOperators || isRegex(current) || isRegex(value)) {
+            return null;
+        }
+        Document combined = currentOperators ? new Document((Document) current) : new Document("$eq", current);
+        Document added = valueOperators ? (Document) value : new Document("$eq", value);
+        if (!Collections.disjoint(combined.keySet(), added.keySet())) {
+            return null;
+        }
+        combined.putAll(added);
+        return combined;
+    }
+
+    private static boolean isOperators(@Nullable Object value) {
+        return value instanceof Document document && !document.isEmpty()
+                && document.keySet().stream().allMatch(k -> k.startsWith("$"));
+    }
+
+    private static boolean isRegex(@Nullable Object value) {
+        return value instanceof BsonRegularExpression || value instanceof Pattern;
+    }
+
+    private static void and(Document target, Document clause) {
+        List<Object> clauses = target.get("$and") instanceof List<?> existing ? new ArrayList<>(existing) : new ArrayList<>();
+        clauses.add(clause);
+        target.put("$and", clauses);
     }
 
     /**
