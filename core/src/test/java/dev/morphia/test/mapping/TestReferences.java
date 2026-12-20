@@ -197,10 +197,8 @@ public class TestReferences extends ProxyTestBase {
         ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(null);
         try {
-            datastoreWithNullClassLoader =
-                    new MorphiaDatastore(getMongoClient(), morphiaConfig, originalDatastore.getMapper());
-        }
-        finally {
+            datastoreWithNullClassLoader = new MorphiaDatastore(getMongoClient(), morphiaConfig, originalDatastore.getMapper());
+        } finally {
             Thread.currentThread().setContextClassLoader(originalClassLoader);
         }
 
@@ -225,10 +223,8 @@ public class TestReferences extends ProxyTestBase {
         ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(null);
         try {
-            datastoreWithNullClassLoader =
-                    new MorphiaDatastore(getMongoClient(), morphiaConfig, originalDatastore.getMapper());
-        }
-        finally {
+            datastoreWithNullClassLoader = new MorphiaDatastore(getMongoClient(), morphiaConfig, originalDatastore.getMapper());
+        } finally {
             Thread.currentThread().setContextClassLoader(originalClassLoader);
         }
 
