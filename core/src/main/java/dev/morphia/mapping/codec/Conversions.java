@@ -99,7 +99,9 @@ public final class Conversions {
         register(Class.class, String.class, Class::getName);
         register(String.class, Class.class, className -> {
             try {
-                return Thread.currentThread().getContextClassLoader().loadClass(className);
+                ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+                // some threads have no context class loader, so fall back to Morphia's own
+                return (classLoader != null ? classLoader : Conversions.class.getClassLoader()).loadClass(className);
             } catch (ClassNotFoundException e) {
                 throw new MappingException(e.getMessage(), e);
             }
