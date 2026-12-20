@@ -15,6 +15,8 @@ import java.util.stream.Collectors;
 import com.mongodb.client.model.Filters;
 
 import dev.morphia.Datastore;
+import dev.morphia.DatastoreImpl;
+import dev.morphia.Morphia;
 import dev.morphia.annotations.AlsoLoad;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
@@ -55,6 +57,7 @@ import dev.morphia.test.models.external.HoldsUnannotated;
 import dev.morphia.test.models.external.ThirdPartyEmbeddedProxy;
 import dev.morphia.test.models.external.ThirdPartyEntity;
 import dev.morphia.test.models.external.ThirdPartyEntityProxy;
+import dev.morphia.test.models.geo.GeoCity;
 import dev.morphia.test.models.methods.MethodMappedUser;
 import dev.morphia.test.models.versioned.AbstractVersionedBase;
 import dev.morphia.test.models.versioned.Versioned;
@@ -177,6 +180,21 @@ public class TestMapping extends TestBase {
 
         public void setShadowed(ShadowedGrandChild shadowed) {
             this.shadowed = shadowed;
+        }
+    }
+
+    @Test
+    public void mapsPackagesWithNoContextClassLoader() {
+        // loading config with no context class loader is fixed separately, so build it first
+        MorphiaConfig config = buildConfig().packages(of(GeoCity.class.getPackageName()));
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        thread.setContextClassLoader(null);
+        try {
+            Datastore datastore = Morphia.createDatastore(getMongoClient(), config);
+            assertTrue(((DatastoreImpl) datastore).getMapper().isMapped(GeoCity.class), "the package scan should find the entity");
+        } finally {
+            thread.setContextClassLoader(original);
         }
     }
 
