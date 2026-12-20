@@ -123,7 +123,7 @@ public class DatastoreImpl implements AdvancedDatastore {
     private final QueryFactory queryFactory;
     private final CodecRegistry codecRegistry;
     public List<MorphiaCodecProvider> morphiaCodecProviders = new ArrayList<>();
-    private ClassLoader classLoader;
+    private final ClassLoader classLoader;
     private MongoDatabase database;
     private DatastoreOperations operations;
 
@@ -132,11 +132,11 @@ public class DatastoreImpl implements AdvancedDatastore {
     }
 
     public DatastoreImpl(MongoClient client, MorphiaConfig config, ClassLoader classLoader) {
-        this.classLoader = classLoader;
+        this.classLoader = classLoader != null ? classLoader : DatastoreImpl.class.getClassLoader();
         this.mongoClient = client;
         appendMongoClientMetadata(client);
         this.database = mongoClient.getDatabase(config.database());
-        this.mapper = new Mapper(config, classLoader);
+        this.mapper = new Mapper(config, this.classLoader);
         this.queryFactory = mapper.getConfig().queryFactory();
         importModels();
 
@@ -168,6 +168,7 @@ public class DatastoreImpl implements AdvancedDatastore {
      * @since 2.0
      */
     public DatastoreImpl(DatastoreImpl datastore) {
+        this.classLoader = datastore.classLoader;
         this.mongoClient = datastore.mongoClient;
         this.database = mongoClient.getDatabase(datastore.mapper.getConfig().database());
         this.mapper = datastore.mapper.copy();
