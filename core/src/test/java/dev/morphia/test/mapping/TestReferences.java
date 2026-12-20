@@ -159,6 +159,31 @@ public class TestReferences extends ProxyTestBase {
     }
 
     @Test
+    public void testLazyReferenceWithNullContextClassLoader() {
+        checkForProxyTypes();
+        NullLoaderTarget target = new NullLoaderTarget();
+        target.name = "target";
+        getDs().save(target);
+
+        LazyReferenceHolder holder = new LazyReferenceHolder();
+        holder.target = target;
+        getDs().save(holder);
+
+        LazyReferenceHolder loaded;
+        ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(null);
+        try {
+            loaded = getDs().find(LazyReferenceHolder.class).first();
+        } finally {
+            Thread.currentThread().setContextClassLoader(originalClassLoader);
+        }
+
+        assertNotNull(loaded);
+        assertIsProxy(loaded.target);
+        assertEquals(loaded.target.getName(), "target");
+    }
+
+    @Test
     public final void testCallIdGetterWithoutFetching() {
         checkForProxyTypes();
 
@@ -1378,5 +1403,25 @@ public class TestReferences extends ProxyTestBase {
         public ObjectId getId() {
             return id;
         }
+    }
+
+    @Entity("nullLoaderTargets")
+    // Keep this type and getName() public: Byte Buddy's WRAPPER subclass is defined in a child class loader.
+    public static class NullLoaderTarget {
+        @Id
+        private ObjectId id = new ObjectId();
+        private String name;
+
+        public String getName() {
+            return name;
+        }
+    }
+
+    @Entity("lazyReferenceHolders")
+    private static class LazyReferenceHolder {
+        @Id
+        private ObjectId id = new ObjectId();
+        @Reference(lazy = true)
+        private NullLoaderTarget target;
     }
 }

@@ -343,8 +343,14 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
                 .intercept(InvocationHandlerAdapter.toField(FIELD_INVOCATION_HANDLER))
                 .defineField(FIELD_INVOCATION_HANDLER, InvocationHandler.class, Visibility.PRIVATE)
                 .make()
-                .load(Thread.currentThread().getContextClassLoader(), Default.WRAPPER)
+                .load(proxyClassLoader(), Default.WRAPPER)
                 .getLoaded();
+    }
+
+    // a null context class loader only sees JDK classes, so fall back to Morphia's own
+    private static ClassLoader proxyClassLoader() {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        return classLoader != null ? classLoader : ReferenceCodec.class.getClassLoader();
     }
 
     @Nullable
