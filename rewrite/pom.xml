@@ -14,7 +14,7 @@
     <name>Morphia Rewrite Recipes</name>
 
     <properties>
-        <morphia.prior.version>2.5.0</morphia.prior.version>
+        <morphia.prior.version>2.5.3</morphia.prior.version>
         <rewrite-maven-plugin.version>6.46.1</rewrite-maven-plugin.version>
         <!-- the invoker IT follows the unit tests: skipped with -DskipTests and by the unsupported-rewrite-jdk profile -->
         <skipTests>false</skipTests>

@@ -13,6 +13,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.annotations.internal.MorphiaInternal;
 
+import static dev.morphia.aggregation.expressions.Expressions.wrap;
 import static java.util.Arrays.asList;
 
 /**
@@ -204,14 +205,14 @@ public class Merge<M> extends Stage {
      * Specifies a variable accessible for use in the whenMatched pipeline
      *
      * @param variable the variable name
-     * @param value    the value expression
+     * @param value    the value: an expression, or a value such as a field reference or a system variable
      * @return this
      */
-    public Merge<M> let(String variable, Expression value) {
+    public Merge<M> let(String variable, Object value) {
         if (variables == null) {
             variables = new LinkedHashMap<>();
         }
-        variables.put(variable, value);
+        variables.put(variable, wrap(value));
         return this;
     }
 

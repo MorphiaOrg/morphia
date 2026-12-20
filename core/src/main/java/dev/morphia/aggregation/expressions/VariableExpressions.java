@@ -3,6 +3,8 @@ package dev.morphia.aggregation.expressions;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.LetExpression;
 
+import static dev.morphia.aggregation.expressions.Expressions.wrap;
+
 /**
  * Defines helper methods for the variable expressions
  *
@@ -20,7 +22,7 @@ public final class VariableExpressions {
      * @return the new expression
      * @aggregation.expression $let
      */
-    public static LetExpression let(Expression in) {
-        return new LetExpression(in);
+    public static LetExpression let(Object in) {
+        return new LetExpression(wrap(in));
     }
 }

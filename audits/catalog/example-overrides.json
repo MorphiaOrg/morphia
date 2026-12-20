@@ -860,7 +860,7 @@
       "page": "aggregation/stages/rankFusion",
       "title": "main",
       "blocksSha256": "4cfb6e72b3d76b8923b0ba4ecaef9227ceec2681d0f0b34e3247c2257ca11b39",
-      "reason": "The example is a template (<INDEX_NAME>, <QUERY_EMBEDDINGS>) whose $vectorSearch and $search need an Atlas deployment with search indexes, and it prints elided results. Out of scope; core's TestRankFusion covers the operator by hand.",
+      "reason": "The example is a template (<INDEX_NAME>, <QUERY_EMBEDDINGS>) whose $vectorSearch and $search need an Atlas deployment with search indexes, and it prints elided results, so it can't be a scenario. Core's TestAtlasRankFusion runs the example's shape against Atlas Local by hand, and TestRankFusion covers the stage on a plain server.",
       "exclude": true
     },
     {

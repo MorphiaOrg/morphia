@@ -55,6 +55,9 @@ jobs:
           # key until the poms change. Every other job reads it.
           cache: maven
 
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
+
       - name: Build without Tests
         run: ./mvnw -e -U install -DskipTests
 
@@ -134,6 +137,7 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: 17
       reuseBuild: true
       archive-name: "${{matrix.mongo}}-${{github.run_id}}"
@@ -160,6 +164,7 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: 17
       reuseBuild: true
       archive-name: "${{matrix.driver}}-${{github.run_id}}"
@@ -180,6 +185,7 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: ${{ matrix.java }}
       reuseBuild: true
       archive-name: "${{matrix.mapper}}-${{matrix.java}}-${{github.run_id}}"
@@ -202,6 +208,7 @@ jobs:
     secrets:
       DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
     with:
+      maven-mirror: true
       java: ${{ matrix.java }}
       reuseBuild: true
       archive-name: "final-field-mutation-${{matrix.mapper}}-${{matrix.java}}-${{github.run_id}}"
@@ -228,6 +235,9 @@ jobs:
           distribution: temurin
           cache: maven
           cache-read-only: true
+
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
 
       - name: Run tests with coverage
         run: ./mvnw -e -Dmorphia.mapper=${{ matrix.mapper }} -Pcoverage verify

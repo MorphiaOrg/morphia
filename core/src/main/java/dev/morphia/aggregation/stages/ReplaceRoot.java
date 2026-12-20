@@ -69,10 +69,10 @@ public class ReplaceRoot extends Stage {
      * Adds a new field
      *
      * @param name       the field name
-     * @param expression the value expression
+     * @param expression the value: an expression, or a value such as a field reference or a system variable
      * @return this
      */
-    public ReplaceRoot field(String name, Expression expression) {
+    public ReplaceRoot field(String name, Object expression) {
         if (value != null) {
             throw new AggregationException(Sofia.mixedModesNotAllowed(stageName()));
         }

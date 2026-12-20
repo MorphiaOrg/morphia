@@ -1,4 +1,7 @@
 #! /bin/bash
+# Runs the core tests across mongo server x driver x mapper combinations; prompts for any not given.
+# Usage: bin/test-all.sh [-s server|all] [-d driver|all] [-m mapper|all] [-t test] [-n (skip build)]
+set -o pipefail
 
 SKIP_BUILD=false
 
@@ -13,8 +16,9 @@ while getopts "s:d:m:t:n" opt; do
   esac
 done
 
-function sanitize() {
-  echo $* | sed -e "s|[',]||g"| sed -e "s|\[||g"| sed -e "s|\]||g"
+# one of BuildMatrix's outputs, e.g. mongo_versions=['8.2.1', '8.0.4'], as a space-separated list
+function matrix() {
+  echo "$MATRIX" | sed -n "s|^$1=||p" | tr -d "[],'"
 }
 
 function findRoot() {
@@ -24,11 +28,11 @@ function findRoot() {
     cd ..
   done
   ROOT=$( pwd )
-  cd $CUR
+  cd "$CUR"
 }
 
 function selectServers() {
-  LIST=`sanitize $( ${ROOT}/.github/BuildMatrix.java )`
+  LIST=$( matrix mongo_versions )
   if [ -z "$SERVERS" ]
   then
     PS3="Select a server version: "
@@ -51,7 +55,7 @@ function selectServers() {
 }
 
 function selectDrivers() {
-  LIST=$( sanitize $( ${ROOT}/.github/DriverVersions.java all ) )
+  LIST=$( matrix driver_versions )
   if [ -z "$DRIVERS" ]
   then
     PS3="Select a driver version: "
@@ -96,11 +100,20 @@ function selectMappers() {
 }
 
 findRoot
+cd "$ROOT"
+if [ "$SERVERS" != "all" ] && [ "$SERVERS" ] && [ "$DRIVERS" != "all" ] && [ "$DRIVERS" ]
+then
+  MATRIX=""
+else
+  MATRIX=$( .github/BuildMatrix.java ) || { echo "BuildMatrix.java failed" >&2; exit 1; }
+fi
 selectServers
 selectDrivers
 selectMappers
+[ "$SERVERS" ] && [ "$DRIVERS" ] && [ "$MAPPERS" ] || { echo "no server, driver or mapper versions to test" >&2; exit 1; }
 
-[ "$TEST" ] && TEST=$( echo -Dtest=\"$TEST\" )
+TEST_ARGS=()
+[ "$TEST" ] && TEST_ARGS=( "-Dtest=$TEST" )
 
 $SKIP_BUILD || mvn install -DskipTests
 mkdir -p target
@@ -123,7 +136,7 @@ do
             -Ddriver.version=$DRIVER \
             -Dmorphia.mapper=$MAPPER \
             -Dsurefire.failIfNoSpecifiedTests=false \
-            ${TEST} | tee "$OUTFILE"
+            "${TEST_ARGS[@]}" | tee "$OUTFILE"
          if [ $? -ne 0 ]
          then
            FAILURES="${FAILURES}\t--- mongo $SERVER and driver $DRIVER and mapper $MAPPER\n"
@@ -135,4 +148,5 @@ done
 if [ ! -z "$FAILURES" ]
 then
   echo -e "*** Failures:\n$FAILURES"
+  exit 1
 fi

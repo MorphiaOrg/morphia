@@ -2,7 +2,10 @@ package dev.morphia.query.filters;
 
 import java.util.regex.Pattern;
 
+import com.mongodb.lang.Nullable;
+
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.mapping.codec.PatternCodec;
 
 import static dev.morphia.mapping.codec.PatternCodec.RegexFlag.getByCharacter;
 
@@ -16,6 +19,8 @@ public class RegexFilter extends Filter {
 
     Pattern pattern;
 
+    private int flags;
+
     /**
      * @param field   the field
      * @param pattern the pattern
@@ -25,7 +30,19 @@ public class RegexFilter extends Filter {
     @MorphiaInternal
     RegexFilter(String field, Pattern pattern) {
         super("$regex", field, null);
+        flags = PatternCodec.compileFlags(pattern);
+        PatternCodec.regexOptions(flags); // rejects flags MongoDB has no regex option for
         this.pattern = pattern;
+    }
+
+    /**
+     * @return the regex options to send: the flags passed to {@code Pattern.compile} plus those added on this filter
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public String regexOptions() {
+        return PatternCodec.regexOptions(flags);
     }
 
     /**
@@ -37,14 +54,18 @@ public class RegexFilter extends Filter {
     }
 
     /**
-     * Optional options to apply to the regex
+     * Optional options to apply to the regex. These are added to the flags of the pattern.
      *
-     * @param options the options
+     * @param options the options: any of i, m, s, x and u, or null for none
      * @return this
+     * @throws IllegalArgumentException if an option is not one MongoDB accepts
      */
-    public RegexFilter options(String options) {
-        for (char c : options.toCharArray()) {
-            add(c);
+    public RegexFilter options(@Nullable String options) {
+        PatternCodec.regexOptions(options);
+        if (options != null) {
+            for (char c : options.toCharArray()) {
+                add(c);
+            }
         }
         return this;
     }
@@ -97,7 +118,8 @@ public class RegexFilter extends Filter {
     }
 
     private void add(char option) {
-        pattern = Pattern.compile(pattern.pattern(),
-                pattern.flags() | getByCharacter(option).javaFlag);
+        // tracked apart from the pattern, whose flags() can't tell these from flags written inside the regex
+        flags |= getByCharacter(option).javaFlag;
+        pattern = Pattern.compile(pattern.pattern(), flags);
     }
 }

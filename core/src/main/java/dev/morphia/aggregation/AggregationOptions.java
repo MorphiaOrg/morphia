@@ -16,6 +16,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.CollectionConfigurable;
+import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.internal.ReadConfigurable;
 import dev.morphia.internal.WriteConfigurable;
 
@@ -32,6 +33,7 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     private boolean bypassDocumentValidation;
     private Collation collation;
     private String collection;
+    private Document commandOptions;
     private String comment;
     private String database;
     private Document hint;
@@ -152,6 +154,29 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     @MorphiaInternal
     public String database() {
         return database;
+    }
+
+    /**
+     * Sets an optional field of the {@code aggregate} command when no other method here sets it. Setting a field that another
+     * method sets, or one the driver manages itself such as {@code maxTimeMS}, {@code cursor}, {@code explain},
+     * {@code comment} or {@code collation}, has undefined behavior. Setting the same name again replaces its value.
+     *
+     * @param name  the name of the command field
+     * @param value the value of the field
+     * @return this
+     * @throws UnsupportedOperationException if the driver is older than 5.17
+     * @since 3.0
+     */
+    public AggregationOptions commandOption(String name, Object value) {
+        if (!MorphiaInternals.getDriverVersion().isGreaterThanOrEqualTo("5.17.0")) {
+            throw new UnsupportedOperationException("commandOption requires driver 5.17.0 or later but found "
+                    + MorphiaInternals.getDriverVersion());
+        }
+        if (commandOptions == null) {
+            commandOptions = new Document();
+        }
+        commandOptions.put(name, value);
+        return this;
     }
 
     /**
@@ -320,8 +345,9 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
     @MorphiaInternal
     public String toString() {
         return ("AggregationOptions{allowDiskUse=%s, batchSize=%d, bypassDocumentValidation=%s, collation=%s, maxTimeMS=%d, " +
-                "readPreference=%s, readConcern=%s, writeConcern=%s, hint=%s, hintString=%s}").formatted(allowDiskUse, batchSize,
-                        bypassDocumentValidation, collation, maxTimeMS, readPreference, readConcern, writeConcern, hint, hintString);
+                "readPreference=%s, readConcern=%s, writeConcern=%s, hint=%s, hintString=%s, commandOptions=%s}").formatted(allowDiskUse,
+                        batchSize, bypassDocumentValidation, collation, maxTimeMS, readPreference, readConcern, writeConcern, hint,
+                        hintString, commandOptions);
     }
 
     /**
@@ -422,6 +448,9 @@ public class AggregationOptions implements ReadConfigurable<AggregationOptions>,
         }
         if (comment != null) {
             aggregate.comment(comment);
+        }
+        if (commandOptions != null) {
+            commandOptions.forEach(aggregate::commandOption);
         }
 
         return aggregate;

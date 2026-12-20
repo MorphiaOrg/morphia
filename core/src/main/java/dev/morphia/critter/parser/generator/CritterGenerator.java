@@ -68,7 +68,8 @@ public class CritterGenerator {
         Class<?> standinType = type;
         Class<?> targetType = ext != null ? ext.target() : type;
 
-        Properties properties = new PropertyFinder(this, mapper, critterClassLoader, runtimeMode).find(standinType, targetType);
+        PropertyFinder finder = new PropertyFinder(this, mapper, critterClassLoader, runtimeMode);
+        Properties properties = finder.find(standinType, targetType);
         // at build time, the woven entity calls the constructors, and each instantiator is named for the woven method it calls
         List<String> woven = runtimeMode ? null
                 : InstantiatorGenerator.wovenConstructors(ClassFile.of().parse(properties.classes().get(targetType.getName())));
@@ -78,7 +79,7 @@ public class CritterGenerator {
             instantiators = List.of();
         }
         EntityModelGenerator entityModel = new EntityModelGenerator(mapper, targetType, standinType, critterClassLoader,
-                properties.models()).instantiators(instantiators);
+                properties.models()).instantiators(instantiators).lifecycleMethods(finder.callbackMethods(targetType));
         if (!runtimeMode) {
             entityModel.pregenerated(buildId, properties.classes().entrySet().stream()
                     .filter(e -> BuildStamp.isStamped(e.getValue()))

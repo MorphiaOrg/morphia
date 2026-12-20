@@ -81,7 +81,7 @@ public class TestDatastoreCopies {
 
             Assertions.assertEquals(List.of(datastore, copy), RecordingImporter.datastores);
             Assertions.assertEquals(1, RecordingImporter.instances.size(), "the importers are loaded once, by the parent");
-            Assertions.assertTrue(copy.morphiaCodecProviders.stream()
+            Assertions.assertTrue(copy.getMorphiaCodecProviders().stream()
                     .anyMatch(provider -> provider instanceof RecordingProvider && provider.datastore() == copy));
         } finally {
             thread.setContextClassLoader(original);

@@ -3,6 +3,8 @@ package dev.morphia.aggregation.stages;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.annotations.internal.MorphiaInternal;
 
+import static dev.morphia.aggregation.expressions.Expressions.wrap;
+
 /**
  * Restricts the contents of the documents based on information stored in the documents themselves.
  *
@@ -23,14 +25,14 @@ public class Redact extends Stage {
     /**
      * Creates a redaction stage with the given expression
      *
-     * @param expression the expression
+     * @param expression the expression, or a value such as a system variable
      * @return the new field
      * @since 2.2
      * @aggregation.stage $redact
      */
-    public static Redact redact(Expression expression) {
+    public static Redact redact(Object expression) {
         Redact redact = new Redact();
-        redact.expression = expression;
+        redact.expression = wrap(expression);
         return redact;
     }
 

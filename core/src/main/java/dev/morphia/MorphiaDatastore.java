@@ -150,7 +150,7 @@ public class MorphiaDatastore implements Datastore {
 
     private final QueryFactory queryFactory;
 
-    public List<MorphiaCodecProvider> morphiaCodecProviders = new ArrayList<>();
+    private final List<MorphiaCodecProvider> morphiaCodecProviders = new ArrayList<>();
     // loaded once, by the datastore that first registered their models; copies share them for their codec providers
     private final List<EntityModelImporter> importers;
     private final ClassLoader classLoader;
@@ -295,7 +295,7 @@ public class MorphiaDatastore implements Datastore {
                         }
                     } else {
                         getDatabase().createCollection(collName, dbCapOpts);
-                        LOG.debug("Created capped MongoCollection (" + collName + ") with opts " + dbCapOpts);
+                        LOG.debug("Created capped MongoCollection ({}) with opts {}", collName, dbCapOpts);
                     }
                 }
             }
@@ -332,6 +332,16 @@ public class MorphiaDatastore implements Datastore {
             case CRITTER -> new CritterMapper(config, classLoader);
             case REFLECTION -> new ReflectiveMapper(config, classLoader);
         };
+    }
+
+    /**
+     * @return this datastore's entity codec providers, in lookup order
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public List<MorphiaCodecProvider> getMorphiaCodecProviders() {
+        return Collections.unmodifiableList(morphiaCodecProviders);
     }
 
     /**
@@ -790,7 +800,8 @@ public class MorphiaDatastore implements Datastore {
             throw new MappingException(Sofia.idRequired(entity.getClass().getName()));
         }
 
-        Document id = collection.find(new Document("_id", idField.getValue(entity)), Document.class)
+        // read through operations so a session's refresh sees its own transaction's writes
+        Document id = operations.find(collection.withDocumentClass(Document.class), new Document("_id", idField.getValue(entity)))
                 .iterator()
                 .next();
 
@@ -1297,11 +1308,7 @@ public class MorphiaDatastore implements Datastore {
         @Override
         public <T> UpdateResult updateOne(MongoCollection<T> collection, Document query, Document updates,
                 UpdateOptions options) {
-            try {
-                return collection.updateOne(query, updates, options);
-            } catch (MongoWriteException e) {
-                throw e;
-            }
+            return collection.updateOne(query, updates, options);
         }
 
         @Override

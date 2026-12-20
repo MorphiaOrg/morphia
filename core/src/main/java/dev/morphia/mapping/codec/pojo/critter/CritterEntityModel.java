@@ -9,7 +9,9 @@ import java.lang.constant.MethodTypeDesc;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
@@ -26,6 +28,8 @@ import dev.morphia.mapping.codec.MorphiaPropertySerialization;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
 import dev.morphia.mapping.conventions.MorphiaConvention;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks.CallbackMethod;
 
 /**
  * The base of critter's generated entity models. A generated model's constructor configures it from constants, as the
@@ -45,6 +49,21 @@ public abstract class CritterEntityModel extends EntityModel {
      * The name of a pre-generated model's constant holding the {@link #MORPHIA_VERSION} it was generated with.
      */
     public static final String MORPHIA_VERSION_FIELD = "__morphiaVersion";
+
+    /**
+     * The format of the pre-generated models this version reads. A model records what the generator found in the entity's
+     * class files, so when that changes, a model generated before can't be used, even by a build of the same Morphia
+     * version such as a snapshot. Bump it with every such change. Models without the constant predate format 1.
+     * <ul>
+     * <li>1: models record the entity's annotated lifecycle methods ({@code lifecycleMethod} calls).</li>
+     * </ul>
+     */
+    public static final String MODEL_FORMAT = "1";
+
+    /**
+     * The name of a pre-generated model's constant holding the {@link #MODEL_FORMAT} it was generated with.
+     */
+    public static final String MODEL_FORMAT_FIELD = "__modelFormat";
 
     /**
      * The name of a pre-generated model's constant holding the {@link #generationKey(MorphiaConfig) generation key} of the
@@ -72,6 +91,8 @@ public abstract class CritterEntityModel extends EntityModel {
     private static final Set<String> CASE_RULE_LANGUAGES = Set.of("tr", "az", "lt");
 
     private final Conversions conversions;
+    // the entity's annotated lifecycle methods, as the generator found them in its class files
+    private final List<CallbackMethod> lifecycleMethods = new ArrayList<>();
 
     /**
      * @param mapper the mapper the model is built for
@@ -177,7 +198,20 @@ public abstract class CritterEntityModel extends EntityModel {
         for (MorphiaConvention convention : mapper.getConventions()) {
             convention.apply(mapper, this);
         }
-        initializeListeners();
+        initializeListeners(lifecycleMethods);
+    }
+
+    /**
+     * Adds one of the entity's annotated lifecycle methods, in the order they're called.
+     *
+     * @param event          the name of the lifecycle event annotation
+     * @param declaringClass the name of the class declaring the method
+     * @param name           the method's name
+     * @param descriptor     the method's descriptor
+     */
+    @SuppressWarnings("unused")
+    protected final void lifecycleMethod(String event, String declaringClass, String name, String descriptor) {
+        lifecycleMethods.add(new CallbackMethod(LifecycleCallbacks.event(event), declaringClass, name, descriptor));
     }
 
     /**

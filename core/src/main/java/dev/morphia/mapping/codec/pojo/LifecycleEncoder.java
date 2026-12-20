@@ -28,8 +28,8 @@ public class LifecycleEncoder<T> extends EntityEncoder<T> {
      */
     public LifecycleEncoder(MorphiaCodec<T> morphiaCodec) {
         super(morphiaCodec);
-        needsDocument = LifecycleEvents.needDocument(morphiaCodec.getEntityModel(), morphiaCodec.getDatastore().getMapper(),
-                PrePersist.class, PostPersist.class);
+        needsDocument = morphiaCodec.getEntityModel().lifecycle(morphiaCodec.getDatastore().getMapper().getGlobalListeners())
+                .persistNeedsDocument();
     }
 
     /**
