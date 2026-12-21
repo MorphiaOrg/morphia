@@ -251,6 +251,41 @@ public class TestDocumentWriter extends TestBase {
     }
 
     @Test
+    public void fieldlessElemMatchInPull() {
+        assertEquals(parse("{$pull: {grid: {$elemMatch: {$gt: 1}}}}"), pullDocument(pull("grid", elemMatch(gt(1)))));
+        assertEquals(parse("{$pull: {grid: {$elemMatch: {$gt: 4}, $gt: 3}}}"), pullDocument(pull("grid", elemMatch(gt(4)), gt(3))));
+        assertEquals(parse("{$pull: {grid: {$gt: 3, $elemMatch: {$gt: 4}}}}"), pullDocument(pull("grid", gt(3), elemMatch(gt(4)))));
+        assertEquals(parse("{$pull: {grid: {$elemMatch: {$gt: 4}, $not: {$elemMatch: {$gt: 9}}}}}"),
+                pullDocument(pull("grid", elemMatch(gt(4)), elemMatch(gt(9)).not())));
+
+        ValidationException e = assertThrows(ValidationException.class,
+                () -> pullDocument(pull("grid", elemMatch(gt(1)), elemMatch(lt(9)))));
+        assertTrue(e.getMessage().startsWith("The $pull on 'grid' repeats $elemMatch."), e.getMessage());
+    }
+
+    @Test
+    public void fieldlessElemMatchInFilters() {
+        assertEquals(parse("{grid: {$elemMatch: {$elemMatch: {$gt: 4}, $gt: 3}}}"), query(elemMatch("grid", elemMatch(gt(4)), gt(3))));
+        assertEquals(parse("{grid: {$elemMatch: {$not: {$elemMatch: {$gt: 4}}}}}"), query(elemMatch("grid", elemMatch(gt(4)).not())));
+        assertEquals(parse("{$match: {grid: {$elemMatch: {$elemMatch: {$gt: 4}}}}}"),
+                stage(match(elemMatch("grid", elemMatch(gt(4))))));
+        ValidationException e = assertThrows(ValidationException.class,
+                () -> query(elemMatch("grid", elemMatch(gt(1)), elemMatch(lt(9)))));
+        assertTrue(e.getMessage().startsWith("The $elemMatch on 'grid' repeats $elemMatch."), e.getMessage());
+
+        // as a value, it's a document of its own
+        assertEquals(parse("{grid: {$all: [{$elemMatch: {$elemMatch: {$gt: 4}}}, {$elemMatch: {$lt: 9}}]}}"),
+                query(all("grid", of(elemMatch(elemMatch(gt(4))), elemMatch(lt(9))))));
+        assertEquals(parse("{grid: {$all: [{$not: {$elemMatch: {$gt: 4}}}]}}"), query(all("grid", of(elemMatch(gt(4)).not()))));
+        assertEquals(parse("{grid: {$elemMatch: {$gt: 4}}}"), query(eq("grid", elemMatch(gt(4)))));
+
+        // without a field anywhere the server rejects it by name, as it does any other bare operator
+        assertEquals(parse("{$elemMatch: {$gt: 4}}"), query(elemMatch(gt(4))));
+        assertEquals(parse("{$match: {$elemMatch: {$gt: 4}}}"), stage(match(elemMatch(gt(4)))));
+        assertEquals(parse("{$or: [{$elemMatch: {$gt: 4}}]}"), query(or(elemMatch(gt(4)))));
+    }
+
+    @Test
     public void nonQueryWritersMergeAsBefore() {
         DocumentWriter writer = new DocumentWriter(getMapper().getConfig());
         document(writer, () -> {
