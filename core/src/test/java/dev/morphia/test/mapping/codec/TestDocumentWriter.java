@@ -8,6 +8,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.aggregation.stages.Match;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.MorphiaQuery;
+import dev.morphia.query.ValidationException;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.query.filters.Filters;
 import dev.morphia.test.TestBase;
@@ -152,6 +153,27 @@ public class TestDocumentWriter extends TestBase {
     public void sameFieldInElemMatch() {
         assertEquals(parse("{arr: {$elemMatch: {$and: [{a: 1}, {a: 2}]}}}"), query(elemMatch("arr", eq("a", 1), eq("a", 2))));
         assertEquals(parse("{arr: {$elemMatch: {a: {$eq: 1, $lt: 5}}}}"), query(elemMatch("arr", eq("a", 1), lt("a", 5))));
+    }
+
+    @Test
+    public void repeatedOperatorInScalarElemMatch() {
+        for (Filter filter : of(elemMatch("scores", gt(1), gt(2)), elemMatch("scores", gt(1), gt(2)).not())) {
+            ValidationException e = Assertions.assertThrows(ValidationException.class, () -> query(filter));
+            Assertions.assertTrue(e.getMessage().contains("'scores'") && e.getMessage().contains("$gt"), e.getMessage());
+        }
+
+        // logical operators can repeat: they move to an $and inside the $elemMatch
+        assertEquals(parse("{arr: {$elemMatch: {$and: [{$or: [{a: 1}, {a: 2}]}, {$or: [{b: 1}, {b: 2}]}]}}}"),
+                query(elemMatch("arr", or(eq("a", 1), eq("a", 2)), or(eq("b", 1), eq("b", 2)))));
+    }
+
+    @Test
+    public void scalarElemMatchRuns() {
+        getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName())
+                .insertMany(of(parse("{scores: [0, 7]}"), parse("{scores: [0, 3]}")));
+        Filter filter = elemMatch("scores", gt(1), lt(5));
+        assertEquals(parse("{scores: {$elemMatch: {$gt: 1, $lt: 5}}}"), query(filter));
+        assertEquals(1, getDs().find(User.class).disableValidation().filter(filter).count());
     }
 
     @Test

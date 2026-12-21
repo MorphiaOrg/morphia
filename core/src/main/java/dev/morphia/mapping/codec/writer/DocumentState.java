@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.query.ValidationException;
+import dev.morphia.sofia.Sofia;
 
 import org.bson.BsonRegularExpression;
 import org.bson.Document;
@@ -22,6 +24,10 @@ import org.bson.Document;
  */
 @MorphiaInternal
 public class DocumentState extends ValueState<Map<String, Object>> {
+    /**
+     * Operators that can appear in an {@code $and} clause, so they may repeat in a set of query clauses
+     */
+    private static final Set<String> TOP_LEVEL = Set.of("$and", "$or", "$nor", "$expr", "$where", "$text", "$comment", "$jsonSchema");
     private final List<NameState> values = new ArrayList<>();
     private Document finished;
 
@@ -51,7 +57,15 @@ public class DocumentState extends ValueState<Map<String, Object>> {
         finished = new Document();
         if (isQueryClauses()) {
             Set<String> moved = new HashSet<>();
-            values.forEach(v -> mergeClause(finished, moved, v.name(), v.value()));
+            Set<String> operators = new HashSet<>();
+            values.forEach(v -> {
+                // a bare operator applies to each element of a plain-value array; $and can't hold one, so a repeat has no valid query
+                if (!(previous() instanceof RootState) && v.name().startsWith("$") && !TOP_LEVEL.contains(v.name())
+                        && !operators.add(v.name())) {
+                    throw new ValidationException(Sofia.repeatedElemMatchOperator(field(), v.name()));
+                }
+                mergeClause(finished, moved, v.name(), v.value());
+            });
         } else {
             values.forEach(v -> merge(finished, v.name(), v.value()));
         }
@@ -63,6 +77,18 @@ public class DocumentState extends ValueState<Map<String, Object>> {
         NameState state = new NameState(getWriter(), name, this);
         values.add(state);
         return state;
+    }
+
+    /**
+     * @return the field the enclosing {@code $elemMatch} applies to
+     */
+    private String field() {
+        for (WriteState state = previous(); state != null; state = state.previous()) {
+            if (state instanceof NameState name && !name.name().startsWith("$")) {
+                return name.name();
+            }
+        }
+        return "";
     }
 
     /**
