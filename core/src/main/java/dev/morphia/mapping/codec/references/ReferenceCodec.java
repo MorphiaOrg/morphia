@@ -28,6 +28,8 @@ import com.mongodb.lang.NonNull;
 import com.mongodb.lang.Nullable;
 
 import dev.morphia.MorphiaDatastore;
+import dev.morphia.annotations.PostPersist;
+import dev.morphia.annotations.PrePersist;
 import dev.morphia.annotations.Reference;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.Mapper;
@@ -41,10 +43,15 @@ import dev.morphia.mapping.codec.pojo.TypeData;
 import dev.morphia.mapping.codec.reader.DocumentReader;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.mapping.lazy.proxy.ReferenceException;
+import dev.morphia.mapping.lifecycle.LifecycleCallbacks;
 import dev.morphia.query.QueryException;
 import dev.morphia.sofia.Sofia;
 
+import org.bson.BsonDocument;
+import org.bson.BsonDocumentReader;
+import org.bson.BsonDocumentWriter;
 import org.bson.BsonReader;
+import org.bson.BsonType;
 import org.bson.BsonWriter;
 import org.bson.Document;
 import org.bson.codecs.BsonTypeClassMap;
@@ -52,6 +59,7 @@ import org.bson.codecs.Codec;
 import org.bson.codecs.DecoderContext;
 import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecConfigurationException;
+import org.bson.codecs.configuration.CodecRegistry;
 
 import net.bytebuddy.ByteBuddy;
 import net.bytebuddy.description.ByteCodeElement;
@@ -154,9 +162,11 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
     @Nullable
     @Override
     public Object decode(BsonReader reader, DecoderContext decoderContext) {
-        Object decode = getDatastore().getCodecRegistry()
-                .get(bsonTypeClassMap.get(reader.getCurrentBsonType()))
-                .decode(reader, decoderContext);
+        BsonType type = reader.getCurrentBsonType();
+        CodecRegistry registry = getDatastore().getCodecRegistry();
+        // a UUID must be read as the decode session reads its id keys, not as a Binary
+        Codec<?> codec = type == BsonType.BINARY ? ObjectCodec.forIds(registry) : registry.get(bsonTypeClassMap.get(type));
+        Object decode = codec.decode(reader, decoderContext);
         decode = processId(getDatastore(), decode, decoderContext);
         return fetch(decode);
     }
@@ -390,7 +400,9 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
             Class<?> keyType = getTypeData().getTypeParameters().get(0).getType();
             Map<Object, Object> ids = new LinkedHashMap<>();
             for (Entry<Object, Object> entry : rawMap.entrySet()) {
-                ids.put(mapper.getConversions().convert(entry.getKey(), keyType), entry.getValue());
+                // decode() reads the ids of a list this way, but leaves those in a map as they are stored
+                ids.put(mapper.getConversions().convert(entry.getKey(), keyType),
+                        processId(datastore, entry.getValue(), DecoderContext.builder().build()));
             }
             List<Object> idList = stripDbRefs(new ArrayList<>(ids.values()));
             Supplier<Object> loader = () -> fetchMap(ids, entityModel);
@@ -466,13 +478,49 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
                 .filter(in("_id", collectionIds)).iterator()) {
             while (cursor.hasNext()) {
                 Object entity = cursor.next();
-                idMap.put(new RefKey(collection, mapper.getId(entity)), entity);
+                idMap.put(new RefKey(collection, storedId(mapper.getId(entity))), entity);
             }
             if (!ignoreMissing && idMap.size() != collectionIds.stream().map(DecodeSession::idKey).distinct().count()) {
                 throw new ReferenceException(Sofia.missingReferencedEntities(entityModel.getType().getSimpleName()));
             }
         }
         return idMap;
+    }
+
+    /**
+     * Converts a mapped id to what a stored reference to it is read as, which can be another type: an enum's name, say.
+     */
+    // shortcut: encoding runs the persist callbacks of an entity nested in an id, keep the _id as decoded if one needs that
+    @Nullable
+    private Object storedId(@Nullable Object id) {
+        if (id == null || keyedAsMapped(id.getClass())) {
+            return id;
+        }
+        CodecRegistry registry = datastore.getCodecRegistry();
+        BsonDocument stored = new BsonDocument();
+        BsonDocumentWriter writer = new BsonDocumentWriter(stored);
+        document(writer, () -> {
+            writer.writeName("_id");
+            ((Codec<Object>) registry.get(id.getClass())).encode(writer, id, EncoderContext.builder().build());
+        });
+        DecoderContext context = DecoderContext.builder().build();
+        Object read = registry.get(Document.class).decode(new BsonDocumentReader(stored), context).get("_id");
+        // a compound id is decoded further, as a DBRef's is
+        return read instanceof Document ? decodeDocument((Document) read) : read;
+    }
+
+    /**
+     * @return true if an id of this type is an entity to use as it is: one read back as that entity rather than as a
+     *         {@code Document}, or one whose persist callbacks encoding it would run during a load
+     */
+    private boolean keyedAsMapped(Class<?> idType) {
+        if (!mapper.isMappable(idType)) {
+            return false;
+        }
+        EntityModel model = mapper.getEntityModel(idType);
+        LifecycleCallbacks callbacks = model.lifecycle(mapper.getGlobalListeners());
+        return model.useDiscriminator() && model.discriminatorKey().equals(mapper.getConfig().discriminatorKey())
+                || callbacks.handles(PrePersist.class) || callbacks.handles(PostPersist.class);
     }
 
     private List<Object> mapIdsToValues(List<?> ids, Map<RefKey, Object> idMap, EntityModel entityModel) {
