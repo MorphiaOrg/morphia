@@ -69,6 +69,13 @@ abstract class WriteState {
         return previous;
     }
 
+    /**
+     * @return true if this state is part of a query filter
+     */
+    boolean inFilter() {
+        return previous != null ? previous.inFilter() : getWriter().isQuery();
+    }
+
     DocumentWriter getWriter() {
         return writer;
     }

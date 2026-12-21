@@ -5,12 +5,17 @@ import java.util.regex.Pattern;
 
 import com.mongodb.lang.Nullable;
 
+import dev.morphia.aggregation.stages.Facet;
+import dev.morphia.aggregation.stages.Lookup;
 import dev.morphia.aggregation.stages.Match;
+import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.MorphiaQuery;
+import dev.morphia.query.Operations;
 import dev.morphia.query.ValidationException;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.query.filters.Filters;
+import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.User;
 
@@ -19,13 +24,17 @@ import org.bson.Document;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import static dev.morphia.aggregation.stages.Match.match;
 import static dev.morphia.mapping.codec.CodecHelper.array;
 import static dev.morphia.mapping.codec.CodecHelper.document;
 import static dev.morphia.query.filters.Filters.*;
+import static dev.morphia.query.updates.UpdateOperators.pull;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
 import static org.bson.Document.parse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("CodeBlock2Expr")
 public class TestDocumentWriter extends TestBase {
@@ -192,6 +201,55 @@ public class TestDocumentWriter extends TestBase {
         assertEquals(original, seed);
     }
 
+    private Document stage(Stage stage) {
+        return DocumentWriter.encode(stage, getMapper(), getDs().getCodecRegistry());
+    }
+
+    private Document pullDocument(UpdateOperator pull) {
+        return new Operations(getDs(), null, of(pull), false).toDocument(getDs());
+    }
+
+    @Test
+    public void sameFieldInMatch() {
+        assertEquals(parse("{$match: {$and: [{tags: 'red'}, {tags: 'blue'}, {age: {$gt: 100}}, {age: {$gt: 50}}]}}"),
+                stage(match(eq("tags", "red"), eq("tags", "blue"), gt("age", 100), gt("age", 50))));
+        assertEquals(parse("{$match: {age: {$eq: 5, $gt: 3}, size: {$gt: 1, $lt: 9}}}"),
+                stage(match(eq("age", 5), gt("age", 3), gt("size", 1), lt("size", 9))));
+        assertEquals(parse("{$match: {arr: {$elemMatch: {$and: [{a: 1}, {a: 2}]}}}}"),
+                stage(match(elemMatch("arr", eq("a", 1), eq("a", 2)))));
+        assertThrows(ValidationException.class, () -> stage(match(elemMatch("scores", gt(1), gt(2)))));
+    }
+
+    @Test
+    public void sameFieldInSubPipelineMatch() {
+        Match match = match(eq("tags", "red"), eq("tags", "blue"));
+        assertEquals(parse("{$facet: {both: [{$match: {$and: [{tags: 'red'}, {tags: 'blue'}]}}]}}"),
+                stage(Facet.facet().field("both", match)));
+        assertEquals(parse("{$lookup: {from: 'items', as: 'found', pipeline: [{$match: {$and: [{tags: 'red'}, {tags: 'blue'}]}}]}}"),
+                stage(Lookup.lookup("items").as("found").pipeline(match)));
+    }
+
+    @Test
+    public void sameFieldInPull() {
+        assertEquals(parse("{$pull: {results: {$and: [{score: {$gt: 1}}, {score: {$gt: 5}}], item: {$eq: 'A', $exists: true}}}}"),
+                pullDocument(pull("results", gt("score", 1), gt("score", 5), eq("item", "A"), exists("item"))));
+        assertEquals(parse("{$pull: {results: {$elemMatch: {$and: [{a: 1}, {a: 2}]}}}}"),
+                pullDocument(pull("results", elemMatch(eq("a", 1), eq("a", 2)))));
+        assertEquals(parse("{$pull: {results: {arr: {$elemMatch: {$and: [{a: 1}, {a: 2}]}}}}}"),
+                pullDocument(pull("results", elemMatch("arr", eq("a", 1), eq("a", 2)))));
+    }
+
+    @Test
+    public void repeatedOperatorInScalarPull() {
+        assertEquals(parse("{$pull: {scores: {$gt: 1, $lt: 5}}}"), pullDocument(pull("scores", gt(1), lt(5))));
+
+        ValidationException e = assertThrows(ValidationException.class, () -> pullDocument(pull("scores", gt(1), gt(2))));
+        assertTrue(e.getMessage().startsWith("The $pull on 'scores' repeats $gt."), e.getMessage());
+
+        e = assertThrows(ValidationException.class, () -> pullDocument(pull("scores", elemMatch(gt(1), gt(2)))));
+        assertTrue(e.getMessage().startsWith("The $elemMatch on 'scores' repeats $gt."), e.getMessage());
+    }
+
     @Test
     public void nonQueryWritersMergeAsBefore() {
         DocumentWriter writer = new DocumentWriter(getMapper().getConfig());
@@ -206,11 +264,6 @@ public class TestDocumentWriter extends TestBase {
         });
         assertEquals(parse("{tags: 'blue', age: {$and: [{$gt: 100}, {$gt: 50}]}, addr: {a: 1, b: 2}, $set: {x: 1}}"),
                 writer.getDocument());
-
-        // aggregation stages, $match included, encode through the plain writer: the query-only rules don't reach them
-        assertEquals(parse("{$match: {tags: 'blue', age: {$and: [{$gt: 100}, {$gt: 50}]}}}"),
-                DocumentWriter.encode(Match.match(eq("tags", "red"), eq("tags", "blue"), gt("age", 100), gt("age", 50)),
-                        getMapper(), getDs().getCodecRegistry()));
     }
 
     @Test

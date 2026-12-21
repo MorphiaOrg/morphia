@@ -8,9 +8,11 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
 import dev.morphia.query.ValidationException;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Author;
 import dev.morphia.test.models.Book;
+import dev.morphia.test.models.User;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -42,6 +44,25 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * {@code Book.title} is stored as {@code name}.
  */
 public class TestFilterMapping extends TestBase {
+    @Test
+    public void testSameFieldFilters() {
+        getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName()).insertMany(List.of(
+                Document.parse("{_id: 1, tags: ['red'], age: 5}"),
+                Document.parse("{_id: 2, tags: ['blue'], age: 60}"),
+                Document.parse("{_id: 3, tags: ['red', 'blue'], age: 200}")));
+
+        assertEquals(List.of(3), ids(eq("tags", "red"), eq("tags", "blue")));
+        assertEquals(List.of(3), ids(gt("age", 100), gt("age", 50)));
+        assertEquals(List.of(1), ids(eq("age", 5), gt("age", 3)));
+    }
+
+    private List<Integer> ids(Filter... filters) {
+        return getDs().aggregate(User.class, Document.class).pipeline(match(filters)).toList().stream()
+                .map(document -> document.getInteger("_id"))
+                .sorted()
+                .toList();
+    }
+
     @Test
     public void testMatchFilters() {
         // names that aren't entity fields, such as "rating", are sent as given

@@ -1,6 +1,7 @@
 package dev.morphia.mapping.codec.updates;
 
 import dev.morphia.MorphiaDatastore;
+import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.filters.ElemMatchFilter;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.query.updates.PullOperator;
@@ -23,16 +24,19 @@ public class PullOperatorCodec extends BaseOperatorCodec<PullOperator> {
         document(writer, () -> {
             document(writer, operator.operator(), () -> {
                 Object value = operator.value();
-                if (value instanceof Filter[] filters && filters.length == 1 && fieldless(filters[0])) {
-                    // A condition such as { $elemMatch: ... } is the whole of the field's value, a document of its own.
+                if (value instanceof Filter[] filters) {
                     writer.writeName(operator.field());
-                    unnamedValue(writer, datastore, filters[0], encoderContext);
-                } else if (value instanceof Filter[] filters) {
-                    document(writer, operator.field(), () -> {
-                        for (Filter filter : filters) {
-                            unnamedValue(writer, datastore, filter, encoderContext);
-                        }
-                    });
+                    DocumentWriter.filter(writer);
+                    if (filters.length == 1 && fieldless(filters[0])) {
+                        // A condition such as { $elemMatch: ... } is the whole of the field's value, a document of its own.
+                        unnamedValue(writer, datastore, filters[0], encoderContext);
+                    } else {
+                        document(writer, () -> {
+                            for (Filter filter : filters) {
+                                unnamedValue(writer, datastore, filter, encoderContext);
+                            }
+                        });
+                    }
                 } else {
                     namedValue(writer, datastore, operator.field(), value, encoderContext);
                 }
