@@ -1,5 +1,8 @@
 package dev.morphia.mapping.codec.writer;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import com.mongodb.lang.Nullable;
 
 import org.bson.Document;
@@ -21,7 +24,12 @@ class RootState extends WriteState {
 
     public Document getDocument() {
         Document document = seed != null ? new Document(seed) : new Document();
-        documentState.value().forEach((key, value) -> DocumentState.merge(document, key, value));
+        if (getWriter().isQuery()) {
+            Set<String> moved = new HashSet<>();
+            documentState.value().forEach((key, value) -> DocumentState.mergeClause(document, moved, key, value));
+        } else {
+            documentState.value().forEach((key, value) -> DocumentState.merge(document, key, value));
+        }
 
         return document;
     }

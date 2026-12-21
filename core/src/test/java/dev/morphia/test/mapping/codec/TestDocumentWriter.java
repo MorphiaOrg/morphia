@@ -1,13 +1,19 @@
 package dev.morphia.test.mapping.codec;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 
+import com.mongodb.lang.Nullable;
+
+import dev.morphia.aggregation.stages.Match;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.MorphiaQuery;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.query.filters.Filters;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.User;
 
+import org.bson.BsonRegularExpression;
 import org.bson.Document;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -72,6 +78,117 @@ public class TestDocumentWriter extends TestBase {
             assertEquals(expected, document);
         }
         assertEquals(original, seed);
+    }
+
+    private Document query(Filter... filters) {
+        return query(null, filters);
+    }
+
+    private Document query(@Nullable Document seed, Filter... filters) {
+        MorphiaQuery<User> query = (MorphiaQuery<User>) (seed != null ? getDs().find(User.class, seed) : getDs().find(User.class))
+                .disableValidation();
+        query.filter(filters);
+        Document document = query.toDocument();
+        document.remove("_t");
+        return document;
+    }
+
+    @Test
+    public void sameFieldValues() {
+        assertEquals(parse("{$and: [{tags: 'red'}, {tags: 'blue'}]}"), query(eq("tags", "red"), eq("tags", "blue")));
+    }
+
+    @Test
+    public void sameFieldThreeValues() {
+        assertEquals(parse("{$and: [{tags: 'red'}, {tags: 'blue'}, {tags: 'green'}]}"),
+                query(eq("tags", "red"), eq("tags", "blue"), eq("tags", "green")));
+    }
+
+    @Test
+    public void sameFieldSameOperator() {
+        assertEquals(parse("{$and: [{age: {$gt: 100}}, {age: {$gt: 50}}]}"), query(gt("age", 100), gt("age", 50)));
+    }
+
+    @Test
+    public void sameFieldValueAndOperator() {
+        assertEquals(parse("{age: {$eq: 5, $gt: 3}}"), query(eq("age", 5), gt("age", 3)));
+        assertEquals(parse("{age: {$gt: 3, $eq: 5}}"), query(gt("age", 3), eq("age", 5)));
+        assertEquals(parse("{$and: [{age: {$eq: 5, $gt: 3}}, {age: {$gt: 4}}]}"), query(eq("age", 5), gt("age", 3), gt("age", 4)));
+    }
+
+    @Test
+    public void sameFieldDifferentOperators() {
+        assertEquals(parse("{age: {$gt: 3, $lt: 10}}"), query(gt("age", 3), lt("age", 10)));
+    }
+
+    @Test
+    public void sameFieldLiteralSubdocuments() {
+        assertEquals(parse("{$and: [{addr: {a: 1}}, {addr: {b: 2}}]}"),
+                query(eq("addr", new Document("a", 1)), eq("addr", new Document("b", 2))));
+    }
+
+    @Test
+    public void sameFieldNull() {
+        assertEquals(parse("{name: {$eq: null, $exists: true}}"), query(eq("name", null), exists("name")));
+        assertEquals(parse("{$and: [{name: null}, {name: 'A'}]}"), query(eq("name", null), eq("name", "A")));
+    }
+
+    @Test
+    public void sameFieldRegexIsNotFolded() {
+        // {name: /A/} matches the pattern while {$eq: /A/} only matches a stored regex, so it can't fold into an operator document
+        assertEquals(new Document("$and", of(new Document("name", new BsonRegularExpression("A")), parse("{name: {$exists: true}}"))),
+                query(eq("name", Pattern.compile("A")), exists("name")));
+    }
+
+    @Test
+    public void sameFieldWithExistingAnd() {
+        assertEquals(parse("{$and: [{a: 1}, {b: 2}, {tags: 'red'}, {tags: 'blue'}]}"),
+                query(and(eq("a", 1), eq("b", 2)), eq("tags", "red"), eq("tags", "blue")));
+        assertEquals(parse("{$and: [{tags: 'red'}, {tags: 'blue'}, {a: 1}, {b: 2}]}"),
+                query(eq("tags", "red"), eq("tags", "blue"), and(eq("a", 1), eq("b", 2))));
+    }
+
+    @Test
+    public void sameFieldInElemMatch() {
+        assertEquals(parse("{arr: {$elemMatch: {$and: [{a: 1}, {a: 2}]}}}"), query(elemMatch("arr", eq("a", 1), eq("a", 2))));
+        assertEquals(parse("{arr: {$elemMatch: {a: {$eq: 1, $lt: 5}}}}"), query(elemMatch("arr", eq("a", 1), lt("a", 5))));
+    }
+
+    @Test
+    public void sameFieldNestedPath() {
+        assertEquals(parse("{arr: {$elemMatch: {b: {$elemMatch: {$and: [{c: 1}, {c: 2}]}}}}}"),
+                query(elemMatch("arr", elemMatch("b", eq("c", 1), eq("c", 2)))));
+        assertEquals(parse("{$and: [{'addr.city': 'A'}, {'addr.city': 'B'}]}"), query(eq("addr.city", "A"), eq("addr.city", "B")));
+    }
+
+    @Test
+    public void sameFieldSeeded() {
+        Document seed = parse("{tags: 'red', age: 5}");
+        Document original = new Document(seed);
+        assertEquals(parse("{$and: [{tags: 'red'}, {tags: 'blue'}], age: {$eq: 5, $gt: 3}}"),
+                query(seed, eq("tags", "blue"), gt("age", 3)));
+        assertEquals(original, seed);
+    }
+
+    @Test
+    public void nonQueryWritersMergeAsBefore() {
+        DocumentWriter writer = new DocumentWriter(getMapper().getConfig());
+        document(writer, () -> {
+            writer.writeString("tags", "red");
+            writer.writeString("tags", "blue");
+            document(writer, "age", () -> writer.writeInt32("$gt", 100));
+            document(writer, "age", () -> writer.writeInt32("$gt", 50));
+            document(writer, "addr", () -> writer.writeInt32("a", 1));
+            document(writer, "addr", () -> writer.writeInt32("b", 2));
+            document(writer, "$set", () -> writer.writeInt32("x", 1));
+        });
+        assertEquals(parse("{tags: 'blue', age: {$and: [{$gt: 100}, {$gt: 50}]}, addr: {a: 1, b: 2}, $set: {x: 1}}"),
+                writer.getDocument());
+
+        // aggregation stages, $match included, encode through the plain writer: the query-only rules don't reach them
+        assertEquals(parse("{$match: {tags: 'blue', age: {$and: [{$gt: 100}, {$gt: 50}]}}}"),
+                DocumentWriter.encode(Match.match(eq("tags", "red"), eq("tags", "blue"), gt("age", 100), gt("age", 50)),
+                        getMapper(), getDs().getCodecRegistry()));
     }
 
     @Test

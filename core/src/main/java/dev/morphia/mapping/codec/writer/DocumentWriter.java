@@ -37,6 +37,7 @@ import org.bson.types.ObjectId;
 public class DocumentWriter implements BsonWriter {
     private final RootState root;
     private final MorphiaConfig config;
+    private final boolean query;
     private WriteState state;
 
     /**
@@ -45,9 +46,7 @@ public class DocumentWriter implements BsonWriter {
      * @param config
      */
     public DocumentWriter(MorphiaConfig config) {
-        this.config = config;
-        root = new RootState(this);
-        state = root;
+        this(config, null);
     }
 
     /**
@@ -57,8 +56,20 @@ public class DocumentWriter implements BsonWriter {
      * @param seed   the seed Document
      */
     public DocumentWriter(MorphiaConfig config, @Nullable Document seed) {
-        root = new RootState(this, seed);
+        this(config, seed, false);
+    }
+
+    /**
+     * Creates a new Writer with a seeded Document
+     *
+     * @param config
+     * @param seed   the seed Document
+     * @param query  true if this writer builds a query filter, so clauses on the same field are combined as query clauses
+     */
+    public DocumentWriter(MorphiaConfig config, @Nullable Document seed, boolean query) {
         this.config = config;
+        this.query = query;
+        root = new RootState(this, seed);
         state = root;
     }
 
@@ -114,6 +125,10 @@ public class DocumentWriter implements BsonWriter {
      */
     public Document getDocument() {
         return root.getDocument();
+    }
+
+    boolean isQuery() {
+        return query;
     }
 
     /**

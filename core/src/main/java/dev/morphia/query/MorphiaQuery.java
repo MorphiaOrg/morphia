@@ -375,7 +375,7 @@ public class MorphiaQuery<T> implements Query<T> {
             throw invalid;
         }
         try {
-            DocumentWriter writer = new DocumentWriter(mapper.getConfig(), seedQuery);
+            DocumentWriter writer = new DocumentWriter(mapper.getConfig(), seedQuery, true);
             document(writer, () -> {
                 EncoderContext context = EncoderContext.builder().build();
                 for (Filter filter : filters) {
@@ -404,12 +404,21 @@ public class MorphiaQuery<T> implements Query<T> {
      * filter would only exclude documents stored without a discriminator and need the key indexed.
      */
     private void addDiscriminators(EntityModel model, Document query) {
-        if (model.useDiscriminator() && !query.containsKey("_id") && !query.containsKey(model.discriminatorKey())) {
+        if (model.useDiscriminator() && !selects(query, "_id") && !selects(query, model.discriminatorKey())) {
             boolean polymorphic = mapper.getConfig().enablePolymorphicQueries();
             if (polymorphic || mapper.isSharedCollection(model.collectionName())) {
                 query.put(model.discriminatorKey(), new Document("$in", model.discriminatorValues(polymorphic)));
             }
         }
+    }
+
+    /**
+     * @return true if the query constrains the key at its root, or in a root {@code $and} clause, where clashing clauses on one
+     *         field are moved
+     */
+    private static boolean selects(Document query, String key) {
+        return query.containsKey(key) || query.get("$and") instanceof List<?> clauses
+                && clauses.stream().anyMatch(clause -> clause instanceof Document document && document.containsKey(key));
     }
 
 }

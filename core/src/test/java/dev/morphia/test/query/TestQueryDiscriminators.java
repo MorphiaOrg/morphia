@@ -43,6 +43,15 @@ public class TestQueryDiscriminators extends TestBase {
             Assertions.assertEquals(new Document("_id", id), document(getDs().find(Animal.class).filter(eq("_id", id))));
             Document byDiscriminator = new Document("_t", discriminator(Dog.class));
             Assertions.assertEquals(byDiscriminator, document(getDs().find(Animal.class, byDiscriminator)));
+
+            // clashing clauses on one field move to $and (#4838), which still counts as selecting by that field
+            ObjectId other = new ObjectId();
+            Assertions.assertEquals(new Document("$and", List.of(new Document("_id", id), new Document("_id", other))),
+                    document(getDs().find(Animal.class).filter(eq("_id", id), eq("_id", other))));
+            Assertions.assertEquals(
+                    new Document("$and", List.of(byDiscriminator, new Document("_t", discriminator(Puppy.class)))),
+                    document(getDs().find(Animal.class, byDiscriminator).disableValidation().filter(eq("_t",
+                            discriminator(Puppy.class)))));
         });
     }
 
