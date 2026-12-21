@@ -2,12 +2,18 @@ package dev.morphia.test;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Consumer;
 
+import com.mongodb.MongoClientSettings;
+import com.mongodb.MongoCommandException;
 import com.mongodb.MongoQueryException;
 import com.mongodb.TransactionOptions;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
 import com.mongodb.client.result.DeleteResult;
 
 import dev.morphia.Datastore;
+import dev.morphia.MorphiaDatastore;
 import dev.morphia.aggregation.stages.Lookup;
 import dev.morphia.aggregation.stages.Match;
 import dev.morphia.annotations.Entity;
@@ -18,9 +24,11 @@ import dev.morphia.test.mapping.lazy.TestLazyCircularReference.ReferencedEntity;
 import dev.morphia.test.mapping.lazy.TestLazyCircularReference.RootEntity;
 import dev.morphia.test.models.Rectangle;
 import dev.morphia.test.models.User;
+import dev.morphia.test.models.versioned.Versioned;
 import dev.morphia.transactions.MorphiaSession;
 
 import org.bson.Document;
+import org.bson.UuidRepresentation;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +41,9 @@ import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.query.updates.UpdateOperators.inc;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static org.bson.Document.parse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /*@Tags(@Tag("transactions"))*/
 public class TestTransactions extends TestBase {
@@ -158,6 +169,122 @@ public class TestTransactions extends TestBase {
 
         Assertions.assertNull(getDs().find(Rectangle.class).first());
         Assertions.assertThrows(IllegalStateException.class, used[0]::getServerSession);
+    }
+
+    @Test
+    public void versionedSaveRetriesAfterCommitFails() {
+        Versioned entity = new Versioned();
+        getDs().save(entity);
+
+        withFailPoint("commitTransaction", datastore -> assertEquals(2, saveInTransaction(datastore, entity)));
+
+        assertEquals(2L, entity.getVersion());
+        assertEquals(2L, getDs().find(Versioned.class).first().getVersion());
+    }
+
+    @Test
+    public void versionedSaveRetriesAfterWriteFails() {
+        Versioned entity = new Versioned();
+        getDs().save(entity);
+
+        withFailPoint("update", datastore -> assertEquals(2, saveInTransaction(datastore, entity)));
+
+        assertEquals(2L, entity.getVersion());
+        assertEquals(2L, getDs().find(Versioned.class).first().getVersion());
+    }
+
+    @Test
+    public void newVersionedEntityRetries() {
+        Versioned entity = new Versioned();
+
+        withFailPoint("commitTransaction", datastore -> assertEquals(2, saveInTransaction(datastore, entity)));
+
+        assertEquals(1L, entity.getVersion());
+        assertEquals(1, getDs().find(Versioned.class).count());
+        Versioned stored = getDs().find(Versioned.class).first();
+        assertEquals(entity.getId(), stored.getId());
+        assertEquals(1L, stored.getVersion());
+    }
+
+    @Test
+    public void versionedSaveAfterAbort() {
+        Versioned entity = new Versioned();
+        getDs().save(entity);
+        Versioned fresh = new Versioned();
+
+        getDs().withSession(session -> {
+            session.startTransaction();
+            session.save(entity);
+            session.save(fresh);
+            session.abortTransaction();
+            return null;
+        });
+        assertEquals(1L, entity.getVersion());
+        assertNull(fresh.getId());
+        assertNull(fresh.getVersion());
+
+        getDs().save(entity);
+        getDs().save(fresh);
+        assertEquals(2L, getDs().find(Versioned.class).filter(Filters.eq("_id", entity.getId())).first().getVersion());
+        assertEquals(1L, getDs().find(Versioned.class).filter(Filters.eq("_id", fresh.getId())).first().getVersion());
+    }
+
+    @Test
+    public void versionedSaveAfterSessionClosesTransaction() {
+        Versioned entity = new Versioned();
+        getDs().save(entity);
+
+        getDs().withSession(session -> {
+            session.startTransaction();
+            session.save(entity);
+            return null;
+        });
+        assertEquals(1L, entity.getVersion());
+
+        getDs().save(entity);
+        assertEquals(2L, getDs().find(Versioned.class).first().getVersion());
+    }
+
+    /**
+     * @return how many times the transaction body ran
+     */
+    private static int saveInTransaction(Datastore datastore, Versioned entity) {
+        int[] attempts = { 0 };
+        datastore.withTransaction(session -> {
+            attempts[0]++;
+            session.save(entity);
+            return null;
+        });
+        return attempts[0];
+    }
+
+    /**
+     * Runs the test against a datastore whose first {@code command} fails with a write conflict labeled
+     * TransientTransactionError, so the driver retries the transaction once. The fail point only applies to that
+     * datastore's own client, so tests running concurrently aren't affected.
+     */
+    private void withFailPoint(String command, Consumer<Datastore> test) {
+        String appName = "fail-" + command + "-" + new ObjectId();
+        Document admin = new Document("configureFailPoint", "failCommand")
+                .append("mode", new Document("times", 1))
+                .append("data", new Document("failCommands", List.of(command))
+                        .append("appName", appName)
+                        .append("errorCode", 112)
+                        .append("errorLabels", List.of("TransientTransactionError")));
+        try {
+            getMongoClient().getDatabase("admin").runCommand(admin);
+        } catch (MongoCommandException e) {
+            assumeTrue(false, "the server doesn't allow fail points: " + e.getErrorMessage());
+        }
+        try (MongoClient client = MongoClients.create(MongoClientSettings.builder()
+                .uuidRepresentation(UuidRepresentation.STANDARD)
+                .applyToClusterSettings(b -> b.applySettings(getMongoClient().getClusterDescription().getClusterSettings()))
+                .applicationName(appName)
+                .build())) {
+            test.accept(new MorphiaDatastore(client, getDs().getMapper().getConfig()));
+        } finally {
+            getMongoClient().getDatabase("admin").runCommand(new Document("configureFailPoint", "failCommand").append("mode", "off"));
+        }
     }
 
     @Test

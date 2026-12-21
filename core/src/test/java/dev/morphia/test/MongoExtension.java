@@ -62,7 +62,9 @@ public class MongoExtension implements BeforeAllCallback, AfterAllCallback {
             } else {
                 DockerImageName imageName = imageName(mongodb);
                 LOG.info("Running tests using " + imageName);
-                container = new MongoDBContainer(imageName);
+                // test commands allow fail points (configureFailPoint) for the transaction retry tests
+                container = new MongoDBContainer(imageName)
+                        .withCommand("--replSet", "docker-rs", "--setParameter", "enableTestCommands=1");
                 container.start();
                 connectionString = container.getConnectionString();
             }
