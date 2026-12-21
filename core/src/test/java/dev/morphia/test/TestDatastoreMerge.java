@@ -1,5 +1,9 @@
 package dev.morphia.test;
 
+import com.mongodb.MongoWriteException;
+import com.mongodb.client.model.IndexOptions;
+import com.mongodb.client.model.Indexes;
+
 import dev.morphia.Datastore;
 import dev.morphia.InsertOneOptions;
 import dev.morphia.MorphiaDatastore;
@@ -10,6 +14,7 @@ import dev.morphia.annotations.LoadOnly;
 import dev.morphia.annotations.Version;
 import dev.morphia.query.filters.Filters;
 
+import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -107,6 +112,84 @@ public class TestDatastoreMerge extends TestBase {
                 .filter(Filters.eq("_id", entity.id))
                 .first();
         Assertions.assertNotNull(updatedEntity2.loadOnlyValue); // FAILS
+    }
+
+    @Test
+    public void mergeIntoAlternateCollection() {
+        for (boolean unsetMissing : new boolean[] { false, true }) {
+            getDs().getCollection(Merger.class).drop();
+            getDatabase().getCollection("archive").drop();
+
+            Merger mapped = new Merger();
+            mapped.id = new ObjectId();
+            mapped.name = "mapped";
+            mapped.position = 1;
+            getDs().insert(mapped);
+
+            Merger archived = new Merger();
+            archived.id = mapped.id;
+            archived.name = "archived";
+            archived.position = 1;
+            getDs().insert(archived, new InsertOneOptions().collection("archive"));
+
+            Merger change = new Merger();
+            change.id = mapped.id;
+            change.name = "archived";
+            change.position = 5;
+            Merger merged = getDs().merge(change, new InsertOneOptions().collection("archive").unsetMissing(unsetMissing));
+
+            Assertions.assertEquals("archived", merged.name, "unsetMissing=" + unsetMissing);
+            Assertions.assertEquals(5, merged.position, "unsetMissing=" + unsetMissing);
+            Merger stillMapped = getDs().find(Merger.class).filter(eq("_id", mapped.id)).first();
+            Assertions.assertEquals("mapped", stillMapped.name, "unsetMissing=" + unsetMissing);
+            Assertions.assertEquals(1, stillMapped.position, "unsetMissing=" + unsetMissing);
+        }
+    }
+
+    @Test
+    public void mergeBypassesDocumentValidation() {
+        Merger merger = new Merger();
+        merger.name = "valid";
+        getDs().save(merger);
+        String collection = getDs().getCollection(Merger.class).getNamespace().getCollectionName();
+        getDatabase().runCommand(new Document("collMod", collection)
+                .append("validator", new Document("name", new Document("$ne", "invalid")))
+                .append("validationLevel", "strict"));
+
+        merger.name = "invalid";
+        Assertions.assertThrows(MongoWriteException.class, () -> getDs().merge(merger));
+        Merger merged = getDs().merge(merger, new InsertOneOptions().bypassDocumentValidation(true));
+        Assertions.assertEquals("invalid", merged.name);
+    }
+
+    @Test
+    public void failedVersionedMergeRestoresVersion() {
+        getDs().getCollection(UniqueVersioned.class).createIndex(Indexes.ascending("name"), new IndexOptions().unique(true));
+        UniqueVersioned first = new UniqueVersioned();
+        first.name = "first";
+        getDs().save(first);
+        UniqueVersioned second = new UniqueVersioned();
+        second.name = "second";
+        getDs().save(second);
+
+        long version = second.version;
+        second.name = "first";
+        Assertions.assertThrows(MongoWriteException.class, () -> getDs().merge(second));
+        Assertions.assertEquals(version, second.version);
+
+        second.name = "third";
+        UniqueVersioned merged = getDs().merge(second);
+        Assertions.assertEquals("third", merged.name);
+        Assertions.assertEquals(version + 1, merged.version);
+    }
+
+    @Entity
+    private static class UniqueVersioned {
+        @Id
+        private ObjectId id;
+        private String name;
+        @Version
+        private long version;
     }
 
     @Entity

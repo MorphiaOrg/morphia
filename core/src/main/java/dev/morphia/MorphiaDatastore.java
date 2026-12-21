@@ -758,14 +758,22 @@ public class MorphiaDatastore implements Datastore {
 
         UpdateResult execute;
         UpdateOptions updateOptions = new UpdateOptions()
-                .writeConcern(options.writeConcern());
-        if (!options.unsetMissing()) {
-            execute = query.update(updateOptions, set(entity));
-        } else {
-            MorphiaCodec morphiaCodec = (MorphiaCodec) codecRegistry.get(entity.getClass());
-            var updates = ((MergingEncoder<T>) new MergingEncoder(query, morphiaCodec, mapper.getConfig()))
-                    .encode(entity);
-            execute = query.update(updateOptions, updates.toArray(new UpdateOperator[0]));
+                .writeConcern(options.writeConcern())
+                .collection(options.collection())
+                .bypassDocumentValidation(options.bypassDocumentValidation())
+                .comment(options.driver().getComment());
+        try {
+            if (!options.unsetMissing()) {
+                execute = query.update(updateOptions, set(entity));
+            } else {
+                MorphiaCodec morphiaCodec = (MorphiaCodec) codecRegistry.get(entity.getClass());
+                var updates = ((MergingEncoder<T>) new MergingEncoder(query, morphiaCodec, mapper.getConfig()))
+                        .encode(entity);
+                execute = query.update(updateOptions, updates.toArray(new UpdateOperator[0]));
+            }
+        } catch (MongoWriteException e) {
+            info.rollbackVersion();
+            throw e;
         }
         // an unacknowledged write reports no counts and might not have landed yet, so there's nothing to check or read back
         if (!execute.wasAcknowledged()) {
@@ -779,9 +787,14 @@ public class MorphiaDatastore implements Datastore {
             throw new UpdateException(Sofia.noMatchingDocuments());
         }
 
-        try (var cursor = find(entity.getClass(), new FindOptions().limit(1)).filter(eq("_id", id)).iterator()) {
-            return (T) cursor.next();
+        T merged = (T) find(entity.getClass(), new FindOptions().limit(1).collection(options.collection()))
+                .filter(eq("_id", id))
+                .first();
+        if (merged == null) {
+            // deleted between the update and the read-back
+            throw new DocumentNotFoundException(Sofia.noMatchingDocuments());
         }
+        return merged;
     }
 
     @Override
