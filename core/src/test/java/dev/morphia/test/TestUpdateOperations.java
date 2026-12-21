@@ -38,6 +38,7 @@ import dev.morphia.test.models.FacebookUser;
 import dev.morphia.test.models.Hotel;
 import dev.morphia.test.models.Shape;
 import dev.morphia.test.models.TestEntity;
+import dev.morphia.test.models.User;
 import dev.morphia.test.models.generics.Child;
 import dev.morphia.test.query.TestQuery.CappedPic;
 import dev.morphia.test.query.TestQuery.ContainsPic;
@@ -56,6 +57,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.updates.UpdateOperators.addToSet;
 import static dev.morphia.query.updates.UpdateOperators.and;
 import static dev.morphia.query.updates.UpdateOperators.bit;
@@ -90,6 +92,23 @@ public class TestUpdateOperations extends TestBase {
 
     public TestUpdateOperations() {
         super(buildConfig(LogHolder.class, CappedPic.class, Shape.class));
+    }
+
+    @Test
+    public void testSameFieldClauses() {
+        var collection = getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName());
+        String elements = "{score: 1, tags: ['a']}, {score: 5, tags: ['a', 'b']}, {score: 9, tags: ['b']}";
+        Map<UpdateOperator, String> pulls = Map.of(
+                pull("results", gt("score", 5), gt("score", 1)), "{score: 1, tags: ['a']}, {score: 5, tags: ['a', 'b']}",
+                pull("results", eq("tags", "a"), eq("tags", "b")), "{score: 1, tags: ['a']}, {score: 9, tags: ['b']}",
+                pull("results", eq("score", 5), gt("score", 3)), "{score: 1, tags: ['a']}, {score: 9, tags: ['b']}");
+        pulls.forEach((pull, remaining) -> {
+            collection.drop();
+            collection.insertOne(Document.parse("{results: [" + elements + "]}"));
+            getDs().find(User.class).disableValidation().update(pull);
+            Assertions.assertEquals(Document.parse("{results: [" + remaining + "]}").get("results"),
+                    collection.find().first().get("results"));
+        });
     }
 
     @Test
