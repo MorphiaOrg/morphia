@@ -29,6 +29,7 @@ import dev.morphia.mapping.validation.ConstraintViolationException;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.Query;
 import dev.morphia.query.Sort;
+import dev.morphia.query.ValidationException;
 import dev.morphia.test.models.TestEntity;
 import dev.morphia.test.models.errors.invalidVersion.InvalidVersionUse;
 import dev.morphia.test.models.methods.MethodMappedUser;
@@ -194,6 +195,31 @@ public class TestVersioning extends TestBase {
 
         Assertions.assertEquals(Long.valueOf(2), version2.getVersion());
         Assertions.assertEquals(1, version2.getCount());
+    }
+
+    @Test
+    public void testRepeatedOperatorOnVersionedEntity() {
+        Versioned entity = new Versioned();
+        entity.setName("Value 1");
+        getDs().save(entity);
+
+        Query<Versioned> query = getDs().find(Versioned.class).filter(eq("_id", entity.getId()));
+        Assertions.assertThrows(ValidationException.class, () -> query.update(set("name", "a"), set("name", "b")));
+        Assertions.assertThrows(ValidationException.class, () -> query.modify(inc("version"), inc("version", 2)));
+        Assertions.assertThrows(ValidationException.class, () -> query.update(set(entity), set("name", "b")));
+        Assertions.assertEquals(1, entity.getVersion());
+        Assertions.assertEquals(1, query.first().getVersion());
+
+        // an explicit increment replaces the one Morphia adds
+        query.update(inc("version", 5));
+        Assertions.assertEquals(6, query.first().getVersion());
+
+        // the entity's own version isn't written, so it doesn't clash with the increment
+        query.update(set(entity));
+        Assertions.assertEquals(7, query.first().getVersion());
+
+        Versioned merged = getDs().merge(query.first());
+        Assertions.assertEquals(8, merged.getVersion());
     }
 
     @Test

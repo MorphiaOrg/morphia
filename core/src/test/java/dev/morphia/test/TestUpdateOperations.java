@@ -8,6 +8,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,6 +33,7 @@ import dev.morphia.query.FindOptions;
 import dev.morphia.query.Operations;
 import dev.morphia.query.Query;
 import dev.morphia.query.ValidationException;
+import dev.morphia.query.updates.CurrentDateOperator.TypeSpecification;
 import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.query.updates.UpdateOperators;
 import dev.morphia.test.models.Circle;
@@ -54,6 +56,7 @@ import org.hamcrest.MatcherAssert;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -137,6 +140,102 @@ public class TestUpdateOperations extends TestBase {
         MongoException e = Assertions.assertThrows(MongoException.class, () -> getDs().find(User.class).disableValidation()
                 .update(pull("grid", elemMatch(gt(4)), gt("score", 1))));
         Assertions.assertTrue(e.getMessage().contains("unknown operator: score"), e.getMessage());
+    }
+
+    @Test
+    public void testRepeatedOperator() {
+        // "stars" is stored as "s", so each pair names the same field
+        List<List<UpdateOperator>> repeats = List.of(
+                List.of(addToSet("stars", 1), addToSet("s", 2)),
+                List.of(and("stars", 1), and("s", 2)),
+                List.of(bit("stars", 1), bit("s", 2)),
+                List.of(currentDate("stars"), currentDate("s").type(TypeSpecification.TIMESTAMP)),
+                List.of(inc("stars", 1), inc("s", 2)),
+                List.of(inc("stars", 1), dec("s", 2)),
+                List.of(max("stars", 1), max("s", 2)),
+                List.of(min("stars", 1), min("s", 2)),
+                List.of(mul("stars", 1), mul("s", 2)),
+                List.of(or("stars", 1), or("s", 2)),
+                List.of(pop("stars"), pop("s").removeFirst()),
+                List.of(pull("stars", 1), pull("s", 2)),
+                List.of(pull("stars", eq("score", 1)), pull("s", eq("score", 5))),
+                List.of(pullAll("stars", List.of(1)), pullAll("s", List.of(2))),
+                List.of(push("stars", 1), push("s", 2)),
+                List.of(rename("stars", "a"), rename("s", "b")),
+                List.of(set("stars", 1), set("s", 2)),
+                List.of(setOnInsert(Map.of("stars", 1)), setOnInsert(Map.of("s", 2))),
+                List.of(unset("stars"), unset("name", "s")),
+                List.of(xor("stars", 1), xor("s", 2)));
+
+        Hotel hotel = new Hotel();
+        hotel.setName("Ritz");
+        hotel.setStars(3);
+        getDs().save(hotel);
+        Document stored = getDs().getCollection(Hotel.class).withDocumentClass(Document.class).find().first();
+
+        Query<Hotel> query = getDs().find(Hotel.class);
+        for (List<UpdateOperator> repeat : repeats) {
+            UpdateOperator first = repeat.get(0);
+            UpdateOperator second = repeat.get(1);
+            assertRepeated(first.operator(), "s", () -> query.update(first, second));
+            assertRepeated(first.operator(), "s", () -> query.update(new UpdateOptions().multi(true).upsert(true), first, second));
+            assertRepeated(first.operator(), "s", () -> query.modify(first, second));
+        }
+        Map<String, Object> bothNames = new LinkedHashMap<>();
+        bothNames.put("stars", 1);
+        bothNames.put("s", 2);
+        assertRepeated("$setOnInsert", "s", () -> query.update(setOnInsert(bothNames)));
+
+        Assertions.assertEquals(stored,
+                getDs().getCollection(Hotel.class).withDocumentClass(Document.class).find().first());
+        Assertions.assertEquals(1, query.update(inc("stars")).getModifiedCount(), "the query should still work");
+        Assertions.assertEquals(4, query.first().getStars());
+    }
+
+    @Test
+    public void testOperatorsThatDoNotRepeat() {
+        Operations operations = new Operations(getDs(), getMapper().getEntityModel(Hotel.class), List.of(
+                set("name", "Ritz"), inc("stars"), set("address.street", "Main"), max("stars", 2),
+                unset("type", "type"), unset("tags"), and("a", 1), or("b", 2)), false);
+        Assertions.assertEquals(Document.parse("{$set: {name: 'Ritz', 'addr.address_street': 'Main'}, $inc: {s: 1}, "
+                + "$max: {s: 2}, $unset: {type: '', tags: ''}, $bit: {a: {and: 1}, b: {or: 2}}}"),
+                operations.toDocument(getDs()));
+    }
+
+    @Test
+    public void testDifferentBitOperationsOnOneField() {
+        Hotel hotel = new Hotel();
+        hotel.setStars(12);
+        getDs().save(hotel);
+
+        Query<Hotel> query = getDs().find(Hotel.class);
+        query.update(and("stars", 10), or("s", 1), xor("stars", 3));
+        Assertions.assertEquals((12 & 10 | 1) ^ 3, query.first().getStars());
+        query.update(or("stars", 5), and("stars", 6));
+        Assertions.assertEquals((10 | 5) & 6, query.first().getStars());
+        assertRepeated("$bit", "s", () -> query.update(and("stars", 10), or("s", 1), and("stars", 3)));
+    }
+
+    @Test
+    public void testSetEntityWithSetField() {
+        Hotel hotel = new Hotel();
+        hotel.setName("Ritz");
+        hotel.setStars(3);
+        getDs().save(hotel);
+
+        Query<Hotel> query = getDs().find(Hotel.class);
+        assertRepeated("$set", "s", () -> query.update(set(hotel), set("stars", 5)));
+        assertRepeated("$set", "s", () -> query.update(set("stars", 5), set(hotel)));
+
+        // the entity has no start date, so there's nothing to lose
+        Date date = new Date(0);
+        query.update(set(hotel), set("startDate", date));
+        Assertions.assertEquals(date, query.first().getStartDate());
+    }
+
+    private static void assertRepeated(String operator, String field, Executable update) {
+        ValidationException e = Assertions.assertThrows(ValidationException.class, update, operator);
+        assertThat(e.getMessage(), CoreMatchers.startsWith(format("The update repeats %s on '%s'.", operator, field)));
     }
 
     @Test

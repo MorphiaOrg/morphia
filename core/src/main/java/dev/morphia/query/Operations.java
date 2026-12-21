@@ -1,6 +1,7 @@
 package dev.morphia.query;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import com.mongodb.lang.Nullable;
@@ -11,6 +12,7 @@ import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.updates.UpdateOperator;
+import dev.morphia.sofia.Sofia;
 
 import org.bson.Document;
 import org.bson.codecs.Codec;
@@ -78,6 +80,7 @@ public class Operations {
     /**
      * @param datastore the datastore to use for encoding
      * @return the update document
+     * @throws ValidationException if an operator is repeated on a field
      * @hidden
      * @morphia.internal
      */
@@ -86,18 +89,25 @@ public class Operations {
         var document = new Document();
         versionUpdate(model);
         for (UpdateOperator update : updates) {
-            Document encoded = encode(datastore, update);
-            encoded.forEach((key, value) -> {
-                if (!document.containsKey(key)) {
-                    document.putAll(encoded);
-                } else {
-                    Document o = (Document) document.get(key);
-                    o.putAll((Document) encoded.get(key));
-                }
+            encode(datastore, update).forEach((operator, value) -> {
+                Document fields = (Document) document.computeIfAbsent(operator, o -> new Document());
+                ((Document) value).forEach((field, operand) -> add(fields, operator, field, operand));
             });
         }
 
         return document;
+    }
+
+    private static void add(Document fields, String operator, String field, @Nullable Object operand) {
+        if (!fields.containsKey(field)) {
+            fields.put(field, operand);
+        } else if (operator.equals("$bit") && fields.get(field) instanceof Document current && operand instanceof Document added
+                && Collections.disjoint(current.keySet(), added.keySet())) {
+            // and, or and xor are all sent as $bit, which takes several on one field and applies them in order
+            current.putAll(added);
+        } else {
+            throw new ValidationException(Sofia.repeatedUpdateOperator(operator, field));
+        }
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
