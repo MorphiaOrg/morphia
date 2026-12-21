@@ -60,9 +60,9 @@ public class DocumentState extends ValueState<Map<String, Object>> {
             Set<String> operators = new HashSet<>();
             values.forEach(v -> {
                 // a bare operator applies to each element of a plain-value array; $and can't hold one, so a repeat has no valid query
-                if (!(previous() instanceof RootState) && v.name().startsWith("$") && !TOP_LEVEL.contains(v.name())
+                if (appliesToElements() && v.name().startsWith("$") && !TOP_LEVEL.contains(v.name())
                         && !operators.add(v.name())) {
-                    throw new ValidationException(Sofia.repeatedElemMatchOperator(field(), v.name()));
+                    throw new ValidationException(Sofia.repeatedElementOperator(elementOperator(), field(), v.name()));
                 }
                 mergeClause(finished, moved, v.name(), v.value());
             });
@@ -80,7 +80,18 @@ public class DocumentState extends ValueState<Map<String, Object>> {
     }
 
     /**
-     * @return the field the enclosing {@code $elemMatch} applies to
+     * @return true if these clauses apply to the elements of an array: an {@code $elemMatch} or a {@code $pull} condition
+     */
+    private boolean appliesToElements() {
+        return previous() instanceof NameState name && !name.name().equals("$match");
+    }
+
+    private String elementOperator() {
+        return previous() instanceof NameState name && name.name().equals("$elemMatch") ? "$elemMatch" : "$pull";
+    }
+
+    /**
+     * @return the field the enclosing {@code $elemMatch} or {@code $pull} applies to
      */
     private String field() {
         for (WriteState state = previous(); state != null; state = state.previous()) {
@@ -92,12 +103,13 @@ public class DocumentState extends ValueState<Map<String, Object>> {
     }
 
     /**
-     * @return true if this document holds query clauses: a query's root document or an {@code $elemMatch} inside one
+     * @return true if this document holds query clauses: a query's root document, a value marked as a filter or an {@code $elemMatch}
+     *         inside either
      */
     private boolean isQueryClauses() {
         WriteState previous = previous();
-        return getWriter().isQuery()
-                && (previous instanceof RootState || previous instanceof NameState name && name.name().equals("$elemMatch"));
+        return previous instanceof RootState && inFilter()
+                || previous instanceof NameState name && (name.isFilter() || name.name().equals("$elemMatch") && inFilter());
     }
 
     /**

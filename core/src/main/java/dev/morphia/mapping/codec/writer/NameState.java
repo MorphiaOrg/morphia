@@ -8,6 +8,7 @@ import static java.lang.String.format;
 class NameState extends WriteState {
     private final String name;
     private ValueState value = SLUG;
+    private boolean filter;
 
     NameState(DocumentWriter writer, String name, WriteState previous) {
         super(writer, previous);
@@ -16,6 +17,22 @@ class NameState extends WriteState {
 
     public String name() {
         return name;
+    }
+
+    /**
+     * Marks this name's value as a query filter
+     */
+    void filter() {
+        filter = true;
+    }
+
+    boolean isFilter() {
+        return filter;
+    }
+
+    @Override
+    boolean inFilter() {
+        return filter || super.inFilter();
     }
 
     @Override

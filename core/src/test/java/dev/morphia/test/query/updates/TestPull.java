@@ -1,17 +1,23 @@
 package dev.morphia.test.query.updates;
 
 import java.util.List;
+import java.util.Map;
 
+import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.test.TemplatedTestBase;
+import dev.morphia.test.models.User;
 
+import org.bson.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.gte;
 import static dev.morphia.query.filters.Filters.in;
 import static dev.morphia.query.updates.UpdateOperators.pull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestPull extends TemplatedTestBase {
 
@@ -59,5 +65,21 @@ public class TestPull extends TemplatedTestBase {
     @DisplayName("Remove Documents from Nested Arrays")
     public void testRemoveDocumentsFromNestedArrays() {
         testUpdate((query) -> query.filter(), pull("results", elemMatch("answers", eq("q", 2), gte("a", 8))));
+    }
+
+    @Test
+    public void testSameFieldClauses() {
+        var collection = getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName());
+        String elements = "{score: 1, tags: ['a']}, {score: 5, tags: ['a', 'b']}, {score: 9, tags: ['b']}";
+        Map<UpdateOperator, String> pulls = Map.of(
+                pull("results", gt("score", 5), gt("score", 1)), "{score: 1, tags: ['a']}, {score: 5, tags: ['a', 'b']}",
+                pull("results", eq("tags", "a"), eq("tags", "b")), "{score: 1, tags: ['a']}, {score: 9, tags: ['b']}",
+                pull("results", eq("score", 5), gt("score", 3)), "{score: 1, tags: ['a']}, {score: 9, tags: ['b']}");
+        pulls.forEach((pull, remaining) -> {
+            collection.drop();
+            collection.insertOne(Document.parse("{results: [" + elements + "]}"));
+            getDs().find(User.class).disableValidation().update(pull);
+            assertEquals(Document.parse("{results: [" + remaining + "]}").get("results"), collection.find().first().get("results"));
+        });
     }
 }

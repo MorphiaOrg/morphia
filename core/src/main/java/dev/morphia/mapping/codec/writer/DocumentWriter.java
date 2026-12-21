@@ -116,6 +116,18 @@ public class DocumentWriter implements BsonWriter {
         return writer.getDocument();
     }
 
+    /**
+     * Marks the value about to be written for the current name as a query filter, so clauses on the same field are combined as query
+     * clauses. Other writers don't combine values, so this does nothing for them.
+     *
+     * @param writer the writer
+     */
+    public static void filter(BsonWriter writer) {
+        if (writer instanceof DocumentWriter documentWriter && documentWriter.state instanceof NameState name) {
+            name.filter();
+        }
+    }
+
     @Override
     public void flush() {
     }

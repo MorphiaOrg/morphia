@@ -2,6 +2,7 @@ package dev.morphia.aggregation.codecs.stages;
 
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.aggregation.stages.Match;
+import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.filters.Filter;
 
 import org.bson.BsonWriter;
@@ -24,6 +25,7 @@ public class MatchCodec extends StageCodec<Match> {
     @Override
     @SuppressWarnings({ "unchecked", "rawtypes" })
     protected void encodeStage(BsonWriter writer, Match value, EncoderContext encoderContext) {
+        DocumentWriter.filter(writer);
         document(writer, () -> {
             for (Filter filter : value.getFilters()) {
                 Codec codec = getCodecRegistry().get(filter.getClass());
