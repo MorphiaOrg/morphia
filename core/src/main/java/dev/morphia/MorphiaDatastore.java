@@ -1086,7 +1086,7 @@ public class MorphiaDatastore implements Datastore {
             } else {
                 ReplaceOptions updateOptions = new ReplaceOptions()
                         .bypassDocumentValidation(options.bypassDocumentValidation())
-                        .upsert(!info.versioned);
+                        .upsert(!info.versioned());
                 Document filter = new Document("_id", id);
                 info.filter(filter);
                 entityModel.getShardKeys().forEach((property) -> {
@@ -1586,10 +1586,7 @@ public class MorphiaDatastore implements Datastore {
 
         private final PropertyModel versionProperty;
 
-        private final boolean versioned;
-
         <T> VersionBumpInfo(T entity) {
-            versioned = false;
             newVersion = null;
             oldVersion = null;
             versionProperty = null;
@@ -1598,7 +1595,6 @@ public class MorphiaDatastore implements Datastore {
 
         <T> VersionBumpInfo(T entity, PropertyModel versionProperty, @Nullable Long oldVersion, Long newVersion) {
             this.entity = entity;
-            versioned = true;
             this.newVersion = newVersion;
             this.oldVersion = oldVersion;
             this.versionProperty = versionProperty;
@@ -1615,7 +1611,7 @@ public class MorphiaDatastore implements Datastore {
         }
 
         public <T> Query<T> filter(Query<T> query) {
-            if (versionProperty != null && newVersion() != -1) {
+            if (versionProperty != null) {
                 query.filter(eq(versionProperty.getMappedName(), oldVersion()));
             }
 
@@ -1633,7 +1629,7 @@ public class MorphiaDatastore implements Datastore {
         }
 
         public boolean versioned() {
-            return versioned;
+            return versionProperty != null;
         }
     }
 }
