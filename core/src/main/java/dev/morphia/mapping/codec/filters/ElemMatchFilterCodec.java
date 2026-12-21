@@ -3,6 +3,7 @@ package dev.morphia.mapping.codec.filters;
 import java.util.List;
 
 import dev.morphia.MorphiaDatastore;
+import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.filters.ElemMatchFilter;
 import dev.morphia.query.filters.Filter;
 
@@ -21,21 +22,21 @@ public class ElemMatchFilterCodec extends BaseFilterCodec<ElemMatchFilter> {
     @Override
     public void encode(BsonWriter writer, ElemMatchFilter elemMatch, EncoderContext encoderContext) {
         if (elemMatch.getField() != null && !elemMatch.getField().equals("")) {
-            document(writer, elemMatch.path(datastore.getMapper()), () -> {
-                if (elemMatch.isNot()) {
-                    document(writer, "$not", () -> encodeFilter(writer, elemMatch, encoderContext));
-                } else {
-                    encodeFilter(writer, elemMatch, encoderContext);
-                }
-            });
+            document(writer, elemMatch.path(datastore.getMapper()), () -> encodeOperator(writer, elemMatch, encoderContext));
+        } else if (DocumentWriter.inDocument(writer)) {
+            // one operator among others, as in a $pull condition or another $elemMatch
+            encodeOperator(writer, elemMatch, encoderContext);
         } else {
-            document(writer, () -> {
-                if (elemMatch.isNot()) {
-                    document(writer, "$not", () -> encodeFilter(writer, elemMatch, encoderContext));
-                } else {
-                    encodeFilter(writer, elemMatch, encoderContext);
-                }
-            });
+            // a value of its own, as in the array $all takes
+            document(writer, () -> encodeOperator(writer, elemMatch, encoderContext));
+        }
+    }
+
+    private void encodeOperator(BsonWriter writer, ElemMatchFilter elemMatch, EncoderContext encoderContext) {
+        if (elemMatch.isNot()) {
+            document(writer, "$not", () -> encodeFilter(writer, elemMatch, encoderContext));
+        } else {
+            encodeFilter(writer, elemMatch, encoderContext);
         }
     }
 

@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.Consumer;
 
+import com.mongodb.MongoException;
 import com.mongodb.client.result.UpdateResult;
 
 import dev.morphia.Datastore;
@@ -56,6 +57,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.updates.UpdateOperators.addToSet;
@@ -109,6 +111,32 @@ public class TestUpdateOperations extends TestBase {
             Assertions.assertEquals(Document.parse("{results: [" + remaining + "]}").get("results"),
                     collection.find().first().get("results"));
         });
+    }
+
+    @Test
+    public void testPullFieldlessElemMatch() {
+        var collection = getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName());
+        Map<UpdateOperator, String> pulls = Map.of(
+                pull("grid", elemMatch(gt(4))), "[1, 2], []",
+                pull("grid", elemMatch(gt(4)), gt(List.of(6))), "[1, 2], [5], []",
+                pull("grid", gt(List.of(6)), elemMatch(gt(4))), "[1, 2], [5], []",
+                pull("grid", elemMatch(gt(4)), elemMatch(gt(10)).not()), "[1, 2], [9, 20], []");
+        pulls.forEach((pull, remaining) -> {
+            collection.drop();
+            collection.insertOne(Document.parse("{grid: [[1, 2], [5], [9, 20], []]}"));
+            getDs().find(User.class).disableValidation().update(pull);
+            Assertions.assertEquals(Document.parse("{grid: [" + remaining + "]}").get("grid"),
+                    collection.find().first().get("grid"));
+        });
+
+        collection.insertMany(List.of(Document.parse("{grid: [[1, 2], [90]]}"), Document.parse("{grid: [[1, 2]]}")));
+        Assertions.assertEquals(1, getDs().find(User.class).disableValidation()
+                .filter(elemMatch("grid", elemMatch(gt(50)))).count());
+
+        // a condition holds bare operators or field names, not both
+        MongoException e = Assertions.assertThrows(MongoException.class, () -> getDs().find(User.class).disableValidation()
+                .update(pull("grid", elemMatch(gt(4)), gt("score", 1))));
+        Assertions.assertTrue(e.getMessage().contains("unknown operator: score"), e.getMessage());
     }
 
     @Test

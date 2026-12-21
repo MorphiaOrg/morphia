@@ -128,6 +128,14 @@ public class DocumentWriter implements BsonWriter {
         }
     }
 
+    /**
+     * @param writer the writer
+     * @return true if the writer is inside a document and expects a name next, rather than a value. Always false for other writers.
+     */
+    public static boolean inDocument(BsonWriter writer) {
+        return writer instanceof DocumentWriter documentWriter && documentWriter.state instanceof DocumentState;
+    }
+
     @Override
     public void flush() {
     }
