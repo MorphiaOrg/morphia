@@ -266,6 +266,8 @@ public interface Datastore {
      * @param <T>    the type of the entity
      * @return the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
      *         returned.
+     * @throws MissingIdException                       if the entity has no ID
+     * @throws dev.morphia.mapping.NotMappableException if the entity's class isn't mapped
      */
     <T> T merge(T entity);
 
@@ -277,6 +279,8 @@ public interface Datastore {
      * @param <T>     the type of the entity
      * @return the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
      *         returned.
+     * @throws MissingIdException                       if the entity has no ID
+     * @throws dev.morphia.mapping.NotMappableException if the entity's class isn't mapped
      * @since 2.0
      */
     <T> T merge(T entity, InsertOneOptions options);
