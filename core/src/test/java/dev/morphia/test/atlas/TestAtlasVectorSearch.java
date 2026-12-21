@@ -1,12 +1,14 @@
 package dev.morphia.test.atlas;
 
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.mongodb.client.model.SearchIndexModel;
 import com.mongodb.client.model.SearchIndexType;
 
 import dev.morphia.aggregation.stages.VectorSearch;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.test.atlas.models.Film;
 
 import org.bson.Document;
@@ -14,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.stages.VectorSearch.vectorSearch;
+import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.gte;
 import static java.util.stream.Collectors.toList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -65,6 +68,37 @@ public class TestAtlasVectorSearch extends AtlasSearchTestBase {
                 .queryVector(0.9, 0.1, 0.0)
                 .numCandidates(10)
                 .filter(gte("year", 2000)));
+    }
+
+    @Test
+    public void sameFieldFilters() {
+        assertSameFieldFilters(filters -> vectorSearch("plot_vectors", "plot_embedding", 4)
+                .queryVector(0.9, 0.1, 0.0)
+                .numCandidates(10)
+                .filter(filters));
+    }
+
+    @Test
+    public void sameFieldParentFilters() {
+        collection(Film.class).updateMany(new Document(),
+                List.of(Document.parse("{$set: {scenes: [{embedding: '$plot_embedding'}]}}")));
+        createSearchIndexes(Film.class, new SearchIndexModel("scene_vectors", Document.parse("""
+                { nestedRoot: 'scenes', fields: [
+                    { type: 'vector', path: 'scenes.embedding', numDimensions: 3, similarity: 'cosine' },
+                    { type: 'filter', path: 'release_year' } ] }"""),
+                SearchIndexType.vectorSearch()));
+
+        assertSameFieldFilters(filters -> vectorSearch("scene_vectors", "scenes.embedding", 4)
+                .queryVector(0.9, 0.1, 0.0)
+                .numCandidates(10)
+                .parentFilter(filters));
+    }
+
+    private void assertSameFieldFilters(Function<Filter[], VectorSearch> stage) {
+        // the stricter filter comes first, so the later one replacing it would let more films through
+        assertTitles(List.of("Toy Story 3"), () -> stage.apply(new Filter[] { gte("year", 2005), gte("year", 2000) }));
+        assertTitles(List.of("Toy Story 3"), () -> stage.apply(new Filter[] { eq("year", 2010), gte("year", 2000) }));
+        assertTitles(List.of(), () -> stage.apply(new Filter[] { eq("year", 2010), eq("year", 2003) }));
     }
 
     /**

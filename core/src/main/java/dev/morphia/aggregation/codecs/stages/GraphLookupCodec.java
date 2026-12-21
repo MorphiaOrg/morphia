@@ -2,6 +2,7 @@ package dev.morphia.aggregation.codecs.stages;
 
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.aggregation.stages.GraphLookup;
+import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.filters.Filter;
 
 import org.bson.BsonWriter;
@@ -41,7 +42,9 @@ public class GraphLookupCodec extends StageCodec<GraphLookup> {
             value(writer, "depthField", value.getDepthField());
             Filter[] restriction = value.getRestriction();
             if (restriction != null) {
-                document(writer, "restrictSearchWithMatch", () -> {
+                writer.writeName("restrictSearchWithMatch");
+                DocumentWriter.filter(writer);
+                document(writer, () -> {
                     for (Filter filter : restriction) {
                         Codec codec = getCodecRegistry().get(filter.getClass());
                         codec.encode(writer, filter, encoderContext);
