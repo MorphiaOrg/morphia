@@ -745,11 +745,11 @@ public class MorphiaDatastore implements Datastore {
 
     @Override
     public <T> T merge(T entity, InsertOneOptions options) {
-        EntityModel model = mapper.mapEntity(entity.getClass());
-        PropertyModel idProperty = model != null ? model.getIdProperty() : null;
+        EntityModel model = mapper.getEntityModel(entity.getClass());
+        PropertyModel idProperty = model.getIdProperty();
         final Object id = idProperty != null ? idProperty.getValue(entity) : null;
         if (id == null) {
-            throw new MappingException("Could not get id for " + entity.getClass().getName());
+            throw new MissingIdException(entity.getClass());
         }
 
         VersionBumpInfo info = updateVersioning(model, entity);
@@ -830,7 +830,7 @@ public class MorphiaDatastore implements Datastore {
         PropertyModel idProperty = entityModel.getIdProperty();
         Object id = idProperty != null ? idProperty.getValue(entity) : null;
         if (id == null) {
-            throw new MissingIdException();
+            throw new MissingIdException(entity.getClass());
         }
         VersionBumpInfo info = updateVersioning(entityModel, entity);
 

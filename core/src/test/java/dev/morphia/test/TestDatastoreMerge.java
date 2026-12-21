@@ -6,12 +6,14 @@ import com.mongodb.client.model.Indexes;
 
 import dev.morphia.Datastore;
 import dev.morphia.InsertOneOptions;
+import dev.morphia.MissingIdException;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.UpdateOptions;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.LoadOnly;
 import dev.morphia.annotations.Version;
+import dev.morphia.mapping.NotMappableException;
 import dev.morphia.query.filters.Filters;
 
 import org.bson.Document;
@@ -181,6 +183,35 @@ public class TestDatastoreMerge extends TestBase {
         UniqueVersioned merged = getDs().merge(second);
         Assertions.assertEquals("third", merged.name);
         Assertions.assertEquals(version + 1, merged.version);
+    }
+
+    @Test
+    public void mergeUnmappedClass() {
+        NotMappableException e = Assertions.assertThrows(NotMappableException.class, () -> getDs().merge(new Unmapped()));
+        Assertions.assertTrue(e.getMessage().contains(Unmapped.class.getName()), e.getMessage());
+    }
+
+    @Test
+    public void mergeNullId() {
+        Merger merger = new Merger();
+        merger.name = "no id";
+        MissingIdException e = Assertions.assertThrows(MissingIdException.class, () -> getDs().merge(merger));
+        Assertions.assertTrue(e.getMessage().contains(Merger.class.getName()), e.getMessage());
+    }
+
+    @Test
+    public void mergeWithoutIdProperty() {
+        MissingIdException e = Assertions.assertThrows(MissingIdException.class, () -> getDs().merge(new NoIdProperty()));
+        Assertions.assertTrue(e.getMessage().contains(NoIdProperty.class.getName()), e.getMessage());
+    }
+
+    private static class Unmapped {
+        private ObjectId id = new ObjectId();
+    }
+
+    @Entity
+    private static class NoIdProperty {
+        private String name = "no id property";
     }
 
     @Entity
