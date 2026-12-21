@@ -16,6 +16,7 @@ import com.mongodb.DBRef;
 import com.mongodb.client.model.ReturnDocument;
 
 import dev.morphia.Datastore;
+import dev.morphia.InsertOneOptions;
 import dev.morphia.ModifyOptions;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.aggregation.Aggregation;
@@ -1763,6 +1764,68 @@ public class TestReferences extends ProxyTestBase {
     }
 
     /**
+     * A reference declared as a supertype finds a subtype's document in the declared type's collection. The subtype maps
+     * to a collection of its own, but the entity must be cached under the collection it was read from, where the
+     * reference looks it up (#4331).
+     */
+    @Test
+    public void testPolymorphicReferenceDeduplication() {
+        String baseCollection = getMapper().getEntityModel(PolyBase.class).collectionName();
+        Assertions.assertNotEquals(baseCollection, getMapper().getEntityModel(PolyChild.class).collectionName());
+        PolyChild child = new PolyChild();
+        child.id = "child";
+        getDs().save(child, new InsertOneOptions().collection(baseCollection));
+        PolyHolder holder = new PolyHolder();
+        holder.id = new ObjectId();
+        holder.first = child;
+        holder.second = child;
+        getDs().save(holder);
+
+        PolyHolder loaded = getDs().find(PolyHolder.class).first();
+        Assertions.assertNotNull(loaded);
+        Assertions.assertInstanceOf(PolyChild.class, loaded.first);
+        Assertions.assertSame(loaded.first, loaded.second, "both references should share the decoded instance");
+    }
+
+    /**
+     * A read model queried over another type's collection is cached under that collection, but must not be handed to a
+     * reference expecting the collection's own type.
+     */
+    @Test
+    public void testReadModelOverAnotherCollectionIsNotReusedForReferences() {
+        String baseCollection = getMapper().getEntityModel(PolyBase.class).collectionName();
+        getMapper().map(PolyView.class);
+        getDs().getDatabase().getCollection(baseCollection).insertOne(new Document("_id", "x").append("self", "x"));
+
+        PolyView view = getDs().find(PolyView.class, new FindOptions().collection(baseCollection)).first();
+        Assertions.assertNotNull(view);
+        Assertions.assertInstanceOf(PolyBase.class, view.self);
+    }
+
+    /**
+     * Unrelated types in different collections can share an id; one cached entity must not stand in for the other.
+     */
+    @Test
+    public void testUnrelatedReferencesSharingAnId() {
+        PolyChild child = new PolyChild();
+        child.id = "shared";
+        getDs().save(child);
+        PolyOther other = new PolyOther();
+        other.id = "shared";
+        getDs().save(other);
+        PolyPair pair = new PolyPair();
+        pair.id = new ObjectId();
+        pair.child = child;
+        pair.other = other;
+        getDs().save(pair);
+
+        PolyPair loaded = getDs().find(PolyPair.class).first();
+        Assertions.assertNotNull(loaded);
+        Assertions.assertInstanceOf(PolyChild.class, loaded.child);
+        Assertions.assertInstanceOf(PolyOther.class, loaded.other);
+    }
+
+    /**
      * An entity whose lifecycle callback fails part way through its decode must not be left in the session for
      * anything else to find.
      */
@@ -2166,6 +2229,50 @@ public class TestReferences extends ProxyTestBase {
         private Animal favorite;
         @Reference
         private List<Animal> animals;
+    }
+
+    @Entity
+    private static class PolyBase {
+        @Id
+        protected String id;
+    }
+
+    @Entity
+    private static class PolyChild extends PolyBase {
+    }
+
+    @Entity
+    private static class PolyOther {
+        @Id
+        private String id;
+    }
+
+    @Entity(value = "poly_views", useDiscriminator = false)
+    private static class PolyView {
+        @Id
+        private String id;
+        @Reference(idOnly = true)
+        private PolyBase self;
+    }
+
+    @Entity("poly_holders")
+    private static class PolyHolder {
+        @Id
+        private ObjectId id;
+        @Reference(idOnly = true)
+        private PolyBase first;
+        @Reference(idOnly = true)
+        private PolyBase second;
+    }
+
+    @Entity("poly_pairs")
+    private static class PolyPair {
+        @Id
+        private ObjectId id;
+        @Reference(idOnly = true)
+        private PolyChild child;
+        @Reference(idOnly = true)
+        private PolyOther other;
     }
 
     @Entity("fussy")

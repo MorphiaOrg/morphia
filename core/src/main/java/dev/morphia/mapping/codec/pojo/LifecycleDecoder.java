@@ -238,21 +238,20 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
         // gets both of its load callbacks once it's built
         boolean eager = instanceCreator.isEagerInstanceSafe();
         T entity = null;
-        if (eager) {
-            entity = (T) instanceCreator.getInstance();
-            if (id != null) {
-                session.registerInFlight(model.collectionName(), id, entity);
-            }
-        } else if (id != null) {
-            session.registerConstructing(model.collectionName(), id);
-        }
+        String collection = session != null ? session.enter(model.collectionName()) : model.collectionName();
 
         // the entity stays in flight until its callbacks have run too: a failure anywhere discards it, and nothing
         // sees it as complete before @PostLoad has finished with it
         boolean decoded = false;
         try {
             if (eager) {
+                entity = (T) instanceCreator.getInstance();
+                if (id != null) {
+                    session.registerInFlight(collection, id, entity);
+                }
                 model.callLifecycleMethods(PreLoad.class, entity, document, datastore);
+            } else if (id != null) {
+                session.registerConstructing(collection, id);
             }
             if (readId != null) {
                 // after @PreLoad, which sees the entity before any of its stored values, as it does when the id is decoded
@@ -269,18 +268,21 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
                 if (id != null) {
                     // the instance exists now, so a callback that reaches it through a reference gets it rather than
                     // an unresolvable cycle
-                    session.registerInFlight(model.collectionName(), id, entity);
+                    session.registerInFlight(collection, id, entity);
                 }
                 model.callLifecycleMethods(PreLoad.class, entity, document, datastore);
             }
             model.callLifecycleMethods(PostLoad.class, entity, document, datastore);
             decoded = true;
         } finally {
+            if (session != null) {
+                session.exit();
+            }
             if (id != null) {
                 if (decoded) {
-                    session.complete(model.collectionName(), id);
+                    session.complete(collection, id);
                 } else {
-                    session.discard(model.collectionName(), id);
+                    session.discard(collection, id);
                 }
             }
         }
@@ -289,7 +291,7 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
             // references to it reuse it. one read ahead was put in flight above and has been cached by complete()
             Object key = datastore.getMapper().getId(entity);
             if (key != null) {
-                session.register(model.collectionName(), key, entity);
+                session.register(collection, key, entity);
             }
         }
 

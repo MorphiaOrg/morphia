@@ -58,6 +58,16 @@ public class DecodeSession {
 
     private boolean cacheable = true;
 
+    // the collection the decodes this session is installed for read from, or null if unknown
+    @Nullable
+    private String readsFrom;
+
+    // the collection the current decode's top-level documents were read from, and how deeply nested in one it is
+    @Nullable
+    private String source;
+
+    private int depth;
+
     @Nullable
     private Map<Key, Object> inFlight;
 
@@ -109,6 +119,19 @@ public class DecodeSession {
     }
 
     /**
+     * Names the collection the documents this session decodes are read from. An entity read from there is keyed under it
+     * rather than its model's collection, which can differ: a subtype's document stored in its supertype's collection,
+     * say, is looked up by a reference to the supertype under that collection.
+     *
+     * @param collection the collection the decoded documents are read from, or null to key them under their models'
+     * @return this
+     */
+    public DecodeSession readingFrom(@Nullable String collection) {
+        readsFrom = collection;
+        return this;
+    }
+
+    /**
      * @return the session installed on the current thread, or {@code null} if none
      */
     @Nullable
@@ -134,7 +157,11 @@ public class DecodeSession {
         DecodeSession outer = CURRENT.get();
         DecodeSession installed = outer != null ? outer : this;
         boolean previous = installed.cacheable;
+        String previousSource = installed.source;
+        int previousDepth = installed.depth;
         installed.cacheable = !partial;
+        installed.source = readsFrom;
+        installed.depth = 0;
         if (outer == null) {
             CURRENT.set(this);
         }
@@ -142,10 +169,30 @@ public class DecodeSession {
             return action.get();
         } finally {
             installed.cacheable = previous;
+            installed.source = previousSource;
+            installed.depth = previousDepth;
             if (outer == null) {
                 CURRENT.remove();
             }
         }
+    }
+
+    /**
+     * Starts decoding an entity, which {@link #exit} must follow. A top-level document is keyed under the collection it
+     * was read from, when that is known; anything nested in it was not read from there, so it keeps its model's.
+     *
+     * @param mapped the collection the entity's model maps to
+     * @return the collection to key the entity under
+     */
+    public String enter(String mapped) {
+        return depth++ == 0 && source != null ? source : mapped;
+    }
+
+    /**
+     * Finishes decoding an entity started with {@link #enter}.
+     */
+    public void exit() {
+        depth--;
     }
 
     /**

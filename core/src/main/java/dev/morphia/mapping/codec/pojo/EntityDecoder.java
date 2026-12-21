@@ -170,11 +170,12 @@ public class EntityDecoder<T> implements Decoder<T> {
         boolean eager = false;
         Object key = null;
         boolean decoded = false;
+        String collection = session != null ? session.enter(classModel.collectionName()) : classModel.collectionName();
         try {
             if (id != null && idProperty != null) {
                 if (tracking) {
                     key = id;
-                    eager = register(session, instanceCreator, key);
+                    eager = register(session, collection, instanceCreator, key);
                     registered = true;
                 }
                 instanceCreator.set(id, idProperty);
@@ -194,30 +195,33 @@ public class EntityDecoder<T> implements Decoder<T> {
                         if (readsAsKey(plan, idProperty, type)) {
                             // the property's codec reads the value just as references do, so one read serves as both
                             key = decoderContext.decodeWithChildContext(plan.codec(idProperty), reader);
-                            eager = register(session, instanceCreator, key);
+                            eager = register(session, collection, instanceCreator, key);
                             instanceCreator.set(key, idProperty);
                         } else {
                             // registered before the id is decoded: a compound id can hold a reference back to this entity
                             key = readKey(reader);
-                            eager = register(session, instanceCreator, key);
+                            eager = register(session, collection, instanceCreator, key);
                             decodeModel(reader, decoderContext, instanceCreator, plan, idProperty);
                         }
                         continue;
                     }
                     // a property comes before the id, so read the id ahead before decoding anything that might refer back
                     key = scanForId(reader);
-                    eager = register(session, instanceCreator, key);
+                    eager = register(session, collection, instanceCreator, key);
                 }
                 decodeModel(reader, decoderContext, instanceCreator, plan, model);
             }
             reader.readEndDocument();
             decoded = true;
         } finally {
+            if (session != null) {
+                session.exit();
+            }
             if (key != null) {
                 if (decoded) {
-                    session.complete(classModel.collectionName(), key);
+                    session.complete(collection, key);
                 } else {
-                    session.discard(classModel.collectionName(), key);
+                    session.discard(collection, key);
                 }
             }
         }
@@ -228,7 +232,7 @@ public class EntityDecoder<T> implements Decoder<T> {
             // converted id types
             Object stored = key != null ? key : morphiaCodec.getDatastore().getMapper().getId(instance);
             if (stored != null) {
-                session.register(classModel.collectionName(), stored, instance);
+                session.register(collection, stored, instance);
             }
         }
         return instance;
@@ -237,15 +241,16 @@ public class EntityDecoder<T> implements Decoder<T> {
     /**
      * @return true if the instance was published before its properties are decoded
      */
-    private boolean register(DecodeSession session, MorphiaInstanceCreator instanceCreator, @Nullable Object key) {
+    private boolean register(DecodeSession session, String collection, MorphiaInstanceCreator instanceCreator,
+            @Nullable Object key) {
         if (key == null) {
             return false;
         }
         if (instanceCreator.isEagerInstanceSafe()) {
-            session.registerInFlight(classModel.collectionName(), key, instanceCreator.getInstance());
+            session.registerInFlight(collection, key, instanceCreator.getInstance());
             return true;
         }
-        session.registerConstructing(classModel.collectionName(), key);
+        session.registerConstructing(collection, key);
         return false;
     }
 
