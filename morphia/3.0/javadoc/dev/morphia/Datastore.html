@@ -630,6 +630,9 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dt>Returns:</dt>
 <dd>the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
          returned.</dd>
+<dt>Throws:</dt>
+<dd><code><a href="MissingIdException.html" title="class in dev.morphia">MissingIdException</a></code> - if the entity has no ID</dd>
+<dd><code><a href="mapping/NotMappableException.html" title="class in dev.morphia.mapping">NotMappableException</a></code> - if the entity's class isn't mapped</dd>
 </dl>
 </section>
 </li>
@@ -648,6 +651,9 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dt>Returns:</dt>
 <dd>the new merged entity. NOTE: this is a database fetch, unless the write is unacknowledged, when the entity passed in is
          returned.</dd>
+<dt>Throws:</dt>
+<dd><code><a href="MissingIdException.html" title="class in dev.morphia">MissingIdException</a></code> - if the entity has no ID</dd>
+<dd><code><a href="mapping/NotMappableException.html" title="class in dev.morphia.mapping">NotMappableException</a></code> - if the entity's class isn't mapped</dd>
 <dt>Since:</dt>
 <dd>2.0</dd>
 </dl>
