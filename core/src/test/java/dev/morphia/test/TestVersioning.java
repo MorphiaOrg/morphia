@@ -266,6 +266,24 @@ public class TestVersioning extends TestBase {
     }
 
     @Test
+    public void testMergeDetectsConcurrentChangeAtNegativeVersion() {
+        NamedVersion entity = new NamedVersion();
+        entity.v = -3L;
+        entity.text = "original";
+        getDs().save(entity);
+        Assertions.assertEquals(-2L, entity.v.longValue());
+
+        // another writer changes the document and its version
+        getDs().find(NamedVersion.class).filter(eq("_id", entity.getId()))
+                .update(set("text", "concurrent"));
+
+        entity.text = "stale";
+        Assertions.assertThrows(VersionMismatchException.class, () -> getDs().merge(entity));
+        Assertions.assertEquals(-2L, entity.v.longValue(), "the failed merge should restore the version");
+        Assertions.assertEquals("concurrent", getDs().find(NamedVersion.class).filter(eq("_id", entity.getId())).first().text);
+    }
+
+    @Test
     public void testMethodMapping() {
         withConfig(buildConfig(MethodMappedUser.class).propertyDiscovery(PropertyDiscovery.METHODS), () -> {
             MethodMappedUser user = new MethodMappedUser();
