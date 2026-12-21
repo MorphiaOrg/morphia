@@ -20,10 +20,10 @@ public class ModFilterCodec extends BaseFilterCodec<ModFilter> {
     @Override
     public void encode(BsonWriter writer, ModFilter filter, EncoderContext context) {
         document(writer, filter.path(datastore.getMapper()), () -> {
-            array(writer, filter.getName(), () -> {
+            operator(writer, filter, () -> array(writer, filter.getName(), () -> {
                 number(writer, filter.divisor(), context);
                 number(writer, filter.remainder(), context);
-            });
+            }));
         });
     }
 

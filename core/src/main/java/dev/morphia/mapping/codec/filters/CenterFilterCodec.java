@@ -19,7 +19,7 @@ public class CenterFilterCodec extends BaseFilterCodec<CenterFilter> {
     @Override
     public void encode(BsonWriter writer, CenterFilter filter, EncoderContext encoderContext) {
         document(writer, filter.path(datastore.getMapper()), () -> {
-            document(writer, "$geoWithin", () -> {
+            operator(writer, filter, () -> document(writer, "$geoWithin", () -> {
                 array(writer, filter.getName(), () -> {
                     array(writer, () -> {
                         Point center = filter.getValue();
@@ -29,7 +29,7 @@ public class CenterFilterCodec extends BaseFilterCodec<CenterFilter> {
                     });
                     writer.writeDouble(filter.radius());
                 });
-            });
+            }));
         });
     }
 

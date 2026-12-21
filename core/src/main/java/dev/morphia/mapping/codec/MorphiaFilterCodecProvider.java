@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import dev.morphia.MorphiaDatastore;
+import dev.morphia.mapping.codec.filters.ArrayFilterCodec;
 import dev.morphia.mapping.codec.filters.BaseFilterCodec;
 import dev.morphia.mapping.codec.filters.BoxCodec;
 import dev.morphia.mapping.codec.filters.CenterFilterCodec;
@@ -35,6 +36,7 @@ public class MorphiaFilterCodecProvider implements CodecProvider {
 
     public MorphiaFilterCodecProvider(MorphiaDatastore datastore) {
         this.datastore = datastore;
+        addCodec(new ArrayFilterCodec(datastore));
         addCodec(new BoxCodec(datastore));
         addCodec(new CenterFilterCodec(datastore));
         addCodec(new CommentFilterCodec(datastore));

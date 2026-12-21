@@ -19,7 +19,7 @@ public class PolygonFilterCodec extends BaseFilterCodec<PolygonFilter> {
     @Override
     public void encode(BsonWriter writer, PolygonFilter filter, EncoderContext encoderContext) {
         document(writer, filter.path(datastore.getMapper()), () -> {
-            document(writer, "$geoWithin", () -> {
+            operator(writer, filter, () -> document(writer, "$geoWithin", () -> {
                 array(writer, "$polygon", () -> {
                     for (Point point : filter.points()) {
                         array(writer, () -> {
@@ -29,7 +29,7 @@ public class PolygonFilterCodec extends BaseFilterCodec<PolygonFilter> {
                         });
                     }
                 });
-            });
+            }));
         });
     }
 
