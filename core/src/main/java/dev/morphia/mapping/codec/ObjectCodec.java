@@ -5,6 +5,8 @@ import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.DiscriminatorLookup;
 import dev.morphia.mapping.MappingException;
 
+import org.bson.BsonDocument;
+import org.bson.BsonDocumentReader;
 import org.bson.BsonReader;
 import org.bson.BsonReaderMark;
 import org.bson.BsonType;
@@ -89,6 +91,13 @@ public class ObjectCodec implements Codec<Object> {
                 }
             }
             mark.reset();
+        } else if (bsonType == BsonType.BINARY && !ownKeys) {
+            // read as a DBRef's $id is, where the client's UUID representation decides between a UUID and a Binary
+            BsonDocument id = new BsonDocument("_id", reader.readBinaryData());
+            return datastore.getCodecRegistry()
+                    .get(Document.class)
+                    .decode(new BsonDocumentReader(id), decoderContext)
+                    .get("_id");
         } else {
             clazz = bsonTypeClassMap.get(bsonType);
         }
