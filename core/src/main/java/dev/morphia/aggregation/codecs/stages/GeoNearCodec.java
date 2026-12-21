@@ -2,6 +2,7 @@ package dev.morphia.aggregation.codecs.stages;
 
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.aggregation.stages.GeoNear;
+import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.filters.Filter;
 
 import org.bson.BsonWriter;
@@ -35,7 +36,9 @@ public class GeoNearCodec extends StageCodec<GeoNear> {
             value(registry, writer, "minDistance", value.getMinDistance(), encoderContext);
             Filter[] filters = value.getFilters();
             if (filters != null) {
-                document(writer, "query", () -> {
+                writer.writeName("query");
+                DocumentWriter.filter(writer);
+                document(writer, () -> {
                     for (Filter filter : filters) {
                         Codec codec = registry.get(filter.getClass());
                         codec.encode(writer, filter, encoderContext);

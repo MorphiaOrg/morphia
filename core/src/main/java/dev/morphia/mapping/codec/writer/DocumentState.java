@@ -58,11 +58,12 @@ public class DocumentState extends ValueState<Map<String, Object>> {
         if (isQueryClauses()) {
             Set<String> moved = new HashSet<>();
             Set<String> operators = new HashSet<>();
+            String elementOperator = elementOperator();
             values.forEach(v -> {
                 // a bare operator applies to each element of a plain-value array; $and can't hold one, so a repeat has no valid query
-                if (appliesToElements() && v.name().startsWith("$") && !TOP_LEVEL.contains(v.name())
+                if (elementOperator != null && v.name().startsWith("$") && !TOP_LEVEL.contains(v.name())
                         && !operators.add(v.name())) {
-                    throw new ValidationException(Sofia.repeatedElementOperator(elementOperator(), field(), v.name()));
+                    throw new ValidationException(Sofia.repeatedElementOperator(elementOperator, field(), v.name()));
                 }
                 mergeClause(finished, moved, v.name(), v.value());
             });
@@ -80,14 +81,19 @@ public class DocumentState extends ValueState<Map<String, Object>> {
     }
 
     /**
-     * @return true if these clauses apply to the elements of an array: an {@code $elemMatch} or a {@code $pull} condition
+     * @return the operator that applies these clauses to the elements of an array, {@code $elemMatch} or {@code $pull}, or null if
+     *         they apply to a whole document
      */
-    private boolean appliesToElements() {
-        return previous() instanceof NameState name && !name.name().equals("$match");
-    }
-
+    @Nullable
     private String elementOperator() {
-        return previous() instanceof NameState name && name.name().equals("$elemMatch") ? "$elemMatch" : "$pull";
+        if (!(previous() instanceof NameState name)) {
+            return null;
+        }
+        if (name.name().equals("$elemMatch")) {
+            return "$elemMatch";
+        }
+        // {$pull: {field: {clauses}}}
+        return name.previous().previous() instanceof NameState operator && operator.name().equals("$pull") ? "$pull" : null;
     }
 
     /**

@@ -1,6 +1,11 @@
 package dev.morphia.test.aggregation;
 
 import java.util.List;
+import java.util.function.Function;
+
+import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.geojson.Point;
+import com.mongodb.client.model.geojson.Position;
 
 import dev.morphia.aggregation.AggregationImpl;
 import dev.morphia.aggregation.stages.Stage;
@@ -22,13 +27,16 @@ import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.AccumulatorExpressions.first;
 import static dev.morphia.aggregation.stages.AddFields.addFields;
 import static dev.morphia.aggregation.stages.GeoNear.geoNear;
+import static dev.morphia.aggregation.stages.GraphLookup.graphLookup;
 import static dev.morphia.aggregation.stages.Group.group;
 import static dev.morphia.aggregation.stages.Group.id;
 import static dev.morphia.aggregation.stages.Lookup.lookup;
 import static dev.morphia.aggregation.stages.Match.match;
 import static dev.morphia.aggregation.stages.Projection.project;
 import static dev.morphia.aggregation.stages.RankFusion.rankFusion;
+import static dev.morphia.aggregation.stages.ReplaceRoot.replaceRoot;
 import static dev.morphia.aggregation.stages.UnionWith.unionWith;
+import static dev.morphia.aggregation.stages.Unwind.unwind;
 import static dev.morphia.aggregation.stages.VectorSearch.vectorSearch;
 import static dev.morphia.query.filters.Filters.and;
 import static dev.morphia.query.filters.Filters.eq;
@@ -51,13 +59,43 @@ public class TestFilterMapping extends TestBase {
                 Document.parse("{_id: 2, tags: ['blue'], age: 60}"),
                 Document.parse("{_id: 3, tags: ['red', 'blue'], age: 200}")));
 
-        assertEquals(List.of(3), ids(eq("tags", "red"), eq("tags", "blue")));
-        assertEquals(List.of(3), ids(gt("age", 100), gt("age", 50)));
-        assertEquals(List.of(1), ids(eq("age", 5), gt("age", 3)));
+        assertSameFieldFilters(filters -> ids(match(filters)));
     }
 
-    private List<Integer> ids(Filter... filters) {
-        return getDs().aggregate(User.class, Document.class).pipeline(match(filters)).toList().stream()
+    @Test
+    public void testSameFieldGeoNearQuery() {
+        var collection = getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName());
+        collection.createIndex(Indexes.geo2dsphere("location"));
+        collection.insertMany(List.of(
+                Document.parse("{_id: 1, location: [1, 1], tags: ['red'], age: 5}"),
+                Document.parse("{_id: 2, location: [1, 1], tags: ['blue'], age: 60}"),
+                Document.parse("{_id: 3, location: [1, 1], tags: ['red', 'blue'], age: 200}")));
+
+        assertSameFieldFilters(filters -> ids(geoNear(new Point(new Position(1, 1))).distanceField("distance").query(filters)));
+    }
+
+    @Test
+    public void testSameFieldGraphLookupRestriction() {
+        getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName()).insertOne(Document.parse("{_id: 0}"));
+        getDatabase().getCollection("nodes").insertMany(List.of(
+                Document.parse("{_id: 1, root: 0, tags: ['red'], age: 5}"),
+                Document.parse("{_id: 2, root: 0, tags: ['blue'], age: 60}"),
+                Document.parse("{_id: 3, root: 0, tags: ['red', 'blue'], age: 200}")));
+
+        assertSameFieldFilters(filters -> ids(
+                graphLookup("nodes").startWith("$_id").connectFromField("_id").connectToField("root").as("found").restrict(filters),
+                unwind("found"),
+                replaceRoot("$found")));
+    }
+
+    private void assertSameFieldFilters(Function<Filter[], List<Integer>> ids) {
+        assertEquals(List.of(3), ids.apply(new Filter[] { eq("tags", "red"), eq("tags", "blue") }));
+        assertEquals(List.of(3), ids.apply(new Filter[] { gt("age", 100), gt("age", 50) }));
+        assertEquals(List.of(1), ids.apply(new Filter[] { eq("age", 5), gt("age", 3) }));
+    }
+
+    private List<Integer> ids(Stage... stages) {
+        return getDs().aggregate(User.class, Document.class).pipeline(stages).toList().stream()
                 .map(document -> document.getInteger("_id"))
                 .sorted()
                 .toList();

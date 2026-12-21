@@ -1,6 +1,7 @@
 package dev.morphia.test.mapping.codec;
 
 import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import com.mongodb.lang.Nullable;
@@ -24,7 +25,11 @@ import org.bson.Document;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import static dev.morphia.aggregation.expressions.Miscellaneous.sampleRate;
+import static dev.morphia.aggregation.stages.GeoNear.geoNear;
+import static dev.morphia.aggregation.stages.GraphLookup.graphLookup;
 import static dev.morphia.aggregation.stages.Match.match;
+import static dev.morphia.aggregation.stages.VectorSearch.vectorSearch;
 import static dev.morphia.mapping.codec.CodecHelper.array;
 import static dev.morphia.mapping.codec.CodecHelper.document;
 import static dev.morphia.query.filters.Filters.*;
@@ -218,6 +223,26 @@ public class TestDocumentWriter extends TestBase {
         assertEquals(parse("{$match: {arr: {$elemMatch: {$and: [{a: 1}, {a: 2}]}}}}"),
                 stage(match(elemMatch("arr", eq("a", 1), eq("a", 2)))));
         assertThrows(ValidationException.class, () -> stage(match(elemMatch("scores", gt(1), gt(2)))));
+    }
+
+    @Test
+    public void sameFieldInStageFilters() {
+        Map<String, Function<Filter[], Stage>> stages = Map.of(
+                "$geoNear.query", filters -> geoNear(new double[] { 1, 2 }).distanceField("distance").query(filters),
+                "$graphLookup.restrictSearchWithMatch", filters -> graphLookup("items").restrict(filters),
+                "$vectorSearch.filter", filters -> vectorSearch("index", "path", 1).filter(filters),
+                "$vectorSearch.parentFilter", filters -> vectorSearch("index", "path", 1).parentFilter(filters));
+        stages.forEach((path, stage) -> {
+            assertStageFilter(path, "{$and: [{tags: 'red'}, {tags: 'blue'}]}", stage, eq("tags", "red"), eq("tags", "blue"));
+            assertStageFilter(path, "{$and: [{age: {$gt: 100}}, {age: {$gt: 50}}]}", stage, gt("age", 100), gt("age", 50));
+            assertStageFilter(path, "{age: {$eq: 5, $gt: 3}}", stage, eq("age", 5), gt("age", 3));
+            // not a condition on array elements, so a repeated operator with no field can move to $and
+            assertStageFilter(path, "{$and: [{$sampleRate: 0.5}, {$sampleRate: 0.1}]}", stage, sampleRate(0.5), sampleRate(0.1));
+        });
+    }
+
+    private void assertStageFilter(String path, String expected, Function<Filter[], Stage> stage, Filter... filters) {
+        assertEquals(parse(expected), stage(stage.apply(filters)).getEmbedded(asList(path.split("\\.")), Document.class), path);
     }
 
     @Test

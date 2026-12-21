@@ -5,6 +5,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.aggregation.stages.VectorSearch;
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.filters.Filter;
 
 import org.bson.BsonWriter;
@@ -72,7 +73,9 @@ public class VectorSearchCodec extends StageCodec<VectorSearch> {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     private void filters(BsonWriter writer, String name, @Nullable Filter[] filters, EncoderContext encoderContext) {
         if (filters != null) {
-            document(writer, name, () -> {
+            writer.writeName(name);
+            DocumentWriter.filter(writer);
+            document(writer, () -> {
                 for (Filter filter : filters) {
                     Codec codec = getCodecRegistry().get(filter.getClass());
                     codec.encode(writer, filter, encoderContext);
