@@ -14,12 +14,14 @@ import dev.morphia.aggregation.stages.Count;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.query.FindOptions;
+import dev.morphia.query.MorphiaQuery;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.test.TemplatedTestBase;
 import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
 
 import org.bson.Document;
+import org.bson.RawBsonDocument;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +33,9 @@ import static dev.morphia.query.filters.Filters.and;
 import static dev.morphia.query.filters.Filters.box;
 import static dev.morphia.query.filters.Filters.center;
 import static dev.morphia.query.filters.Filters.centerSphere;
+import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.exists;
 import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.jsonSchema;
@@ -42,9 +46,11 @@ import static dev.morphia.query.filters.Filters.or;
 import static dev.morphia.query.filters.Filters.polygon;
 import static dev.morphia.query.filters.Filters.size;
 import static dev.morphia.query.filters.Filters.where;
+import static dev.morphia.query.updates.UpdateOperators.pull;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
 import static org.bson.Document.parse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Deprecated
 @SuppressWarnings("resource")
@@ -100,6 +106,47 @@ public class FiltersTest extends TemplatedTestBase {
                 .toList();
 
         Assertions.assertFalse(inventory.isEmpty(), "Should find some matches");
+    }
+
+    @Test
+    public void testEqDocument() {
+        insert("eqs", List.of(parse("{ _id: 1, n: 4 }"), parse("{ _id: 2, n: { $ne: null } }"), parse("{ _id: 3, n: { a: 1 } }"),
+                parse("{ _id: 4, n: null }"), parse("{ _id: 5 }"), parse("{ _id: 6, n: [1, 2] }"),
+                parse("{ _id: 7, e: [{ n: { $ne: null } }, { n: 5 }] }"), parse("{ _id: 8, e: [{ n: 5 }] }")));
+        Document operator = new Document("$ne", null);
+
+        // a document is compared with, not run as operators: #4894
+        assertEquals(List.of(2), eqIds(eq("n", operator)));
+        assertEquals(List.of(2), eqIds(eq("n", operator), exists("n")));
+        assertEquals(List.of(2), getDs().aggregate(aggregationOptions().collection("eqs")).pipeline(match(eq("n", operator)))
+                .toList().stream().map(document -> document.get("_id")).toList());
+        assertEquals(List.of(7), eqIds(elemMatch("e", eq("n", operator))));
+        assertEquals(List.of(3), eqIds(eq("n", new Document("a", 1))));
+        assertEquals(List.of(3), eqIds(eq("n", new Document("a", 1)), exists("n")));
+        assertEquals(List.of(3), eqIds(eq("n", RawBsonDocument.parse("{ a: 1 }"))));
+
+        // other values are unchanged
+        assertEquals(List.of(4, 5, 7, 8), eqIds(eq("n", null)));
+        assertEquals(List.of(6), eqIds(eq("n", List.of(1, 2))));
+        assertEquals(List.of(6), eqIds(eq("n", 1)));
+        assertEquals(List.of(1), eqIds(eq("n", 4), gt("n", 3)));
+        assertEquals(parse("{ n: { $eq: 4, $gt: 3 } }"), eqQuery(eq("n", 4), gt("n", 3)).toDocument());
+        assertEquals(parse("{ n: 4 }"), eqQuery(eq("n", 4)).toDocument());
+
+        for (int id : List.of(7, 8)) {
+            eqQuery(eq("_id", id)).update(pull("e", eq("n", operator)));
+        }
+        assertEquals(List.of(parse("{ n: 5 }")), eqQuery(eq("_id", 7)).first().getList("e", Document.class));
+        assertEquals(List.of(parse("{ n: 5 }")), eqQuery(eq("_id", 8)).first().getList("e", Document.class));
+    }
+
+    private List<Object> eqIds(Filter... filters) {
+        return eqQuery(filters).stream().map(document -> document.get("_id")).toList();
+    }
+
+    private MorphiaQuery<Document> eqQuery(Filter... filters) {
+        return (MorphiaQuery<Document>) getDs().find(Document.class, new FindOptions().collection("eqs")).disableValidation()
+                .filter(filters);
     }
 
     @Test

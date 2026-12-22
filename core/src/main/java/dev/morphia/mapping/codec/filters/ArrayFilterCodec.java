@@ -31,7 +31,7 @@ public class ArrayFilterCodec extends BaseFilterCodec<ArrayFilter> {
 
     /**
      * A query's writer, as it combines the conditions on one field. Its type tells an {@code eq}, however deeply nested, that it's in an
-     * array filter.
+     * array filter, where a regex is compared rather than matched.
      */
     static class ArrayFilterWriter extends DocumentWriter {
         ArrayFilterWriter(MorphiaConfig config) {
