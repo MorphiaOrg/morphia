@@ -169,6 +169,8 @@ public class EntityDecoder<T> implements Decoder<T> {
         boolean registered = false;
         boolean eager = false;
         Object key = null;
+        // whether the id read ahead, after some other property, is the id property's value as well
+        boolean reusedKey = false;
         boolean decoded = false;
         String collection = session != null ? session.enter(classModel.collectionName()) : classModel.collectionName();
         try {
@@ -201,13 +203,23 @@ public class EntityDecoder<T> implements Decoder<T> {
                             // registered before the id is decoded: a compound id can hold a reference back to this entity
                             key = readKey(reader);
                             eager = register(session, collection, instanceCreator, key);
-                            decodeModel(reader, decoderContext, instanceCreator, plan, idProperty);
+                            if (reusesKey(plan, idProperty, key)) {
+                                instanceCreator.set(key, idProperty);
+                                reader.skipValue();
+                            } else {
+                                decodeModel(reader, decoderContext, instanceCreator, plan, idProperty);
+                            }
                         }
                         continue;
                     }
                     // a property comes before the id, so read the id ahead before decoding anything that might refer back
                     key = scanForId(reader);
                     eager = register(session, collection, instanceCreator, key);
+                    reusedKey = reusesKey(plan, idProperty, key);
+                } else if (reusedKey && model == idProperty && isIdName(name)) {
+                    instanceCreator.set(key, idProperty);
+                    reader.skipValue();
+                    continue;
                 }
                 decodeModel(reader, decoderContext, instanceCreator, plan, model);
             }
@@ -260,6 +272,24 @@ public class EntityDecoder<T> implements Decoder<T> {
      */
     static boolean readsAsKey(CodecPlan plan, PropertyModel idProperty, BsonType type) {
         return idProperty.getType() == defaultIdClass(type) && plan.readsDirectly(idProperty, type);
+    }
+
+    /**
+     * @return true if an id read as the session key can be the id property's value too, so it isn't decoded a second time,
+     *         which runs its load callbacks again: the property is an entity its own codec reads, as the key reader does
+     */
+    static boolean reusesKeys(CodecPlan plan, PropertyModel idProperty) {
+        // a MorphiaCodec subclass may decode its own way
+        return !idProperty.isIgnoredFinal() && plan.codec(idProperty) instanceof MorphiaCodec<?> codec
+                && codec.getClass() == MorphiaCodec.class && codec.getEntityModel().getType() == idProperty.getType();
+    }
+
+    /**
+     * @return true if this id, read as the session key, is the id property's value too
+     */
+    static boolean reusesKey(CodecPlan plan, PropertyModel idProperty, @Nullable Object key) {
+        // one stored without the discriminator reads as a Document
+        return idProperty.getType().isInstance(key) && reusesKeys(plan, idProperty);
     }
 
     /**
@@ -432,10 +462,22 @@ public class EntityDecoder<T> implements Decoder<T> {
      */
     void decodeRemainingProperties(BsonReader reader, DecoderContext decoderContext,
             MorphiaInstanceCreator instanceCreator, CodecPlan plan) {
+        decodeRemainingProperties(reader, decoderContext, instanceCreator, plan, null);
+    }
+
+    /**
+     * @param readId the id, if it has been read ahead already: it's set in place of the stored one, where that is, so a
+     *               load name of the id that comes later still overrides it
+     */
+    void decodeRemainingProperties(BsonReader reader, DecoderContext decoderContext,
+            MorphiaInstanceCreator instanceCreator, CodecPlan plan, @Nullable Object readId) {
         EntityModel classModel = plan.model();
         while (reader.readBsonType() != BsonType.END_OF_DOCUMENT) {
             String name = reader.readName();
             if (classModel.useDiscriminator() && classModel.discriminatorKey().equals(name)) {
+                reader.skipValue();
+            } else if (readId != null && isIdName(name)) {
+                instanceCreator.set(readId, classModel.getIdProperty());
                 reader.skipValue();
             } else {
                 decodeModel(reader, decoderContext, instanceCreator, plan, classModel.getProperty(name));
