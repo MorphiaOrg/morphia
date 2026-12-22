@@ -35,6 +35,17 @@ public class LogicalFilter extends Filter {
 
     @Override
     public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
+        if (isNotInArrayFilter(writer)) {
+            // the server takes $not only on a field
+            writer.writeStartArray("$nor");
+            document(writer, () -> encodeFilters(datastore, writer, context));
+            writer.writeEndArray();
+        } else {
+            encodeFilters(datastore, writer, context);
+        }
+    }
+
+    private void encodeFilters(Datastore datastore, BsonWriter writer, EncoderContext context) {
         writer.writeStartArray(getName());
         for (Filter filter : filters) {
             document(writer, () -> filter.encode(datastore, writer, context));

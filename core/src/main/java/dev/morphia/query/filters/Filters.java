@@ -10,6 +10,7 @@ import com.mongodb.lang.Nullable;
 
 import dev.morphia.Datastore;
 import dev.morphia.aggregation.expressions.impls.Expression;
+import dev.morphia.mapping.codec.writer.ArrayFilterWriter;
 import dev.morphia.query.Type;
 
 import org.bson.BsonWriter;
@@ -209,7 +210,10 @@ public final class Filters {
         return new Filter("$eq", field, val) {
             @Override
             public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
-                if (isNot()) {
+                if (writer instanceof ArrayFilterWriter) {
+                    // with its $eq, as the server runs any operators in a bare value
+                    super.encode(datastore, writer, context);
+                } else if (isNot()) {
                     document(writer, path(datastore.getMapper()), () -> {
                         document(writer, "$not", () -> {
                             writer.writeName(getName());
@@ -445,12 +449,19 @@ public final class Filters {
         return new Filter("$mod", field, null) {
             @Override
             public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
+                boolean not = isNotInArrayFilter(writer);
                 writer.writeStartDocument(path(datastore.getMapper()));
+                if (not) {
+                    writer.writeStartDocument("$not");
+                }
                 writer.writeName(getName());
                 writer.writeStartArray();
                 writeUnnamedValue(divisor, datastore, writer, context);
                 writeUnnamedValue(remainder, datastore, writer, context);
                 writer.writeEndArray();
+                if (not) {
+                    writer.writeEndDocument();
+                }
                 writer.writeEndDocument();
             }
         };
