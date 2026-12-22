@@ -17,12 +17,15 @@ import dev.morphia.Datastore;
 import dev.morphia.DatastoreImpl;
 import dev.morphia.InsertOneOptions;
 import dev.morphia.UpdateOptions;
+import dev.morphia.VersionMismatchException;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.LoadOnly;
+import dev.morphia.annotations.Property;
 import dev.morphia.annotations.Version;
 import dev.morphia.query.filters.Filters;
 
+import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -121,6 +124,88 @@ public class TestDatastoreMerge extends TestBase {
                 .filter(Filters.eq("_id", entity.id))
                 .first();
         assertNotNull(updatedEntity2.loadOnlyValue); // FAILS
+    }
+
+    @Test
+    public void mergeWithUnsetBumpsVersion() {
+        BoxedVersioned entity = new BoxedVersioned();
+        entity.name = "original";
+        entity.foo = "bar";
+        getDs().save(entity);
+        Assert.assertEquals(entity.version, Long.valueOf(1L));
+
+        entity.name = "changed";
+        entity.foo = null;
+        BoxedVersioned merged = getDs().merge(entity, new InsertOneOptions().unsetMissing(true));
+
+        Assert.assertEquals(entity.version, Long.valueOf(2L));
+        Assert.assertEquals(merged.version, Long.valueOf(2L));
+        Document stored = getDatabase().getCollection("boxedVersioned").find().first();
+        Assert.assertEquals(stored, new Document("_id", entity.id).append("name", "changed").append("v", 2L));
+    }
+
+    @Test
+    public void mergeWithUnsetAddsFirstVersion() {
+        ObjectId id = new ObjectId();
+        getDatabase().getCollection("boxedVersioned").insertOne(new Document("_id", id).append("foo", "bar"));
+
+        BoxedVersioned entity = new BoxedVersioned();
+        entity.id = id;
+        entity.name = "changed";
+        getDs().merge(entity, new InsertOneOptions().unsetMissing(true));
+
+        Assert.assertEquals(entity.version, Long.valueOf(1L));
+        Document stored = getDatabase().getCollection("boxedVersioned").find().first();
+        Assert.assertEquals(stored, new Document("_id", id).append("name", "changed").append("v", 1L));
+    }
+
+    @Test
+    public void mergeWithUnsetAndStaleVersion() {
+        Test1 entity = new Test1();
+        entity.name = "original";
+        getDs().save(entity);
+        Test1 stale = getDs().find(Test1.class).first();
+        entity.name = "current";
+        getDs().save(entity);
+
+        stale.name = null;
+        Assert.assertThrows(VersionMismatchException.class,
+                () -> getDs().merge(stale, new InsertOneOptions().unsetMissing(true)));
+
+        Assert.assertEquals(stale.version, 1);
+        Test1 stored = getDs().find(Test1.class).first();
+        Assert.assertEquals(stored.name, "current");
+        Assert.assertEquals(stored.version, 2);
+    }
+
+    @Test
+    public void mergeWithUnsetAndOnlyAVersion() {
+        VersionOnly entity = new VersionOnly();
+        getDs().save(entity);
+
+        VersionOnly merged = getDs().merge(entity, new InsertOneOptions().unsetMissing(true));
+
+        Assert.assertEquals(entity.version, 2);
+        Assert.assertEquals(merged.version, 2);
+    }
+
+    @Entity(value = "boxedVersioned", useDiscriminator = false)
+    private static class BoxedVersioned {
+        @Id
+        private ObjectId id;
+        private String name;
+        private String foo;
+        @Version
+        @Property("v")
+        private Long version;
+    }
+
+    @Entity
+    private static class VersionOnly {
+        @Id
+        private ObjectId id;
+        @Version
+        private long version;
     }
 
     @Entity

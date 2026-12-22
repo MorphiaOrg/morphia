@@ -1,5 +1,7 @@
 package dev.morphia.mapping.codec.pojo;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map.Entry;
 
 import com.mongodb.lang.Nullable;
@@ -28,7 +30,7 @@ import static dev.morphia.query.updates.UpdateOperators.unset;
 public class MergingEncoder<T> extends EntityEncoder {
     private final Query<T> query;
     private final DocumentWriter setOperations;
-    private Update<T> update;
+    private final List<UpdateOperator> update = new ArrayList<>();
 
     /**
      * @param query        the query
@@ -51,14 +53,15 @@ public class MergingEncoder<T> extends EntityEncoder {
         encode(setOperations, entity, EncoderContext.builder().build());
 
         for (Entry<String, Object> entry : setOperations.getDocument().entrySet()) {
-            add(set(entry.getKey(), entry.getValue()));
+            update.add(set(entry.getKey(), entry.getValue()));
         }
 
-        if (update == null) {
+        // a versioned entity always has its version's increment to send
+        if (update.isEmpty() && versionProperty() == null) {
             throw new UpdateException("Nothing to update");
         }
 
-        return update;
+        return query.update(update);
     }
 
     @Override
@@ -71,17 +74,18 @@ public class MergingEncoder<T> extends EntityEncoder {
 
     @Override
     protected void encodeValue(BsonWriter writer, EncoderContext encoderContext, PropertyModel model, @Nullable Object value) {
+        if (model == versionProperty()) {
+            // the update increments the version itself, and the server rejects setting or unsetting it as well
+            return;
+        }
         super.encodeValue(writer, encoderContext, model, value);
         if (!model.shouldSerialize(value) && !model.hasAnnotation(LoadOnly.class) && !model.hasAnnotation(NotSaved.class)) {
-            add(unset(model.getMappedName()));
+            update.add(unset(model.getMappedName()));
         }
     }
 
-    private void add(UpdateOperator operator) {
-        if (update == null) {
-            update = query.update(operator);
-        } else {
-            update.add(operator);
-        }
+    @Nullable
+    private PropertyModel versionProperty() {
+        return getMorphiaCodec().getEntityModel().getVersionProperty();
     }
 }
