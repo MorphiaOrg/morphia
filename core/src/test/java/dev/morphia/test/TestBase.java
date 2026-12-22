@@ -276,7 +276,12 @@ public abstract class TestBase {
                 database = null;
                 body.run();
             } else {
-                MongoDBContainer shardedContainer = new MongoDBContainer(MongoExtension.imageName(mongodb)).withSharding();
+                // the sharded image starts a script that Testcontainers copies in while the container is already polling for it,
+                // and now and then the script runs before it is ready and the container exits with code 126; a new container
+                // starts cleanly, so give the start a few tries
+                MongoDBContainer shardedContainer = new MongoDBContainer(MongoExtension.imageName(mongodb))
+                        .withSharding()
+                        .withStartupAttempts(3);
                 shardedContainer.start();
                 try (MongoClient shardedClient = MongoClients.create(builder()
                         .uuidRepresentation(UuidRepresentation.STANDARD)
