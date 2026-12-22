@@ -12,8 +12,12 @@ import dev.morphia.Datastore;
 import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.query.Type;
 
+import org.bson.BsonDocument;
+import org.bson.BsonDocumentWriter;
+import org.bson.BsonValue;
 import org.bson.BsonWriter;
 import org.bson.Document;
+import org.bson.codecs.BsonValueCodec;
 import org.bson.codecs.EncoderContext;
 
 import static dev.morphia.aggregation.codecs.ExpressionHelper.document;
@@ -30,6 +34,8 @@ import static org.bson.Document.parse;
  */
 @SuppressWarnings("unused")
 public final class Filters {
+    private static final BsonValueCodec BSON_VALUES = new BsonValueCodec();
+
     private Filters() {
     }
 
@@ -220,7 +226,22 @@ public final class Filters {
                         });
                     });
                 } else {
-                    writeNamedValue(path(datastore.getMapper()), getValue(datastore), datastore, writer, context);
+                    String path = path(datastore.getMapper());
+                    // encoded once, then written as BSON, so the codecs don't apply twice
+                    BsonDocument encoded = new BsonDocument();
+                    BsonDocumentWriter values = new BsonDocumentWriter(encoded);
+                    document(values, () -> writeNamedValue("value", getValue(datastore), datastore, values, context));
+                    BsonValue value = encoded.get("value");
+                    if (value.isDocument()) {
+                        // the server runs any operators in a bare document, so only $eq compares with one: #4894
+                        document(writer, path, () -> {
+                            writer.writeName(getName());
+                            BSON_VALUES.encode(writer, value, context);
+                        });
+                    } else {
+                        writer.writeName(path);
+                        BSON_VALUES.encode(writer, value, context);
+                    }
                 }
             }
         };

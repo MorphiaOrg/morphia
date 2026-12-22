@@ -3,6 +3,8 @@ package dev.morphia.test.query;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.InsertManyOptions;
@@ -16,6 +18,7 @@ import dev.morphia.query.FindOptions;
 import dev.morphia.query.Meta;
 import dev.morphia.query.Query;
 import dev.morphia.query.Type;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
@@ -32,6 +35,9 @@ import static dev.morphia.query.filters.Filters.bitsAllClear;
 import static dev.morphia.query.filters.Filters.bitsAllSet;
 import static dev.morphia.query.filters.Filters.bitsAnyClear;
 import static dev.morphia.query.filters.Filters.bitsAnySet;
+import static dev.morphia.query.filters.Filters.elemMatch;
+import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.exists;
 import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.gte;
@@ -46,6 +52,7 @@ import static dev.morphia.query.filters.Filters.size;
 import static dev.morphia.query.filters.Filters.text;
 import static dev.morphia.query.filters.Filters.type;
 import static dev.morphia.query.filters.Filters.where;
+import static dev.morphia.query.updates.UpdateOperators.pull;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
 import static org.bson.Document.parse;
@@ -367,6 +374,55 @@ public class FiltersTest extends TestBase {
                 .first();
 
         assertEquals("Anya", player.name);
+    }
+
+    @Test
+    public void testEqDocument() {
+        getMapper().map(EqItem.class);
+        insert("eqs", of(parse("{ _id: 1, n: 4 }"), parse("{ _id: 2, n: { $ne: null } }"), parse("{ _id: 3, n: { a: 1 } }"),
+                parse("{ _id: 4, n: null }"), parse("{ _id: 5 }"), parse("{ _id: 6, n: [1, 2] }"),
+                parse("{ _id: 7, e: [{ n: { $ne: null } }, { n: 5 }] }"), parse("{ _id: 8, e: [{ n: 5 }] }")));
+        Document operator = new Document("$ne", null);
+
+        // a document is compared with, not run as operators: #4894
+        assertEquals(of(2), eqIds(eq("n", operator)));
+        assertEquals(of(2), eqIds(eq("n", operator), exists("n")));
+        assertEquals(of(2), getDs().aggregate(EqItem.class).match(eq("n", operator)).execute(EqItem.class).toList().stream()
+                .map(item -> item.id).collect(Collectors.toList()));
+        assertEquals(of(7), eqIds(elemMatch("e", eq("n", operator))));
+        assertEquals(of(3), eqIds(eq("n", new Document("a", 1))));
+        assertEquals(of(3), eqIds(eq("n", new Document("a", 1)), exists("n")));
+        assertEquals(of(3), eqIds(eq("n", Map.of("a", 1))));
+        assertEquals(parse("{ n: { $eq: { $ne: null }, $exists: true } }"), eqQuery(eq("n", operator), exists("n")).toDocument());
+
+        // other values are unchanged
+        assertEquals(of(4, 5, 7, 8), eqIds(eq("n", null)));
+        assertEquals(of(6), eqIds(eq("n", of(1, 2))));
+        assertEquals(of(6), eqIds(eq("n", 1)));
+        assertEquals(of(1), eqIds(eq("n", 4), gt("n", 3)));
+        assertEquals(parse("{ n: 4 }"), eqQuery(eq("n", 4)).toDocument());
+
+        for (int id : of(7, 8)) {
+            eqQuery(eq("_id", id)).update(pull("e", eq("n", operator))).execute();
+        }
+        assertEquals(of(parse("{ n: 5 }")),
+                getDatabase().getCollection("eqs").find(parse("{ _id: 7 }")).first().getList("e", Document.class));
+        assertEquals(of(parse("{ n: 5 }")),
+                getDatabase().getCollection("eqs").find(parse("{ _id: 8 }")).first().getList("e", Document.class));
+    }
+
+    private List<Integer> eqIds(Filter... filters) {
+        return eqQuery(filters).iterator().toList().stream().map(item -> item.id).sorted().collect(Collectors.toList());
+    }
+
+    private Query<EqItem> eqQuery(Filter... filters) {
+        return getDs().find(EqItem.class).disableValidation().filter(filters);
+    }
+
+    @Entity(value = "eqs", useDiscriminator = false)
+    private static class EqItem {
+        @Id
+        private int id;
     }
 
     @Entity(value = "players", useDiscriminator = false)
