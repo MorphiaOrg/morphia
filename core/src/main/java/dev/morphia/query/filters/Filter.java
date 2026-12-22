@@ -174,7 +174,7 @@ public class Filter {
      * @param writer the writer
      * @return true if this filter is negated and is being written in an array filter
      */
-    protected boolean negatedInArrayFilter(BsonWriter writer) {
+    boolean negatedInArrayFilter(BsonWriter writer) {
         return not && writer instanceof ArrayFilter.Writer;
     }
 
