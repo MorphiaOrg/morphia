@@ -229,6 +229,8 @@ public class TestArrayUpdates extends TestBase {
                 () -> assertEncoded("{e: {$elemMatch: {$eq: {$ne: null}}}}", elemMatch("e", eq("", operator))),
                 () -> assertEncoded("{e: {$elemMatch: {$not: {$eq: 1}}}}", elemMatch("e", eq("", 1).not())),
                 () -> assertUpdated(List.of("abc", new BsonRegularExpression("^a")), List.of(1), eq("e", Pattern.compile("^a"))),
+                () -> assertEncoded("{e: {$elemMatch: {n: {$eq: {$regularExpression: {pattern: '^a', options: ''}}}}}}",
+                        eq("e", elemMatch(eq("n", Pattern.compile("^a"))))),
                 () -> assertEncoded("{e: {$all: [{$elemMatch: {n: {$eq: {$ne: null}}}}]}}",
                         all("e", List.of(elemMatch(eq("n", operator))))),
                 () -> assertEncoded("{e: {$all: [{$elemMatch: {n: {$eq: {$ne: null}}}}]}}",

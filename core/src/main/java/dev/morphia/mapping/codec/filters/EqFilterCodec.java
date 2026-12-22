@@ -27,14 +27,18 @@ public class EqFilterCodec extends BaseFilterCodec<EqFilter> {
             return;
         }
         Object raw = filter.getValue(datastore);
+        if (raw instanceof Filter) {
+            // the operator meant, written in this writer's context
+            CodecHelper.namedValue(writer, datastore, path, raw, encoderContext);
+            return;
+        }
         // a query's writer, so dates keep their instant
         DocumentWriter encoded = new DocumentWriter(datastore.getMapper().getConfig(), null, true);
         document(encoded, () -> CodecHelper.namedValue(encoded, datastore, "value", raw, encoderContext));
         Object value = encoded.getDocument().get("value");
-        // the server runs any operators in a bare document, so only $eq compares with one; a Filter is the operator meant. A bare
-        // regex matches strings, which a query's eq keeps doing (#4881) but an array filter's eq never did.
-        if (value instanceof Document && !(raw instanceof Filter)
-                || value instanceof BsonRegularExpression && writer instanceof ArrayFilterWriter) {
+        // the server runs any operators in a bare document, so only $eq compares with one. A bare regex matches strings, which a
+        // query's eq keeps doing (#4881) but an array filter's eq never did.
+        if (value instanceof Document || value instanceof BsonRegularExpression && writer instanceof ArrayFilterWriter) {
             document(writer, path, () -> CodecHelper.namedValue(writer, datastore, filter.getName(), value, encoderContext));
         } else {
             CodecHelper.namedValue(writer, datastore, path, value, encoderContext);
