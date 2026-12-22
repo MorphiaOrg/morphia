@@ -30,7 +30,7 @@ import static dev.morphia.query.updates.UpdateOperators.unset;
 public class MergingEncoder<T> extends EntityEncoder {
     private final Query<T> query;
     private final DocumentWriter setOperations;
-    private List<UpdateOperator> update;
+    private final List<UpdateOperator> update = new ArrayList<>();
 
     /**
      * @param query        the query
@@ -55,10 +55,11 @@ public class MergingEncoder<T> extends EntityEncoder {
         encode(setOperations, entity, EncoderContext.builder().build());
 
         for (Entry<String, Object> entry : setOperations.getDocument().entrySet()) {
-            add(set(entry.getKey(), entry.getValue()));
+            update.add(set(entry.getKey(), entry.getValue()));
         }
 
-        if (update == null) {
+        // a versioned entity always has its version's increment to send
+        if (update.isEmpty() && versionProperty() == null) {
             throw new UpdateException("Nothing to update");
         }
 
@@ -75,16 +76,18 @@ public class MergingEncoder<T> extends EntityEncoder {
 
     @Override
     protected void encodeValue(BsonWriter writer, EncoderContext encoderContext, PropertyModel model, @Nullable Object value) {
+        if (model == versionProperty()) {
+            // the update increments the version itself, and the server rejects setting or unsetting it as well
+            return;
+        }
         super.encodeValue(writer, encoderContext, model, value);
         if (!model.shouldSerialize(value) && !model.hasAnnotation(LoadOnly.class)) {
-            add(unset(model.getMappedName()));
+            update.add(unset(model.getMappedName()));
         }
     }
 
-    private void add(UpdateOperator operator) {
-        if (update == null) {
-            update = new ArrayList<>();
-        }
-        update.add(operator);
+    @Nullable
+    private PropertyModel versionProperty() {
+        return getMorphiaCodec().getEntityModel().getVersionProperty();
     }
 }
