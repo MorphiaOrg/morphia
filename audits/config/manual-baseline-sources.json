@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "manual-baseline",
   "uri": "https://github.com/mongodb/docs.git",
-  "revision": "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+  "revision": "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
   "projectRoot": "content/manual/manual",
   "label": "baseline",
   "role": "CURRENT",
