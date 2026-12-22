@@ -149,7 +149,7 @@ public class TestDocumentWriter extends TestBase {
 
     @Test
     public void sameFieldLiteralSubdocuments() {
-        assertEquals(parse("{$and: [{addr: {a: 1}}, {addr: {b: 2}}]}"),
+        assertEquals(parse("{$and: [{addr: {$eq: {a: 1}}}, {addr: {$eq: {b: 2}}}]}"),
                 query(eq("addr", new Document("a", 1)), eq("addr", new Document("b", 2))));
     }
 

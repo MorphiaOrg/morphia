@@ -26,6 +26,7 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.query.Query;
 import dev.morphia.query.Type;
+import dev.morphia.query.filters.EqFilter;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.test.models.Grade;
 import dev.morphia.test.models.Student;
@@ -261,7 +262,11 @@ public class TestArrayUpdates extends TestBase {
                     () -> bitsAllSet("e.n", value), () -> bitsAllClear("e.n", value), () -> bitsAnySet("e.n", value),
                     () -> bitsAnyClear("e.n", value))) {
                 Document operator = new Document(filter.get().getName(), value);
-                checks.add(() -> assertEncoded(new Document("e.n", operator).toBsonDocument(Document.class, registry), filter.get()));
+                // eq compares bare unless the value is a document, which the server would read as operators
+                boolean bare = filter.get() instanceof EqFilter
+                        && !new Document("e.n", value).toBsonDocument(Document.class, registry).get("e.n").isDocument();
+                checks.add(() -> assertEncoded(new Document("e.n", bare ? value : operator).toBsonDocument(Document.class, registry),
+                        filter.get()));
                 checks.add(() -> assertEncoded(new Document("e.n", new Document("$not", operator)).toBsonDocument(Document.class, registry),
                         filter.get().not()));
             }
