@@ -17,7 +17,7 @@ public class BoxCodec extends BaseFilterCodec<Box> {
     @Override
     public void encode(BsonWriter writer, Box box, EncoderContext encoderContext) {
         document(writer, box.path(datastore.getMapper()), () -> {
-            document(writer, "$geoWithin", () -> {
+            operator(writer, box, () -> document(writer, "$geoWithin", () -> {
                 array(writer, box.getName(), () -> {
                     array(writer, () -> {
                         for (Double value : box.bottomLeft().getPosition().getValues()) {
@@ -30,7 +30,7 @@ public class BoxCodec extends BaseFilterCodec<Box> {
                         }
                     });
                 });
-            });
+            }));
         });
 
     }

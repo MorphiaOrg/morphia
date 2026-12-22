@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mongodb.client.model.InsertManyOptions;
+import com.mongodb.client.model.geojson.Point;
+import com.mongodb.client.model.geojson.Position;
 import com.mongodb.client.result.InsertManyResult;
 
 import dev.morphia.aggregation.expressions.ComparisonExpressions;
@@ -12,6 +14,7 @@ import dev.morphia.aggregation.stages.Count;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.query.FindOptions;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.test.TemplatedTestBase;
 import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
@@ -24,12 +27,19 @@ import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 import static dev.morphia.aggregation.expressions.Miscellaneous.rand;
 import static dev.morphia.aggregation.expressions.Miscellaneous.sampleRate;
 import static dev.morphia.aggregation.stages.Match.match;
+import static dev.morphia.query.filters.Filters.and;
+import static dev.morphia.query.filters.Filters.box;
+import static dev.morphia.query.filters.Filters.center;
+import static dev.morphia.query.filters.Filters.centerSphere;
+import static dev.morphia.query.filters.Filters.eq;
 import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.jsonSchema;
 import static dev.morphia.query.filters.Filters.lt;
+import static dev.morphia.query.filters.Filters.mod;
 import static dev.morphia.query.filters.Filters.nor;
 import static dev.morphia.query.filters.Filters.or;
+import static dev.morphia.query.filters.Filters.polygon;
 import static dev.morphia.query.filters.Filters.size;
 import static dev.morphia.query.filters.Filters.where;
 import static java.util.Arrays.asList;
@@ -90,6 +100,21 @@ public class FiltersTest extends TemplatedTestBase {
                 .toList();
 
         Assertions.assertFalse(inventory.isEmpty(), "Should find some matches");
+    }
+
+    @Test
+    public void testNegation() {
+        insert("places", List.of(parse("{ _id: 1, n: 4, p: [1.0, 1.0] }"), parse("{ _id: 2, n: 5, p: [50.0, 50.0] }")));
+        Point origin = new Point(new Position(0, 0));
+        Point corner = new Point(new Position(5, 5));
+
+        for (Filter filter : List.of(mod("n", 4, 0), box("p", origin, corner), center("p", origin, 2), centerSphere("p", origin, 0.1),
+                polygon("p", origin, new Point(new Position(0, 5)), corner, new Point(new Position(5, 0))),
+                and(gt("n", 3), lt("n", 5)), or(eq("n", 4), eq("n", 6)), nor(gt("n", 4), lt("n", 4)))) {
+            List<Object> ids = getDs().find(Document.class, new FindOptions().collection("places")).disableValidation()
+                    .filter(filter.not()).stream().map(document -> document.get("_id")).toList();
+            Assertions.assertEquals(List.<Object> of(2), ids, "not " + filter);
+        }
     }
 
     @Test

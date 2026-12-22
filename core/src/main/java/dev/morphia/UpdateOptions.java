@@ -17,7 +17,9 @@
 package dev.morphia;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.mongodb.WriteConcern;
 import com.mongodb.client.model.Collation;
@@ -26,12 +28,15 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.CollectionConfigurable;
 import dev.morphia.internal.WriteConfigurable;
+import dev.morphia.query.filters.ArrayFilter;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.sofia.Sofia;
 
 import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.conversions.Bson;
+
+import static dev.morphia.mapping.codec.CodecHelper.coalesce;
 
 /**
  * The options to apply when updating documents in the MongoCollection
@@ -74,27 +79,17 @@ public class UpdateOptions extends com.mongodb.client.model.UpdateOptions
         if (getArrayFilters() != null) {
             arrayFilters.addAll(getArrayFilters());
         }
-        Document combined = new Document();
-        List<Filter> conditions = new ArrayList<>(List.of(first));
-        conditions.addAll(List.of(more));
+        List<Filter> conditions = coalesce(first, more);
+        Set<List<String>> operators = new HashSet<>();
         for (Filter filter : conditions) {
-            Document operator = new Document(filter.getName(), filter.getValue());
-            if (filter.isNot()) {
-                operator = new Document("$not", operator);
-            }
-            Object existing = combined.get(filter.getField());
-            if (existing instanceof Document document) {
-                for (String name : operator.keySet()) {
-                    if (document.containsKey(name)) {
-                        throw new IllegalArgumentException(Sofia.duplicateArrayFilterOperator(filter.getField(), name));
-                    }
-                }
-                document.putAll(operator);
-            } else {
-                combined.put(filter.getField(), operator);
+            String field = filter.getField();
+            String name = filter.isNot() ? "$not" : filter.getName();
+            // $and, $or and $nor have no field, and can repeat
+            if (field != null && !operators.add(List.of(field, name))) {
+                throw new IllegalArgumentException(Sofia.duplicateArrayFilterOperator(field, name));
             }
         }
-        arrayFilters.add(combined);
+        arrayFilters.add(new ArrayFilter(conditions));
         arrayFilters(arrayFilters);
 
         return this;

@@ -1,5 +1,6 @@
 package dev.morphia.test.mapping.codec;
 
+import java.util.Date;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -72,6 +73,16 @@ public class TestDocumentWriter extends TestBase {
                         new Document("$or", of(new Document("name", "A"), new Document("name", "B"))),
                         new Document("$or", of(new Document("name", "C"), new Document("name", "D")))));
         assertDocumentEquals(document, expected);
+    }
+
+    @Test
+    public void queryDatesKeepTheirInstant() {
+        // a local time would be ambiguous in the hour a clock is set back
+        Date date = new Date(1793514600000L);
+        MorphiaQuery<User> query = (MorphiaQuery<User>) getDs().find(User.class).disableValidation();
+        query.filter(gt("when", date), lt("when", date));
+
+        assertEquals(new Document("$gt", date).append("$lt", date), query.toDocument().get("when"));
     }
 
     @Test

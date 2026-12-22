@@ -2,6 +2,7 @@ package dev.morphia.mapping.codec.writer;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 import com.mongodb.lang.Nullable;
 
@@ -23,6 +24,7 @@ import org.bson.Document;
 import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecRegistry;
+import org.bson.types.Code;
 import org.bson.types.Decimal128;
 import org.bson.types.ObjectId;
 
@@ -180,7 +182,9 @@ public class DocumentWriter implements BsonWriter {
 
     @Override
     public void writeDateTime(long value) {
-        state.value(LocalDateTime.ofInstant(Instant.ofEpochMilli(value), config.dateStorage().getZone()));
+        // a query is only sent, so it keeps the exact instant: a local time in the hour a clock is set back is ambiguous
+        state.value(query ? new Date(value)
+                : LocalDateTime.ofInstant(Instant.ofEpochMilli(value), config.dateStorage().getZone()));
     }
 
     @Override
@@ -251,7 +255,8 @@ public class DocumentWriter implements BsonWriter {
 
     @Override
     public void writeJavaScript(String code) {
-        state.value(code);
+        // as a string, a query would compare with strings
+        state.value(query ? new Code(code) : code);
     }
 
     @Override
@@ -262,7 +267,8 @@ public class DocumentWriter implements BsonWriter {
 
     @Override
     public void writeJavaScript(String name, String code) {
-        state.name(name).value(code);
+        writeName(name);
+        writeJavaScript(code);
     }
 
     @Override
