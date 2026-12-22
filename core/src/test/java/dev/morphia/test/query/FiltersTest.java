@@ -21,6 +21,7 @@ import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
 
 import org.bson.Document;
+import org.bson.RawBsonDocument;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -122,6 +123,7 @@ public class FiltersTest extends TemplatedTestBase {
         assertEquals(List.of(7), eqIds(elemMatch("e", eq("n", operator))));
         assertEquals(List.of(3), eqIds(eq("n", new Document("a", 1))));
         assertEquals(List.of(3), eqIds(eq("n", new Document("a", 1)), exists("n")));
+        assertEquals(List.of(3), eqIds(eq("n", RawBsonDocument.parse("{ a: 1 }"))));
 
         // other values are unchanged
         assertEquals(List.of(4, 5, 7, 8), eqIds(eq("n", null)));
