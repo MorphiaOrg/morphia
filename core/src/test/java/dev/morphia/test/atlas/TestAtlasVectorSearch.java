@@ -13,6 +13,7 @@ import dev.morphia.test.atlas.models.Film;
 
 import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static dev.morphia.aggregation.stages.VectorSearch.vectorSearch;
@@ -79,6 +80,7 @@ public class TestAtlasVectorSearch extends AtlasSearchTestBase {
     }
 
     @Test
+    @Disabled("atlas-local images pushed 2026-12-21 ignore parentFilter: #4901")
     public void sameFieldParentFilters() {
         collection(Film.class).updateMany(new Document(),
                 List.of(Document.parse("{$set: {scenes: [{embedding: '$plot_embedding'}]}}")));

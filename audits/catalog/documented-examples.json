@@ -1,5 +1,5 @@
 {
-  "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+  "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
   "operators" : [ {
     "context" : "aggregation/expressions",
     "page" : "aggregation/expressions/abs",
@@ -1389,9 +1389,9 @@
     } ],
     "includes" : [ ],
     "operator" : "abs",
-    "pageBlob" : "fa3943933e8741a90cd27faa8b6a80b5bc716ef4",
+    "pageBlob" : "e0ead1b3ef5de4e4c369a15034282bcaf5f1a190",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/abs.txt"
     }
   }, {
@@ -1464,7 +1464,7 @@
     "operator" : "accumulator",
     "pageBlob" : "6b935dec279168d6d8c3fb1dabd55b0c41fc1107",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/accumulator.txt"
     }
   }, {
@@ -1510,9 +1510,9 @@
     } ],
     "includes" : [ ],
     "operator" : "acos",
-    "pageBlob" : "7c0aae74f298aa4c3fbd94a2e8a955d09f234a79",
+    "pageBlob" : "ec493cd198897de596e975140feeb91ceae4aead",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/acos.txt"
     }
   }, {
@@ -1560,7 +1560,7 @@
     "operator" : "acosh",
     "pageBlob" : "96ebb9f9c8ce497b08d37b40bb84f5b70a6cd160",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/acosh.txt"
     }
   }, {
@@ -1625,9 +1625,9 @@
     } ],
     "includes" : [ ],
     "operator" : "add",
-    "pageBlob" : "23095b86f2007739485bb075654368533813ca11",
+    "pageBlob" : "870c91e6c979fb40a07be7909688ec2631c4001e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/add.txt"
     }
   }, {
@@ -1659,7 +1659,7 @@
     "operator" : "addToSet",
     "pageBlob" : "90f357c2062b9e930f849bb2ac80c70f2ade40b7",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/addToSet.txt"
     }
   }, {
@@ -1689,9 +1689,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/addToSet/run-pipeline.snippet.addToSet-window-example.js"
     } ],
     "operator" : "addToSet-window",
-    "pageBlob" : "fc449fbbb93ed092587ac86839e012624fd5317a",
+    "pageBlob" : "6db23337dad80f76123eeed1139bbc1f1bf9356d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/addToSet.txt"
     }
   }, {
@@ -1717,7 +1717,7 @@
     "operator" : "allElementsTrue",
     "pageBlob" : "a1c9612d980c60f8278aefffae573410f5a77c7c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/allElementsTrue.txt"
     }
   }, {
@@ -1746,7 +1746,7 @@
     "operator" : "and",
     "pageBlob" : "0b21d486ddc7344fefd1c618694fe292ad228073",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/and.txt"
     }
   }, {
@@ -1776,7 +1776,7 @@
     "operator" : "anyElementTrue",
     "pageBlob" : "d039b073f74f7704fbdb356635950ebe11215e6f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/anyElementTrue.txt"
     }
   }, {
@@ -1803,9 +1803,9 @@
     } ],
     "includes" : [ ],
     "operator" : "arrayElemAt",
-    "pageBlob" : "76762a3d1ed1063685a6fc1c13e80bdf3c38958c",
+    "pageBlob" : "f759bc3b009149dad6fca305c0e5808a66f05fb0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/arrayElemAt.txt"
     }
   }, {
@@ -1853,7 +1853,7 @@
     "operator" : "arrayToObject",
     "pageBlob" : "92f5f21bded033eabf12e732ae19fb1f8c6151b5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/arrayToObject.txt"
     }
   }, {
@@ -1901,7 +1901,7 @@
     "operator" : "asin",
     "pageBlob" : "b9c81cab84c9ae8ad57cda3f38f6934e46cb53e6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/asin.txt"
     }
   }, {
@@ -1949,7 +1949,7 @@
     "operator" : "asinh",
     "pageBlob" : "89323ff22c3389c867b05e6b6fcc042b8fc8ccc4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/asinh.txt"
     }
   }, {
@@ -1997,7 +1997,7 @@
     "operator" : "atan",
     "pageBlob" : "af743ef0eb9e137d452e9333221c00f72faf7664",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/atan.txt"
     }
   }, {
@@ -2045,7 +2045,7 @@
     "operator" : "atan2",
     "pageBlob" : "70befbc4d43b5f9a6f22e685e32f5ab026304102",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/atan2.txt"
     }
   }, {
@@ -2093,7 +2093,7 @@
     "operator" : "atanh",
     "pageBlob" : "dfffca049b70b7994d7bb1fb55b822562d1aaceb",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/atanh.txt"
     }
   }, {
@@ -2120,9 +2120,9 @@
     } ],
     "includes" : [ ],
     "operator" : "avg",
-    "pageBlob" : "f5f3948000c24249d0da5e6ef11c004d23ce5aeb",
+    "pageBlob" : "dfbb91ee0f0367595ff8fdae8320b8d63a607343",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/avg.txt"
     }
   }, {
@@ -2150,9 +2150,9 @@
     } ],
     "includes" : [ ],
     "operator" : "avg-expression",
-    "pageBlob" : "15d3536033a9adab533f61ebc593ebb66af6f219",
+    "pageBlob" : "69acead9981b9a26831515146c322fbd6d97d35d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/avg.txt"
     }
   }, {
@@ -2183,9 +2183,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/stages/setWindowFields/cake-sales-insert.snippet.cake-sales-insert.js"
     } ],
     "operator" : "avg-window",
-    "pageBlob" : "291e74efdada624c420990baf9e5094bcb0ecf38",
+    "pageBlob" : "234f29e8c302f13301b4d598b2acceaed49d6562",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/avg.txt"
     }
   }, {
@@ -2212,9 +2212,9 @@
     } ],
     "includes" : [ ],
     "operator" : "binarySize",
-    "pageBlob" : "7d8e648d4d45fdd03b615e0901157e7101d6a2cb",
+    "pageBlob" : "0dd9b2c81b9e41807c91deb2e57fb8bdf31a4ef4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/binarySize.txt"
     }
   }, {
@@ -2252,9 +2252,9 @@
     } ],
     "includes" : [ ],
     "operator" : "bitAnd",
-    "pageBlob" : "918a0950ee157f6a0a8a92f6df669181c959784d",
+    "pageBlob" : "a509e75f2cf4c7106cbddfe87a3f5c2e20c53abb",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bitAnd.txt"
     }
   }, {
@@ -2281,9 +2281,9 @@
     } ],
     "includes" : [ ],
     "operator" : "bitNot",
-    "pageBlob" : "28a0e4bf910213140ef3873f9295cfc2d43f06eb",
+    "pageBlob" : "6674149d88057df4fbf3553f36ea904d4e5ecb30",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bitNot.txt"
     }
   }, {
@@ -2331,7 +2331,7 @@
     "operator" : "bitOr",
     "pageBlob" : "414da80438ede5f95bd76a9fd0edd3e8c5784aed",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bitOr.txt"
     }
   }, {
@@ -2358,9 +2358,9 @@
     } ],
     "includes" : [ ],
     "operator" : "bitXor",
-    "pageBlob" : "2055c786d498a8510c8eb8580a4298df3a902ec4",
+    "pageBlob" : "97f1e31ced19ca0e675623c6c27fa786dcc0b8ec",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bitXor.txt"
     }
   }, {
@@ -2412,7 +2412,7 @@
     "operator" : "bottom",
     "pageBlob" : "4dfe723d02c6a9c6a8d10861e470b9f80f9d35e6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bottom.txt"
     }
   }, {
@@ -2445,9 +2445,9 @@
       "path" : "content/manual/manual/source/includes/movies-sample-document.js"
     } ],
     "operator" : "bottom-expression",
-    "pageBlob" : "3cf7b4ffa2948e63a37e2a399ff39896eb7b8e11",
+    "pageBlob" : "b3af4d9efbd0347e0802876c1bdcf381e840891e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/bottom.txt"
     }
   }, {
@@ -2476,9 +2476,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/bottom/lowest-rated-in-year.snippet.lowest-rated-in-year.js"
     } ],
     "operator" : "bottom-window",
-    "pageBlob" : "4140ca4b7ddb70a5395e7f493bdcbeb1c156994b",
+    "pageBlob" : "c78d6f2a032a763351eb1e63549c52fdf76ede15",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/bottom.txt"
     }
   }, {
@@ -2551,7 +2551,7 @@
     "operator" : "bottomN",
     "pageBlob" : "8ed6749e419cb878a243d468638770666eaab833",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bottomN.txt"
     }
   }, {
@@ -2584,9 +2584,9 @@
       "path" : "content/manual/manual/source/includes/movies-sample-document.js"
     } ],
     "operator" : "bottomN-expression",
-    "pageBlob" : "435b05d23c6a2ff5f9bfbee53849bb6df15211d8",
+    "pageBlob" : "6b265d8ae2340d8a0a987fb0e8cc2099be08f7d9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/bottomN.txt"
     }
   }, {
@@ -2617,7 +2617,7 @@
     "operator" : "bottomN-window",
     "pageBlob" : "647c78e52dc099a72557656201745ebd5f5b7b63",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/bottomN.txt"
     }
   }, {
@@ -2682,9 +2682,9 @@
     } ],
     "includes" : [ ],
     "operator" : "bsonSize",
-    "pageBlob" : "975fba8353d716ee5337cffd9c900243241cd046",
+    "pageBlob" : "1eecb1c10483bbe7cf5d2d253a92e9bb7cc478f2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bsonSize.txt"
     }
   }, {
@@ -2711,9 +2711,9 @@
     } ],
     "includes" : [ ],
     "operator" : "ceil",
-    "pageBlob" : "0eb1e3a33b0aa37c85bae7b0cde6ce43dde1692c",
+    "pageBlob" : "b5407b2520302fd6c4fb25f61c820b57e1eb351e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/ceil.txt"
     }
   }, {
@@ -2740,9 +2740,9 @@
     } ],
     "includes" : [ ],
     "operator" : "cmp",
-    "pageBlob" : "3c843a259566659074620184eed2194beba21aa4",
+    "pageBlob" : "a62614e7cac1dd8dda40db41e4ee54ab621b925e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/cmp.txt"
     }
   }, {
@@ -2771,9 +2771,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/concat/concat-title-rated.snippet.concat-title-rated.js"
     } ],
     "operator" : "concat",
-    "pageBlob" : "af151a3a8de4819f16d5adb6e6aee48e5dc974fd",
+    "pageBlob" : "fa6d238ae8c5a207440ffa7709bb8cfa989a4b06",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/concat.txt"
     }
   }, {
@@ -2802,9 +2802,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/concatArrays/concatArrays-group-example.snippet.group-example.js"
     } ],
     "operator" : "concatArrays",
-    "pageBlob" : "318320831b06bf783fef71a2270b0851c190e243",
+    "pageBlob" : "35f950bedef914eb078cf36f6bbb5125a564e423",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/concatArrays.txt"
     }
   }, {
@@ -2834,9 +2834,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/concatArrays/concatArrays-expression-example.snippet.expression-example.js"
     } ],
     "operator" : "concatArrays-expression",
-    "pageBlob" : "541cc5e272c28c2c3304ab770dac550c5877c92c",
+    "pageBlob" : "443876b2dd51b075145273439772acaaf6fe06a7",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/concatArrays.txt"
     }
   }, {
@@ -2866,9 +2866,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/concatArrays/concatArrays-window-example.snippet.window-example.js"
     } ],
     "operator" : "concatArrays-window",
-    "pageBlob" : "dfb40f08892644b497a8c294bf995a0f9b01bf60",
+    "pageBlob" : "2961be1f845dd3d8d36d22f3fd8f15e258f2dc45",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/concatArrays.txt"
     }
   }, {
@@ -2904,7 +2904,7 @@
     "operator" : "cond",
     "pageBlob" : "2cf88506f960832fe4928735d7eef6f26367955d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/cond.txt"
     }
   }, {
@@ -3008,9 +3008,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/convert/type-conversion/type-conversion.snippet.type-conversion.js"
     } ],
     "operator" : "convert",
-    "pageBlob" : "7519c400c6b5aa504d7de45c3e5d9f76e926df45",
+    "pageBlob" : "8f5a8aa9b9f0ec2b27dd48bbe67beecb71f3e4b5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/convert.txt"
     }
   }, {
@@ -3056,9 +3056,9 @@
     } ],
     "includes" : [ ],
     "operator" : "cos",
-    "pageBlob" : "143438429e8631ccc14093cabc306ec6030c9d7e",
+    "pageBlob" : "64dddb3893779d9f081f7ab561bc6ddd17cba8a2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/cos.txt"
     }
   }, {
@@ -3104,9 +3104,9 @@
     } ],
     "includes" : [ ],
     "operator" : "cosh",
-    "pageBlob" : "9b7c2b65be6109c885f5f2bd4976108292cd572b",
+    "pageBlob" : "031ccb0c9ade85579904935885f0be947e2f91cc",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/cosh.txt"
     }
   }, {
@@ -3138,7 +3138,7 @@
     "operator" : "count-accumulator",
     "pageBlob" : "7c25191f36215ba066a9465aabaf4451a0be9ce9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/count-accumulator.txt"
     }
   }, {
@@ -3167,9 +3167,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/count/running-count-high-rated-movies-by-genre.js"
     } ],
     "operator" : "count-window",
-    "pageBlob" : "93389c6fb9ebfef6c9d703f0d7f99ae159ed250b",
+    "pageBlob" : "162bb54e8a4a0b00668d0a02e38d4f3baec32412",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/count.txt"
     }
   }, {
@@ -3199,9 +3199,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/stages/setWindowFields/cake-sales-insert.snippet.cake-sales-insert.js"
     } ],
     "operator" : "covariancePop",
-    "pageBlob" : "824dd8ea57740ba24b82eca2219d51feb43fc320",
+    "pageBlob" : "dadced141c7d18e78a1aa7b035e5f526dcde432b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/covariancePop.txt"
     }
   }, {
@@ -3231,9 +3231,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/stages/setWindowFields/cake-sales-insert.snippet.cake-sales-insert.js"
     } ],
     "operator" : "covarianceSamp",
-    "pageBlob" : "95404532a3e542ab6cc59f8f02a5501e7edaf328",
+    "pageBlob" : "322c5b4747c764a9c472b9f9e7f5fb28306ce80e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/covarianceSamp.txt"
     }
   }, {
@@ -3254,7 +3254,7 @@
     "operator" : "createObjectId",
     "pageBlob" : "c5c5fbe97655ba96b12f57efc3261908c2d02056",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/createObjectId.txt"
     }
   }, {
@@ -3318,7 +3318,7 @@
     "operator" : "dateAdd",
     "pageBlob" : "099f72ebbdcdf570215315ac7e732b3aac310a82",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateAdd.txt"
     }
   }, {
@@ -3394,9 +3394,9 @@
     } ],
     "includes" : [ ],
     "operator" : "dateDiff",
-    "pageBlob" : "1a62ae52cf0eb1d1064e30f41ba80ac7f0b1830a",
+    "pageBlob" : "37871d533676a659194bf6ec2f808aad1abe6182",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateDiff.txt"
     }
   }, {
@@ -3420,9 +3420,9 @@
     } ],
     "includes" : [ ],
     "operator" : "dateFromParts",
-    "pageBlob" : "46f513eb454e1c32455cfca9c05d76868d42aeeb",
+    "pageBlob" : "3dafe5c8dc71ae7223942d0654c960ecf153a054",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateFromParts.txt"
     }
   }, {
@@ -3509,7 +3509,7 @@
     "operator" : "dateFromString",
     "pageBlob" : "9124c47ee54e14c6a0f226ca22d5328c8b480c7b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateFromString.txt"
     }
   }, {
@@ -3558,9 +3558,9 @@
     } ],
     "includes" : [ ],
     "operator" : "dateSubtract",
-    "pageBlob" : "b02f975cf6f9e7f37409b879a2fe5bcb7d3c2e73",
+    "pageBlob" : "e2258952beb51a93e7741f3c0b03e9061be45778",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateSubtract.txt"
     }
   }, {
@@ -3589,7 +3589,7 @@
     "operator" : "dateToParts",
     "pageBlob" : "cba32c448416d26638cc340a18418540f45b61ec",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateToParts.txt"
     }
   }, {
@@ -3618,9 +3618,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/dateToString/convert-date-to-string.snippet.convert-date-to-string.js"
     } ],
     "operator" : "dateToString",
-    "pageBlob" : "e0ac7c1438502fac716744018d8772899d16dbc9",
+    "pageBlob" : "358754cab2389260684513005a85397cd57b7cec",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateToString.txt"
     }
   }, {
@@ -3668,7 +3668,7 @@
     "operator" : "dateTrunc",
     "pageBlob" : "769f45e8ce75acc795cd903efa4dae3b0b5e6f2a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dateTrunc.txt"
     }
   }, {
@@ -3695,9 +3695,9 @@
     } ],
     "includes" : [ ],
     "operator" : "dayOfMonth",
-    "pageBlob" : "6264951695175c1db3a14898896b3ee89db19d55",
+    "pageBlob" : "81c4a964298bda14c71966ca9a69c9e0842bdc3f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dayOfMonth.txt"
     }
   }, {
@@ -3726,7 +3726,7 @@
     "operator" : "dayOfWeek",
     "pageBlob" : "1ab9f9eae92172087b38ccd0b49177f29764baa6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dayOfWeek.txt"
     }
   }, {
@@ -3753,9 +3753,9 @@
     } ],
     "includes" : [ ],
     "operator" : "dayOfYear",
-    "pageBlob" : "5c95c413efb724d41cb84d4d0de0923aa059b2ab",
+    "pageBlob" : "9e5b4e27a6ddf3a8b342aacdefa35629ec946e2d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/dayOfYear.txt"
     }
   }, {
@@ -3784,7 +3784,7 @@
     "operator" : "degreesToRadians",
     "pageBlob" : "facae01ff95f1942f5fc3f5ae6c8ec968d4755b2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/degreesToRadians.txt"
     }
   }, {
@@ -3854,7 +3854,7 @@
     "operator" : "denseRank",
     "pageBlob" : "424746846b2d89c0c0ee76c8eceaf1603d7ec2ea",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/denseRank.txt"
     }
   }, {
@@ -3883,7 +3883,7 @@
     "operator" : "derivative",
     "pageBlob" : "6761dfb754883cd7288cfcfd15f2b5f43244cfab",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/derivative.txt"
     }
   }, {
@@ -3949,7 +3949,7 @@
     "operator" : "deserializeEJSON",
     "pageBlob" : "7afb19ace9bb64d16331d041e46e3483951978f2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/deserializeEJSON.txt"
     }
   }, {
@@ -3979,7 +3979,7 @@
     "operator" : "divide",
     "pageBlob" : "3f5ab35211a44472bce0dc500d800302dcae5bd4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/divide.txt"
     }
   }, {
@@ -4030,7 +4030,7 @@
     "operator" : "documentNumber",
     "pageBlob" : "18de65c2b32e2e042ed342c0f2a0f08ef846f229",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/documentNumber.txt"
     }
   }, {
@@ -4062,9 +4062,9 @@
     } ],
     "includes" : [ ],
     "operator" : "encStrContains",
-    "pageBlob" : "6479075cff97219a4bc6aecd03b2fd56deea6d38",
+    "pageBlob" : "036376fe7773327ea2001fdadc4060b160826645",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/encStrContains.txt"
     }
   }, {
@@ -4084,9 +4084,9 @@
     } ],
     "includes" : [ ],
     "operator" : "encStrEndsWith",
-    "pageBlob" : "f7bdd8433a2f8643339b558e7fa5ab73b7f58791",
+    "pageBlob" : "07cd54790d796a9158cfab8078ec1da55b1ac9db",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/encStrEndsWith.txt"
     }
   }, {
@@ -4106,9 +4106,9 @@
     } ],
     "includes" : [ ],
     "operator" : "encStrNormalizedEq",
-    "pageBlob" : "c9aca01712353f28537c330a33877e86612d1a5a",
+    "pageBlob" : "ea0331483077432557475cae3fdf7aa6ad3e5608",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/encStrNormalizedEq.txt"
     }
   }, {
@@ -4128,9 +4128,9 @@
     } ],
     "includes" : [ ],
     "operator" : "encStrStartsWith",
-    "pageBlob" : "7ea9831cbb1b91e0d5845e68a23db38df156795d",
+    "pageBlob" : "3b0b66b21b2f64d68f811bd4c7f724e809a560b6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/encStrStartsWith.txt"
     }
   }, {
@@ -4159,9 +4159,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/eq/eq-year.snippet.eq-year.js"
     } ],
     "operator" : "eq",
-    "pageBlob" : "507dee903f0dd9c5021e531119956fd8d56d526f",
+    "pageBlob" : "8b4123abea892e90c3ed3b44f804d9ea0b451a7c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/eq.txt"
     }
   }, {
@@ -4190,7 +4190,7 @@
     "operator" : "exp",
     "pageBlob" : "ac8410bdc096e158188ed5a76b084fb357253519",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/exp.txt"
     }
   }, {
@@ -4236,9 +4236,9 @@
     } ],
     "includes" : [ ],
     "operator" : "expMovingAvg",
-    "pageBlob" : "3bb707759b54500a73ac529bf07a50791e99be5e",
+    "pageBlob" : "3aef1f3d6118f9e5fffe02b6803101885d49f199",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/expMovingAvg.txt"
     }
   }, {
@@ -4383,9 +4383,9 @@
     } ],
     "includes" : [ ],
     "operator" : "filter",
-    "pageBlob" : "e04f7d1db758fc5f0eab0cb09544bb1e6160d6a8",
+    "pageBlob" : "0220a3af1ffdb4ce81e3daecd732f0cd3469252c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/filter.txt"
     }
   }, {
@@ -4426,7 +4426,7 @@
     "operator" : "first",
     "pageBlob" : "44b7509f6933b5103724a2a842bdf79b07c70ee0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/first.txt"
     }
   }, {
@@ -4456,9 +4456,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/first/first-cast-member.js"
     } ],
     "operator" : "first-expression",
-    "pageBlob" : "ea79b4a08edf358832efbaacdb316ac689e78bd9",
+    "pageBlob" : "c15b349c2e301342803e8e782a08ff173fe94c41",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/first.txt"
     }
   }, {
@@ -4488,9 +4488,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/first/top-rated-movie-per-year.js"
     } ],
     "operator" : "first-window",
-    "pageBlob" : "f2ff6e12b69cce0e6f1117406ed3cbbbec6ef924",
+    "pageBlob" : "3068e86fa6465b60790dbd7879ae6156aa24e3d9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/first.txt"
     }
   }, {
@@ -4561,9 +4561,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/firstN/find-first-three-horror.js"
     } ],
     "operator" : "firstN",
-    "pageBlob" : "49990a51c53d8b7d8c783f49d6e0d8d7d31091a0",
+    "pageBlob" : "3ad6513db92577ae191ffaf0cb6792b55cab285c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/firstN.txt"
     }
   }, {
@@ -4593,9 +4593,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/firstN/first-three-cast-members.js"
     } ],
     "operator" : "firstN-expression",
-    "pageBlob" : "3e25a156faebc2d298dcfc90e4603480eaa1b896",
+    "pageBlob" : "ee87e08933350cb1b6df0afda53fbd2bc92ca67a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/firstN.txt"
     }
   }, {
@@ -4625,9 +4625,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/firstN/first-three-movies-per-year.js"
     } ],
     "operator" : "firstN-window",
-    "pageBlob" : "61d7c2805147f3f57209cb2978564a07b76f59d3",
+    "pageBlob" : "fc1e0d1b0ca5265d715d3c747e269b82456a76fa",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/firstN.txt"
     }
   }, {
@@ -4656,7 +4656,7 @@
     "operator" : "floor",
     "pageBlob" : "4f037549c93c3869006bccb95c7dc15f9400fa19",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/floor.txt"
     }
   }, {
@@ -4721,7 +4721,7 @@
     "operator" : "function",
     "pageBlob" : "e733da17d7237a837059b9ed2c0bdf80fec7ca28",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/function.txt"
     }
   }, {
@@ -4788,7 +4788,7 @@
     "operator" : "getField",
     "pageBlob" : "51ad28f856ae535527aa3b5008f2a092e7323ad4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/getField.txt"
     }
   }, {
@@ -4817,7 +4817,7 @@
     "operator" : "gt",
     "pageBlob" : "486d9b659b1d7a008d2f410816ee4762a344b552",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/gt.txt"
     }
   }, {
@@ -4846,7 +4846,7 @@
     "operator" : "gte",
     "pageBlob" : "b5e68917c9d1bddb52415d1dbce926315db3ef09",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/gte.txt"
     }
   }, {
@@ -4966,7 +4966,7 @@
     "operator" : "hash",
     "pageBlob" : "6bb7b41b21b79023a8d7cc3ef6c841e173add5b0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/hash.txt"
     }
   }, {
@@ -5029,7 +5029,7 @@
     "operator" : "hexHash",
     "pageBlob" : "04f787f8bac85a8e6348cd5f9f310080cfc916ba",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/hexHash.txt"
     }
   }, {
@@ -5056,9 +5056,9 @@
     } ],
     "includes" : [ ],
     "operator" : "hour",
-    "pageBlob" : "2048ebf387a95d251230cd357738ebef116428f8",
+    "pageBlob" : "f4167484dc9b876ea120016a0a269fdd69ec85ba",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/hour.txt"
     }
   }, {
@@ -5108,9 +5108,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/ifNull/single-input.snippet.if-null-single-input.js"
     } ],
     "operator" : "ifNull",
-    "pageBlob" : "cbf1037ba8c6b20e11f4c40f029b0d96483a7371",
+    "pageBlob" : "9cd9332578418a4740d211c0fd8f1713ffc7026b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/ifNull.txt"
     }
   }, {
@@ -5139,9 +5139,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/in/in-genre.snippet.in-genre.js"
     } ],
     "operator" : "in",
-    "pageBlob" : "a9dd6e9fba080da2c2966af4c6b9775a3ba9758a",
+    "pageBlob" : "d84daf1828ded445e9d681dc42f3c7656cc46f6e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/in.txt"
     }
   }, {
@@ -5168,9 +5168,9 @@
     } ],
     "includes" : [ ],
     "operator" : "indexOfArray",
-    "pageBlob" : "3e71e9e1292fd423c63a7b052bbb49e0f84fcccf",
+    "pageBlob" : "7c6282c71179e12fbe945e6a7fd1a3253a5ffad0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/indexOfArray.txt"
     }
   }, {
@@ -5200,7 +5200,7 @@
     "operator" : "indexOfBytes",
     "pageBlob" : "7646b87edd09e360fddf4c5b8e5164aca0ea878b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/indexOfBytes.txt"
     }
   }, {
@@ -5230,7 +5230,7 @@
     "operator" : "indexOfCP",
     "pageBlob" : "c435f12075a50647cb007e6fc9b1d159f404bc3b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/indexOfCP.txt"
     }
   }, {
@@ -5259,7 +5259,7 @@
     "operator" : "integral",
     "pageBlob" : "81b08a623de413be80fe4a6f72de7b7f17316a35",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/integral.txt"
     }
   }, {
@@ -5286,9 +5286,9 @@
     } ],
     "includes" : [ ],
     "operator" : "isArray",
-    "pageBlob" : "bd99bee2b18f6ec360398268a99e9770e6132974",
+    "pageBlob" : "0ab78fc661a3495f7fa067711484ccd90b2ed351",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/isArray.txt"
     }
   }, {
@@ -5336,7 +5336,7 @@
     "operator" : "isNumber",
     "pageBlob" : "85387638087f90e9e6ee786098da61bf83b88a0a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/isNumber.txt"
     }
   }, {
@@ -5365,7 +5365,7 @@
     "operator" : "isoDayOfWeek",
     "pageBlob" : "bc977cbb3222eb0dfe2d85b4365c5c9ed1e027f9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/isoDayOfWeek.txt"
     }
   }, {
@@ -5392,9 +5392,9 @@
     } ],
     "includes" : [ ],
     "operator" : "isoWeek",
-    "pageBlob" : "713976b3ead89c90caa26ca21681018e1a422005",
+    "pageBlob" : "648d9948d0855042c19fd0b3472dc94430c491cd",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/isoWeek.txt"
     }
   }, {
@@ -5421,9 +5421,9 @@
     } ],
     "includes" : [ ],
     "operator" : "isoWeekYear",
-    "pageBlob" : "67de6ce45f38991b4ccda859e070a79c4d197441",
+    "pageBlob" : "de0edf9cb2f2df262f1b487468ae584cd40865cd",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/isoWeekYear.txt"
     }
   }, {
@@ -5453,9 +5453,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/last/find-last-movie-per-genre.js"
     } ],
     "operator" : "last",
-    "pageBlob" : "c7e510613760912fe96a9841b795b39d261e2cdf",
+    "pageBlob" : "ace2ee67d3dd8ff10d98e874d6c1f0bf4115d176",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/last.txt"
     }
   }, {
@@ -5487,7 +5487,7 @@
     "operator" : "last-expression",
     "pageBlob" : "47b84118e5d15314ff89b0ec83bdab413abbcbfa",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/last.txt"
     }
   }, {
@@ -5519,7 +5519,7 @@
     "operator" : "last-window",
     "pageBlob" : "8046964e3303e1213d46433f75ef21c31b8bdaf8",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/last.txt"
     }
   }, {
@@ -5590,9 +5590,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/lastN/find-last-three-horror.js"
     } ],
     "operator" : "lastN",
-    "pageBlob" : "807e8042741d370511708bf6c97546c1c3b3df6c",
+    "pageBlob" : "ac6e5119a063618a97b6ca3857ceeaa71330f840",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/lastN.txt"
     }
   }, {
@@ -5622,9 +5622,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/lastN/last-three-cast-members.js"
     } ],
     "operator" : "lastN-expression",
-    "pageBlob" : "1df05ee27abb8087649f502668b5da9a6259c189",
+    "pageBlob" : "a7c8702314b5d8d554a2a54555495981ac952f54",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/lastN.txt"
     }
   }, {
@@ -5656,7 +5656,7 @@
     "operator" : "lastN-window",
     "pageBlob" : "419cec9760a718a3b4bdd25a23d556acd1af3716",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/lastN.txt"
     }
   }, {
@@ -5683,9 +5683,9 @@
     } ],
     "includes" : [ ],
     "operator" : "let",
-    "pageBlob" : "8793dfa194f9d5ecfdd7b3c3a58749adca47a001",
+    "pageBlob" : "eef62b1017a660b7f19e7a503446807a19b99c73",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/let.txt"
     }
   }, {
@@ -5733,7 +5733,7 @@
     "operator" : "linearFill",
     "pageBlob" : "6aeba8b2ef7fdc48dba0d7787bc287b7cecda794",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/linearFill.txt"
     }
   }, {
@@ -5779,9 +5779,9 @@
     } ],
     "includes" : [ ],
     "operator" : "literal",
-    "pageBlob" : "0d22b184b50fca3723866a5025d55086d8e52312",
+    "pageBlob" : "bf37699cab8887a100a297ae92586bdfffcd1726",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/literal.txt"
     }
   }, {
@@ -5808,9 +5808,9 @@
     } ],
     "includes" : [ ],
     "operator" : "ln",
-    "pageBlob" : "af46a969d1cfb9794c23df60d179953cb7b03ac4",
+    "pageBlob" : "78006f808ff6e90ae277725a4a00b3cd62a6f1be",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/ln.txt"
     }
   }, {
@@ -5858,7 +5858,7 @@
     "operator" : "locf",
     "pageBlob" : "1e023199e98fce555615da3c765d1e2ffeed83f5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/locf.txt"
     }
   }, {
@@ -5885,9 +5885,9 @@
     } ],
     "includes" : [ ],
     "operator" : "log",
-    "pageBlob" : "dfa289762d3d560966f3b46fe6853970a2f9e9f7",
+    "pageBlob" : "05753469d6e00146c1247f45ed70bce64907bf4c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/log.txt"
     }
   }, {
@@ -5914,9 +5914,9 @@
     } ],
     "includes" : [ ],
     "operator" : "log10",
-    "pageBlob" : "f5eabb9995ef7f148c5033a3af86195c76e88b1f",
+    "pageBlob" : "b8c1f218d3e035bc015fca5714d50dca0c8f6fda",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/log10.txt"
     }
   }, {
@@ -5945,7 +5945,7 @@
     "operator" : "lt",
     "pageBlob" : "44d808e3cffe42e86ce271d8cab87bbac8f7fbd5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/lt.txt"
     }
   }, {
@@ -5974,7 +5974,7 @@
     "operator" : "lte",
     "pageBlob" : "29ae5212434b4823a529411fb22f1dafe53a3515",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/lte.txt"
     }
   }, {
@@ -6004,7 +6004,7 @@
     "operator" : "ltrim",
     "pageBlob" : "7f9e608685609479b5adf030ce1b3e168be17344",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/ltrim.txt"
     }
   }, {
@@ -6119,7 +6119,7 @@
     "operator" : "map",
     "pageBlob" : "e32fcad0e5cdb1baa3cfe863b23e04342fc157c3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/map.txt"
     }
   }, {
@@ -6149,9 +6149,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/max/highest-rating.js"
     } ],
     "operator" : "max-expression",
-    "pageBlob" : "0650aefa7396f890fd4dc17fd97c0d4edbdd1f8f",
+    "pageBlob" : "5371c43ea8e123a9c6179cde0867da16e91a2979",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/max.txt"
     }
   }, {
@@ -6183,7 +6183,7 @@
     "operator" : "max-window",
     "pageBlob" : "eafde627b0d21bb518e3e46bed2d384737a6ba59",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/max.txt"
     }
   }, {
@@ -6256,7 +6256,7 @@
     "operator" : "maxN",
     "pageBlob" : "cf1200c4cd68051729b66c1e31462cd0cf6d1b1a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/maxN.txt"
     }
   }, {
@@ -6286,9 +6286,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/maxN/top-two-cast-members.js"
     } ],
     "operator" : "maxN-array-element",
-    "pageBlob" : "084dc0d82c0718a547591c56af375560c78d542a",
+    "pageBlob" : "cd9311b24e0a59b9c01322e0ea1a33d4ddbb3cf2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/maxN.txt"
     }
   }, {
@@ -6318,9 +6318,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/maxN/top-three-per-year.js"
     } ],
     "operator" : "maxN-window",
-    "pageBlob" : "a95e02ce242d4560b3a124bb648405f18a4be011",
+    "pageBlob" : "588572c0ed4bf8f18019cc4780ecea654a86c635",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/maxN.txt"
     }
   }, {
@@ -6350,9 +6350,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/median/median-rating-by-year.js"
     } ],
     "operator" : "median",
-    "pageBlob" : "7e503fee59242d26051ff395af154a2ec7981f11",
+    "pageBlob" : "4899128dd1e774c95cfb17589ce9fb312bdc1081",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/median.txt"
     }
   }, {
@@ -6391,7 +6391,7 @@
     "operator" : "median-expression",
     "pageBlob" : "fa41a0f284f6cbe4f9124ecaa4ab8eb8b17d8558",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/median.txt"
     }
   }, {
@@ -6421,9 +6421,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/median/local-median-rating.js"
     } ],
     "operator" : "median-window",
-    "pageBlob" : "384a3c9826d47aad24540e79eb776fd1d2b770da",
+    "pageBlob" : "80e0dfc244fda17216985f90b4112a664ca90f65",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/median.txt"
     }
   }, {
@@ -6462,7 +6462,7 @@
     "operator" : "mergeObjects",
     "pageBlob" : "138c0fa34808521f6be826594c8592dbbbe34df4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/mergeObjects.txt"
     }
   }, {
@@ -6492,9 +6492,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/mergeObjects/merge-critic-ratings.js"
     } ],
     "operator" : "mergeObjects-expression",
-    "pageBlob" : "a1d44e6020c845c01d96c93805cb08e5a8ccfb1b",
+    "pageBlob" : "b4cf0f64b54bb3b3430ed23b426390f9e7b1d118",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/mergeObjects.txt"
     }
   }, {
@@ -6533,7 +6533,7 @@
     "operator" : "mergeObjects-window",
     "pageBlob" : "72ab4fd329b5923359e3545da2754e78fd8bfafd",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/mergeObjects.txt"
     }
   }, {
@@ -6684,7 +6684,7 @@
     "operator" : "meta",
     "pageBlob" : "6bcec1af90dce08be0daf31147ca3e92b4318333",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/meta.txt"
     }
   }, {
@@ -6711,9 +6711,9 @@
     } ],
     "includes" : [ ],
     "operator" : "millisecond",
-    "pageBlob" : "3efa787bbce11a0f622b6c57019bc0bbc5ec8c0a",
+    "pageBlob" : "0bb0c42aa865a9edf0be3068907e5f9d35507012",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/millisecond.txt"
     }
   }, {
@@ -6742,9 +6742,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/min/min-group-example.js"
     } ],
     "operator" : "min",
-    "pageBlob" : "502b27bad160b3b68d3e3a4b839e753b6ba9cfc2",
+    "pageBlob" : "4f3691bf14a0786c28708519ca9d098f53f39f3f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/min.txt"
     }
   }, {
@@ -6776,7 +6776,7 @@
     "operator" : "min-expression",
     "pageBlob" : "f71736a7713f11f87e0bb93ebb0d1036349f353f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/min.txt"
     }
   }, {
@@ -6806,9 +6806,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/min/minimum-rating-in-year.js"
     } ],
     "operator" : "min-window",
-    "pageBlob" : "b65e77350b5f2c002163d65d275201f49ac0d751",
+    "pageBlob" : "5bff8623ee70f38aec39732b7dbbef39b658de7b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/min.txt"
     }
   }, {
@@ -6816,10 +6816,10 @@
     "examples" : [ ],
     "includes" : [ ],
     "operator" : "minMaxScaler",
-    "pageBlob" : "dbf025e5a9a7611e66fab1e84535f3c19bc19e4f",
+    "pageBlob" : "f3ec0f8496a7c9e551ca22eb0cff9702925f81f2",
     "problems" : [ "GROUP_COUNT_DROP: Observed 0 reference groups, expected at least 1", "UNRESOLVED_LANGUAGE: Input language/tab is missing, conflicting or outside the declared policies" ],
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/minMaxScaler.txt"
     }
   }, {
@@ -6892,7 +6892,7 @@
     "operator" : "minN",
     "pageBlob" : "e546bf9399749188a9b695497db37ce5cb32b178",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/minN.txt"
     }
   }, {
@@ -6922,9 +6922,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/minN/min-two-genres.js"
     } ],
     "operator" : "minN-array-element",
-    "pageBlob" : "7c84e17c3b033d673899920e61f1d06ffb9b104a",
+    "pageBlob" : "7bb8edc0ad382bdd33b50906849401caa1853183",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/minN.txt"
     }
   }, {
@@ -6954,9 +6954,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/minN/lowest-two-ratings-per-year.js"
     } ],
     "operator" : "minN-window",
-    "pageBlob" : "ee92abf37b4e4048604cd60380aa0f098f8b003e",
+    "pageBlob" : "17b281233c59943a7ed9031cbf9c5a21978b02c3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/minN.txt"
     }
   }, {
@@ -6983,9 +6983,9 @@
     } ],
     "includes" : [ ],
     "operator" : "minute",
-    "pageBlob" : "742e55daddc605a740b7e903d8a59adb54091535",
+    "pageBlob" : "801913bec91173afe57d82a932a82cc9e6fa550e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/minute.txt"
     }
   }, {
@@ -7018,7 +7018,7 @@
     "operator" : "mod",
     "pageBlob" : "b66f2b64382b6dbce1339e5b7b7e05fe9d744918",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/mod.txt"
     }
   }, {
@@ -7045,9 +7045,9 @@
     } ],
     "includes" : [ ],
     "operator" : "month",
-    "pageBlob" : "6143b356792d915d5adc80c0de36688141e002fa",
+    "pageBlob" : "c4a57db01b31c430a408ffe5623d1e6e57437f6c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/month.txt"
     }
   }, {
@@ -7076,7 +7076,7 @@
     "operator" : "multiply",
     "pageBlob" : "ed4c61d1d2c0d6a4f5f2080dd3b98dd42b77c113",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/multiply.txt"
     }
   }, {
@@ -7099,9 +7099,9 @@
     } ],
     "includes" : [ ],
     "operator" : "ne",
-    "pageBlob" : "bd88629e0fba23b04c503c0d7725a0d0bece12b1",
+    "pageBlob" : "19e0c16c87a0c9f386e4d8d45dacda0570b5d9b1",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/ne.txt"
     }
   }, {
@@ -7128,9 +7128,9 @@
     } ],
     "includes" : [ ],
     "operator" : "not",
-    "pageBlob" : "9db1636ae7bdf0f3128579c48e5040861051aa7b",
+    "pageBlob" : "4f188b238e47b4c248d61e88829e2aebfe15f223",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/not.txt"
     }
   }, {
@@ -7193,7 +7193,7 @@
     "operator" : "objectToArray",
     "pageBlob" : "ca0e9a544c581d5b798328378eb96d0ba94b191f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/objectToArray.txt"
     }
   }, {
@@ -7222,7 +7222,7 @@
     "operator" : "or",
     "pageBlob" : "b1bbfbc95134a0aea9ffb79c032b0ccea8e1d9f5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/or.txt"
     }
   }, {
@@ -7253,7 +7253,7 @@
     "operator" : "percentile",
     "pageBlob" : "74fe8f21c0d5bc96fcd677d4f8ed2a02fb940eeb",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/percentile.txt"
     }
   }, {
@@ -7290,9 +7290,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/percentile/score-percentiles-per-student.js"
     } ],
     "operator" : "percentile-expression",
-    "pageBlob" : "d6e8370694f5dc902d81b5da6e38884ab7647d9c",
+    "pageBlob" : "647b9ef2b8200258889bb4854b8353712f0a0cde",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/percentile.txt"
     }
   }, {
@@ -7322,9 +7322,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/percentile/top-rating-percentile-by-year.js"
     } ],
     "operator" : "percentile-window",
-    "pageBlob" : "da8286a098249626045d2604307e5a8ff0dbe140",
+    "pageBlob" : "fa5ccce262bc83c4169ced5011439e56cecf8655",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/percentile.txt"
     }
   }, {
@@ -7353,7 +7353,7 @@
     "operator" : "pow",
     "pageBlob" : "23bad7776d7daca5c3f916b55dcdecd5ca005df6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/pow.txt"
     }
   }, {
@@ -7383,9 +7383,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/push/run-pipeline.snippet.push-accumulator-example.js"
     } ],
     "operator" : "push",
-    "pageBlob" : "8af5aef80b3de842163d3659c01d44835700161b",
+    "pageBlob" : "b578d8ab9096205ea231e841bdc8c013d7547f85",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/push.txt"
     }
   }, {
@@ -7417,7 +7417,7 @@
     "operator" : "push-window",
     "pageBlob" : "ca564a018d5504f7ffd01bd246a611d2e514b53f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/push.txt"
     }
   }, {
@@ -7446,7 +7446,7 @@
     "operator" : "radiansToDegrees",
     "pageBlob" : "5dcecb891b84d3e257493f88fca60d1edab3da86",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/radiansToDegrees.txt"
     }
   }, {
@@ -7513,9 +7513,9 @@
     } ],
     "includes" : [ ],
     "operator" : "rand",
-    "pageBlob" : "437368824ef73863b0d4fdbbed96d895b9cbfe26",
+    "pageBlob" : "fb07f54a9210183c4d3e3b2c84bfe04300993e6f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/rand.txt"
     }
   }, {
@@ -7542,9 +7542,9 @@
     } ],
     "includes" : [ ],
     "operator" : "range",
-    "pageBlob" : "1d15cb7d2c720747953f8a41effcfc848e83c957",
+    "pageBlob" : "0b14f0aa623f56214d5f882df5da0ae4db844054",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/range.txt"
     }
   }, {
@@ -7618,7 +7618,7 @@
     "operator" : "rank",
     "pageBlob" : "ab10531462809ec5458be507ebc3eef30e6c4be4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/rank.txt"
     }
   }, {
@@ -7745,7 +7745,7 @@
     "operator" : "reduce",
     "pageBlob" : "01571ab3b83305ca7de00d3ce33edc927ccf4c93",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/reduce.txt"
     }
   }, {
@@ -7947,7 +7947,7 @@
     "operator" : "regexFind",
     "pageBlob" : "6eef6372b1690cfaabb5cdf7299fa09d8b021a52",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/regexFind.txt"
     }
   }, {
@@ -8130,7 +8130,7 @@
     "operator" : "regexFindAll",
     "pageBlob" : "6c91e501ff100cc7b742b9c129fda36c63e148ab",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/regexFindAll.txt"
     }
   }, {
@@ -8274,7 +8274,7 @@
     "operator" : "regexMatch",
     "pageBlob" : "8a5f35cf036ad4e56d99811d3ab534594e071741",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/regexMatch.txt"
     }
   }, {
@@ -8322,7 +8322,7 @@
     "operator" : "replaceAll",
     "pageBlob" : "9c3d3dced8793b6ba3cdc1eb21073c696c0290d2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/replaceAll.txt"
     }
   }, {
@@ -8370,7 +8370,7 @@
     "operator" : "replaceOne",
     "pageBlob" : "d0887bd800535ad2d1e606ee1cab29b9fb0075d3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/replaceOne.txt"
     }
   }, {
@@ -8399,7 +8399,7 @@
     "operator" : "reverseArray",
     "pageBlob" : "a5810d508812226c8342fdc58c599a0a2b5eb762",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/reverseArray.txt"
     }
   }, {
@@ -8468,7 +8468,7 @@
     "operator" : "round",
     "pageBlob" : "1f84d0bca1375c1160498416c2c18d59f9e607ee",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/round.txt"
     }
   }, {
@@ -8498,7 +8498,7 @@
     "operator" : "rtrim",
     "pageBlob" : "b213a5aa7ec8a9c96cf92bff694e731998f063e9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/rtrim.txt"
     }
   }, {
@@ -8524,7 +8524,7 @@
     "operator" : "sampleRate",
     "pageBlob" : "1552ca05a657fdbc54b08376a599a87a75d792c8",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sampleRate.txt"
     }
   }, {
@@ -8553,7 +8553,7 @@
     "operator" : "second",
     "pageBlob" : "3fc6300f07a6c63af125654767f547ddb10b372d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/second.txt"
     }
   }, {
@@ -8634,7 +8634,7 @@
     "operator" : "serializeEJSON",
     "pageBlob" : "ee40af96a05b38c3b3102d51e89b13c8cb195a5e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/serializeEJSON.txt"
     }
   }, {
@@ -8661,9 +8661,9 @@
     } ],
     "includes" : [ ],
     "operator" : "setDifference",
-    "pageBlob" : "3fcdcd524db16de6cc07065c29fde2ae95b526f3",
+    "pageBlob" : "a4c713485875860f656b8124b13a3d4628e204b2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/setDifference.txt"
     }
   }, {
@@ -8690,9 +8690,9 @@
     } ],
     "includes" : [ ],
     "operator" : "setEquals",
-    "pageBlob" : "0cdf0dd8f3654bf76ebf9f2fa54b461e993e6973",
+    "pageBlob" : "c975c7fff0d735c960c5f743c209aca02a92735a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/setEquals.txt"
     }
   }, {
@@ -8847,9 +8847,9 @@
     } ],
     "includes" : [ ],
     "operator" : "setField",
-    "pageBlob" : "7bf53eb8645426f16e189c63a25ef228079fab60",
+    "pageBlob" : "082596adceef2d6b5e3060b6a374f7fda56afa93",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/setField.txt"
     }
   }, {
@@ -8921,7 +8921,7 @@
     "operator" : "setIntersection",
     "pageBlob" : "6ed7f7255c3c7ee01eb499acd179d574236766f9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/setIntersection.txt"
     }
   }, {
@@ -8948,9 +8948,9 @@
     } ],
     "includes" : [ ],
     "operator" : "setIsSubset",
-    "pageBlob" : "cd75e12d512bc71dfcb4e93683f761211eb9ca4e",
+    "pageBlob" : "cc445b65226a47923b11343c7f3df319278d9110",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/setIsSubset.txt"
     }
   }, {
@@ -8981,7 +8981,7 @@
     "operator" : "setUnion",
     "pageBlob" : "ec84ecdbc98c8043aa237fdf287a7fe5a722ef9c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/setUnion.txt"
     }
   }, {
@@ -9013,7 +9013,7 @@
     "operator" : "setUnion-expression",
     "pageBlob" : "67013b349b7d47341e8b98ea413192167c696a08",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/setUnion.txt"
     }
   }, {
@@ -9043,9 +9043,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/setUnion/setUnion-window-example.snippet.window-example.js"
     } ],
     "operator" : "setUnion-window",
-    "pageBlob" : "5df1f599826b3427eb3595f3481a394c72e50e96",
+    "pageBlob" : "065917ee6689d02b21edf3de61c8fcf876c80d5d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/setUnion.txt"
     }
   }, {
@@ -9096,7 +9096,7 @@
     "operator" : "shift",
     "pageBlob" : "8ba2e873b84b9dce47d3f98a93bc00bb07b6da11",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/shift.txt"
     }
   }, {
@@ -9127,9 +9127,9 @@
       "path" : "content/manual/manual/source/images/sigmoid.png"
     } ],
     "operator" : "sigmoid",
-    "pageBlob" : "87fa7ba000b3acc534b2d135fe96ae8a121da819",
+    "pageBlob" : "41ad6d503babc4d6412bb0dde2bff97a425af279",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sigmoid.txt"
     }
   }, {
@@ -9157,9 +9157,9 @@
     } ],
     "includes" : [ ],
     "operator" : "similarityCosine",
-    "pageBlob" : "8ac4676b05663926ff5274f13c4ab2f96571f008",
+    "pageBlob" : "a909cf47f5a8ae0205e676d3903221eb40080f94",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/similarityCosine.txt"
     }
   }, {
@@ -9189,7 +9189,7 @@
     "operator" : "similarityDotProduct",
     "pageBlob" : "a3d84e4650f9293c5f735269e104c7ebc48ef6ab",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/similarityDotProduct.txt"
     }
   }, {
@@ -9217,9 +9217,9 @@
     } ],
     "includes" : [ ],
     "operator" : "similarityEuclidean",
-    "pageBlob" : "cc07a8e6749cdece266894fb10d82d12a89a3f0c",
+    "pageBlob" : "cc29a6b10112eda72d5def932aebfa3b5cac4ce1",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/similarityEuclidean.txt"
     }
   }, {
@@ -9265,9 +9265,9 @@
     } ],
     "includes" : [ ],
     "operator" : "sin",
-    "pageBlob" : "2a93bbcf07c2d47b8ffc65a49128cd264e941b8c",
+    "pageBlob" : "c03ca04ddd68ebf36e75137e796341637aa6f4c9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sin.txt"
     }
   }, {
@@ -9313,9 +9313,9 @@
     } ],
     "includes" : [ ],
     "operator" : "sinh",
-    "pageBlob" : "e8843dc6a3b81257c3d3502d6fbeddeb1239640a",
+    "pageBlob" : "b241be37a010889db9a096ba5e935eec3730f48a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sinh.txt"
     }
   }, {
@@ -9342,9 +9342,9 @@
     } ],
     "includes" : [ ],
     "operator" : "size",
-    "pageBlob" : "5ac237aa3456d96fc8c8b98298e632786b552639",
+    "pageBlob" : "73d10a98f1a020ce160c682f0a79220e5e0ed3f0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/size.txt"
     }
   }, {
@@ -9373,7 +9373,7 @@
     "operator" : "slice",
     "pageBlob" : "3893940af323a370d370c7f7eddcd96b6fab4ed9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/slice.txt"
     }
   }, {
@@ -9478,7 +9478,7 @@
     "operator" : "sortArray",
     "pageBlob" : "06d3e13bf9c909deb937b2bd39d4c41589a2b032",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sortArray.txt"
     }
   }, {
@@ -9507,7 +9507,7 @@
     "operator" : "split",
     "pageBlob" : "2b027287345b3ee47942383e9a168859e17050e7",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/split.txt"
     }
   }, {
@@ -9536,7 +9536,7 @@
     "operator" : "sqrt",
     "pageBlob" : "22c59aa67a57ca5608f732279efd866dbdbea831",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sqrt.txt"
     }
   }, {
@@ -9568,7 +9568,7 @@
     "operator" : "stdDevPop",
     "pageBlob" : "8861e865ddfae260a7d5d557a8117e862d9a5c5f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/stdDevPop.txt"
     }
   }, {
@@ -9605,9 +9605,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/stdDevPop/stdDevPop-expression-example.js"
     } ],
     "operator" : "stdDevPop-expression",
-    "pageBlob" : "6afec17608e61d50ed2e2b805147d4292c300d8d",
+    "pageBlob" : "870434582f151122178e87993b31b915c003321c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/stdDevPop.txt"
     }
   }, {
@@ -9639,7 +9639,7 @@
     "operator" : "stdDevPop-window",
     "pageBlob" : "a2a7b4036be7678dea4f8f493843bf999850a520",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/stdDevPop.txt"
     }
   }, {
@@ -9671,7 +9671,7 @@
     "operator" : "stdDevSamp",
     "pageBlob" : "b08168277bba487afae8297e77120d18cc7c65e2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/stdDevSamp.txt"
     }
   }, {
@@ -9710,7 +9710,7 @@
     "operator" : "stdDevSamp-expression",
     "pageBlob" : "3010d7ca38bfab2bffc1daccd520e45c832d108d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/stdDevSamp.txt"
     }
   }, {
@@ -9742,7 +9742,7 @@
     "operator" : "stdDevSamp-window",
     "pageBlob" : "aa9c4c10ea71cd881a2a12f0a8955cd70245cd01",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/stdDevSamp.txt"
     }
   }, {
@@ -9769,9 +9769,9 @@
     } ],
     "includes" : [ ],
     "operator" : "strLenBytes",
-    "pageBlob" : "a06495a1fe0c05bcb9e565a44e367c44a1dd4a95",
+    "pageBlob" : "69461329e2c0b7108678638f0ca1cebd90dede06",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/strLenBytes.txt"
     }
   }, {
@@ -9798,9 +9798,9 @@
     } ],
     "includes" : [ ],
     "operator" : "strLenCP",
-    "pageBlob" : "c665afe57d9316f1e265bc922d3c6f13aba6a56e",
+    "pageBlob" : "d0984ed898a24e474ded9a5497ce1bfdee088014",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/strLenCP.txt"
     }
   }, {
@@ -9827,9 +9827,9 @@
     } ],
     "includes" : [ ],
     "operator" : "strcasecmp",
-    "pageBlob" : "201c31bd557bbc38845c90d22f93ee15847e650a",
+    "pageBlob" : "422de6d16b347cf6ace49775c24b2999b27a179a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/strcasecmp.txt"
     }
   }, {
@@ -9859,9 +9859,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/substr/substr-title.snippet.substr-title.js"
     } ],
     "operator" : "substr",
-    "pageBlob" : "50f0632e1786705720336b269338291716348268",
+    "pageBlob" : "de8ccc4b2850159f0f6f2a69aa5776a9522d1d9a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/substr.txt"
     }
   }, {
@@ -9909,7 +9909,7 @@
     "operator" : "substrBytes",
     "pageBlob" : "3c4f8f7f1a504f4a8f41a9def415fabf3709a793",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/substrBytes.txt"
     }
   }, {
@@ -9955,9 +9955,9 @@
     } ],
     "includes" : [ ],
     "operator" : "substrCP",
-    "pageBlob" : "984f01ba760fe25f064e51f78a91b0f7fa694290",
+    "pageBlob" : "fdede2d683c8e151c1614c0a021c90e1d4922e09",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/substrCP.txt"
     }
   }, {
@@ -10020,7 +10020,7 @@
     "operator" : "subtract",
     "pageBlob" : "c93a9b4e8320e7315287f5809ce1ab5153e4576d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/subtract.txt"
     }
   }, {
@@ -10035,9 +10035,9 @@
     } ],
     "includes" : [ ],
     "operator" : "subtype",
-    "pageBlob" : "bd6734174eca70532ed9ad821b033cdc6c8e2dea",
+    "pageBlob" : "a3302c98a38d7e4311fe369b09fe54e1e2659b5c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/subtype.txt"
     }
   }, {
@@ -10067,9 +10067,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/sum/sum-group-example.js"
     } ],
     "operator" : "sum",
-    "pageBlob" : "6a3b55dd3b37e490ccee13b540e64a5b22ef77dc",
+    "pageBlob" : "9a000de59cefb7b2f6743a514f88088b2bd58599",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sum.txt"
     }
   }, {
@@ -10099,9 +10099,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/sum/sum-expression-example.js"
     } ],
     "operator" : "sum-expression",
-    "pageBlob" : "270e7a78dffdc7a054d031756c6e70254b5bef6b",
+    "pageBlob" : "5aaa5f17cd63f5f7c641ef63e700286fd148f22d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/sum.txt"
     }
   }, {
@@ -10133,7 +10133,7 @@
     "operator" : "sum-window",
     "pageBlob" : "ba9d68c72cdb336a9f6245aa2cee0e4ed0341510",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/sum.txt"
     }
   }, {
@@ -10162,9 +10162,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/switch/switch-summary.snippet.switch-summary.js"
     } ],
     "operator" : "switch",
-    "pageBlob" : "8a02297aeac1e4a12290825a1bb8a4e6f27889de",
+    "pageBlob" : "66da950aae40648b38b21ac73901500d3b840067",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/switch.txt"
     }
   }, {
@@ -10202,9 +10202,9 @@
     } ],
     "includes" : [ ],
     "operator" : "tan",
-    "pageBlob" : "cba34f9b2d683eeb32d661db7e46b0630e4d1720",
+    "pageBlob" : "826d9049597bba1b25c016836117c14f957c6072",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/tan.txt"
     }
   }, {
@@ -10250,9 +10250,9 @@
     } ],
     "includes" : [ ],
     "operator" : "tanh",
-    "pageBlob" : "8281f12532c549b4b561a337e4b751d35820105f",
+    "pageBlob" : "b140729633b7301032fdbce333c2332392c787ac",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/tanh.txt"
     }
   }, {
@@ -10302,7 +10302,7 @@
     "operator" : "toArray",
     "pageBlob" : "cc79af753b38dd104405734a5b966d4533b2963f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toArray.txt"
     }
   }, {
@@ -10331,7 +10331,7 @@
     "operator" : "toBool",
     "pageBlob" : "945ca7f77b306dc81e39db62dbbfaf93cafc4e66",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toBool.txt"
     }
   }, {
@@ -10360,7 +10360,7 @@
     "operator" : "toDate",
     "pageBlob" : "8159f02b6463caa505da9a0aa9e0c2091747d360",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toDate.txt"
     }
   }, {
@@ -10389,7 +10389,7 @@
     "operator" : "toDecimal",
     "pageBlob" : "5b8280f52da49a473f2a4d3f4d89f491dac0de3e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toDecimal.txt"
     }
   }, {
@@ -10418,7 +10418,7 @@
     "operator" : "toDouble",
     "pageBlob" : "e73c8e1f2d8702f5cde46d2a00272fcc8e448cdf",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toDouble.txt"
     }
   }, {
@@ -10435,7 +10435,7 @@
     "operator" : "toHashedIndexKey",
     "pageBlob" : "76d2f59800557a302db1c310a2a64e1611bc9721",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toHashedIndexKey.txt"
     }
   }, {
@@ -10464,7 +10464,7 @@
     "operator" : "toInt",
     "pageBlob" : "fe668b18591dcfc213514f78c5f6aaaf659fd05a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toInt.txt"
     }
   }, {
@@ -10493,7 +10493,7 @@
     "operator" : "toLong",
     "pageBlob" : "575c29a6e50ece90c346822c1413c11957e20a52",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toLong.txt"
     }
   }, {
@@ -10520,9 +10520,9 @@
     } ],
     "includes" : [ ],
     "operator" : "toLower",
-    "pageBlob" : "e7940de4a77fc035016a72f78a3cf6607aa17980",
+    "pageBlob" : "557bd31a4bc8a9ea8ff6bae2a81976e33748519d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toLower.txt"
     }
   }, {
@@ -10551,7 +10551,7 @@
     "operator" : "toObject",
     "pageBlob" : "cf5f94d1062adfe1341336f9834e173ac0b3dfed",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toObject.txt"
     }
   }, {
@@ -10580,7 +10580,7 @@
     "operator" : "toObjectId",
     "pageBlob" : "e1d44aa53dfbcb71326486eba70b495b1876c924",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toObjectId.txt"
     }
   }, {
@@ -10609,7 +10609,7 @@
     "operator" : "toString",
     "pageBlob" : "8f7c11b742922a12cfc58a1f0fef0127d6266c4c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toString.txt"
     }
   }, {
@@ -10636,9 +10636,9 @@
     } ],
     "includes" : [ ],
     "operator" : "toUUID",
-    "pageBlob" : "461dd8779ef3fb224d420a0413eb5ff9acc13436",
+    "pageBlob" : "3b45be7b3ccd1034a27a8bc07961566c01f61463",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toUUID.txt"
     }
   }, {
@@ -10665,9 +10665,9 @@
     } ],
     "includes" : [ ],
     "operator" : "toUpper",
-    "pageBlob" : "e4166a0b0bb18c9246f6d21f25f4f7372e4f4ab0",
+    "pageBlob" : "914f58213c5dd123a0283efe9fdde0701c90599a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/toUpper.txt"
     }
   }, {
@@ -10729,9 +10729,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/accumulators/top/null-missing-values.snippet.null-missing-values.js"
     } ],
     "operator" : "top",
-    "pageBlob" : "e909cbe5a7077fc83f338fcd5614ea9b63db4829",
+    "pageBlob" : "db4b7f6dc49c6785eab1e45d27f2607568507ff2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/top.txt"
     }
   }, {
@@ -10764,9 +10764,9 @@
       "path" : "content/manual/manual/source/includes/movies-sample-document.js"
     } ],
     "operator" : "top-expression",
-    "pageBlob" : "eeaffe1b041c5efa6821796b18523cf42dcfce7d",
+    "pageBlob" : "c882a86c3882a27e6f1b00ba8927af326188f5ad",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/top.txt"
     }
   }, {
@@ -10797,7 +10797,7 @@
     "operator" : "top-window",
     "pageBlob" : "7e1e8bdf6c5f1a1e7e4eaa8220a485d433132591",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/top.txt"
     }
   }, {
@@ -10870,7 +10870,7 @@
     "operator" : "topN",
     "pageBlob" : "68fd3a1a63bbfa2718f454f01671d272aa12d972",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/topN.txt"
     }
   }, {
@@ -10903,9 +10903,9 @@
       "path" : "content/manual/manual/source/includes/movies-sample-document.js"
     } ],
     "operator" : "topN-expression",
-    "pageBlob" : "50f59cbb8c12f0e2042bd82c3d38cc96d82023f4",
+    "pageBlob" : "064d9e0896ea96d9e1b11d2460e8d1a7c8e1d95f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/expression/topN.txt"
     }
   }, {
@@ -10934,9 +10934,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/window-functions/topN/top-three-movies-per-year.js"
     } ],
     "operator" : "topN-window",
-    "pageBlob" : "9a777bc8375548060a5ab64ae61a8cbadc0b0717",
+    "pageBlob" : "b9f66003262196ac1e9b4157fd2d4707061864e0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/mql/window-functions/topN.txt"
     }
   }, {
@@ -10966,7 +10966,7 @@
     "operator" : "trim",
     "pageBlob" : "a3fd2aac7b3ffb8cf9cd8cff113c7842549c7c06",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/trim.txt"
     }
   }, {
@@ -11033,9 +11033,9 @@
     } ],
     "includes" : [ ],
     "operator" : "trunc",
-    "pageBlob" : "cc1d9b8f1c7193a3cd36f4e6a726657c446cfccc",
+    "pageBlob" : "673a3527cc21af19aaa4d3596206f84ea56b13f5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/trunc.txt"
     }
   }, {
@@ -11071,7 +11071,7 @@
     "operator" : "tsIncrement",
     "pageBlob" : "ba7d86a85c20c04a96d967bb32ab09fb466ded9f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/tsIncrement.txt"
     }
   }, {
@@ -11105,9 +11105,9 @@
     } ],
     "includes" : [ ],
     "operator" : "tsSecond",
-    "pageBlob" : "dbb6838892ec89984bc8e0626e4a5e7032a350e0",
+    "pageBlob" : "2480a47200cd94128fbcb4a79962cd23a1e4ae45",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/tsSecond.txt"
     }
   }, {
@@ -11168,9 +11168,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/type/projection.js"
     } ],
     "operator" : "type",
-    "pageBlob" : "dc307336f962beda493a4c18a0c7a9334da48789",
+    "pageBlob" : "c3839357fdcc3fbaedf08d5a06b6570080a4b648",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/type.txt"
     }
   }, {
@@ -11235,9 +11235,9 @@
     } ],
     "includes" : [ ],
     "operator" : "unsetField",
-    "pageBlob" : "4ca415def4bf0c79ee24b8a63db1066b36255ddb",
+    "pageBlob" : "0c8e444ad7136e540293b004fd53a9a1d892899b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/unsetField.txt"
     }
   }, {
@@ -11266,7 +11266,7 @@
     "operator" : "week",
     "pageBlob" : "9defe2dd33bd18cf0e40313ba290710dd37242f4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/week.txt"
     }
   }, {
@@ -11293,9 +11293,9 @@
     } ],
     "includes" : [ ],
     "operator" : "year",
-    "pageBlob" : "fdb705c93c5fe9b8e2da9f6c2abb3bf8d2392639",
+    "pageBlob" : "937921f525795e6b9eaf0381ff25033250f21fdf",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/year.txt"
     }
   }, {
@@ -11343,7 +11343,7 @@
     "operator" : "zip",
     "pageBlob" : "c5747f08bee83735943e7e50ad96d64bd36ffce6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/zip.txt"
     }
   }, {
@@ -11507,7 +11507,7 @@
     "operator" : "addFields",
     "pageBlob" : "27ab069e832fca10d6751d38379479b33816a3f9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/addFields.txt"
     }
   }, {
@@ -11564,7 +11564,7 @@
     "operator" : "bucket",
     "pageBlob" : "d51b4b3bdf75adad21fc761cbe601da623d8d122",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bucket.txt"
     }
   }, {
@@ -11613,7 +11613,7 @@
     "operator" : "bucketAuto",
     "pageBlob" : "aae8f10bf73ffa5b9ae22e5f5ec81d8bef493956",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/bucketAuto.txt"
     }
   }, {
@@ -11637,9 +11637,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "changeStream",
-    "pageBlob" : "09737538d3bc9f5694ebde87c54759bd3d299a58",
+    "pageBlob" : "3b09e2a845792975da7498adca19ed7c59257b18",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/changeStream.txt"
     }
   }, {
@@ -11659,10 +11659,10 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "changeStreamSplitLargeEvent",
-    "pageBlob" : "4e42a6b41fa8f4358b753f1f139c624088a0ade6",
+    "pageBlob" : "9d1b4f40e4c9268e653860805bd8b4dcf1771605",
     "problems" : [ "GROUP_COUNT_DROP: Observed 0 reference groups, expected at least 1" ],
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/changeStreamSplitLargeEvent.txt"
     }
   }, {
@@ -11800,9 +11800,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "collStats",
-    "pageBlob" : "03db125078690c25b9944906912c4a8b1b0a99dd",
+    "pageBlob" : "5f280553e3d148cecec68d21327290f4ff0b6ec3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/collStats.txt"
     }
   }, {
@@ -11842,7 +11842,7 @@
     "operator" : "count",
     "pageBlob" : "51782926fc05b3cef83df22b47b89176e7e090ea",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/count.txt"
     }
   }, {
@@ -11877,7 +11877,7 @@
     "pageBlob" : "97d72474ff98a27451ac32bc5729ca8b0f8f583b",
     "problems" : [ "UNRESOLVED_LANGUAGE: Input language/tab is missing, conflicting or outside the declared policies" ],
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/currentOp.txt"
     }
   }, {
@@ -11955,7 +11955,7 @@
     "operator" : "densify",
     "pageBlob" : "288e50c2279fbe39dc3a750985b9f5708e82e8c3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/densify.txt"
     }
   }, {
@@ -12000,7 +12000,7 @@
     "operator" : "documents",
     "pageBlob" : "150928a94b030c53705f155b591317937040cfc5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/documents.txt"
     }
   }, {
@@ -12042,9 +12042,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "facet",
-    "pageBlob" : "ec7879b3546b5db03b444f8de4fac4916e231023",
+    "pageBlob" : "081f992f5be8ded115cbe9bd49682b40ea40f1d2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/facet.txt"
     }
   }, {
@@ -12171,7 +12171,7 @@
     "operator" : "fill",
     "pageBlob" : "8bd5cdd94906b10bd7c72bab2cc7e947d33caf28",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/fill.txt"
     }
   }, {
@@ -12290,7 +12290,7 @@
     "operator" : "geoNear",
     "pageBlob" : "e4d89f1859b69d8537bba15c21665374d67dd83d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/geoNear.txt"
     }
   }, {
@@ -12415,7 +12415,7 @@
     "operator" : "graphLookup",
     "pageBlob" : "d3e1e0aac59fc7b811cd2ffcf23f0eed62fbcae9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/graphLookup.txt"
     }
   }, {
@@ -12587,7 +12587,7 @@
     "operator" : "group",
     "pageBlob" : "8a18fc90e2df0775fccd5531514e665a1a131341",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/group.txt"
     }
   }, {
@@ -12629,9 +12629,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "indexStats",
-    "pageBlob" : "e28325088e928c6f187bbc8f98ebba20ff423b85",
+    "pageBlob" : "9a9d9a4ffba2bd92a0c01e0121ce6ebb9682c98b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/indexStats.txt"
     }
   }, {
@@ -12666,9 +12666,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "limit",
-    "pageBlob" : "dd2697099f95717ab686268d8209c1b968a0e9dc",
+    "pageBlob" : "723c1ab3af3126bf915cb73f2c6276e245917e6d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/limit.txt"
     }
   }, {
@@ -12693,9 +12693,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "listClusterCatalog",
-    "pageBlob" : "c0e6b547fe9e47759ab6da27e316c9190104314f",
+    "pageBlob" : "f013a6d60113276998300854c62e893772fddcad",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/listClusterCatalog.txt"
     }
   }, {
@@ -12727,9 +12727,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "listLocalSessions",
-    "pageBlob" : "964128a9492818f2db15b74b342f0b178371ace2",
+    "pageBlob" : "c5d23b077080fcb7e383bd697c359ca8d62eb472",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/listLocalSessions.txt"
     }
   }, {
@@ -12756,7 +12756,7 @@
     "operator" : "listSampledQueries",
     "pageBlob" : "970936ce7a205efbba1300f66f1af79b32b2f796",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/listSampledQueries.txt"
     }
   }, {
@@ -12812,9 +12812,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "listSearchIndexes",
-    "pageBlob" : "1a2bdc991b3530b36ed7dc2cc8bc997b71cd031f",
+    "pageBlob" : "8c207d1013ba881ec694459dba2b2f1e7a716002",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/listSearchIndexes.txt"
     }
   }, {
@@ -12848,7 +12848,7 @@
     "operator" : "listSessions",
     "pageBlob" : "a55bb776157bcd674259b836c9c37540621a30fa",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/listSessions.txt"
     }
   }, {
@@ -13025,7 +13025,7 @@
     "operator" : "lookup",
     "pageBlob" : "f8c2e0be29dc8e0908b09e4a5136b8dc63171c43",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/lookup.txt"
     }
   }, {
@@ -13103,7 +13103,7 @@
     "operator" : "match",
     "pageBlob" : "969a7d0dac3a9bb7880a549f0dace9a1fec9f31a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/match.txt"
     }
   }, {
@@ -13353,7 +13353,7 @@
     "operator" : "merge",
     "pageBlob" : "6154426511a893c23664d8eb81e5ccca03331a2c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/merge.txt"
     }
   }, {
@@ -13431,7 +13431,7 @@
     "operator" : "out",
     "pageBlob" : "cd34cd6cbc4c117defea107a7acf2af6002b525c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/out.txt"
     }
   }, {
@@ -13485,7 +13485,7 @@
     "operator" : "planCacheStats",
     "pageBlob" : "ba70d2f0a94a12546a83b861dc17e04191a74998",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/planCacheStats.txt"
     }
   }, {
@@ -13771,9 +13771,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/projection/projectionExamples.js"
     } ],
     "operator" : "project",
-    "pageBlob" : "a875b2e46f16cdd3d1c06306668fecd025e754b6",
+    "pageBlob" : "18e6a426171c58e3cb18189062500de2dfe9a030",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/project.txt"
     }
   }, {
@@ -13798,9 +13798,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "querySettings",
-    "pageBlob" : "48dc22a019e30ec9e15de1e7976956ac2789df93",
+    "pageBlob" : "ab1324843a074443df0569dd871e07059b9f7220",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/querySettings.txt"
     }
   }, {
@@ -13834,7 +13834,7 @@
     "operator" : "queryStats",
     "pageBlob" : "10432f0e97931a6bbba1fdc92065d9ba7fc4ad31",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/queryStats.txt"
     }
   }, {
@@ -13881,9 +13881,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "rankFusion",
-    "pageBlob" : "d50027c9f345ad7fa02d74eb07c8553c12524845",
+    "pageBlob" : "3c44e2c616bf25720555dced400a6b8d56ccda94",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/rankFusion.txt"
     }
   }, {
@@ -13937,7 +13937,7 @@
     "operator" : "redact",
     "pageBlob" : "090e1f9674ba6ca28d7ff54ba4718338e9ff5fe6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/redact.txt"
     }
   }, {
@@ -14096,9 +14096,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "replaceRoot",
-    "pageBlob" : "248a6e0cb5bde175c2269a85ba7861c998d224f8",
+    "pageBlob" : "4e802bb594f412baecf901c67dcc7e2fb6430ef1",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/replaceRoot.txt"
     }
   }, {
@@ -14276,7 +14276,7 @@
     "operator" : "replaceWith",
     "pageBlob" : "6869f0a523742960a467fd3c59b8aa7bbb1d4322",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/replaceWith.txt"
     }
   }, {
@@ -14306,7 +14306,7 @@
     "operator" : "sample",
     "pageBlob" : "0b84ada63b5366544a5c479eb901f3e5c8ce8034",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sample.txt"
     }
   }, {
@@ -14314,10 +14314,10 @@
     "examples" : [ ],
     "includes" : [ ],
     "operator" : "scoreFusion",
-    "pageBlob" : "181a414003c3be31541b7c88412855047d80614c",
+    "pageBlob" : "0bf38a65dc568927c1058c25b17bb8d9fa23314c",
     "problems" : [ "GROUP_COUNT_DROP: Observed 0 reference groups, expected at least 1", "UNRESOLVED_LANGUAGE: Input language/tab is missing, conflicting or outside the declared policies" ],
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/scoreFusion.txt"
     }
   }, {
@@ -14465,9 +14465,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "set",
-    "pageBlob" : "c97296ac5092bd365d48882e95cdf34823b1f3d2",
+    "pageBlob" : "07c72737002bec757013a90e590249c2fcbe09f3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/set.txt"
     }
   }, {
@@ -14657,7 +14657,7 @@
     "operator" : "setWindowFields",
     "pageBlob" : "61f28c5f24fcaa5bbcd6b9df86a0b2561077ecd3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/setWindowFields.txt"
     }
   }, {
@@ -14698,7 +14698,7 @@
     "operator" : "shardedDataDistribution",
     "pageBlob" : "94ca69ae30a1f9d90866bffc8d0cd9a46276399a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/shardedDataDistribution.txt"
     }
   }, {
@@ -14731,7 +14731,7 @@
     "operator" : "skip",
     "pageBlob" : "e00174c0f15f1f2f6c373c08c39ff72ccf05a49a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/skip.txt"
     }
   }, {
@@ -14807,9 +14807,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "sort",
-    "pageBlob" : "3448e7f1b4905e1d63ec48a6b455f288dab9ab2c",
+    "pageBlob" : "6aba9de2132808c00009eae4321386959cd274d4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sort.txt"
     }
   }, {
@@ -14850,7 +14850,7 @@
     "operator" : "sortByCount",
     "pageBlob" : "fba9329e6b003e75735caeb7e40d2747126a45d5",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/sortByCount.txt"
     }
   }, {
@@ -14945,9 +14945,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "unionWith",
-    "pageBlob" : "df62ea1538e4db97d4a53249fa520b24eb54c63e",
+    "pageBlob" : "5795a15f607ecd579e6f0ccf9bc5c1171d22cff3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/unionWith.txt"
     }
   }, {
@@ -15033,7 +15033,7 @@
     "operator" : "unset",
     "pageBlob" : "6bac9a1afafa9bb673c14959c1daa170d7a87402",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/unset.txt"
     }
   }, {
@@ -15176,9 +15176,9 @@
       "path" : "content/manual/manual/source/includes/driver-examples/node/aggregation/examples.js"
     } ],
     "operator" : "unwind",
-    "pageBlob" : "195393b7aefd488cbd70cbdab4478fde747707f1",
+    "pageBlob" : "78b383bcf06555f1bf45e3522c0e9c6808350456",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/aggregation/unwind.txt"
     }
   }, {
@@ -15256,9 +15256,9 @@
     } ],
     "includes" : [ ],
     "operator" : "all",
-    "pageBlob" : "06c88ad754b8abef8f6c48849daf6168d2bbb64f",
+    "pageBlob" : "78fce30d57ce52537c6e21bbef9170ef43b465e6",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/all.txt"
     }
   }, {
@@ -15337,9 +15337,9 @@
     } ],
     "includes" : [ ],
     "operator" : "and",
-    "pageBlob" : "1a640af206a5d59f2c0551c68869bb11ec14f504",
+    "pageBlob" : "128519638266ba2578774662c10ebbd064715a25",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/and.txt"
     }
   }, {
@@ -15406,7 +15406,7 @@
     "operator" : "bitsAllClear",
     "pageBlob" : "6d2fc32fef28e23dc7039708780c97b20e3c1ad0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/bitsAllClear.txt"
     }
   }, {
@@ -15473,7 +15473,7 @@
     "operator" : "bitsAllSet",
     "pageBlob" : "3895a4c52b4a08544d63e00f60709386f6d4e2ce",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/bitsAllSet.txt"
     }
   }, {
@@ -15540,7 +15540,7 @@
     "operator" : "bitsAnyClear",
     "pageBlob" : "68bb626f82cea155b5f2c57798be48d631c746e4",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/bitsAnyClear.txt"
     }
   }, {
@@ -15605,9 +15605,9 @@
     } ],
     "includes" : [ ],
     "operator" : "bitsAnySet",
-    "pageBlob" : "59f4b0a3195fcbcc027dff60d764f7e40fe92089",
+    "pageBlob" : "b1885b1bb5e6e93b808936c755781a4cdec3de0e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/bitsAnySet.txt"
     }
   }, {
@@ -15626,9 +15626,9 @@
     } ],
     "includes" : [ ],
     "operator" : "box",
-    "pageBlob" : "f56219d1e2e0a87341c169f23de6e1257d1d9608",
+    "pageBlob" : "139ed6c6aa91a57fa77792ceb45f3a23515f4722",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/box.txt"
     }
   }, {
@@ -15649,7 +15649,7 @@
     "operator" : "center",
     "pageBlob" : "61d3684663b770a699006e167d18babfa81684d3",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/center.txt"
     }
   }, {
@@ -15671,7 +15671,7 @@
     "operator" : "centerSphere",
     "pageBlob" : "9f74d15b869b494c43fed36371ee8724da2da22f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/centerSphere.txt"
     }
   }, {
@@ -15797,9 +15797,9 @@
     } ],
     "includes" : [ ],
     "operator" : "elemMatch",
-    "pageBlob" : "dad451e32460ad48e14e220c45c4c4cf2475eaf0",
+    "pageBlob" : "a810fca8db9329fbdcb2ff6bcb24b3c1de4f660e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/elemMatch.txt"
     }
   }, {
@@ -15968,7 +15968,7 @@
     "operator" : "eq",
     "pageBlob" : "833cb20778a655fe9152395c1bd33475ffe603e9",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/eq.txt"
     }
   }, {
@@ -16048,9 +16048,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/aggregation/expressions/exists/null-values.snippet.exists-with-null.js"
     } ],
     "operator" : "exists",
-    "pageBlob" : "63f7dc39bcbd3fdad9722c35a191d8f12a958452",
+    "pageBlob" : "127a64147c1e4930fe75fd7951800a3d71ec9340",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/exists.txt"
     }
   }, {
@@ -16102,7 +16102,7 @@
     "operator" : "expr",
     "pageBlob" : "4519033a980db04d52052393546309f8fd45d33e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/expr.txt"
     }
   }, {
@@ -16132,9 +16132,9 @@
     } ],
     "includes" : [ ],
     "operator" : "geoIntersects",
-    "pageBlob" : "7f4f8ba7f24f6d333c778c8f0735fd5b31e0620a",
+    "pageBlob" : "c4bf38b2d1ae04081735575221f8feb75283b612",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/geoIntersects.txt"
     }
   }, {
@@ -16166,7 +16166,7 @@
     "operator" : "geoWithin",
     "pageBlob" : "8f182fd610d2438392e17c53c7626f958f21dd19",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/geoWithin.txt"
     }
   }, {
@@ -16218,7 +16218,7 @@
     "operator" : "gt",
     "pageBlob" : "41c39f6475c4fca72842a85b918a2470d8e7e29f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/gt.txt"
     }
   }, {
@@ -16270,7 +16270,7 @@
     "operator" : "gte",
     "pageBlob" : "1cedfa172eec747542dadddd18b9f22dbba87cb7",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/gte.txt"
     }
   }, {
@@ -16343,7 +16343,7 @@
     "operator" : "in",
     "pageBlob" : "bac31808d1910fe9947955e65d193b3035f2e718",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/in.txt"
     }
   }, {
@@ -16389,9 +16389,9 @@
     } ],
     "includes" : [ ],
     "operator" : "lt",
-    "pageBlob" : "180d12bff343229c25313500628c6db3539d9e32",
+    "pageBlob" : "96ee33edd33779884c3d6c88c969492a54d56f50",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/lt.txt"
     }
   }, {
@@ -16437,9 +16437,9 @@
     } ],
     "includes" : [ ],
     "operator" : "lte",
-    "pageBlob" : "58cf2b1afbb59294717050abc9e0e83a16ed2474",
+    "pageBlob" : "a7733129bc637e5e5dc27cbbd3c43988497a9664",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/lte.txt"
     }
   }, {
@@ -16459,9 +16459,9 @@
     } ],
     "includes" : [ ],
     "operator" : "maxDistance",
-    "pageBlob" : "c54bcd198688f254b32c175a07edc056601761e6",
+    "pageBlob" : "e5aed8b07acae35aeb74b6a7c940a5d63133f2fa",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/maxDistance.txt"
     }
   }, {
@@ -16493,7 +16493,7 @@
     "operator" : "minDistance",
     "pageBlob" : "8b8e4df767af726804eab30f85c803c866308edd",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/minDistance.txt"
     }
   }, {
@@ -16645,7 +16645,7 @@
     "operator" : "mod",
     "pageBlob" : "6e993c25d85ccfbfedfadceaf7e792550e19423c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/mod.txt"
     }
   }, {
@@ -16739,7 +16739,7 @@
     "operator" : "ne",
     "pageBlob" : "cd85ca2d756fdf5575f2f4a58cbc6772d179ed3a",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/ne.txt"
     }
   }, {
@@ -16771,7 +16771,7 @@
     "operator" : "near",
     "pageBlob" : "eb4487d42b34b2ed7e322f0a63f82d953a3eae8e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/near.txt"
     }
   }, {
@@ -16814,7 +16814,7 @@
     "operator" : "nearSphere",
     "pageBlob" : "a6eb8122244a781bd436ba5bc1f2192a3d6cd00b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/nearSphere.txt"
     }
   }, {
@@ -16866,7 +16866,7 @@
     "operator" : "nin",
     "pageBlob" : "6e2678480a02e473bac0072edf179a4402764d01",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/nin.txt"
     }
   }, {
@@ -16907,9 +16907,9 @@
     } ],
     "includes" : [ ],
     "operator" : "nor",
-    "pageBlob" : "573345faad1fcc380bba05c2f31ae0b0fa19d75f",
+    "pageBlob" : "ce603e29cd782230208b0933a710c52484933a34",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/nor.txt"
     }
   }, {
@@ -16928,9 +16928,9 @@
     } ],
     "includes" : [ ],
     "operator" : "polygon",
-    "pageBlob" : "23e1ecf8a53e87e26c1b28b8c53c498c5d66e29e",
+    "pageBlob" : "45e258f87337f98236ef191ab7d46937e188b6f8",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/polygon.txt"
     }
   }, {
@@ -17137,7 +17137,7 @@
     "operator" : "regex",
     "pageBlob" : "15c439109f30b8b073365973147384da07bb16d2",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/regex.txt"
     }
   }, {
@@ -17666,9 +17666,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/operators/text/text-search-top-two.snippet.text-search-top-two.js"
     } ],
     "operator" : "text",
-    "pageBlob" : "e852e8a20ef2b64a293852991fb69d879a5b8f7d",
+    "pageBlob" : "ed5bdb7d7b78d752e0e2eedd3a68208e1b263cad",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/text.txt"
     }
   }, {
@@ -17884,7 +17884,7 @@
     "operator" : "type",
     "pageBlob" : "5e1ef813ce1eaebe5960bb664c50bdc7000b8a94",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/type.txt"
     }
   }, {
@@ -17930,7 +17930,7 @@
     "operator" : "where",
     "pageBlob" : "18e429706c68d279b16c26c1aac3f0608f819d52",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/query/where.txt"
     }
   }, {
@@ -17993,7 +17993,7 @@
     "operator" : "addToSet",
     "pageBlob" : "6f6a7e73ab9f9e933a31f67aa918f91979be6d7d",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/addToSet.txt"
     }
   }, {
@@ -18046,9 +18046,9 @@
     } ],
     "includes" : [ ],
     "operator" : "bit",
-    "pageBlob" : "8cf8522ce2030420f3b272e6316ab52863437435",
+    "pageBlob" : "4df98e2a575c937414edfb411881049e4cc3cd62",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/bit.txt"
     }
   }, {
@@ -18079,9 +18079,9 @@
     } ],
     "includes" : [ ],
     "operator" : "currentDate",
-    "pageBlob" : "747dc769a3a62dcf22eba510ac3e2cc94a5127f8",
+    "pageBlob" : "32c9379a3e5e5adc58c5e5eb93a76c6851ff8e6c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/currentDate.txt"
     }
   }, {
@@ -18119,9 +18119,9 @@
     } ],
     "includes" : [ ],
     "operator" : "each",
-    "pageBlob" : "e2851e9447803390d3d0b55305339dffd4b4e1ea",
+    "pageBlob" : "9d66315d69c5b4d696f844885726205ecda9970f",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/each.txt"
     }
   }, {
@@ -18150,7 +18150,7 @@
     "operator" : "inc",
     "pageBlob" : "bb3638a2f728bda767a3ed32efd32bd3049307d0",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/inc.txt"
     }
   }, {
@@ -18221,9 +18221,9 @@
     } ],
     "includes" : [ ],
     "operator" : "max",
-    "pageBlob" : "3aaa596386d8fb48e5924116e7dd40a9a3c9fd49",
+    "pageBlob" : "1c8a067b28ea502dd5b6dba2fd50a89edb533984",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/max.txt"
     }
   }, {
@@ -18296,7 +18296,7 @@
     "operator" : "min",
     "pageBlob" : "5fdc43a9da3018e0d5604c7cf711ca7bf19d80df",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/min.txt"
     }
   }, {
@@ -18361,9 +18361,9 @@
     } ],
     "includes" : [ ],
     "operator" : "mul",
-    "pageBlob" : "ae5956964fcbbe75aa1505908f247ec46fb0d8d6",
+    "pageBlob" : "b80b9d5be8572814faf15d1d62afcd8e1e955c33",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/mul.txt"
     }
   }, {
@@ -18409,9 +18409,9 @@
     } ],
     "includes" : [ ],
     "operator" : "pop",
-    "pageBlob" : "d98c0cd229d7c389205ee20e044fb40e12fb6128",
+    "pageBlob" : "2cf74be97a945f3dad594c841fa6952b231b6701",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/pop.txt"
     }
   }, {
@@ -18476,9 +18476,9 @@
     } ],
     "includes" : [ ],
     "operator" : "position",
-    "pageBlob" : "aaec6658fb52be7f028053868111c4370f5c4492",
+    "pageBlob" : "58a7f9044f6fa386d60dd3ecad3fc4e699f55b53",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/position.txt"
     }
   }, {
@@ -18560,7 +18560,7 @@
     "operator" : "positional",
     "pageBlob" : "9a00a37d76d5f421e23d1eeb63715ccd071e543b",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/positional.txt"
     }
   }, {
@@ -18646,7 +18646,7 @@
     "operator" : "positional-all",
     "pageBlob" : "2132adf02cce83c6e597ccf578bc2990525a5c6e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/positional-all.txt"
     }
   }, {
@@ -18772,7 +18772,7 @@
     "operator" : "positional-filtered",
     "pageBlob" : "856551f331869f4d0255fa6db0c32e0c92bd0230",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/positional-filtered.txt"
     }
   }, {
@@ -18893,9 +18893,9 @@
     } ],
     "includes" : [ ],
     "operator" : "pull",
-    "pageBlob" : "e768b818fcdeafd3e08da18a1e1bf4d97c51cb14",
+    "pageBlob" : "a0d86f8ebc5fe54b5d3ea9f0bcd4365390444071",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/pull.txt"
     }
   }, {
@@ -18922,9 +18922,9 @@
     } ],
     "includes" : [ ],
     "operator" : "pullAll",
-    "pageBlob" : "fe146a480d2562301c695043a95777c2d4d301e7",
+    "pageBlob" : "9aefb4f7c15cf155bfcfff26b24b76f1df978420",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/pullAll.txt"
     }
   }, {
@@ -19016,7 +19016,7 @@
     "operator" : "push",
     "pageBlob" : "fdb0910d9434d1a5996a946255b051a314b2be99",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/push.txt"
     }
   }, {
@@ -19079,7 +19079,7 @@
     "operator" : "rename",
     "pageBlob" : "7f17f6c47b613a4ca0360eef4f6ab420044ea67e",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/rename.txt"
     }
   }, {
@@ -19169,7 +19169,7 @@
     "operator" : "set",
     "pageBlob" : "150b10d64bd743a8e186093e31ddc3c835043893",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/set.txt"
     }
   }, {
@@ -19195,7 +19195,7 @@
     "operator" : "setOnInsert",
     "pageBlob" : "6c89dec4ea1a7d3ef9d2b3633579f09423975f0c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/setOnInsert.txt"
     }
   }, {
@@ -19267,9 +19267,9 @@
     } ],
     "includes" : [ ],
     "operator" : "slice",
-    "pageBlob" : "66ff3942a913fab6cf31ba1e2b7dc6303138c915",
+    "pageBlob" : "08a24ff7b4f6ff3e7f31296fdc258a221e073918",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/slice.txt"
     }
   }, {
@@ -19353,9 +19353,9 @@
     } ],
     "includes" : [ ],
     "operator" : "sort",
-    "pageBlob" : "1a2ae60ce1c0dcee8893ee8f028a70cf76aa647b",
+    "pageBlob" : "b5d5611ddd919894ae779c782888ff153a06974c",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/sort.txt"
     }
   }, {
@@ -19385,9 +19385,9 @@
       "path" : "content/code-examples/tested/command-line/mongosh/operators/unset/unset-fields.snippet.unset-fields.js"
     } ],
     "operator" : "unset",
-    "pageBlob" : "fddf9b8038403cb3abeb1ef730cc57f7484ae028",
+    "pageBlob" : "b4f3620cfcbaec96397044eda278afb1571d5e36",
     "source" : {
-      "commit" : "6c6a6cada5f9198b40637a286ed1a38b2b818816",
+      "commit" : "eab7980284f0dfef95cd6cdebff8b0cfcb60404e",
       "path" : "content/manual/manual/source/reference/operator/update/unset.txt"
     }
   } ],
