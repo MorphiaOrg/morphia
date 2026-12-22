@@ -164,7 +164,9 @@ public class TestUpdateOperations extends TestBase {
         pulls.put(pull("tags", eq("x", 1)), "{$ne: null}, 's', null, 5, [1, 2]" + nested);
         pulls.forEach((pull, remaining) -> {
             collection.drop();
-            collection.insertOne(Document.parse("{tags: [" + elements + nested + "]}"));
+            // a command, since older drivers refuse to insert $-prefixed field names
+            getDatabase().runCommand(new Document("insert", collection.getNamespace().getCollectionName()).append("documents",
+                    List.of(Document.parse("{tags: [" + elements + nested + "]}"))));
             getDs().find(User.class).disableValidation().update(pull).execute();
             assertEquals(collection.find().first().get("tags"), Document.parse("{tags: [" + remaining + "]}").get("tags"),
                     String.valueOf(pull.value()));
