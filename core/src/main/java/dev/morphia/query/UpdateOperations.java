@@ -167,6 +167,10 @@ public interface UpdateOperations<T> {
 
     /**
      * removes the value from the array field
+     * <p>
+     * A document value, such as a {@code Document}, a {@code Map} or an entity, is sent as a {@code $pull} condition, so it removes
+     * every element that matches it, such as every element holding a partial document's fields. This differs from
+     * {@code UpdateOperators.pull(String, Object)}, which removes only the elements exactly equal to a document value.
      *
      * @param field the field to update
      * @param value the value to use

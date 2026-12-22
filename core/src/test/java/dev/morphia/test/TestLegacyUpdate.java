@@ -216,17 +216,11 @@ public class TestLegacyUpdate extends TestBase {
         UpdateOperations<MyDocument> removeAllOp = getDs().createUpdateOperations(MyDocument.class)
                 .removeAll("embeddedDocs", onlyField2);
 
-        // a value is removed only where an element equals it, so a partial one removes nothing: #4900
         UpdateResult result = getDs().update(query, removeAllOp);
-        Assert.assertEquals(result.getModifiedCount(), 0);
-        Assert.assertTrue(findMyDocument().embeddedDocs.contains(testEmbeddedDoc1));
-
-        result = getDs().update(query, getDs().createUpdateOperations(MyDocument.class).removeAll("embeddedDocs", testEmbeddedDoc1));
         Assert.assertEquals(result.getModifiedCount(), 1);
 
         MyDocument resultDoc = findMyDocument();
         Assert.assertFalse(resultDoc.embeddedDocs.contains(testEmbeddedDoc1));
-        Assert.assertTrue(resultDoc.embeddedDocs.contains(testEmbeddedDoc2));
     }
 
     @Test

@@ -6,8 +6,11 @@ import java.util.Map;
 
 import dev.morphia.DatastoreImpl;
 import dev.morphia.annotations.internal.MorphiaInternal;
+import dev.morphia.internal.PathTarget;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.query.updates.PopOperator;
 import dev.morphia.query.updates.PushOperator;
+import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.query.updates.UpdateOperators;
 
 import org.bson.Document;
@@ -146,7 +149,17 @@ public class UpdateOpsImpl<T> extends UpdateBase<T> implements UpdateOperations<
 
     @Override
     public UpdateOperations<T> removeAll(String field, Object value) {
-        add(UpdateOperators.pull(field, value));
+        if (value instanceof Filter) {
+            add(UpdateOperators.pull(field, value));
+        } else {
+            // a condition, as removeAll always sent, unlike pull(field, value): #4900
+            add(new UpdateOperator("$pull", field, value) {
+                @Override
+                public OperationTarget toTarget(PathTarget pathTarget) {
+                    return new Operations.ConditionTarget(pathTarget, value);
+                }
+            });
+        }
         return this;
     }
 

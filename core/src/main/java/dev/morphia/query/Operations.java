@@ -100,7 +100,8 @@ public class Operations {
 
     private static boolean isLiteralPull(String operator, OperationTarget target, Object encoded) {
         Object value = target.getValue();
-        return operator.equals("$pull") && !(value instanceof Filter) && !(value instanceof Query) && encoded instanceof Document
+        return operator.equals("$pull") && !(target instanceof ConditionTarget) && !(value instanceof Filter) && !(value instanceof Query)
+                && encoded instanceof Document
                 && ((Document) encoded).values().stream().allMatch(v -> v instanceof Document);
     }
 
@@ -111,4 +112,12 @@ public class Operations {
         pullAll.put(path, merged);
     }
 
+    /**
+     * A $pull value sent as a condition, as the legacy removeAll does.
+     */
+    static class ConditionTarget extends OperationTarget {
+        ConditionTarget(PathTarget target, Object value) {
+            super(target, value);
+        }
+    }
 }
