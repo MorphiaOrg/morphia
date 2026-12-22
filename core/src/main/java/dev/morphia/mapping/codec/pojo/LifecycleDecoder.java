@@ -221,16 +221,20 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
         MorphiaInstanceCreator instanceCreator = model.getInstanceCreator(getMorphiaCodec().getConversions());
         DecodeSession session = DecodeSession.current();
         PropertyModel idProperty = model.getIdProperty();
+        // entered before the id is read ahead, so an entity nested in it is keyed under its own collection
+        String collection = session != null ? session.enter(model.collectionName()) : model.collectionName();
         Object id = session == null || idProperty == null
                 ? null
                 : document != null
                         ? document.get(idProperty.getMappedName())
                         : started
                                 ? readId
-                                // an id that decodes as an entity isn't read ahead: decoding it would run its own load
-                                // callbacks an extra time, before this entity's. the document path never keyed one the way
-                                // references do either. any other id, a Document or a Map included, is
-                                : peekId(reader, model, false);
+                                // an id that decodes as an entity is read ahead only when it can stand in for the
+                                // property too: decoding it twice would run its own load callbacks an extra time. a
+                                // subclass may decode the properties its own way, so it doesn't get one. the document
+                                // path never keyed one the way references do either
+                                : peekId(reader, model, getClass() == LifecycleDecoder.class && reusesKeys(plan, idProperty));
+        Object reusedId = !started && document == null && idProperty != null && reusesKey(plan, idProperty, id) ? id : null;
 
         // mirrors EntityDecoder: publish the instance before its properties are decoded so that reference cycles
         // through a lifecycle-aware entity terminate the same way they do for any other entity. a creator that needs
@@ -238,7 +242,6 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
         // gets both of its load callbacks once it's built
         boolean eager = instanceCreator.isEagerInstanceSafe();
         T entity = null;
-        String collection = session != null ? session.enter(model.collectionName()) : model.collectionName();
 
         // the entity stays in flight until its callbacks have run too: a failure anywhere discards it, and nothing
         // sees it as complete before @PostLoad has finished with it
@@ -260,6 +263,9 @@ public class LifecycleDecoder<T> extends EntityDecoder<T> {
             }
             if (started) {
                 decodeRemainingProperties(reader, decoderContext, instanceCreator, plan);
+            } else if (reusedId != null) {
+                reader.readStartDocument();
+                decodeRemainingProperties(reader, decoderContext, instanceCreator, plan, reusedId);
             } else {
                 decodeProperties(reader, decoderContext, instanceCreator, plan);
             }

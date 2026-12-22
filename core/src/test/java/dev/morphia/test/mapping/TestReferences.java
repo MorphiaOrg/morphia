@@ -585,6 +585,72 @@ public class TestReferences extends ProxyTestBase {
     }
 
     @Test
+    @Tag("references")
+    public void lifecycleEntitiesWithCompoundIdsCloseCycles() {
+        getMapper().map(LifecycleCycle.class, CompoundId.class);
+        LifecycleCycle cycle = new LifecycleCycle();
+        cycle.id = new CompoundId("loop");
+        cycle.self = cycle;
+        getDs().save(cycle);
+
+        LifecycleCycle loaded = getDs().find(LifecycleCycle.class).first();
+        Assertions.assertNotNull(loaded);
+        Assertions.assertEquals(cycle.id, loaded.id);
+        Assertions.assertSame(loaded, loaded.self, "the cycle closes on the entity being decoded");
+    }
+
+    @Test
+    @Tag("references")
+    public void mapsOfReferencesCloseCyclesThroughCompoundIds() {
+        getMapper().map(MapCycle.class, CompoundId.class);
+        MapCycle cycle = new MapCycle();
+        cycle.id = new CompoundId("map");
+        cycle.others = new LinkedHashMap<>(Map.of("me", cycle));
+        getDs().save(cycle);
+
+        MapCycle loaded = getDs().find(MapCycle.class).first();
+        Assertions.assertNotNull(loaded);
+        Assertions.assertSame(loaded, loaded.others.get("me"), "the cycle closes on the entity being decoded");
+    }
+
+    @Test
+    @Tag("references")
+    public void compoundIdsLoadOncePerOwner() {
+        getMapper().map(PlainOwner.class, LoadedId.class);
+        PlainOwner owner = new PlainOwner();
+        owner.id = new LoadedId("p");
+        getDs().save(owner);
+
+        LoadedId.loads = 0;
+        PlainOwner loaded = getDs().find(PlainOwner.class).first();
+        Assertions.assertNotNull(loaded);
+        Assertions.assertEquals(owner.id, loaded.id);
+        Assertions.assertEquals(1, LoadedId.loads, "the id's @PostLoad runs once");
+
+        // an id stored after the other fields is read ahead, and still decoded only once
+        Document stored = getDatabase().getCollection("po").find().first();
+        Document reordered = new Document("label", "later").append("_id", stored.get("_id"));
+        getDatabase().getCollection("po").replaceOne(new Document("_id", stored.get("_id")), reordered);
+        LoadedId.loads = 0;
+        loaded = getDs().find(PlainOwner.class).first();
+        Assertions.assertNotNull(loaded);
+        Assertions.assertEquals(owner.id, loaded.id);
+        Assertions.assertEquals("later", loaded.label);
+        Assertions.assertEquals(1, LoadedId.loads, "the id's @PostLoad runs once when it's stored last");
+
+        getMapper().map(LifecycleOwner.class);
+        LifecycleOwner lifecycleOwner = new LifecycleOwner();
+        lifecycleOwner.id = new LoadedId("l");
+        getDs().save(lifecycleOwner);
+
+        LoadedId.loads = 0;
+        LifecycleOwner loadedOwner = getDs().find(LifecycleOwner.class).first();
+        Assertions.assertNotNull(loadedOwner);
+        Assertions.assertEquals(lifecycleOwner.id, loadedOwner.id);
+        Assertions.assertEquals(1, LoadedId.loads, "the id's @PostLoad runs once under an owner with callbacks too");
+    }
+
+    @Test
     public void testReferencesWithoutMapping() {
         Child child1 = new Child();
         getDs().save(child1);
@@ -937,6 +1003,71 @@ public class TestReferences extends ProxyTestBase {
         private KindId id;
         @Reference(idOnly = true)
         private KindCycle self;
+    }
+
+    @Entity("lc")
+    private static class LifecycleCycle {
+        @Id
+        private CompoundId id;
+        @Reference(idOnly = true)
+        private LifecycleCycle self;
+
+        @PostLoad
+        void loaded() {
+        }
+    }
+
+    @Entity("mc")
+    private static class MapCycle {
+        @Id
+        private CompoundId id;
+        @Reference(idOnly = true)
+        private Map<String, MapCycle> others;
+    }
+
+    @Entity
+    private static class LoadedId {
+        static int loads;
+        private String name;
+
+        LoadedId() {
+        }
+
+        LoadedId(String name) {
+            this.name = name;
+        }
+
+        @PostLoad
+        void loaded() {
+            loads++;
+        }
+
+        @Override
+        public int hashCode() {
+            return name.hashCode();
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj instanceof LoadedId other && other.name.equals(name);
+        }
+    }
+
+    @Entity("po")
+    private static class PlainOwner {
+        @Id
+        private LoadedId id;
+        private String label;
+    }
+
+    @Entity("lo")
+    private static class LifecycleOwner {
+        @Id
+        private LoadedId id;
+
+        @PostLoad
+        void loaded() {
+        }
     }
 
     @Entity
