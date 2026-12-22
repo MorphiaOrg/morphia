@@ -167,6 +167,11 @@ public interface UpdateOperations<T> {
 
     /**
      * removes the value from the array field
+     * <p>
+     * Unlike {@code UpdateOperators.pull(String, Object)}, the value is sent as a $pull condition: a partial document removes every element
+     * with those fields, and any operators in a {@code Map} or {@code Document} value run. Don't pass a {@code Map} or {@code Document}
+     * from untrusted input. For an exact match, use {@code UpdateOperators.pull(String, Object)} or {@link #removeAll(String, List)}
+     * ($pullAll).
      *
      * @param field the field to update
      * @param value the value to use

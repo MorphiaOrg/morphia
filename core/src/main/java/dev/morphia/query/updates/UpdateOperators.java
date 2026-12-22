@@ -255,6 +255,11 @@ public final class UpdateOperators {
 
     /**
      * The $pull operator removes from an existing array all instances of a value or values that match a specified condition.
+     * <p>
+     * The value is taken literally: a value that encodes to a document, such as a {@code Document}, a {@code Map} or an entity, is sent
+     * with {@code $pullAll}, so it removes only the elements exactly equal to it, field order included, and any operators in it are
+     * compared rather than run. To remove elements that match a condition, such as a partial document, use
+     * {@link #pull(String, Filter)}, e.g. {@code pull("items", eq("name", "x"))}.
      *
      * @param field the field to update
      * @param value the value or filter to use
