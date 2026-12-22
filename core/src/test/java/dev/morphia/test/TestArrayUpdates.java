@@ -36,6 +36,7 @@ import org.bson.BsonInt32;
 import org.bson.BsonNull;
 import org.bson.BsonRegularExpression;
 import org.bson.BsonTimestamp;
+import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.types.Binary;
@@ -226,6 +227,8 @@ public class TestArrayUpdates extends TestBase {
                 () -> assertEncoded("{e: {$elemMatch: {n: {$eq: {$ne: null}}}}}", elemMatch("e", eq("n", operator))),
                 () -> assertEncoded("{e: {$not: {$elemMatch: {n: {$eq: {$ne: null}}}}}}", elemMatch("e", eq("n", operator)).not()),
                 () -> assertEncoded("{e: {$elemMatch: {$eq: {$ne: null}}}}", elemMatch("e", eq("", operator))),
+                () -> assertEncoded("{e: {$elemMatch: {$not: {$eq: 1}}}}", elemMatch("e", eq("", 1).not())),
+                () -> assertUpdated(List.of("abc", new BsonRegularExpression("^a")), List.of(1), eq("e", Pattern.compile("^a"))),
                 () -> assertEncoded("{e: {$all: [{$elemMatch: {n: {$eq: {$ne: null}}}}]}}",
                         all("e", List.of(elemMatch(eq("n", operator))))),
                 () -> assertEncoded("{e: {$all: [{$elemMatch: {n: {$eq: {$ne: null}}}}]}}",
@@ -262,9 +265,9 @@ public class TestArrayUpdates extends TestBase {
                     () -> bitsAllSet("e.n", value), () -> bitsAllClear("e.n", value), () -> bitsAnySet("e.n", value),
                     () -> bitsAnyClear("e.n", value))) {
                 Document operator = new Document(filter.get().getName(), value);
-                // eq compares bare unless the value is a document, which the server would read as operators
-                boolean bare = filter.get() instanceof EqFilter
-                        && !new Document("e.n", value).toBsonDocument(Document.class, registry).get("e.n").isDocument();
+                // eq compares bare unless the server would read the value as operators, or a regex as a pattern to match
+                BsonValue encoded = new Document("e.n", value).toBsonDocument(Document.class, registry).get("e.n");
+                boolean bare = filter.get() instanceof EqFilter && !encoded.isDocument() && !encoded.isRegularExpression();
                 checks.add(() -> assertEncoded(new Document("e.n", bare ? value : operator).toBsonDocument(Document.class, registry),
                         filter.get()));
                 checks.add(() -> assertEncoded(new Document("e.n", new Document("$not", operator)).toBsonDocument(Document.class, registry),
