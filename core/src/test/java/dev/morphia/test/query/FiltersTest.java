@@ -17,11 +17,13 @@ import dev.morphia.query.FindOptions;
 import dev.morphia.query.Meta;
 import dev.morphia.query.Query;
 import dev.morphia.query.Type;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.test.TestBase;
 import dev.morphia.test.models.Budget;
 import dev.morphia.test.models.User;
 
 import org.bson.Document;
+import org.bson.RawBsonDocument;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -33,6 +35,9 @@ import static dev.morphia.query.filters.Filters.bitsAllClear;
 import static dev.morphia.query.filters.Filters.bitsAllSet;
 import static dev.morphia.query.filters.Filters.bitsAnyClear;
 import static dev.morphia.query.filters.Filters.bitsAnySet;
+import static dev.morphia.query.filters.Filters.elemMatch;
+import static dev.morphia.query.filters.Filters.eq;
+import static dev.morphia.query.filters.Filters.exists;
 import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
 import static dev.morphia.query.filters.Filters.gte;
@@ -47,8 +52,10 @@ import static dev.morphia.query.filters.Filters.size;
 import static dev.morphia.query.filters.Filters.text;
 import static dev.morphia.query.filters.Filters.type;
 import static dev.morphia.query.filters.Filters.where;
+import static dev.morphia.query.updates.UpdateOperators.pull;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
+import static java.util.stream.Collectors.toList;
 import static org.bson.Document.parse;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNull;
@@ -64,6 +71,45 @@ public class FiltersTest extends TestBase {
         getDs().find(Budget.class)
                 .filter(and(lte("budget", 10000), gte("budget", 12)))
                 .iterator();
+    }
+
+    @Test
+    public void testEqDocument() {
+        insert("eqs", List.of(parse("{ _id: 1, n: 4 }"), parse("{ _id: 2, n: { $ne: null } }"), parse("{ _id: 3, n: { a: 1 } }"),
+                parse("{ _id: 4, n: null }"), parse("{ _id: 5 }"), parse("{ _id: 6, n: [1, 2] }"),
+                parse("{ _id: 7, e: [{ n: { $ne: null } }, { n: 5 }] }"), parse("{ _id: 8, e: [{ n: 5 }] }")));
+        Document operator = new Document("$ne", null);
+
+        // a document is compared with, not run as operators: #4894
+        assertEquals(eqIds(eq("n", operator)), List.of(2));
+        assertEquals(eqIds(eq("n", operator), exists("n")), List.of(2));
+        assertEquals(getDs().aggregate("eqs").match(eq("n", operator)).execute(Document.class).toList().stream()
+                .map(document -> document.get("_id")).collect(toList()), List.of(2));
+        assertEquals(eqIds(elemMatch("e", eq("n", operator))), List.of(7));
+        assertEquals(eqIds(eq("n", new Document("a", 1))), List.of(3));
+        assertEquals(eqIds(eq("n", new Document("a", 1)), exists("n")), List.of(3));
+        assertEquals(eqIds(eq("n", RawBsonDocument.parse("{ a: 1 }"))), List.of(3));
+
+        // other values are unchanged
+        assertEquals(eqIds(eq("n", null)), List.of(4, 5, 7, 8));
+        assertEquals(eqIds(eq("n", List.of(1, 2))), List.of(6));
+        assertEquals(eqIds(eq("n", 1)), List.of(6));
+        assertEquals(eqQuery(eq("n", operator), exists("n")).toDocument(), parse("{ n: { $eq: { $ne: null }, $exists: true } }"));
+        assertEquals(eqQuery(eq("n", 4)).toDocument(), parse("{ n: 4 }"));
+
+        for (int id : List.of(7, 8)) {
+            getDs().find(EqItem.class).filter(eq("_id", id)).update(pull("e", eq("n", operator))).execute();
+        }
+        assertEquals(eqQuery(eq("_id", 7)).first().getList("e", Document.class), List.of(parse("{ n: 5 }")));
+        assertEquals(eqQuery(eq("_id", 8)).first().getList("e", Document.class), List.of(parse("{ n: 5 }")));
+    }
+
+    private List<Object> eqIds(Filter... filters) {
+        return eqQuery(filters).iterator().toList().stream().map(document -> document.get("_id")).collect(toList());
+    }
+
+    private Query<Document> eqQuery(Filter... filters) {
+        return getDs().find("eqs", Document.class).disableValidation().filter(filters);
     }
 
     @Test
@@ -372,5 +418,12 @@ public class FiltersTest extends TestBase {
         String name;
         String username;
         String first_login;
+    }
+
+    @Entity(value = "eqs", useDiscriminator = false)
+    private static class EqItem {
+        @Id
+        private int id;
+        List<Document> e;
     }
 }
