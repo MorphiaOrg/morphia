@@ -16,6 +16,7 @@ import dev.morphia.query.updates.UpdateOperator;
 import org.bson.BsonWriter;
 import org.bson.codecs.EncoderContext;
 
+import static dev.morphia.query.updates.UpdateOperators.inc;
 import static dev.morphia.query.updates.UpdateOperators.set;
 import static dev.morphia.query.updates.UpdateOperators.unset;
 
@@ -55,7 +56,12 @@ public class MergingEncoder<T> extends EntityEncoder {
         }
 
         if (update == null) {
-            throw new UpdateException("Nothing to update");
+            PropertyModel version = versionProperty();
+            if (version == null) {
+                throw new UpdateException("Nothing to update");
+            }
+            // a versioned entity always has its version's increment to send
+            add(inc(version.getName(), 1L));
         }
 
         return update;
@@ -71,10 +77,19 @@ public class MergingEncoder<T> extends EntityEncoder {
 
     @Override
     protected void encodeValue(BsonWriter writer, EncoderContext encoderContext, PropertyModel model, @Nullable Object value) {
+        if (model == versionProperty()) {
+            // the update increments the version itself, and the server rejects setting or unsetting it as well
+            return;
+        }
         super.encodeValue(writer, encoderContext, model, value);
         if (!model.shouldSerialize(value) && !model.hasAnnotation(LoadOnly.class) && !model.hasAnnotation(NotSaved.class)) {
             add(unset(model.getMappedName()));
         }
+    }
+
+    @Nullable
+    private PropertyModel versionProperty() {
+        return getMorphiaCodec().getEntityModel().getVersionProperty();
     }
 
     private void add(UpdateOperator operator) {
