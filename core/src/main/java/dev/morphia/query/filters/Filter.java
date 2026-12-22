@@ -8,7 +8,6 @@ import dev.morphia.internal.PathTarget;
 import dev.morphia.mapping.Mapper;
 import dev.morphia.mapping.codec.pojo.PropertyHandler;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
-import dev.morphia.mapping.codec.writer.ArrayFilterWriter;
 import dev.morphia.query.OperationTarget;
 
 import org.bson.BsonWriter;
@@ -169,13 +168,14 @@ public class Filter {
     }
 
     /**
-     * Some filters ignore {@link #not()} in a query, which a patch release can't change, but an array filter has to honor it.
+     * Whether a filter that ignores {@link #not()} in a query is to honor it here. Queries keep ignoring it in 2.x, as honoring it would
+     * change their results, but an array filter has to be right.
      *
      * @param writer the writer
-     * @return true if this filter is negated and in an array filter
+     * @return true if this filter is negated and is being written in an array filter
      */
-    protected boolean isNotInArrayFilter(BsonWriter writer) {
-        return not && writer instanceof ArrayFilterWriter;
+    boolean negatedInArrayFilter(BsonWriter writer) {
+        return not && writer instanceof ArrayFilter.Writer;
     }
 
     protected String path(Mapper mapper) {

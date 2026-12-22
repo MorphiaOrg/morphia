@@ -20,8 +20,8 @@ class Box extends Filter {
 
     @Override
     public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
-        boolean not = isNotInArrayFilter(writer);
         writer.writeStartDocument(path(datastore.getMapper()));
+        boolean not = negatedInArrayFilter(writer);
         if (not) {
             writer.writeStartDocument("$not");
         }
