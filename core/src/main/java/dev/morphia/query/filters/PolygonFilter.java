@@ -18,6 +18,10 @@ class PolygonFilter extends Filter {
     @Override
     public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
         writer.writeStartDocument(path(datastore.getMapper()));
+        boolean not = negatedInArrayFilter(writer);
+        if (not) {
+            writer.writeStartDocument("$not");
+        }
         writer.writeStartDocument("$geoWithin");
         writer.writeStartArray("$polygon");
         for (Point point : points) {
@@ -29,6 +33,9 @@ class PolygonFilter extends Filter {
         }
         writer.writeEndArray();
         writer.writeEndDocument();
+        if (not) {
+            writer.writeEndDocument();
+        }
         writer.writeEndDocument();
     }
 }

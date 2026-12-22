@@ -167,6 +167,17 @@ public class Filter {
         return format("%s %s %s", field, name, value);
     }
 
+    /**
+     * Whether a filter that ignores {@link #not()} in a query is to honor it here. Queries keep ignoring it in 2.x, as honoring it would
+     * change their results, but an array filter has to be right.
+     *
+     * @param writer the writer
+     * @return true if this filter is negated and is being written in an array filter
+     */
+    protected boolean negatedInArrayFilter(BsonWriter writer) {
+        return not && writer instanceof ArrayFilter.Writer;
+    }
+
     protected String path(Mapper mapper) {
         return pathTarget(mapper).translatedPath();
     }

@@ -37,6 +37,7 @@ public class MorphiaTypesCodecProvider implements CodecProvider {
         addCodec(new URICodec());
         addCodec(new ByteWrapperArrayCodec());
         addCodec(new LegacyQueryCodec(datastore));
+        addCodec(new ArrayFilterCodec(datastore));
         addCodec(new BitSetCodec());
 
         List.of(boolean.class, Boolean.class,
