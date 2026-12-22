@@ -75,9 +75,11 @@ public class FiltersTest extends TestBase {
 
     @Test
     public void testEqDocument() {
-        insert("eqs", List.of(parse("{ _id: 1, n: 4 }"), parse("{ _id: 2, n: { $ne: null } }"), parse("{ _id: 3, n: { a: 1 } }"),
-                parse("{ _id: 4, n: null }"), parse("{ _id: 5 }"), parse("{ _id: 6, n: [1, 2] }"),
-                parse("{ _id: 7, e: [{ n: { $ne: null } }, { n: 5 }] }"), parse("{ _id: 8, e: [{ n: 5 }] }")));
+        // a command, since older drivers refuse to insert $-prefixed field names
+        getDatabase().runCommand(new Document("insert", "eqs").append("documents",
+                List.of(parse("{ _id: 1, n: 4 }"), parse("{ _id: 2, n: { $ne: null } }"), parse("{ _id: 3, n: { a: 1 } }"),
+                        parse("{ _id: 4, n: null }"), parse("{ _id: 5 }"), parse("{ _id: 6, n: [1, 2] }"),
+                        parse("{ _id: 7, e: [{ n: { $ne: null } }, { n: 5 }] }"), parse("{ _id: 8, e: [{ n: 5 }] }"))));
         Document operator = new Document("$ne", null);
 
         // a document is compared with, not run as operators: #4894
