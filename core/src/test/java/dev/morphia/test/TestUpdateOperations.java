@@ -38,8 +38,10 @@ import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.query.updates.UpdateOperators;
 import dev.morphia.test.models.Circle;
 import dev.morphia.test.models.FacebookUser;
+import dev.morphia.test.models.Grade;
 import dev.morphia.test.models.Hotel;
 import dev.morphia.test.models.Shape;
+import dev.morphia.test.models.Student;
 import dev.morphia.test.models.TestEntity;
 import dev.morphia.test.models.User;
 import dev.morphia.test.models.generics.Child;
@@ -48,6 +50,7 @@ import dev.morphia.test.query.TestQuery.ContainsPic;
 import dev.morphia.test.query.TestQuery.Pic;
 
 import org.bson.Document;
+import org.bson.RawBsonDocument;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.json.JsonWriterSettings;
 import org.bson.types.ObjectId;
@@ -117,6 +120,62 @@ public class TestUpdateOperations extends TestBase {
     }
 
     @Test
+    public void testPullLiteralDocument() {
+        var collection = getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName());
+        String elements = "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5, [1, 2]";
+        // never equal to a pulled document, though $eq would look inside them
+        String nested = ", [{x: 1}], [{x: 1}, {$ne: null}]";
+        Map<UpdateOperator, String> pulls = new LinkedHashMap<>();
+        // a document value is removed only where an element equals it, field order included: #4900
+        pulls.put(pull("tags", new Document("$ne", null)),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, 's', null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", new Document("x", 1).append("y", 2)),
+                "{y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", Map.of("x", 1)),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", RawBsonDocument.parse("{x: 1, y: 2, z: {b: 2, a: 1}}")), elements + nested);
+        pulls.put(pull("tags", Document.parse("{x: 1, y: 2, z: {a: 1, b: 2}}")),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {$ne: null}, 's', null, 5, [1, 2]" + nested);
+        // other values are unchanged
+        pulls.put(pull("tags", (Object) null),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', 5, [1, 2]" + nested);
+        pulls.put(pull("tags", "s"),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", List.of(1, 2)),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5" + nested);
+        // a condition still goes through a filter
+        pulls.put(pull("tags", eq("x", 1)), "{$ne: null}, 's', null, 5, [1, 2]" + nested);
+        pulls.forEach((pull, remaining) -> {
+            collection.drop();
+            collection.insertOne(Document.parse("{tags: [" + elements + nested + "]}"));
+            getDs().find(User.class).disableValidation().update(pull);
+            Assertions.assertEquals(Document.parse("{tags: [" + remaining + "]}").get("tags"), collection.find().first().get("tags"),
+                    String.valueOf(pull.value()));
+        });
+
+        // an entity encodes to a document, so it's compared whole too
+        getDs().save(new Student(1L, new Grade(80, Map.of("a", "b")), new Grade(90, Map.of("a", "b"))));
+        var students = getDatabase().getCollection(getMapper().getEntityModel(Student.class).collectionName());
+        Document stored = students.find().first();
+        List<Document> grades = new ArrayList<>(stored.getList("grades", Document.class));
+        grades.add(new Document(grades.get(0)).append("extra", 1));
+        students.updateOne(new Document("_id", 1L), new Document("$set", new Document("grades", grades)));
+        getDs().find(Student.class).update(pull("grades", new Grade(80, Map.of("a", "b"))));
+        Assertions.assertEquals(grades.subList(1, 3), students.find().first().getList("grades", Document.class));
+
+        // and with other operators in one update
+        collection.drop();
+        collection.insertOne(Document.parse("{tags: [{x: 1}, {x: 1, y: 2}], results: [{x: 1}, {x: 2}], n: 1}"));
+        getDs().find(User.class).disableValidation().update(pull("tags", new Document("x", 1)), pull("results", eq("x", 1)), inc("n"));
+        Assertions.assertEquals(Document.parse("{tags: [{x: 1, y: 2}], results: [{x: 2}], n: 2}"),
+                collection.find().projection(new Document("_id", 0)).first());
+        // a document and a condition on one field are $pullAll and $pull, which the server refuses together
+        MongoException e = Assertions.assertThrows(MongoException.class, () -> getDs().find(User.class).disableValidation()
+                .update(pull("tags", new Document("x", 1)), pull("tags", eq("y", 2))));
+        Assertions.assertTrue(e.getMessage().contains("conflict"), e.getMessage());
+    }
+
+    @Test
     public void testPullFieldlessElemMatch() {
         var collection = getDatabase().getCollection(getMapper().getEntityModel(User.class).collectionName());
         Map<UpdateOperator, String> pulls = Map.of(
@@ -181,6 +240,9 @@ public class TestUpdateOperations extends TestBase {
             assertRepeated(first.operator(), "s", () -> query.update(new UpdateOptions().multi(true).upsert(true), first, second));
             assertRepeated(first.operator(), "s", () -> query.modify(first, second));
         }
+        // a document is pulled with $pullAll, so that's the operator repeated
+        assertRepeated("$pullAll", "s", () -> query.update(pull("stars", new Document("a", 1)), pull("s", new Document("a", 2))));
+        assertRepeated("$pullAll", "s", () -> query.update(pull("stars", new Document("a", 1)), pullAll("s", List.of(2))));
         Map<String, Object> bothNames = new LinkedHashMap<>();
         bothNames.put("stars", 1);
         bothNames.put("s", 2);

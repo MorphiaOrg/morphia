@@ -12,7 +12,11 @@ import dev.morphia.aggregation.expressions.impls.Expression;
 import dev.morphia.aggregation.expressions.impls.SimpleExpression;
 import dev.morphia.annotations.internal.MorphiaInternal;
 
+import org.bson.BsonDocument;
+import org.bson.BsonDocumentWriter;
+import org.bson.BsonValue;
 import org.bson.BsonWriter;
+import org.bson.codecs.BsonValueCodec;
 import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecRegistry;
@@ -20,6 +24,8 @@ import org.bson.codecs.configuration.CodecRegistry;
 import static java.util.Arrays.asList;
 
 public class CodecHelper {
+    private static final BsonValueCodec BSON_VALUES = new BsonValueCodec();
+
     public static void array(BsonWriter writer, String name, Runnable body) {
         writer.writeStartArray(name);
         body.run();
@@ -200,5 +206,35 @@ public class CodecHelper {
         } else {
             writer.writeNull();
         }
+    }
+
+    /**
+     * Encodes a value once, so it can be inspected and then written as BSON without the registry's codecs applying twice.
+     *
+     * @param datastore      the datastore
+     * @param value          the value
+     * @param encoderContext the context
+     * @return the encoded value
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public static BsonValue encoded(MorphiaDatastore datastore, @Nullable Object value, EncoderContext encoderContext) {
+        BsonDocument encoded = new BsonDocument();
+        BsonDocumentWriter values = new BsonDocumentWriter(encoded);
+        document(values, () -> namedValue(values, datastore, "value", value, encoderContext));
+        return encoded.get("value");
+    }
+
+    /**
+     * @param writer         the writer
+     * @param value          a value from {@link #encoded(MorphiaDatastore, Object, EncoderContext)}
+     * @param encoderContext the context
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    public static void bsonValue(BsonWriter writer, BsonValue value, EncoderContext encoderContext) {
+        BSON_VALUES.encode(writer, value, encoderContext);
     }
 }
