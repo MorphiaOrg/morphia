@@ -593,6 +593,22 @@ public class TestDatastore extends TestBase {
     }
 
     @Test
+    public void refreshMissingDocument() {
+        FacebookUser steve = getDs().save(new FacebookUser(4242, "Steve"));
+        getDs().delete(steve);
+
+        DocumentNotFoundException e = Assertions.assertThrows(DocumentNotFoundException.class, () -> getDs().refresh(steve));
+        Assertions.assertTrue(e.getMessage().contains("4242"), e.getMessage());
+    }
+
+    @Test
+    public void refreshWithoutId() {
+        MissingIdException e = Assertions.assertThrows(MissingIdException.class,
+                () -> getDs().refresh(new User("bob", LocalDate.now())));
+        Assertions.assertTrue(e.getMessage().contains("refreshed"), e.getMessage());
+    }
+
+    @Test
     public void testSaveWithNoID() {
         Grade grade = new Grade();
         grade.marks = 80;
