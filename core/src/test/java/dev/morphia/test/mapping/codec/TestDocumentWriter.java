@@ -276,6 +276,15 @@ public class TestDocumentWriter extends TestBase {
     }
 
     @Test
+    public void literalDocumentInPull() {
+        assertEquals(parse("{$pullAll: {tags: [{$ne: null}]}}"), pullDocument(pull("tags", new Document("$ne", null))));
+        assertEquals(parse("{$pullAll: {tags: [{a: 1}]}}"), pullDocument(pull("tags", Map.of("a", 1))));
+        assertEquals(parse("{$pull: {tags: 5}}"), pullDocument(pull("tags", 5)));
+        assertEquals(parse("{$pull: {tags: [1, 2]}}"), pullDocument(pull("tags", of(1, 2))));
+        assertEquals(parse("{$pull: {tags: {$gt: 1}}}"), pullDocument(pull("tags", gt(1))));
+    }
+
+    @Test
     public void repeatedOperatorInScalarPull() {
         assertEquals(parse("{$pull: {scores: {$gt: 1, $lt: 5}}}"), pullDocument(pull("scores", gt(1), lt(5))));
 
