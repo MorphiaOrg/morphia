@@ -35,6 +35,7 @@ import org.bson.BsonNull;
 import org.bson.BsonRegularExpression;
 import org.bson.BsonTimestamp;
 import org.bson.Document;
+import org.bson.RawBsonDocument;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.types.Binary;
 import org.bson.types.Code;
@@ -277,7 +278,7 @@ public class TestArrayUpdates extends TestBase {
                 Pattern.compile("^a", Pattern.CASE_INSENSITIVE), new BsonRegularExpression("^a", "i"), new BsonTimestamp(5, 1),
                 new MinKey(), new MaxKey(), new Code("return 1"), List.of(1, "a", new Document("$ne", 1)), new Document("$ne", null),
                 new Document("a", new Document("b", List.of(new Document("$gt", 1)))), Map.of("$gt", 1),
-                new BsonDocument("$ne", BsonNull.VALUE), new BsonInt32(4), new Document());
+                new BsonDocument("$ne", BsonNull.VALUE), RawBsonDocument.parse("{x: 1, $ne: null}"), new BsonInt32(4), new Document());
         List<String> failures = new ArrayList<>();
         for (Object value : values) {
             for (Supplier<Filter> filter : List.<Supplier<Filter>> of(() -> eq("e.n", value), () -> ne("e.n", value),

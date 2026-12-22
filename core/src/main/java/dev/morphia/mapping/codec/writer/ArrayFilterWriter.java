@@ -5,6 +5,9 @@ import java.util.Date;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.config.MorphiaConfig;
 
+import org.bson.BsonReader;
+import org.bson.codecs.BsonDocumentCodec;
+import org.bson.codecs.DecoderContext;
 import org.bson.types.Code;
 
 /**
@@ -34,6 +37,12 @@ public class ArrayFilterWriter extends DocumentWriter {
     public void writeJavaScript(String code) {
         // as a string, it would compare with strings
         state().value(new Code(code));
+    }
+
+    @Override
+    public void pipe(BsonReader reader) {
+        // a RawBsonDocument value is piped
+        state().value(new BsonDocumentCodec().decode(reader, DecoderContext.builder().build()));
     }
 
     @Override
