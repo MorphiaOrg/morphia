@@ -12,6 +12,7 @@ import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.PathTarget;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
+import dev.morphia.query.filters.Filter;
 
 import org.bson.Document;
 
@@ -71,11 +72,16 @@ public class Operations {
         versionUpdate();
 
         Document document = new Document();
+        Document literalPulls = new Document();
         for (Entry<String, List<OperationTarget>> entry : ops.entrySet()) {
             Document targets = new Document();
             for (OperationTarget operationTarget : entry.getValue()) {
                 Object encode = operationTarget.encode(datastore);
-                if (encode instanceof Document) {
+                if (isLiteralPull(entry.getKey(), operationTarget, encode)) {
+                    // $pull runs a bare document as a condition, and its $eq looks inside nested arrays, so only $pullAll removes just
+                    // the elements equal to a document: #4900
+                    ((Document) encode).forEach((path, value) -> pullAll(literalPulls, path, List.of(value)));
+                } else if (encode instanceof Document) {
                     targets.putAll((Document) encode);
                 } else {
                     document.put(entry.getKey(), encode);
@@ -85,7 +91,24 @@ public class Operations {
                 document.put(entry.getKey(), targets);
             }
         }
+        if (!literalPulls.isEmpty()) {
+            Document pullAll = (Document) document.computeIfAbsent("$pullAll", key -> new Document());
+            literalPulls.forEach((path, values) -> pullAll(pullAll, path, (List<?>) values));
+        }
         return document;
+    }
+
+    private static boolean isLiteralPull(String operator, OperationTarget target, Object encoded) {
+        Object value = target.getValue();
+        return operator.equals("$pull") && !(value instanceof Filter) && !(value instanceof Query) && encoded instanceof Document
+                && ((Document) encoded).values().stream().allMatch(v -> v instanceof Document);
+    }
+
+    private static void pullAll(Document pullAll, String path, List<?> values) {
+        // a pullAll on the same field removes its values too
+        List<Object> merged = new ArrayList<>((List<?>) pullAll.getOrDefault(path, List.of()));
+        merged.addAll(values);
+        pullAll.put(path, merged);
     }
 
 }

@@ -24,6 +24,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,6 +33,8 @@ import java.util.StringJoiner;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
+import com.mongodb.MongoException;
+import com.mongodb.client.MongoCollection;
 import com.mongodb.client.result.UpdateResult;
 import com.mongodb.lang.Nullable;
 
@@ -63,6 +66,7 @@ import dev.morphia.query.updates.UpdateOperator;
 import dev.morphia.test.models.Book;
 import dev.morphia.test.models.Circle;
 import dev.morphia.test.models.FacebookUser;
+import dev.morphia.test.models.Grade;
 import dev.morphia.test.models.Hotel;
 import dev.morphia.test.models.Rectangle;
 import dev.morphia.test.models.Shape;
@@ -123,6 +127,7 @@ import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertThrows;
 import static org.testng.Assert.assertTrue;
+import static org.testng.Assert.expectThrows;
 import static org.testng.Assert.fail;
 
 @SuppressWarnings({ "ConstantConditions", "unused", "removal" })
@@ -130,6 +135,67 @@ public class TestUpdateOperations extends TestBase {
 
     public TestUpdateOperations() {
         super(buildConfig(LogHolder.class, CappedPic.class, Shape.class));
+    }
+
+    @Test
+    public void testPullLiteralDocument() {
+        MongoCollection<Document> collection = getDatabase().getCollection(getMapper().getEntityModel(User.class).getCollectionName());
+        String elements = "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5, [1, 2]";
+        // never equal to a pulled document, though $eq would look inside them
+        String nested = ", [{x: 1}], [{x: 1}, {$ne: null}]";
+        Map<UpdateOperator, String> pulls = new LinkedHashMap<>();
+        // a document value is removed only where an element equals it, field order included: #4900
+        pulls.put(pull("tags", new Document("$ne", null)),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, 's', null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", new Document("x", 1).append("y", 2)),
+                "{y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", Map.of("x", 1)),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", Document.parse("{x: 1, y: 2, z: {a: 1, b: 2}}")),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {$ne: null}, 's', null, 5, [1, 2]" + nested);
+        // other values are unchanged
+        pulls.put(pull("tags", (Object) null),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', 5, [1, 2]" + nested);
+        pulls.put(pull("tags", "s"),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, null, 5, [1, 2]" + nested);
+        pulls.put(pull("tags", List.of(1, 2)),
+                "{x: 1, y: 2}, {y: 2, x: 1}, {x: 1}, {x: 1, y: 2, z: {a: 1, b: 2}}, {$ne: null}, 's', null, 5" + nested);
+        // a condition still goes through a filter
+        pulls.put(pull("tags", eq("x", 1)), "{$ne: null}, 's', null, 5, [1, 2]" + nested);
+        pulls.forEach((pull, remaining) -> {
+            collection.drop();
+            collection.insertOne(Document.parse("{tags: [" + elements + nested + "]}"));
+            getDs().find(User.class).disableValidation().update(pull).execute();
+            assertEquals(collection.find().first().get("tags"), Document.parse("{tags: [" + remaining + "]}").get("tags"),
+                    String.valueOf(pull.value()));
+        });
+
+        // an entity encodes to a document, so it's compared whole too
+        getDs().save(new dev.morphia.test.models.Student(1L, new Grade(80, Map.of("a", "b")), new Grade(90, Map.of("a", "b"))));
+        MongoCollection<Document> students = getDatabase()
+                .getCollection(getMapper().getEntityModel(dev.morphia.test.models.Student.class).getCollectionName());
+        Document stored = students.find().first();
+        List<Document> grades = new ArrayList<>(stored.getList("grades", Document.class));
+        grades.add(new Document(grades.get(0)).append("extra", 1));
+        students.updateOne(new Document("_id", 1L), new Document("$set", new Document("grades", grades)));
+        getDs().find(dev.morphia.test.models.Student.class).update(pull("grades", new Grade(80, Map.of("a", "b")))).execute();
+        assertEquals(students.find().first().getList("grades", Document.class), grades.subList(1, 3));
+
+        // and with other operators in one update, and through modify
+        collection.drop();
+        collection.insertOne(Document.parse("{tags: [{x: 1}, {x: 1, y: 2}, 3, 4], results: [{x: 1}, {x: 2}], n: 1}"));
+        getDs().find(User.class).disableValidation()
+                .update(pull("tags", new Document("x", 1)), pull("results", eq("x", 1)), inc("n")).execute();
+        assertEquals(collection.find().projection(new Document("_id", 0)).first(),
+                Document.parse("{tags: [{x: 1, y: 2}, 3, 4], results: [{x: 2}], n: 2}"));
+        // a document pull and a pullAll on one field are both $pullAll, so both are removed
+        getDs().find(User.class).disableValidation().modify(pull("tags", new Document("x", 1).append("y", 2)), pullAll("tags", List.of(3)))
+                .execute();
+        assertEquals(collection.find().first().get("tags"), List.of(4));
+        // a document and a condition on one field are $pullAll and $pull, which the server refuses together
+        MongoException e = expectThrows(MongoException.class, () -> getDs().find(User.class).disableValidation()
+                .update(pull("tags", new Document("x", 1)), pull("tags", eq("y", 2))).execute());
+        assertTrue(e.getMessage().contains("conflict"), e.getMessage());
     }
 
     @Test
