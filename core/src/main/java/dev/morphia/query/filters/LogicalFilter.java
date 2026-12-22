@@ -9,6 +9,7 @@ import dev.morphia.Datastore;
 import org.bson.BsonWriter;
 import org.bson.codecs.EncoderContext;
 
+import static dev.morphia.aggregation.codecs.ExpressionHelper.array;
 import static dev.morphia.aggregation.codecs.ExpressionHelper.document;
 import static java.lang.String.format;
 
@@ -35,6 +36,15 @@ public class LogicalFilter extends Filter {
 
     @Override
     public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
+        if (negatedInArrayFilter(writer)) {
+            // the server takes $not only on a field
+            array(writer, "$nor", () -> document(writer, () -> encodeFilters(datastore, writer, context)));
+        } else {
+            encodeFilters(datastore, writer, context);
+        }
+    }
+
+    private void encodeFilters(Datastore datastore, BsonWriter writer, EncoderContext context) {
         writer.writeStartArray(getName());
         for (Filter filter : filters) {
             document(writer, () -> filter.encode(datastore, writer, context));

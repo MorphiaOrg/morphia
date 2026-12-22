@@ -26,6 +26,7 @@ import com.mongodb.lang.Nullable;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.CollectionConfigurable;
 import dev.morphia.internal.WriteConfigurable;
+import dev.morphia.query.filters.ArrayFilter;
 import dev.morphia.query.filters.Filter;
 
 import org.bson.BsonValue;
@@ -58,11 +59,7 @@ public class UpdateOptions extends com.mongodb.client.model.UpdateOptions
         if (getArrayFilters() != null) {
             arrayFilters.addAll(getArrayFilters());
         }
-        Document filterDoc = new Document(filter.getName(), filter.getValue());
-        if (filter.isNot()) {
-            filterDoc = new Document("$not", filterDoc);
-        }
-        arrayFilters.add(new Document(filter.getField(), filterDoc));
+        arrayFilters.add(new ArrayFilter(filter));
         arrayFilters(arrayFilters);
 
         return this;

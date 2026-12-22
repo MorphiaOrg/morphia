@@ -42,6 +42,10 @@ public class GeoWithinFilter extends Filter {
     @Override
     public final void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
         writer.writeStartDocument(path(datastore.getMapper()));
+        boolean not = negatedInArrayFilter(writer);
+        if (not) {
+            writer.writeStartDocument("$not");
+        }
         writer.writeStartDocument(getName());
         writer.writeName("$geometry");
 
@@ -52,6 +56,9 @@ public class GeoWithinFilter extends Filter {
         }
 
         writer.writeEndDocument();
+        if (not) {
+            writer.writeEndDocument();
+        }
         writer.writeEndDocument();
     }
 }
