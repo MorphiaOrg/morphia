@@ -209,7 +209,10 @@ public final class Filters {
         return new Filter("$eq", field, val) {
             @Override
             public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
-                if (isNot()) {
+                if (writer instanceof ArrayFilter.Writer) {
+                    // with its $eq, as the server runs any operators in a bare value
+                    super.encode(datastore, writer, context);
+                } else if (isNot()) {
                     document(writer, path(datastore.getMapper()), () -> {
                         document(writer, "$not", () -> {
                             writer.writeName(getName());
@@ -446,11 +449,18 @@ public final class Filters {
             @Override
             public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
                 writer.writeStartDocument(path(datastore.getMapper()));
+                boolean not = negatedInArrayFilter(writer);
+                if (not) {
+                    writer.writeStartDocument("$not");
+                }
                 writer.writeName(getName());
                 writer.writeStartArray();
                 writeUnnamedValue(divisor, datastore, writer, context);
                 writeUnnamedValue(remainder, datastore, writer, context);
                 writer.writeEndArray();
+                if (not) {
+                    writer.writeEndDocument();
+                }
                 writer.writeEndDocument();
             }
         };
