@@ -169,7 +169,8 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
-     * This is an experimental method. It's implementation and presence are subject to change.
+     * Records the filter each execution of the query sends, for {@link Query#getLoggedQuery()}. This is an experimental
+     * method. Its implementation and presence are subject to change.
      *
      * @return this
      */

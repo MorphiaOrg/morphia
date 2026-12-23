@@ -81,7 +81,7 @@ public class MongoExtension implements BeforeAllCallback, AfterAllCallback {
     /**
      * Starting with 8.3 (and later 8.2 patch releases), the server abandons a profiler write if it can't get the lock
      * on system.profile within internalQueryGlobalProfilingLockDeadlineMs (1 ms by default). On a loaded CI runner
-     * that silently drops the entries that getLoggedQuery() and the profiling tests read back, so give it more time.
+     * that silently drops the entries that the profiling tests read back, so give it more time.
      * Older servers don't know the parameter and never abandon profiler writes.
      */
     private static void extendProfilerLockDeadline() {
