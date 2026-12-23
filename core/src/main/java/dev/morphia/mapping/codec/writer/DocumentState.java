@@ -26,6 +26,7 @@ import static java.util.List.of;
  */
 @MorphiaInternal
 public class DocumentState extends ValueState<Map<String, Object>> {
+    private static final Set<String> LOGICAL = Set.of("$and", "$or", "$nor");
     private final List<NameState> values = new ArrayList<>();
     private Document finished;
 
@@ -79,25 +80,28 @@ public class DocumentState extends ValueState<Map<String, Object>> {
     }
 
     /**
-     * @return true if this document is, or is inside, a query's filters or those of a {@code $match}, {@code $geoNear}'s {@code query}
-     *         or {@code $graphLookup}'s {@code restrictSearchWithMatch}, which combine clauses on one field: #4914. Documents inside an
-     *         {@code $expr} are expressions, not filters, so they keep the last value.
+     * @return true if this document holds filter clauses, whose clauses on one field are combined rather than replaced: #4914. Those
+     *         are a query's own document, the filters of a {@code $match}, {@code $geoNear}'s {@code query} or {@code $graphLookup}'s
+     *         {@code restrictSearchWithMatch}, an {@code $elemMatch}, and each clause of an {@code $and}, {@code $or} or {@code $nor}
+     *         in one of those. Values, such as a literal document compared with {@code $eq}, and expressions keep the last value.
      */
-    private boolean holdsClauses() {
-        for (WriteState state = previous(); state != null; state = state.previous()) {
-            if (state instanceof NameState) {
-                String name = ((NameState) state).name();
-                String stage = stageName(state);
-                if (name.equals("$expr")) {
-                    return false;
-                }
-                if (name.equals("$match") || name.equals("query") && "$geoNear".equals(stage)
-                        || name.equals("restrictSearchWithMatch") && "$graphLookup".equals(stage)) {
-                    return true;
-                }
-            }
+    boolean holdsClauses() {
+        WriteState parent = previous();
+        if (parent instanceof RootState) {
+            return getWriter().isQuery();
         }
-        return getWriter().isQuery();
+        if (parent instanceof NameState) {
+            String name = ((NameState) parent).name();
+            String stage = stageName(parent);
+            return name.equals("$match") || name.equals("$elemMatch") || name.equals("query") && "$geoNear".equals(stage)
+                    || name.equals("restrictSearchWithMatch") && "$graphLookup".equals(stage);
+        }
+        if (parent instanceof ArrayState && parent.previous() instanceof NameState) {
+            NameState logical = (NameState) parent.previous();
+            return LOGICAL.contains(logical.name()) && logical.previous() instanceof DocumentState
+                    && ((DocumentState) logical.previous()).holdsClauses();
+        }
+        return false;
     }
 
     /**
@@ -188,11 +192,6 @@ public class DocumentState extends ValueState<Map<String, Object>> {
                 Document combined = key.startsWith("$") ? null : combine(current, value);
                 if (combined != null) {
                     super.put(key, combined);
-                    return;
-                }
-                if (current instanceof Document && value instanceof Document && !isOperators(current) && !isOperators(value)
-                        && current.equals(value)) {
-                    // the same literal subdocument twice is one condition; different ones are two exact matches, so they go to $and
                     return;
                 }
                 // the first clause stays where it is, so a check for a top-level key, such as the discriminator, still finds it
