@@ -300,6 +300,8 @@ public interface Datastore {
      *
      * @param entity the entity to refresh
      * @param <T>    the entity type
+     * @throws MissingIdException        if the entity has no ID
+     * @throws DocumentNotFoundException if no document with the entity's ID exists
      * @since 2.0
      */
     <T> void refresh(T entity);

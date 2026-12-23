@@ -812,12 +812,19 @@ public class MorphiaDatastore implements Datastore {
             throw new MappingException(Sofia.idRequired(entity.getClass().getName()));
         }
 
-        // read through operations so a session's refresh sees its own transaction's writes
-        Document id = operations.find(collection.withDocumentClass(Document.class), new Document("_id", idField.getValue(entity)))
-                .iterator()
-                .next();
+        Object id = idField.getValue(entity);
+        if (id == null) {
+            throw new MissingIdException(entity.getClass());
+        }
 
-        refreshCodec.decode(new DocumentReader(id, mapper.getConversions()), DecoderContext.builder().checkedDiscriminator(true).build());
+        // read through operations so a session's refresh sees its own transaction's writes
+        Document stored = operations.find(collection.withDocumentClass(Document.class), new Document("_id", id)).first();
+        if (stored == null) {
+            throw new DocumentNotFoundException(Sofia.refreshedDocumentNotFound(entity.getClass().getName(), String.valueOf(id)));
+        }
+
+        refreshCodec.decode(new DocumentReader(stored, mapper.getConversions()),
+                DecoderContext.builder().checkedDiscriminator(true).build());
     }
 
     @Override
