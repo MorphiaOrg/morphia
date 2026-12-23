@@ -6,7 +6,14 @@ import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -14,10 +21,13 @@ import com.mongodb.client.MongoClients;
 import dev.morphia.MorphiaDatastore;
 import dev.morphia.config.ManualMorphiaConfig;
 import dev.morphia.config.MorphiaConfig;
+import dev.morphia.mapping.CritterMapper;
 import dev.morphia.mapping.EntityModelImporter;
 import dev.morphia.mapping.Mapper;
 import dev.morphia.mapping.MapperType;
+import dev.morphia.mapping.ReflectiveMapper;
 import dev.morphia.mapping.codec.MorphiaCodecProvider;
+import dev.morphia.mapping.codec.MorphiaPropertyCodecProvider;
 import dev.morphia.mapping.codec.references.ReferenceCodec;
 import dev.morphia.test.mapping.codec.harness.models.HarnessReferences;
 
@@ -85,6 +95,98 @@ public class TestDatastoreCopies {
                     .anyMatch(provider -> provider instanceof RecordingProvider && provider.datastore() == copy));
         } finally {
             thread.setContextClassLoader(original);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(MapperType.class)
+    void copiesFindThePropertyCodecProvidersOnceButMakeTheirOwn(MapperType mapperType, @TempDir Path services)
+            throws IOException {
+        ClassLoader original = Thread.currentThread().getContextClassLoader();
+        try (MongoClient client = MongoClients.create("mongodb://localhost:1");
+                CountingLoader loader = new CountingLoader(propertyCodecServices(services), original)) {
+            CountingPropertyCodecProvider.instances.set(0);
+            MorphiaConfig config = config(mapperType);
+            MorphiaDatastore datastore = new MorphiaDatastore(client, config, loader);
+            new MorphiaDatastore(datastore);
+            new MorphiaDatastore(datastore);
+
+            Assertions.assertEquals(1, loader.lookups.get(), "the providers are found once, for the mapper");
+            Assertions.assertEquals(3, CountingPropertyCodecProvider.instances.get(), "each datastore gets its own");
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(MapperType.class)
+    void concurrentFirstDatastoresFindThePropertyCodecProvidersOnce(MapperType mapperType, @TempDir Path services)
+            throws Exception {
+        ClassLoader original = Thread.currentThread().getContextClassLoader();
+        ExecutorService executor = Executors.newFixedThreadPool(8);
+        try (MongoClient client = MongoClients.create("mongodb://localhost:1");
+                CountingLoader loader = new CountingLoader(propertyCodecServices(services), original)) {
+            CountingPropertyCodecProvider.instances.set(0);
+            MorphiaConfig config = config(mapperType);
+            Mapper mapper = mapperType == MapperType.CRITTER ? new CritterMapper(config, loader) : new ReflectiveMapper(config, loader);
+            CountDownLatch start = new CountDownLatch(1);
+            List<Future<MorphiaDatastore>> datastores = new ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                datastores.add(executor.submit(() -> {
+                    start.await();
+                    return new MorphiaDatastore(client, config, mapper);
+                }));
+            }
+            start.countDown();
+            for (Future<MorphiaDatastore> datastore : datastores) {
+                datastore.get(30, TimeUnit.SECONDS);
+            }
+
+            Assertions.assertEquals(1, loader.lookups.get(), "the providers are found once, for the mapper");
+            Assertions.assertEquals(8, CountingPropertyCodecProvider.instances.get(), "each datastore gets its own");
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    private static URL[] propertyCodecServices(Path services) throws IOException {
+        Path file = services.resolve("META-INF/services/" + MorphiaPropertyCodecProvider.class.getName());
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, CountingPropertyCodecProvider.class.getName());
+        return new URL[] { services.toUri().toURL() };
+    }
+
+    /**
+     * Counts how often the property codec providers' service file is looked up, which is once per discovery.
+     */
+    static class CountingLoader extends URLClassLoader {
+        final AtomicInteger lookups = new AtomicInteger();
+
+        CountingLoader(URL[] urls, ClassLoader parent) {
+            super(urls, parent);
+        }
+
+        @Override
+        public Enumeration<URL> getResources(String name) throws IOException {
+            if (name.equals("META-INF/services/" + MorphiaPropertyCodecProvider.class.getName())) {
+                lookups.incrementAndGet();
+            }
+            return super.getResources(name);
+        }
+    }
+
+    /**
+     * Provides no codecs; counts its instances.
+     */
+    public static class CountingPropertyCodecProvider extends MorphiaPropertyCodecProvider {
+        static final AtomicInteger instances = new AtomicInteger();
+
+        public CountingPropertyCodecProvider() {
+            instances.incrementAndGet();
+        }
+
+        @Override
+        public <T> org.bson.codecs.Codec<T> get(org.bson.codecs.pojo.TypeWithTypeParameters<T> type,
+                org.bson.codecs.pojo.PropertyCodecRegistry registry) {
+            return null;
         }
     }
 

@@ -24,6 +24,7 @@ import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.config.MorphiaConfig;
 import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.mapping.codec.Conversions;
+import dev.morphia.mapping.codec.MorphiaPropertyCodecProvider;
 import dev.morphia.mapping.codec.pojo.ClassHierarchy;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
@@ -81,6 +82,8 @@ public abstract class AbstractMapper implements Mapper {
     private final MappingValidator validator = new MappingValidator();
     // loaded on first use; see getConventions()
     private volatile List<MorphiaConvention> conventions;
+    // found on first use; see getPropertyCodecProviders()
+    private volatile List<ServiceLoader.Provider<MorphiaPropertyCodecProvider>> propertyCodecProviders;
     private final Conversions conversions;
 
     /**
@@ -277,6 +280,34 @@ public abstract class AbstractMapper implements Mapper {
             }
         }
         return loaded;
+    }
+
+    /**
+     * Finds the {@link MorphiaPropertyCodecProvider}s once for this mapper, as {@link #getConventions()} finds the
+     * conventions, rather than scanning the classpath for every datastore and session.
+     */
+    @Override
+    @MorphiaInternal
+    public List<ServiceLoader.Provider<MorphiaPropertyCodecProvider>> getPropertyCodecProviders() {
+        List<ServiceLoader.Provider<MorphiaPropertyCodecProvider>> found = propertyCodecProviders;
+        if (found == null) {
+            synchronized (this) {
+                found = propertyCodecProviders;
+                if (found == null) {
+                    found = findPropertyCodecProviders(classLoader);
+                    ClassLoader context = Thread.currentThread().getContextClassLoader();
+                    if (found.isEmpty() && context != null && context != classLoader) {
+                        found = findPropertyCodecProviders(context);
+                    }
+                    propertyCodecProviders = found;
+                }
+            }
+        }
+        return found;
+    }
+
+    private static List<ServiceLoader.Provider<MorphiaPropertyCodecProvider>> findPropertyCodecProviders(ClassLoader loader) {
+        return ServiceLoader.load(MorphiaPropertyCodecProvider.class, loader).stream().toList();
     }
 
     private static List<MorphiaConvention> loadConventions(ClassLoader loader) {
