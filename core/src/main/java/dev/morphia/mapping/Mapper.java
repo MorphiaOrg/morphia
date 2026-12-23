@@ -17,6 +17,7 @@ import dev.morphia.annotations.PrePersist;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.config.MorphiaConfig;
 import dev.morphia.mapping.codec.Conversions;
+import dev.morphia.mapping.codec.MorphiaPropertyCodecProvider;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.conventions.MorphiaConvention;
 
@@ -150,6 +151,17 @@ public interface Mapper {
         List<MorphiaConvention> conventions = new ArrayList<>();
         ServiceLoader.load(MorphiaConvention.class).forEach(conventions::add);
         return conventions;
+    }
+
+    /**
+     * @return the {@link MorphiaPropertyCodecProvider}s registered through {@link ServiceLoader}. Each call to
+     *         {@link ServiceLoader.Provider#get()} makes a new instance, so every datastore gets its own
+     * @hidden
+     * @morphia.internal
+     */
+    @MorphiaInternal
+    default List<ServiceLoader.Provider<MorphiaPropertyCodecProvider>> getPropertyCodecProviders() {
+        return ServiceLoader.load(MorphiaPropertyCodecProvider.class).stream().toList();
     }
 
     /**

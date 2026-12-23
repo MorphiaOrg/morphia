@@ -4,7 +4,6 @@ import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.mongodb.lang.Nullable;
@@ -57,7 +56,8 @@ public class MorphiaCodecProvider implements CodecProvider {
 
         // the first provider to return a codec wins, so the ones registered through ServiceLoader go ahead of Morphia's
         // own: they can then take over Map and Collection types, which the defaults would otherwise claim
-        ServiceLoader.load(MorphiaPropertyCodecProvider.class).forEach(propertyCodecProviders::add);
+        // found once per mapper, but instantiated per datastore: a provider may keep state, or cache codecs from a registry
+        mapper.getPropertyCodecProviders().forEach(provider -> propertyCodecProviders.add(provider.get()));
 
         propertyCodecProviders.addAll(List.of(new MorphiaMapPropertyCodecProvider(datastore, conversions),
                 new MorphiaCollectionPropertyCodecProvider()));
