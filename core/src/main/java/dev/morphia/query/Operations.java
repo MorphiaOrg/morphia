@@ -12,6 +12,7 @@ import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.PathTarget;
 import dev.morphia.mapping.codec.pojo.EntityModel;
 import dev.morphia.mapping.codec.pojo.PropertyModel;
+import dev.morphia.query.filters.Filter;
 
 import org.bson.Document;
 
@@ -71,11 +72,15 @@ public class Operations {
         versionUpdate();
 
         Document document = new Document();
+        Document literals = new Document();
         for (Entry<String, List<OperationTarget>> entry : ops.entrySet()) {
             Document targets = new Document();
             for (OperationTarget operationTarget : entry.getValue()) {
                 Object encode = operationTarget.encode(datastore);
-                if (encode instanceof Document) {
+                if (entry.getKey().equals("$pull") && !(operationTarget.getValue() instanceof Filter)
+                        && !(operationTarget instanceof PullCondition)) {
+                    pullLiterals((Document) encode, targets, literals);
+                } else if (encode instanceof Document) {
                     targets.putAll((Document) encode);
                 } else {
                     document.put(entry.getKey(), encode);
@@ -85,7 +90,39 @@ public class Operations {
                 document.put(entry.getKey(), targets);
             }
         }
+        if (!literals.isEmpty()) {
+            Document pullAll = (Document) document.computeIfAbsent("$pullAll", k -> new Document());
+            literals.forEach((path, values) -> {
+                List<Object> merged = new ArrayList<>((List<?>) pullAll.getOrDefault(path, List.of()));
+                merged.addAll((List<?>) values);
+                pullAll.put(path, merged);
+            });
+        }
         return document;
+    }
+
+    /**
+     * A $pull value sent as a condition, as the deprecated {@code UpdateOperations.removeAll(String, Object)} has always done: #2828
+     */
+    static class PullCondition extends OperationTarget {
+        PullCondition(PathTarget target, Object value) {
+            super(target, value);
+        }
+    }
+
+    /**
+     * $pull runs a bare document as a condition, and its $eq looks inside nested arrays, so only $pullAll removes just the elements equal
+     * to a document: #4900
+     */
+    @SuppressWarnings("unchecked")
+    private static void pullLiterals(Document encoded, Document pulls, Document literals) {
+        encoded.forEach((path, value) -> {
+            if (value instanceof Document) {
+                ((List<Object>) literals.computeIfAbsent(path, k -> new ArrayList<>())).add(value);
+            } else {
+                pulls.put(path, value);
+            }
+        });
     }
 
 }
