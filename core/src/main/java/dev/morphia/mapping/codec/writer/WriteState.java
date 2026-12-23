@@ -64,6 +64,11 @@ abstract class WriteState {
         }
     }
 
+    @Nullable
+    WriteState previous() {
+        return previous;
+    }
+
     DocumentWriter getWriter() {
         return writer;
     }
