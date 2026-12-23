@@ -39,6 +39,7 @@ import dev.morphia.sofia.Sofia;
 import org.bson.Document;
 import org.bson.codecs.Codec;
 import org.bson.codecs.EncoderContext;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,6 +73,8 @@ public class MorphiaQuery<T> implements Query<T> {
 
     private boolean validate = true;
     private FindOptions lastOptions;
+    @Nullable
+    private String loggedQuery;
 
     /**
      * @param datastore the datastore
@@ -163,21 +166,7 @@ public class MorphiaQuery<T> implements Query<T> {
     @Override
     public String getLoggedQuery() {
         if (lastOptions != null && lastOptions.isLogQuery()) {
-            String json = "{}";
-            Document filter = new Document("command.comment", Sofia.loggedQuery(lastOptions.queryLogId()));
-            Document first = datastore.getDatabase()
-                    .getCollection("system.profile")
-                    .find(filter, Document.class)
-                    .projection(new Document("command.filter", 1))
-                    .first();
-            if (first != null) {
-                Document command = (Document) first.get("command");
-                filter = (Document) command.get("filter");
-                if (filter != null) {
-                    json = filter.toJson(datastore.getCodecRegistry().get(Document.class));
-                }
-            }
-            return json;
+            return loggedQuery;
         } else {
             throw new IllegalStateException(Sofia.queryNotLogged());
         }
@@ -352,7 +341,11 @@ public class MorphiaQuery<T> implements Query<T> {
 
     @NonNull
     private <E> FindIterable<E> iterable(FindOptions findOptions, MongoCollection<E> collection) {
-        final Document query = toDocument();
+        return iterable(findOptions, collection, toDocument());
+    }
+
+    @NonNull
+    private <E> FindIterable<E> iterable(FindOptions findOptions, MongoCollection<E> collection, Document query) {
 
         if (LOG.isTraceEnabled()) {
             LOG.trace(format("Running query(%s) : %s, options: %s,", getCollectionName(), query, findOptions));
@@ -363,26 +356,24 @@ public class MorphiaQuery<T> implements Query<T> {
         return datastore.operations().find(updated, query);
     }
 
-    @SuppressWarnings("ConstantConditions")
     private <E> MongoCursor<E> prepareCursor(FindOptions options, MongoCollection<E> collection) {
-        Document oldProfile = null;
         lastOptions = options;
+        // encoded once: a filter can hold a value that can only be read once, such as a single-pass Iterable
+        Document query = toDocument();
+        loggedQuery = null;
         if (options.isLogQuery()) {
-            oldProfile = datastore.getDatabase().runCommand(new Document("profile", 2).append("slowms", 0));
+            // to BSON first, so the logged filter and the one sent come from a single read of such a value. it's the filter
+            // as Morphia sends it; reading it back from the profiler would change the server-wide profiling settings
+            // with the collection's registry, as the driver encodes it: it carries the client's settings, such as its UUID
+            // representation
+            CodecRegistry registry = collection.getCodecRegistry();
+            query = new Document(query.toBsonDocument(Document.class, registry));
+            loggedQuery = query.toJson(registry.get(Document.class));
         }
         options.disableValidation(!isValidate());
-        try {
-            return options
-                    .apply(iterable(options, collection), mapper, type)
-                    .iterator();
-        } finally {
-            if (options.isLogQuery()) {
-                datastore.getDatabase().runCommand(new Document("profile", oldProfile.get("was"))
-                        .append("slowms", oldProfile.get("slowms"))
-                        .append("sampleRate", oldProfile.get("sampleRate")));
-            }
-
-        }
+        return options
+                .apply(iterable(options, collection, query), mapper, type)
+                .iterator();
     }
 
     private Document getQueryDocument() {

@@ -1,13 +1,22 @@
 package dev.morphia.test;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoCommandException;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
 import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
+import com.mongodb.event.CommandListener;
+import com.mongodb.event.CommandStartedEvent;
 
+import dev.morphia.Datastore;
+import dev.morphia.Morphia;
 import dev.morphia.aggregation.AggregationOptions;
 import dev.morphia.internal.MorphiaInternals;
 import dev.morphia.query.FindOptions;
@@ -23,6 +32,7 @@ import static dev.morphia.aggregation.expressions.ComparisonExpressions.eq;
 import static dev.morphia.aggregation.stages.Match.match;
 import static dev.morphia.query.filters.Filters.expr;
 import static dev.morphia.query.filters.Filters.gt;
+import static dev.morphia.query.filters.Filters.in;
 
 /**
  * Options that reach the driver: {@code explain()} and {@code first()} keep the find options, and an aggregation sends its
@@ -62,10 +72,63 @@ public class TestOptionForwarding extends TestBase {
         seed();
         Query<Document> query = find(new FindOptions().logQuery()).filter(gt("x", 1));
         query.iterator().toList();
-        String logged = loggedQuery(query);
+        String logged = query.getLoggedQuery();
         query.explain();
 
         Assertions.assertEquals(logged, query.getLoggedQuery());
+    }
+
+    @Test
+    public void logQueryEncodesTheFilterOnce() {
+        seed();
+        Iterator<Integer> values = List.of(2, 3).iterator();
+        Iterable<Integer> once = () -> values;
+        Query<Document> query = find(new FindOptions().logQuery()).filter(in("x", once));
+
+        Assertions.assertEquals(2, query.iterator().toList().size(), "the query ran with the values it logged");
+        Assertions.assertEquals("{\"x\": {\"$in\": [2, 3]}}", query.getLoggedQuery());
+    }
+
+    @Test
+    public void logQueryReadsANativeQueryOnce() {
+        seed();
+        Iterator<Integer> values = List.of(2, 3).iterator();
+        Iterable<Integer> once = () -> values;
+        Query<Document> query = getDs().find(Document.class, new Document("x", new Document("$in", once)),
+                new FindOptions().logQuery().collection(COLLECTION)).disableValidation();
+
+        Assertions.assertEquals(2, query.iterator().toList().size(), "the query ran with the values it logged");
+        Assertions.assertEquals("{\"x\": {\"$in\": [2, 3]}}", query.getLoggedQuery());
+    }
+
+    @Test
+    public void logQueryLeavesTheProfilerAlone() {
+        seed();
+        List<String> commands = new CopyOnWriteArrayList<>();
+        CommandListener listener = new CommandListener() {
+            @Override
+            public void commandStarted(CommandStartedEvent event) {
+                commands.add(event.getCommandName());
+            }
+        };
+        try (MongoClient client = MongoClients.create(MongoClientSettings.builder()
+                .applyToClusterSettings(b -> b.applySettings(getMongoClient().getClusterDescription().getClusterSettings()))
+                .addCommandListener(listener)
+                .build())) {
+            Datastore datastore = Morphia.createDatastore(client, getDs().getMapper().getConfig());
+            Query<Document> query = datastore.find(Document.class, new FindOptions().logQuery().collection(COLLECTION))
+                    .disableValidation()
+                    .filter(gt("x", 1));
+            query.iterator().toList();
+            Assertions.assertEquals("{\"x\": {\"$gt\": 1}}", query.getLoggedQuery());
+
+            query.filter(gt("y", 2));
+            query.iterator().toList();
+            Assertions.assertEquals("{\"x\": {\"$gt\": 1}, \"y\": {\"$gt\": 2}}", query.getLoggedQuery(),
+                    "the latest execution's filter");
+        }
+        Assertions.assertTrue(commands.contains("find"), commands.toString());
+        Assertions.assertFalse(commands.contains("profile"), commands.toString());
     }
 
     @Test

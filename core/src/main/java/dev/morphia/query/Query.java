@@ -99,7 +99,9 @@ public interface Query<T> extends Iterable<T> {
     Map<String, Object> explain(ExplainVerbosity verbosity);
 
     /**
-     * @return The query logged during the previous execution of this query
+     * @return the filter, as JSON, that the previous execution of this query sent, if it ran with
+     *         {@link FindOptions#logQuery()}
+     * @throws IllegalStateException if the previous execution didn't log its query
      * @since 2.3
      */
     String getLoggedQuery();
