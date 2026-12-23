@@ -608,7 +608,12 @@ loadScripts(document, 'script');</script>
 <h3>pull</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="UpdateOperator.html" title="class in dev.morphia.query.updates">UpdateOperator</a></span>&nbsp;<span class="element-name">pull</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;field,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
-<div class="block">The $pull operator removes from an existing array all instances of a value or values that match a specified condition.</div>
+<div class="block">The $pull operator removes from an existing array all instances of a value or values that match a specified condition.
+ <p>
+ The value is taken literally: a value that encodes to a document, such as a <code>Document</code>, a <code>Map</code> or an entity, is sent
+ with <code>$pullAll</code>, so it removes only the elements exactly equal to it, field order included, and any operators in it are
+ compared rather than run. To remove elements that match a condition, such as a partial document, use
+ <a href="#pull(java.lang.String,java.lang.Object)"><code>pull(String, Filter...)</code></a>, e.g. <code>pull("items", eq("name", "x"))</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>field</code> - the field to update</dd>
