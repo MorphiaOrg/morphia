@@ -394,11 +394,31 @@ public class TestDocumentWriter extends TestBase {
         assertEquals(new Document("_id", a).append("$and", of(new Document("_id", b))), query);
         assertEquals(0, users().countDocuments(query));
 
-        // and one condition with an equal one
-        query = getDs().find(User.class, new Document("_id", a)).disableValidation().filter(literal("_id", new Document(a))).toDocument();
+        // the same fields in another order are a different document to the server, so both stay
+        Document ab = new Document("a", 1).append("b", 2);
+        Document ba = new Document("b", 2).append("a", 1);
+        users().insertOne(new Document("_id", ab));
+        query = getDs().find(User.class, new Document("_id", ab)).disableValidation().filter(literal("_id", ba)).toDocument();
         query.remove("_t");
-        assertEquals(new Document("_id", a), query);
-        assertEquals(1, users().countDocuments(query));
+        assertEquals(new Document("_id", ab).append("$and", of(new Document("_id", ba))).toJson(), query.toJson());
+        assertEquals(0, users().countDocuments(query));
+    }
+
+    @Test
+    public void valuesInAQueryKeepTheLastValue() {
+        // a literal document under an operator is a value, not filters: a repeated name in it keeps its last value
+        Filter repeated = new Filter("$ne", "payload", null) {
+            @Override
+            public void encode(Datastore datastore, BsonWriter writer, EncoderContext context) {
+                writer.writeStartDocument("payload");
+                writer.writeStartDocument("$ne");
+                writer.writeInt32("a", 1);
+                writer.writeInt32("a", 2);
+                writer.writeEndDocument();
+                writer.writeEndDocument();
+            }
+        };
+        assertEquals(parse("{payload: {$ne: {a: 2}}}"), query(repeated));
     }
 
     private static Filter literal(String field, Document value) {
