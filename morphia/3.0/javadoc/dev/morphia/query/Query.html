@@ -352,7 +352,10 @@ extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/ja
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getLoggedQuery</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>The query logged during the previous execution of this query</dd>
+<dd>the filter, as JSON, that the previous execution of this query sent, if it ran with
+         <a href="FindOptions.html#logQuery()"><code>FindOptions.logQuery()</code></a></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the previous execution didn't log its query</dd>
 <dt>Since:</dt>
 <dd>2.3</dd>
 </dl>
