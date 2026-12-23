@@ -376,25 +376,8 @@ public class MorphiaDatastore implements Datastore {
      */
     private void enableDocumentValidation(EntityModel model) {
         Validation validation = model.getAnnotation(Validation.class);
-        String collectionName = model.collectionName();
         if (validation != null) {
-            try {
-                getDatabase().runCommand(new Document("collMod", collectionName)
-                        .append("validator", parse(validation.value()))
-                        .append("validationLevel", validation.level().getValue())
-                        .append("validationAction", validation.action().getValue()));
-            } catch (MongoCommandException e) {
-                if (e.getCode() == 26) {
-                    database.createCollection(collectionName,
-                            new CreateCollectionOptions()
-                                    .validationOptions(new ValidationOptions()
-                                            .validator(parse(validation.value()))
-                                            .validationLevel(validation.level())
-                                            .validationAction(validation.action())));
-                } else {
-                    throw e;
-                }
-            }
+            enableValidation(model, validation);
         }
     }
 
@@ -1189,9 +1172,7 @@ public class MorphiaDatastore implements Datastore {
 
     public void enableDocumentValidation() {
         Sofia.logConfiguredOperation("Datastore#enableDocumentValidation()");
-        for (EntityModel model : mapper.getMappedEntities()) {
-            enableDocumentValidation(model);
-        }
+        applyDocumentValidations();
     }
 
     /**
