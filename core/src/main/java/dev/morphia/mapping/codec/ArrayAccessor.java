@@ -49,6 +49,13 @@ public class ArrayAccessor implements PropertyAccessor<Object> {
         return type.isArray() && !type.getComponentType().equals(byte.class);
     }
 
+    /**
+     * @return the accessor this one converts values for
+     */
+    public PropertyAccessor<Object> delegate() {
+        return delegate;
+    }
+
     @Override
     @Nullable
     public <S> Object get(S instance) {
