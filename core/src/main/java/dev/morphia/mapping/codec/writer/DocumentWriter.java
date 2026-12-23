@@ -114,6 +114,13 @@ public class DocumentWriter implements BsonWriter {
     }
 
     /**
+     * @return true if this writer builds a query, whose clauses on one field are combined rather than replaced
+     */
+    boolean isQuery() {
+        return root.isQuery();
+    }
+
+    /**
      * @return the state
      */
     public WriteState state() {

@@ -3,6 +3,7 @@ package dev.morphia.query.updates;
 import dev.morphia.Datastore;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.internal.PathTarget;
+import dev.morphia.mapping.codec.writer.DocumentState.MergingDocument;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.OperationTarget;
 import dev.morphia.query.filters.Filter;
@@ -37,7 +38,8 @@ public class PullOperator extends UpdateOperator {
             return new OperationTarget(pathTarget, value) {
                 @Override
                 public Object encode(Datastore datastore) {
-                    DocumentWriter writer = new DocumentWriter(datastore.getMapper().getConfig());
+                    // a MergingDocument seed makes it a query's writer, so filters on one field combine: #4914
+                    DocumentWriter writer = new DocumentWriter(datastore.getMapper().getConfig(), new MergingDocument());
                     document(writer, () -> {
                         ((Filter) getValue()).encode(datastore, writer, EncoderContext.builder().build());
                     });

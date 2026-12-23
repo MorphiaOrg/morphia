@@ -24,6 +24,7 @@ import dev.morphia.UpdateOptions;
 import dev.morphia.aggregation.stages.Stage;
 import dev.morphia.annotations.internal.MorphiaInternal;
 import dev.morphia.mapping.Mapper;
+import dev.morphia.mapping.codec.writer.DocumentState.MergingDocument;
 import dev.morphia.mapping.codec.writer.DocumentWriter;
 import dev.morphia.query.filters.Filter;
 import dev.morphia.query.filters.Filters;
@@ -386,7 +387,12 @@ public class MorphiaQuery<T> implements Query<T> {
             throw invalid;
         }
         try {
-            DocumentWriter writer = new DocumentWriter(mapper.getConfig(), seedQuery);
+            // a MergingDocument seed tells the writer it's a query, so it combines clauses on one field rather than replacing them: #4914
+            MergingDocument seed = new MergingDocument();
+            if (seedQuery != null) {
+                seedQuery.forEach(seed::put);
+            }
+            DocumentWriter writer = new DocumentWriter(mapper.getConfig(), seed);
             document(writer, () -> {
                 EncoderContext context = EncoderContext.builder().build();
                 for (Filter filter : filters) {
