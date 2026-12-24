@@ -4,6 +4,8 @@ import java.util.function.Consumer;
 
 import dev.morphia.mapping.codec.Conversions;
 import dev.morphia.mapping.codec.reader.DocumentReader;
+import dev.morphia.mapping.codec.reader.NameState;
+import dev.morphia.mapping.codec.reader.ValueState;
 
 import org.bson.BsonInvalidOperationException;
 import org.bson.BsonReader;
@@ -15,7 +17,9 @@ import org.bson.types.MinKey;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DocumentReaderTerminalTest {
 
@@ -39,6 +43,33 @@ class DocumentReaderTerminalTest {
         assertWrongType(BsonReader::readMinKey);
         assertWrongType(BsonReader::readMaxKey);
         assertWrongType(BsonReader::readUndefined);
+    }
+
+    @Test
+    void rejectsUnmappedValueWithoutConsumingIt() {
+        DocumentReader reader = reader(new Document("value", UnmappedValue.SAMPLE)
+                .append("next", "done"));
+
+        reader.readStartDocument();
+        assertEquals("value", reader.readName());
+        assertEquals(BsonType.UNDEFINED, reader.getCurrentBsonType());
+
+        BsonInvalidOperationException error = assertThrows(BsonInvalidOperationException.class, reader::readUndefined);
+
+        assertTrue(error.getMessage().contains(UnmappedValue.class.getName()));
+        assertInstanceOf(ValueState.class, reader.currentState());
+        assertEquals(BsonType.UNDEFINED, reader.getCurrentBsonType());
+        reader.skipValue();
+        assertEquals("next", reader.readName());
+        assertEquals("done", reader.readString());
+        reader.readEndDocument();
+    }
+
+    @Test
+    void rejectsTerminalReadsBeforeReadingName() {
+        assertReadBeforeName(new MinKey(), BsonReader::readMinKey);
+        assertReadBeforeName(new MaxKey(), BsonReader::readMaxKey);
+        assertReadBeforeName(new BsonUndefined(), BsonReader::readUndefined);
     }
 
     private static void assertTerminalValue(Object value, BsonType type, Consumer<BsonReader> readValue) {
@@ -68,7 +99,22 @@ class DocumentReaderTerminalTest {
         reader.readEndDocument();
     }
 
+    private static void assertReadBeforeName(Object value, Consumer<BsonReader> readValue) {
+        DocumentReader reader = reader(new Document("terminal", value));
+
+        reader.readStartDocument();
+        assertInstanceOf(NameState.class, reader.currentState());
+        assertThrows(IllegalStateException.class, () -> readValue.accept(reader));
+        assertEquals("terminal", reader.readName());
+        readValue.accept(reader);
+        reader.readEndDocument();
+    }
+
     private static DocumentReader reader(Document document) {
         return new DocumentReader(document, new Conversions(Thread.currentThread().getContextClassLoader()));
+    }
+
+    private enum UnmappedValue {
+        SAMPLE
     }
 }
