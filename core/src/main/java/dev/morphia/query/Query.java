@@ -167,7 +167,10 @@ public interface Query<T> extends Iterable<T> {
     T modify(ModifyOptions options, UpdateOperator first, UpdateOperator... updates);
 
     /**
-     * Provides a {@link Stream} representation of the results of this query.
+     * Provides a {@link Stream} representation of the results of this query. The stream holds the cursor of the query, which
+     * closing the stream closes. A stream that is not consumed to its end, for example one that ends in
+     * {@link Stream#findFirst()} or {@link Stream#limit(long)}, should be closed, for example with a try-with-resources
+     * statement; otherwise its cursor stays open on the server until the server times it out.
      *
      * @return the stream
      * @since 2.2

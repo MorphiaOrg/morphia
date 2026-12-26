@@ -405,7 +405,7 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
                         processId(datastore, entry.getValue(), DecoderContext.builder().build()));
             }
             List<Object> idList = stripDbRefs(new ArrayList<>(ids.values()));
-            Supplier<Object> loader = () -> fetchMap(ids, entityModel);
+            Supplier<Object> loader = () -> fetchMap(ids, entityModel, ignoreMissing);
             return lazy ? createProxy(loader, idList, entityModel.getType()) : loader.get();
 
         } else {
@@ -537,20 +537,25 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
         return values;
     }
 
-    private Map<Object, Object> fetchMap(Map<Object, Object> ids, EntityModel entityModel) {
+    private Map<Object, Object> fetchMap(Map<Object, Object> ids, EntityModel entityModel, boolean ignoreMissing) {
+        List<Object> rawIds = new ArrayList<>(ids.values());
+        Map<RefKey, Object> idMap = new HashMap<>(partialSessionLookup(rawIds, entityModel));
+
+        List<Object> missingIds = rawIds.stream()
+                .filter(id -> !idMap.containsKey(RefKey.of(id, entityModel)))
+                .collect(Collectors.toList());
+
+        if (!missingIds.isEmpty()) {
+            idMap.putAll(buildIdMap(missingIds, entityModel, ignoreMissing));
+        }
+
+        // one query per collection, and an entry whose document is gone is left out rather than
+        // ending the load; buildIdMap() throws a ReferenceException unless ignoreMissing is set
         Map<Object, Object> values = new LinkedHashMap<>();
         for (Entry<Object, Object> entry : ids.entrySet()) {
-            Object cached = lookupInSession(entry.getValue(), entityModel);
-            if (cached != null) {
-                values.put(entry.getKey(), cached);
-                continue;
-            }
-            DBRef dbRef = entry.getValue() instanceof DBRef
-                    ? (DBRef) entry.getValue()
-                    : new DBRef(entityModel.collectionName(), entry.getValue());
-            try (MongoCursor<Object> cursor = (MongoCursor<Object>) datastore.find(mapper.getClassFromCollection(dbRef.getCollectionName()))
-                    .filter(eq("_id", dbRef.getId())).iterator()) {
-                values.put(entry.getKey(), cursor.next());
+            Object resolved = idMap.get(RefKey.of(entry.getValue(), entityModel));
+            if (resolved != null) {
+                values.put(entry.getKey(), resolved);
             }
         }
         return values;
