@@ -24,6 +24,7 @@ import org.bson.BsonRegularExpression;
 import org.bson.BsonSerializationException;
 import org.bson.BsonTimestamp;
 import org.bson.BsonType;
+import org.bson.BsonUndefined;
 import org.bson.Document;
 import org.bson.types.Binary;
 import org.bson.types.Decimal128;
@@ -252,6 +253,8 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public void readMaxKey() {
+        verifyBsonType("readMaxKey", BsonType.MAX_KEY);
+        stage().skipValue();
     }
 
     @Override
@@ -262,6 +265,8 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public void readMinKey() {
+        verifyBsonType("readMinKey", BsonType.MIN_KEY);
+        stage().skipValue();
     }
 
     @Override
@@ -375,6 +380,15 @@ public class DocumentReader implements BsonReader {
 
     @Override
     public void readUndefined() {
+        verifyBsonType("readUndefined", BsonType.UNDEFINED);
+        BsonReaderMark mark = getMark();
+        Object value = stage().value();
+        if (!(value instanceof BsonUndefined)) {
+            mark.reset();
+            throw new BsonInvalidOperationException(format(
+                    "readUndefined can only be called for a BsonUndefined value, not %s.",
+                    value.getClass().getName()));
+        }
     }
 
     @Override
