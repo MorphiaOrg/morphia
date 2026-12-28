@@ -611,6 +611,56 @@
       ]
     }
   },
+  "terminal-values": {
+    "encoded": {
+      "_id": {
+        "$oid": "65000000000000000000000e"
+      },
+      "_t": "dev.morphia.test.mapping.codec.harness.models.HarnessTerminalValues",
+      "minKey": {
+        "$minKey": 1
+      },
+      "maxKey": {
+        "$maxKey": 1
+      },
+      "undefined": {
+        "$undefined": true
+      },
+      "minKeyAsObject": {
+        "$minKey": 1
+      },
+      "maxKeyAsObject": {
+        "$maxKey": 1
+      },
+      "undefinedAsObject": {
+        "$undefined": true
+      }
+    },
+    "roundTrip": {
+      "_id": {
+        "$oid": "65000000000000000000000e"
+      },
+      "_t": "dev.morphia.test.mapping.codec.harness.models.HarnessTerminalValues",
+      "minKey": {
+        "$minKey": 1
+      },
+      "maxKey": {
+        "$maxKey": 1
+      },
+      "undefined": {
+        "$undefined": true
+      },
+      "minKeyAsObject": {
+        "$minKey": 1
+      },
+      "maxKeyAsObject": {
+        "$maxKey": 1
+      },
+      "undefinedAsObject": {
+        "$undefined": true
+      }
+    }
+  },
   "polymorphic-root": {
     "encoded": {
       "_id": {
