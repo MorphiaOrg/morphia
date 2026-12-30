@@ -1,0 +1,51 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>dev.morphia.examples</groupId>
+    <artifactId>leyden</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <morphia.version>3.0.0-SNAPSHOT</morphia.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <variant>plain</variant>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.morphia.morphia</groupId>
+            <artifactId>morphia-core</artifactId>
+            <version>${morphia.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <directory>${project.basedir}/target/${variant}</directory>
+        <finalName>app</finalName>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>generated</id>
+            <properties>
+                <variant>generated</variant>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>dev.morphia.morphia</groupId>
+                        <artifactId>morphia-critter</artifactId>
+                        <version>${morphia.version}</version>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>generate-models</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>
