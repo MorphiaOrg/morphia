@@ -130,7 +130,8 @@ public class DocumentState extends ValueState<Map<String, Object>> {
         /**
          * Query operators other than {@code $and} and {@code $or} that apply to a whole document, so a repeat moves to an {@code $and}
          */
-        private static final Set<String> CLAUSES = Set.of("$nor", "$expr", "$where", "$text", "$comment", "$jsonSchema");
+        private static final Set<String> CLAUSES = Set.of("$nor", "$expr", "$where", "$text", "$comment", "$jsonSchema",
+                "$sampleRate");
         private final Set<String> moved = new HashSet<>();
         private final boolean query;
 

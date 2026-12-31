@@ -46,6 +46,7 @@ import static dev.morphia.aggregation.codecs.ExpressionHelper.array;
 import static dev.morphia.aggregation.codecs.ExpressionHelper.document;
 import static dev.morphia.aggregation.expressions.Expressions.field;
 import static dev.morphia.aggregation.expressions.Expressions.value;
+import static dev.morphia.aggregation.expressions.Miscellaneous.sampleRate;
 import static dev.morphia.query.filters.Filters.and;
 import static dev.morphia.query.filters.Filters.elemMatch;
 import static dev.morphia.query.filters.Filters.eq;
@@ -307,6 +308,15 @@ public class TestDocumentWriter extends TestBase {
         assertEquals(stored.get("value"), "entity");
         assertEquals(stored.get("extra"), 1);
         assertEquals(getDs().find(Callback.class).first().value, "entity");
+    }
+
+    @Test
+    public void repeatedSampleRate() {
+        insertNumbers();
+        Aggregation<Document> aggregation = getDs().aggregate(collection()).match(sampleRate(0.0), sampleRate(1.0));
+        assertEquals(((AggregationImpl<Document>) aggregation).pipeline().get(0),
+                parse("{$match: {$sampleRate: 0.0, $and: [{$sampleRate: 1.0}]}}"));
+        assertEquals(aggregation.execute(Document.class).toList().size(), 0);
     }
 
     @Test
