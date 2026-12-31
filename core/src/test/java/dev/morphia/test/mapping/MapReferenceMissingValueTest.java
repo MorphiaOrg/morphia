@@ -90,9 +90,9 @@ public class MapReferenceMissingValueTest extends ProxyTestBase {
 
     @Test
     public void listValuesLoad() {
-        saveListHolder(new ListHolder());
+        saveListHolder(new ListValuedHolder());
 
-        ListHolder loaded = load(ListHolder.class, HOLDER_ID);
+        ListValuedHolder loaded = load(ListValuedHolder.class, HOLDER_ID);
 
         Assertions.assertEquals(List.of("first", "second"), new ArrayList<>(loaded.values.keySet()));
         Assertions.assertEquals(List.of(1L, 2L), ids(loaded.values.get("first")));
@@ -101,10 +101,10 @@ public class MapReferenceMissingValueTest extends ProxyTestBase {
 
     @Test
     public void listValuesIgnoreMissing() {
-        saveListHolder(new ListHolder());
+        saveListHolder(new ListValuedHolder());
         getDs().find(Value.class).filter(eq("_id", 2)).delete();
 
-        ListHolder loaded = load(ListHolder.class, HOLDER_ID);
+        ListValuedHolder loaded = load(ListValuedHolder.class, HOLDER_ID);
 
         Assertions.assertEquals(List.of(1L), ids(loaded.values.get("first")));
         Assertions.assertEquals(List.of(3L), ids(loaded.values.get("second")));
@@ -112,10 +112,10 @@ public class MapReferenceMissingValueTest extends ProxyTestBase {
 
     @Test
     public void listValuesThrowForMissing() {
-        saveListHolder(new StrictListHolder());
+        saveListHolder(new StrictListValuedHolder());
         getDs().find(Value.class).filter(eq("_id", 2)).delete();
 
-        Assertions.assertThrows(ReferenceException.class, () -> load(StrictListHolder.class, HOLDER_ID));
+        Assertions.assertThrows(ReferenceException.class, () -> load(StrictListValuedHolder.class, HOLDER_ID));
     }
 
     /**
@@ -262,7 +262,7 @@ public class MapReferenceMissingValueTest extends ProxyTestBase {
     }
 
     @Entity
-    private static class ListHolder implements ListValued {
+    private static class ListValuedHolder implements ListValued {
         @Id
         private long id;
         @Reference(ignoreMissing = true)
@@ -280,7 +280,7 @@ public class MapReferenceMissingValueTest extends ProxyTestBase {
     }
 
     @Entity
-    private static class StrictListHolder implements ListValued {
+    private static class StrictListValuedHolder implements ListValued {
         @Id
         private long id;
         @Reference
