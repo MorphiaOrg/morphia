@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.Recipe;
 import org.openrewrite.config.Environment;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.properties.Assertions.properties;
@@ -132,6 +133,10 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                         DatastoreImpl datastore = (DatastoreImpl) ds;
                                         return datastore.find(String.class).first();
                                     }
+
+                                    public long count(Datastore ds) {
+                                        return ((DatastoreImpl) ds).find(String.class).count();
+                                    }
                                 }
                                 """,
                         """
@@ -141,6 +146,10 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                     public Object first(Datastore ds) {
                                         Datastore datastore = ds;
                                         return datastore.find(String.class).first();
+                                    }
+
+                                    public long count(Datastore ds) {
+                                        return ds.find(String.class).count();
                                     }
                                 }
                                 """));
@@ -196,7 +205,7 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 public class Setup {
                                     public void refs(Datastore ds, dev.morphia.AdvancedDatastore advanced, Datastore datastore) {
                                         Object ref = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore.createRef(String.class, "id");
-                                        Object cast = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/(ds).createRef(String.class, "id");
+                                        Object cast = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/ds.createRef(String.class, "id");
                                         java.util.function.Function<Object, Object> refs = /*~~(Datastore has no createRef: DatastoreImpl is internal and gone in 3.0, so use the public Datastore API instead)~~>*/datastore::createRef;
                                         Object fine = advanced.createRef(String.class, "id");
                                         int hash = datastore.hashCode();
@@ -222,6 +231,43 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 /*~~(DatastoreImpl is internal and can't be extended: wrap a Datastore instead)~~>*/class CustomDatastore extends Datastore {
                                     CustomDatastore(MongoClient client) {
                                         super(client, MorphiaConfig.load());
+                                    }
+                                }
+                                """));
+    }
+
+    // EntityInterceptor is renamed to EntityListener in the same run: its implementations must still migrate
+    @Test
+    void migratesAnEntityInterceptor() {
+        rewriteRun(spec -> spec.afterTypeValidationOptions(TypeValidation.none()),
+                //language=java
+                java(
+                        """
+                                import dev.morphia.Datastore;
+                                import dev.morphia.EntityInterceptor;
+                                import dev.morphia.annotations.PrePersist;
+                                import org.bson.Document;
+
+                                public class Validation implements EntityInterceptor {
+                                    @Override
+                                    public boolean hasAnnotation(Class type) {
+                                        return type.equals(PrePersist.class);
+                                    }
+
+                                    @Override
+                                    public void prePersist(Object entity, Document document, Datastore datastore) {
+                                        System.out.println(entity);
+                                    }
+                                }
+                                """,
+                        """
+                                import dev.morphia.Datastore;
+                                import dev.morphia.PrePersistListener;
+
+                                public class Validation implements PrePersistListener<Object> {
+                                    @Override
+                                    public void prePersist(Object entity, Datastore datastore) {
+                                        System.out.println(entity);
                                     }
                                 }
                                 """));

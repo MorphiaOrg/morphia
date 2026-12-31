@@ -103,4 +103,34 @@ public class KotlinPipelineExecuteRewriteTest extends KotlinRewriteTest {
                         """));
     }
 
+    // Kotlin's X::class.java carries no type argument to compare with the aggregation's, so even execute(String::class.java)
+    // on an Aggregation<String> is marked
+    @Test
+    public void marksExecuteOnAVariable() {
+        rewriteRun(kotlin(
+                """
+                        import dev.morphia.Datastore
+                        import org.bson.Document
+
+                        class RewriteExecute {
+                            fun test(ds: Datastore) {
+                                val pipeline = ds.aggregate(String::class.java)
+                                pipeline.execute(Document::class.java).toList()
+                                pipeline.execute(String::class.java).toList()
+                            }
+                        }
+                        """,
+                """
+                        import dev.morphia.Datastore
+                        import org.bson.Document
+
+                        class RewriteExecute {
+                            fun test(ds: Datastore) {
+                                val pipeline = ds.aggregate(String::class.java)
+                                /*~~(execute(..) was removed in 3.0: pass its arguments to datastore.aggregate(source, target, options) where this aggregation is created, and give the variable that type)~~>*/pipeline.iterator().toList()
+                                /*~~(execute(..) was removed in 3.0: pass its arguments to datastore.aggregate(source, target, options) where this aggregation is created, and give the variable that type)~~>*/pipeline.iterator().toList()
+                            }
+                        }
+                        """));
+    }
 }

@@ -73,6 +73,18 @@ public class DatastoreImplMigration extends Recipe {
                 return cast;
             }
 
+            // ((DatastoreImpl) ds).find(..): once the cast is gone, its parentheses are too
+            @Override
+            public <T extends J> J visitParentheses(J.Parentheses<T> parens, ExecutionContext ctx) {
+                J visited = super.visitParentheses(parens, ctx);
+                if (parens.getTree() instanceof J.TypeCast && visited instanceof J.Parentheses<?> result
+                        && (result.getTree() instanceof J.Identifier || result.getTree() instanceof J.FieldAccess
+                                || result.getTree() instanceof J.MethodInvocation)) {
+                    return ((J) result.getTree()).withPrefix(result.getPrefix());
+                }
+                return visited;
+            }
+
             @Override
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation invocation = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);

@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.Recipe;
 import org.openrewrite.config.Environment;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.kotlin.Assertions.kotlin;
 import static org.openrewrite.properties.Assertions.properties;
@@ -224,6 +225,43 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
     }
 
     // 3.0's Mapper has no getListeners(), so getInterceptors() is marked rather than renamed
+    // EntityInterceptor is renamed to EntityListener in the same run: its implementations must still migrate
+    @Test
+    void migratesAnEntityInterceptor() {
+        rewriteRun(spec -> spec.afterTypeValidationOptions(TypeValidation.none()),
+                //language=kotlin
+                kotlin(
+                        """
+                                import dev.morphia.Datastore
+                                import dev.morphia.EntityInterceptor
+                                import dev.morphia.annotations.PrePersist
+                                import org.bson.Document
+
+                                class Validation : EntityInterceptor {
+                                    override fun hasAnnotation(type: Class<out Annotation>): Boolean {
+                                        return type == PrePersist::class.java
+                                    }
+
+                                    override fun prePersist(entity: Any, document: Document, datastore: Datastore) {
+                                        println(entity)
+                                    }
+                                }
+                                """,
+                        // Kotlin keeps the imports the migration no longer uses: both still exist in 3.0
+                        """
+                                import dev.morphia.Datastore
+                                import dev.morphia.PrePersistListener
+                                import dev.morphia.annotations.PrePersist
+                                import org.bson.Document
+
+                                class Validation : PrePersistListener<Any> {
+                                    override fun prePersist(entity: Any, datastore: Datastore) {
+                                        println(entity)
+                                    }
+                                }
+                                """));
+    }
+
     @Test
     void marksGetInterceptors() {
         rewriteRun(

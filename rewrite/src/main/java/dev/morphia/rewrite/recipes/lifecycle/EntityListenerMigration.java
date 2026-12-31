@@ -60,6 +60,8 @@ import org.openrewrite.marker.SearchResult;
  */
 public class EntityListenerMigration extends ScanningRecipe<EntityListenerMigration.Accumulator> {
     private static final String ENTITY_LISTENER = "dev.morphia.EntityListener";
+    // 2.x's deprecated EntityListener<Object>, removed in 3.0: its implementations migrate the same way
+    private static final String ENTITY_INTERCEPTOR = "dev.morphia.EntityInterceptor";
     private static final String DATASTORE = "dev.morphia.Datastore";
     private static final String MAPPER = "dev.morphia.mapping.Mapper";
     private static final String DOCUMENT = "org.bson.Document";
@@ -192,6 +194,7 @@ public class EntityListenerMigration extends ScanningRecipe<EntityListenerMigrat
             J.CompilationUnit result = super.visitCompilationUnit(cu, ctx);
             if (result != cu) {
                 maybeRemoveImport(ENTITY_LISTENER);
+                maybeRemoveImport(ENTITY_INTERCEPTOR);
                 maybeRemoveImport(DOCUMENT);
                 maybeRemoveImport(MAPPER);
                 maybeRemoveImport("java.lang.annotation.Annotation");
@@ -259,7 +262,7 @@ public class EntityListenerMigration extends ScanningRecipe<EntityListenerMigrat
             List<TypeTree> types = new ArrayList<>();
             boolean replaced = false;
             for (TypeTree type : implemented) {
-                if (!replaced && TypeUtils.isOfClassType(type.getType(), ENTITY_LISTENER)) {
+                if (!replaced && isListenerType(type.getType())) {
                     useTypeArgument(listeners, type);
                     types.addAll(listenerTypes(listeners, type.getPrefix()));
                     replaced = true;
@@ -296,7 +299,7 @@ public class EntityListenerMigration extends ScanningRecipe<EntityListenerMigrat
                 return result;
             }
             if (listeners.size() > 1 || result.getClazz() == null
-                    || !TypeUtils.isOfClassType(result.getClazz().getType(), ENTITY_LISTENER)) {
+                    || !isListenerType(result.getClazz().getType())) {
                 return SearchResult.found(newClass, "an anonymous class can implement only one listener interface: "
                         + "move this listener to a named class that implements " + String.join(", ", listeners.keySet().stream()
                                 .map(Event::listener)
@@ -515,7 +518,7 @@ public class EntityListenerMigration extends ScanningRecipe<EntityListenerMigrat
             }
         }
         if (problem == null && TypeUtils.isOfClassType(datastore.getType(), MAPPER) && uses(method, datastore)) {
-            problem = "the Mapper parameter is gone: use datastore.getMapper()";
+            problem = "the Mapper parameter is gone, and 3.0 has no public Mapper: do what it was used for with the Datastore, or report it";
         }
         return new Plan(target, problem, needsInterface);
     }
@@ -777,6 +780,13 @@ public class EntityListenerMigration extends ScanningRecipe<EntityListenerMigrat
     /**
      * @return the event interfaces, each parameterized by the entity type its method takes
      */
+    /**
+     * @return true if the type is {@code EntityListener} or {@code EntityInterceptor}
+     */
+    private static boolean isListenerType(@Nullable JavaType type) {
+        return TypeUtils.isOfClassType(type, ENTITY_LISTENER) || TypeUtils.isOfClassType(type, ENTITY_INTERCEPTOR);
+    }
+
     private static List<TypeTree> listenerTypes(Map<Event, TypeTree> listeners, Space prefix) {
         List<TypeTree> types = new ArrayList<>();
         for (Map.Entry<Event, TypeTree> entry : listeners.entrySet()) {
