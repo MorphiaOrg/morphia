@@ -425,7 +425,17 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
     }
 
     private List<Object> fetchCollectionMerged(List<?> rawIds, EntityModel entityModel, boolean ignoreMissing) {
-        // multi-dimensional references nest their ids; look each one up individually and rebuild the shape at the end
+        Map<RefKey, Object> idMap = resolveIds(rawIds, entityModel, ignoreMissing);
+        return mapIdsToValues(rawIds, idMap, entityModel).stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Resolves every id in rawIds, nested lists included, from the session first and then with one query per collection.
+     * Multi-dimensional references nest their ids, so callers rebuild the shape with {@link #mapIdsToValues}.
+     */
+    private Map<RefKey, Object> resolveIds(List<?> rawIds, EntityModel entityModel, boolean ignoreMissing) {
         List<Object> flatIds = extractFlatIds(new ArrayList<>(rawIds));
         Map<RefKey, Object> idMap = new HashMap<>(partialSessionLookup(flatIds, entityModel));
 
@@ -436,10 +446,7 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
         if (!missingIds.isEmpty()) {
             idMap.putAll(buildIdMap(missingIds, entityModel, ignoreMissing));
         }
-
-        return mapIdsToValues(rawIds, idMap, entityModel).stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        return idMap;
     }
 
     private Map<RefKey, Object> buildIdMap(List<?> ids, EntityModel entityModel, boolean ignoreMissing) {
@@ -490,22 +497,17 @@ public class ReferenceCodec extends BaseReferenceCodec<Object> implements Proper
     }
 
     private Map<Object, Object> fetchMap(Map<Object, Object> ids, EntityModel entityModel, boolean ignoreMissing) {
-        List<Object> rawIds = new ArrayList<>(ids.values());
-        Map<RefKey, Object> idMap = new HashMap<>(partialSessionLookup(rawIds, entityModel));
-
-        List<Object> missingIds = rawIds.stream()
-                .filter(id -> !idMap.containsKey(RefKey.of(id, entityModel)))
-                .collect(Collectors.toList());
-
-        if (!missingIds.isEmpty()) {
-            idMap.putAll(buildIdMap(missingIds, entityModel, ignoreMissing));
-        }
-
         // one query per collection, and an entry whose document is gone is left out rather than
         // ending the load; buildIdMap() throws a ReferenceException unless ignoreMissing is set
+        Map<RefKey, Object> idMap = resolveIds(new ArrayList<>(ids.values()), entityModel, ignoreMissing);
         Map<Object, Object> values = new LinkedHashMap<>();
         for (Entry<Object, Object> entry : ids.entrySet()) {
-            Object resolved = idMap.get(RefKey.of(entry.getValue(), entityModel));
+            // a Map<K, List<E>> holds a list of ids per key; resolve it the way a list reference is resolved
+            Object resolved = entry.getValue() instanceof List<?> list
+                    ? mapIdsToValues(list, idMap, entityModel).stream()
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList())
+                    : idMap.get(RefKey.of(entry.getValue(), entityModel));
             if (resolved != null) {
                 values.put(entry.getKey(), resolved);
             }

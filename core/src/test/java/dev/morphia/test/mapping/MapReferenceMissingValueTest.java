@@ -88,6 +88,58 @@ public class MapReferenceMissingValueTest extends ProxyTestBase {
         Assertions.assertEquals(42, loaded.values.get("second").id);
     }
 
+    @Test
+    public void listValuesLoad() {
+        saveListHolder(new ListHolder());
+
+        ListHolder loaded = load(ListHolder.class, HOLDER_ID);
+
+        Assertions.assertEquals(List.of("first", "second"), new ArrayList<>(loaded.values.keySet()));
+        Assertions.assertEquals(List.of(1L, 2L), ids(loaded.values.get("first")));
+        Assertions.assertEquals(List.of(3L), ids(loaded.values.get("second")));
+    }
+
+    @Test
+    public void listValuesIgnoreMissing() {
+        saveListHolder(new ListHolder());
+        getDs().find(Value.class).filter(eq("_id", 2)).delete();
+
+        ListHolder loaded = load(ListHolder.class, HOLDER_ID);
+
+        Assertions.assertEquals(List.of(1L), ids(loaded.values.get("first")));
+        Assertions.assertEquals(List.of(3L), ids(loaded.values.get("second")));
+    }
+
+    @Test
+    public void listValuesThrowForMissing() {
+        saveListHolder(new StrictListHolder());
+        getDs().find(Value.class).filter(eq("_id", 2)).delete();
+
+        Assertions.assertThrows(ReferenceException.class, () -> load(StrictListHolder.class, HOLDER_ID));
+    }
+
+    /**
+     * Saves a holder mapping "first" to values 1 and 2 and "second" to value 3.
+     */
+    private void saveListHolder(ListValued holder) {
+        getMapper().map(Value.class, holder.getClass());
+        List<Value> values = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            Value value = new Value();
+            value.id = i;
+            values.add(value);
+        }
+        getDs().save(values);
+        holder.id(HOLDER_ID);
+        holder.values().put("first", List.of(values.get(0), values.get(1)));
+        holder.values().put("second", List.of(values.get(2)));
+        getDs().save(holder);
+    }
+
+    private static List<Long> ids(List<Value> values) {
+        return values.stream().map(v -> v.id).toList();
+    }
+
     /**
      * Saves a holder with three values in key order and deletes the document the middle key points at.
      */
@@ -199,6 +251,48 @@ public class MapReferenceMissingValueTest extends ProxyTestBase {
 
         @Override
         public Map<String, Value> values() {
+            return values;
+        }
+    }
+
+    private interface ListValued {
+        void id(long id);
+
+        Map<String, List<Value>> values();
+    }
+
+    @Entity
+    private static class ListHolder implements ListValued {
+        @Id
+        private long id;
+        @Reference(ignoreMissing = true)
+        private Map<String, List<Value>> values = new LinkedHashMap<>();
+
+        @Override
+        public void id(long id) {
+            this.id = id;
+        }
+
+        @Override
+        public Map<String, List<Value>> values() {
+            return values;
+        }
+    }
+
+    @Entity
+    private static class StrictListHolder implements ListValued {
+        @Id
+        private long id;
+        @Reference
+        private Map<String, List<Value>> values = new LinkedHashMap<>();
+
+        @Override
+        public void id(long id) {
+            this.id = id;
+        }
+
+        @Override
+        public Map<String, List<Value>> values() {
             return values;
         }
     }
