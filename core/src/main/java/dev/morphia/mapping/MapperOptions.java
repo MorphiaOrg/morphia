@@ -239,21 +239,25 @@ public class MapperOptions {
     }
 
     /**
+     * @return how properties are discovered on mapped entities
      * @since 2.4
-     * @deprecated 3.0 will evaluate both field and getter/setters for annotation so this setting becomes vestigial
-     * @return
      */
-    @Deprecated(since = "2.4", forRemoval = true)
     public PropertyDiscovery propertyDiscovery() {
         return propertyDiscovery;
     }
 
     /**
-     * @deprecated 3.0 will evaluate both field and getter/setters for annotation so this setting becomes vestigial
+     * Determines how the properties of a mapped type are discovered.
      */
-    @Deprecated(since = "2.4", forRemoval = true)
     public enum PropertyDiscovery {
+        /**
+         * Maps the type's fields. Annotations are read from the fields, and values are read and written directly to them.
+         */
         FIELDS,
+        /**
+         * Maps the type's getter/setter pairs. Annotations are read from the getter and setter, and values are read and
+         * written through them.
+         */
         METHODS
     }
 
@@ -513,11 +517,9 @@ public class MapperOptions {
          * Determines how properties are discovered on mapped entities
          *
          * @param discovery the discovery strategy to use
-         * @deprecated 3.0 will evaluate both field and getter/setters for annotation so this setting becomes vestigial
          * @return this
          * @since 2.2
          */
-        @Deprecated(since = "2.4", forRemoval = true)
         public Builder propertyDiscovery(PropertyDiscovery discovery) {
             assertNotLocked();
             this.propertyDiscovery = discovery;
