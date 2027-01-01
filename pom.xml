@@ -258,7 +258,7 @@
             <dependency>
                 <groupId>org.kohsuke</groupId>
                 <artifactId>github-api</artifactId>
-                <version>1.330</version>
+                <version>1.331</version>
             </dependency>
             <dependency>
                 <groupId>org.ow2.asm</groupId>
@@ -300,7 +300,7 @@
             <dependency>
                 <groupId>io.github.classgraph</groupId>
                 <artifactId>classgraph</artifactId>
-                <version>4.8.201</version>
+                <version>4.8.202</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
