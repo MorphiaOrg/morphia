@@ -432,7 +432,10 @@ public interface Query<T> extends CriteriaContainer, Iterable<T> {
     Query<T> search(String text, String language);
 
     /**
-     * Provides a {@link Stream} representation of the results of this query.
+     * Provides a {@link Stream} representation of the results of this query. The stream holds the cursor of the query, which
+     * closing the stream closes. A stream that is not consumed to its end, for example one that ends in
+     * {@link Stream#findFirst()} or {@link Stream#limit(long)}, should be closed, for example with a try-with-resources
+     * statement; otherwise its cursor stays open on the server until the server times it out.
      *
      * @return the stream
      * @since 2.2
@@ -442,15 +445,22 @@ public interface Query<T> extends CriteriaContainer, Iterable<T> {
     }
 
     /**
-     * Provides a {@link Stream} representation of the results of this query.
+     * Provides a {@link Stream} representation of the results of this query. The stream holds the cursor of the query, which
+     * closing the stream closes. A stream that is not consumed to its end, for example one that ends in
+     * {@link Stream#findFirst()} or {@link Stream#limit(long)}, should be closed, for example with a try-with-resources
+     * statement; otherwise its cursor stays open on the server until the server times it out.
      *
      * @param options the options to apply
      * @return the stream
      * @since 2.2
      */
     default Stream<T> stream(FindOptions options) {
-        Spliterator<T> spliterator = Spliterators.spliteratorUnknownSize(iterator(options), 0);
-        return StreamSupport.stream(spliterator, false);
+        // the driver closes a cursor of its own accord only once it is exhausted, so a stream that stops early would
+        // leave the server cursor open until the server times it out
+        MorphiaCursor<T> cursor = iterator(options);
+        Spliterator<T> spliterator = Spliterators.spliteratorUnknownSize(cursor, 0);
+        return StreamSupport.stream(spliterator, false)
+                .onClose(cursor::close);
     }
 
     /**
