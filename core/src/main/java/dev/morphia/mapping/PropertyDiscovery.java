@@ -1,16 +1,18 @@
 package dev.morphia.mapping;
 
 /**
- * @deprecated 3.0 will evaluate both field and getter/setters for annotation so this setting becomes vestigial
+ * Determines how the properties of a mapped type are discovered.
+ *
+ * @see dev.morphia.config.MorphiaConfig#propertyDiscovery()
  */
-@Deprecated(since = "2.4", forRemoval = true)
 public enum PropertyDiscovery {
     /**
-     * look at fields
+     * Maps the type's fields. Annotations are read from the fields, and values are read and written directly to them.
      */
     FIELDS,
     /**
-     * look at methods
+     * Maps the type's getter/setter pairs. Annotations are read from the getter and setter, and values are read and
+     * written through them.
      */
     METHODS
 }

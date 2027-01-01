@@ -33,7 +33,6 @@ import static java.lang.Boolean.FALSE;
  * @morphia.internal
  */
 @MorphiaInternal
-@SuppressWarnings("removal")
 public class ManualMorphiaConfig implements MorphiaConfig {
     Boolean applyCaps;
     Boolean applyDocumentValidations;
