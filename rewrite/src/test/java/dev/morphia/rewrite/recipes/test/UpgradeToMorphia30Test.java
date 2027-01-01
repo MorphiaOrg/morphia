@@ -46,6 +46,35 @@ public class UpgradeToMorphia30Test extends MorphiaRewriteTest {
                                 """));
     }
 
+    // the driver dropped oplogReplay and 2.5 never sent it, so removing the call changes nothing at runtime
+    @Test
+    void removesOplogReplay() {
+        rewriteRun(
+                //language=java
+                java(
+                        """
+                                import dev.morphia.query.FindOptions;
+
+                                public class Replay {
+                                    public FindOptions options(boolean replay) {
+                                        FindOptions options = new FindOptions().oplogReplay(true).batchSize(10);
+                                        options.oplogReplay(replay);
+                                        return options;
+                                    }
+                                }
+                                """,
+                        """
+                                import dev.morphia.query.FindOptions;
+
+                                public class Replay {
+                                    public FindOptions options(boolean replay) {
+                                        FindOptions options = new FindOptions().batchSize(10);
+                                        return options;
+                                    }
+                                }
+                                """));
+    }
+
     // #4757: a removed setting in the middle of a MorphiaConfig chain passed as an argument. This guards the recipe;
     // the #4757 failure itself came from rewrite-maven-plugin, which a recipe test cannot reach.
     @Test
