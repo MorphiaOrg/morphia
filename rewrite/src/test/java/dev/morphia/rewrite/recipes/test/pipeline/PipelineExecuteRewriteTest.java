@@ -103,4 +103,38 @@ public class PipelineExecuteRewriteTest extends MorphiaRewriteTest {
                         """));
     }
 
+    @Test
+    public void marksExecuteOnAVariable() {
+        rewriteRun(java(
+                """
+                                                import dev.morphia.Datastore;
+                                                import dev.morphia.aggregation.Aggregation;
+                        import dev.morphia.aggregation.AggregationOptions;
+                                                import org.bson.Document;
+
+                                                public class RewriteExecute {
+                                                    public void test(Datastore ds, AggregationOptions options) {
+                                                        Aggregation<String> pipeline = ds.aggregate(String.class);
+                                                        pipeline.execute(Document.class).toList();
+                                                        pipeline.execute(String.class).toList();
+                                                        ds.aggregate(String.class).execute(Document.class, options).toList();
+                                                    }
+                                                }
+                                                """,
+                """
+                                                import dev.morphia.Datastore;
+                                                import dev.morphia.aggregation.Aggregation;
+                        import dev.morphia.aggregation.AggregationOptions;
+                                                import org.bson.Document;
+
+                                                public class RewriteExecute {
+                                                    public void test(Datastore ds, AggregationOptions options) {
+                                                        Aggregation<String> pipeline = ds.aggregate(String.class);
+                                                        /*~~(execute(..) was removed in 3.0: pass its arguments to datastore.aggregate(source, target, options) where this aggregation is created, and give the variable that type)~~>*/pipeline.iterator().toList();
+                                                        pipeline.iterator().toList();
+                                                        /*~~(execute(..) was removed in 3.0: pass its arguments to datastore.aggregate(source, target, options) where this aggregation is created)~~>*/ds.aggregate(String.class).execute(Document.class, options).toList();
+                                                    }
+                                                }
+                                                """));
+    }
 }
