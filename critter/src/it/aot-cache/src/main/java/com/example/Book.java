@@ -1,4 +1,4 @@
-package dev.morphia.examples.leyden;
+package com.example;
 
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;

@@ -1,4 +1,4 @@
-package dev.morphia.examples.leyden;
+package com.example;
 
 import com.mongodb.client.MongoClients;
 
@@ -18,18 +18,17 @@ import org.bson.BsonDocumentWriter;
 import org.bson.codecs.DecoderContext;
 import org.bson.codecs.EncoderContext;
 
-public class LeydenApp {
+public class AotCacheApp {
     public static void main(String[] args) {
+        System.out.println("app started");
         String expected = args[0];
         boolean reflection = expected.equals("reflection");
-        var config = ManualMorphiaConfig.configure().database("leyden")
+        var config = ManualMorphiaConfig.configure().database("aot-cache")
                 .mapper(reflection ? MapperType.REFLECTION : MapperType.CRITTER)
                 .applyIndexes(false).applyCaps(false).applyDocumentValidations(false);
 
-        long start = System.nanoTime();
         Mapper mapper = reflection ? new ReflectiveMapper(config) : new CritterMapper(config);
         mapper.map(Book.class);
-        long elapsed = System.nanoTime() - start;
 
         try (var client = MongoClients.create("mongodb://127.0.0.1:1/?directConnection=true")) {
             var registry = new MorphiaDatastore(client, config, mapper).getCodecRegistry();
@@ -40,10 +39,9 @@ public class LeydenApp {
             if (model instanceof CritterEntityModel) {
                 actual = loader instanceof CritterClassLoader ? "runtime" : "generated";
             }
-            System.out.printf("tier=%s model=%s loader=%s%n", actual, model.getClass().getName(), loader);
-            if (!expected.equals(actual) || model != mapper.getEntityModel(Book.class)) {
-                throw new AssertionError("Unexpected codec model for " + expected);
-            }
+            System.out.println("tier=" + actual);
+            System.out.println("codec model=" + model.getClass().getName());
+            System.out.println("codec model matches mapper=" + (model == mapper.getEntityModel(Book.class)));
 
             Book book = new Book();
             book.id = "book-1";
@@ -52,10 +50,7 @@ public class LeydenApp {
             var document = new BsonDocument();
             codec.encode(new BsonDocumentWriter(document), book, EncoderContext.builder().build());
             Book decoded = codec.decode(new BsonDocumentReader(document), DecoderContext.builder().build());
-            if (!"book-1".equals(decoded.id) || !"Dune".equals(decoded.title) || decoded.year != 1965) {
-                throw new AssertionError("Round trip failed for " + document);
-            }
-            System.out.println("mapping_ns=" + elapsed);
+            System.out.println("round trip=" + decoded.id + "," + decoded.title + "," + decoded.year);
         }
     }
 }
