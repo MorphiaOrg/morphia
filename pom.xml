@@ -48,7 +48,7 @@
         <driver.minor.version>4.11</driver.minor.version>
         <jackson.version>2.23.1</jackson.version>
         <json.assert.version>1.5.3</json.assert.version>
-        <logback.version>1.6.8</logback.version>
+        <logback.version>1.6.10</logback.version>
         <maven.version>3.10.3</maven.version>
         <revapi.maven.plugin.version>0.15.1</revapi.maven.plugin.version>
         <revapi.java.version>0.28.4</revapi.java.version>
@@ -56,7 +56,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <sofia.version>0.25</sofia.version>
         <surefire.version>3.1.0</surefire.version>
-        <testng.version>7.12.0</testng.version>
+        <testng.version>7.13.0</testng.version>
         <zt.exec.version>1.13.0</zt.exec.version>
 
         <maven.compiler.target>11</maven.compiler.target>
@@ -229,7 +229,7 @@
             <dependency>
                 <groupId>org.awaitility</groupId>
                 <artifactId>awaitility</artifactId>
-                <version>4.4.0</version>
+                <version>4.4.1</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
@@ -264,7 +264,7 @@
             <dependency>
                 <groupId>org.kohsuke</groupId>
                 <artifactId>github-api</artifactId>
-                <version>1.330</version>
+                <version>1.331</version>
             </dependency>
             <dependency>
                 <groupId>org.ow2.asm</groupId>
@@ -306,7 +306,7 @@
             <dependency>
                 <groupId>io.github.classgraph</groupId>
                 <artifactId>classgraph</artifactId>
-                <version>4.8.201</version>
+                <version>4.8.202</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
