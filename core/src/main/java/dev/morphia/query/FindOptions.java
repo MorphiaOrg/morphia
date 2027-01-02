@@ -501,18 +501,6 @@ public final class FindOptions implements ReadConfigurable<FindOptions>, Collect
     }
 
     /**
-     * Users should not set this under normal circumstances.
-     *
-     * @param oplogReplay if oplog replay is enabled
-     * @return this
-     * @deprecated removed from the driver
-     */
-    @Deprecated(since = "3.0")
-    public FindOptions oplogReplay(boolean oplogReplay) {
-        throw new UnsupportedOperationException();
-    }
-
-    /**
      * Get partial results from a sharded cluster if one or more shards are unreachable (instead of throwing an error).
      *
      * @param partial if partial results for sharded clusters is enabled

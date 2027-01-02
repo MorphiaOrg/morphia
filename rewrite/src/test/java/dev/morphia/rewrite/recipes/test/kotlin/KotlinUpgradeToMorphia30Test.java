@@ -48,6 +48,35 @@ public class KotlinUpgradeToMorphia30Test extends KotlinRewriteTest {
                                 """));
     }
 
+    // the driver dropped oplogReplay and 2.5 never sent it, so removing the call changes nothing at runtime
+    @Test
+    void removesOplogReplay() {
+        rewriteRun(
+                //language=kotlin
+                kotlin(
+                        """
+                                import dev.morphia.query.FindOptions
+
+                                class Replay {
+                                    fun options(replay: Boolean): FindOptions {
+                                        val options = FindOptions().oplogReplay(true).batchSize(10)
+                                        options.oplogReplay(replay)
+                                        return options
+                                    }
+                                }
+                                """,
+                        """
+                                import dev.morphia.query.FindOptions
+
+                                class Replay {
+                                    fun options(replay: Boolean): FindOptions {
+                                        val options = FindOptions().batchSize(10)
+                                        return options
+                                    }
+                                }
+                                """));
+    }
+
     // #4757: a removed setting in the middle of a MorphiaConfig chain passed as an argument, as a real project wrote it.
     // This guards the recipe. The #4757 failure itself came from rewrite-maven-plugin typing Kotlin sources that
     // build-helper-maven-plugin adds, which a recipe test cannot reach.

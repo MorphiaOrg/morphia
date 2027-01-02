@@ -63,6 +63,8 @@ recipeList:
   - org.openrewrite.java.RemoveMethodInvocations:
       methodPattern: dev.morphia.Datastore ensureIndexes(..)
   - org.openrewrite.java.RemoveMethodInvocations:
+      methodPattern: dev.morphia.query.FindOptions oplogReplay(..)
+  - org.openrewrite.java.RemoveMethodInvocations:
       methodPattern: dev.morphia.mapping.MapperOptions.Builder build()
   - org.openrewrite.java.RemoveMethodInvocations:
       methodPattern: dev.morphia.mapping.MapperOptions.Builder autoImportModels(..)
