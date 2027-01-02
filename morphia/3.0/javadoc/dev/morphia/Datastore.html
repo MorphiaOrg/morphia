@@ -277,10 +277,14 @@ T&gt;&nbsp;<a href="aggregation/Aggregation.html" title="interface in dev.morphi
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T&gt;&nbsp;T</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#withTransaction(com.mongodb.ClientSessionOptions,dev.morphia.transactions.MorphiaTransaction)" class="member-name-link">withTransaction</a><wbr>(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options,
  <a href="transactions/MorphiaTransaction.html" title="interface in dev.morphia.transactions">MorphiaTransaction</a>&lt;T&gt;&nbsp;transaction)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Runs the body in a transaction on a new session created with the given options.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T&gt;&nbsp;T</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#withTransaction(dev.morphia.transactions.MorphiaTransaction)" class="member-name-link">withTransaction</a><wbr>(<a href="transactions/MorphiaTransaction.html" title="interface in dev.morphia.transactions">MorphiaTransaction</a>&lt;T&gt;&nbsp;transaction)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Runs the body in a transaction on a new session, commits it when the body returns, and closes the session.</div>
+</div>
 </div>
 </div>
 </div>
@@ -930,6 +934,12 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <h3>withTransaction</h3>
 <div class="member-signature"><span class="annotations"><a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/lang/Nullable.html" title="class or interface in com.mongodb.lang" class="external-link">@Nullable</a>
 </span><span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">withTransaction</span><wbr><span class="parameters">(<a href="transactions/MorphiaTransaction.html" title="interface in dev.morphia.transactions">MorphiaTransaction</a>&lt;T&gt;&nbsp;transaction)</span></div>
+<div class="block">Runs the body in a transaction on a new session, commits it when the body returns, and closes the session. An exception from the
+ body aborts the transaction and is rethrown.
+ <p>
+ The body can run more than once: when the server reports a transient transaction error, the whole body is retried in a new
+ transaction, for up to two minutes. Keep it free of side effects outside the database, such as sending a message, or make them safe
+ to repeat.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><code>T</code> - the return type</dd>
@@ -939,6 +949,13 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dd>the return value</dd>
 <dt>Since:</dt>
 <dd>2.0</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list">
+<li><a href="transactions/MorphiaTransaction.html" title="interface in dev.morphia.transactions"><code>MorphiaTransaction</code></a></li>
+<li><a href="#withSession(java.util.function.Function)"><code>withSession(Function)</code></a></li>
+</ul>
+</dd>
 </dl>
 </section>
 </li>
@@ -948,6 +965,8 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <div class="member-signature"><span class="annotations"><a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/lang/Nullable.html" title="class or interface in com.mongodb.lang" class="external-link">@Nullable</a>
 </span><span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">withTransaction</span><wbr><span class="parameters">(<a href="https://mongodb.github.io/mongo-java-driver/5.6/apidocs/driver-core/com/mongodb/ClientSessionOptions.html" title="class or interface in com.mongodb" class="external-link">ClientSessionOptions</a>&nbsp;options,
  <a href="transactions/MorphiaTransaction.html" title="interface in dev.morphia.transactions">MorphiaTransaction</a>&lt;T&gt;&nbsp;transaction)</span></div>
+<div class="block">Runs the body in a transaction on a new session created with the given options. The body can run more than once, so keep it safe
+ to repeat.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><code>T</code> - the return type</dd>
@@ -958,6 +977,12 @@ T&gt;</span>&nbsp;<span class="return-type"><a href="aggregation/Aggregation.htm
 <dd>the return value</dd>
 <dt>Since:</dt>
 <dd>2.0</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="see-list-long">
+<li><a href="#withTransaction(dev.morphia.transactions.MorphiaTransaction)"><code>withTransaction(MorphiaTransaction)</code></a></li>
+</ul>
+</dd>
 </dl>
 </section>
 </li>
