@@ -1,6 +1,6 @@
 <project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd"
-         preserve.model.version="true">
+         preserve.model.version="true" child.project.url.inherit.append.path="false">
     <modelVersion>4.1.0</modelVersion>
 
     <parent>
@@ -18,10 +18,11 @@
     <url>https://github.com/MorphiaOrg/morphia</url>
     <description>MongoDB object-document mapper in Java based on https://github.com/mongodb/mongo-java-driver</description>
 
-    <scm>
-        <connection>scm:git:git@github.com:MorphiaOrg/morphia.git</connection>
+    <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false"
+         child.scm.url.inherit.append.path="false">
+        <connection>scm:git:https://github.com/MorphiaOrg/morphia.git</connection>
         <developerConnection>scm:git:git@github.com:MorphiaOrg/morphia.git</developerConnection>
-        <url>git@github.com:MorphiaOrg/morphia.git</url>
+        <url>https://github.com/MorphiaOrg/morphia</url>
     </scm>
 
     <repositories>

@@ -59,7 +59,7 @@
                 <executions>
                     <execution>
                         <id>copy-license</id>
-                        <phase>package</phase>
+                        <phase>prepare-package</phase>
                         <goals>
                             <goal>copy-resources</goal>
                         </goals>
@@ -70,7 +70,7 @@
                                 <resource>
                                     <directory>${maven.multiModuleProjectDirectory}</directory>
                                     <includes>
-                                        <include>LICENSE.txt</include>
+                                        <include>LICENSE</include>
                                     </includes>
                                 </resource>
                             </resources>
