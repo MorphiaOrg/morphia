@@ -1,108 +1,29 @@
-## Rewrite recipe starter
+# morphia-rewrite
 
-This repository serves as a template for building your own recipe JARs and publishing them to a repository where they can be applied on [app.moderne.io](https://app.moderne.io) against all the public OSS code that is included there.
+[OpenRewrite](https://docs.openrewrite.org/) recipes that upgrade a project from Morphia 2.x to 3.0. The top-level recipe is
+`dev.morphia.UpgradeToMorphia30`. To run it on your project, see
+[Running the upgrade recipe](https://morphia.dev/morphia/3.0/migrating/#running-the-upgrade-recipe) in the 3.0 migration guide.
+That guide also covers what the recipe doesn't change.
 
-We've provided a sample recipe (NoGuavaListsNewArray) and a sample test class. Both of these exist as placeholders, and they should be replaced by whatever recipe you are interested in writing.
+## Layout
 
-To begin, fork this repository and customize it by:
+- `src/main/resources/META-INF/rewrite/rewrite.yml`: `UpgradeToMorphia30` itself, the list of every step the upgrade
+  runs. It configures OpenRewrite's own recipes (type and method renames, for example) and calls the Java recipes below.
+- `src/main/java/dev/morphia/rewrite/recipes/`: the Java recipes, one package per area (`datastore`, `query`, `pipeline`,
+  `mapping`, ...).
+- `src/test/java/dev/morphia/rewrite/recipes/test/`: the recipe tests, which run the recipes on Java and Kotlin sources.
+  The recipes resolve 2.x types against the newest pre-3.0 `morphia-core` jar in the local Maven repository, and the
+  build downloads `morphia-core:${morphia.prior.version}` there for the tests.
+- `src/it/upgrade-recipe`: an invoker test that runs the packaged `UpgradeToMorphia30` on a small 2.5 project.
+- `bin/api-drift`: lists the public API changes since the last release, to check that the recipes and the migration guides
+  cover them. See `api-drift/README.md`.
 
-1. Changing the root project name in `settings.gradle.kts`.
-2. Changing the `group` in `build.gradle.kts`.
-3. Changing the package structure from `com.yourorg` to whatever you want.
+## Building
 
-## Detailed Guide
-
-There is a [comprehensive getting started guide](https://docs.openrewrite.org/authoring-recipes/recipe-development-environment)
-available in the OpenRewrite docs that provides more details than the below README.
-
-## Local Publishing for Testing
-
-Before you publish your recipe module to an artifact repository, you may want to try it out locally.
-To do this on the command line, run:
-```bash
-./gradlew publishToMavenLocal
-# or ./gradlew pTML
-```
-This will publish to your local maven repository, typically under `~/.m2/repository`.
-
-Replace the groupId, artifactId, recipe name, and version in the below snippets with the ones that correspond to your recipe.
-
-In the pom.xml of a different project you wish to test your recipe out in, make your recipe module a plugin dependency of rewrite-maven-plugin:
-```xml
-<project>
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.openrewrite.maven</groupId>
-                <artifactId>rewrite-maven-plugin</artifactId>
-                <version>RELEASE</version>
-                <configuration>
-                    <activeRecipes>
-                        <recipe>com.yourorg.NoGuavaListsNewArrayList</recipe>
-                    </activeRecipes>
-                </configuration>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.yourorg</groupId>
-                        <artifactId>rewrite-recipe-starter</artifactId>
-                        <version>0.1.0-SNAPSHOT</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
-        </plugins>
-    </build>
-</project>
+```shell
+./mvnw install -pl :morphia-rewrite -am -DskipTests -Ddeploy.skip=true   # build it and what it depends on
+./mvnw verify -pl :morphia-rewrite -Ddeploy.skip=true                    # unit tests, then the invoker test
 ```
 
-Unlike Maven, Gradle must be explicitly configured to resolve dependencies from Maven local.
-The root project of your Gradle build, make your recipe module a dependency of the `rewrite` configuration:
-
-```groovy
-plugins {
-    id("java")
-    id("org.openrewrite.rewrite") version("latest.release")
-}
-
-repositories {
-    mavenLocal()
-    mavenCentral()
-}
-
-dependencies {
-    rewrite("com.yourorg:rewrite-recipe-starter:latest.integration")
-}
-
-rewrite {
-    activeRecipe("com.yourorg.NoGuavaListsNewArrayList")
-}
-```
-
-Now you can run `mvn rewrite:run` or `gradlew rewriteRun` to run your recipe.
-
-## Publishing to Artifact Repositories
-
-This project is configured to publish to Moderne's open artifact repository (via the `publishing` task at the bottom of
-the `build.gradle.kts` file). If you want to publish elsewhere, you'll want to update that task.
-[app.moderne.io](https://app.moderne.io) can draw recipes from the provided repository, as well as from [Maven Central](https://search.maven.org).
-
-Note:
-Running the publish task _will not_ update [app.moderne.io](https://app.moderne.io), as only Moderne employees can
-add new recipes. If you want to add your recipe to [app.moderne.io](https://app.moderne.io), please ask the
-team in [Slack](https://join.slack.com/t/rewriteoss/shared_invite/zt-nj42n3ea-b~62rIHzb3Vo0E1APKCXEA) or in [Discord](https://discord.gg/xk3ZKrhWAb).
-
-These other docs might also be useful for you depending on where you want to publish the recipe:
-
-* Sonatype's instructions for [publishing to Maven Central](https://maven.apache.org/repository/guide-central-repository-upload.html)
-* Gradle's instructions on the [Gradle Publishing Plugin](https://docs.gradle.org/current/userguide/publishing\_maven.html).
-
-### From Github Actions
-
-The `.github` directory contains a Github action that will push a snapshot on every successful build.
-
-Run the release action to publish a release version of a recipe.
-
-### From the command line
-
-To build a snapshot, run `./gradlew snapshot publish` to build a snapshot and publish it to Moderne's open artifact repository for inclusion at [app.moderne.io](https://app.moderne.io).
-
-To build a release, run `./gradlew final publish` to tag a release and publish it to Moderne's open artifact repository for inclusion at [app.moderne.io](https://app.moderne.io).
+`-DskipTests` skips the invoker test too. On JDK 26 and later both are skipped, because OpenRewrite can't parse on those JDKs yet
+(openrewrite/rewrite#7554): run the tests on an LTS JDK.
