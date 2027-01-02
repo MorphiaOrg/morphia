@@ -54,7 +54,7 @@ import static java.util.stream.Collectors.toList;
  * @morphia.internal
  * @hidden
  */
-@SuppressWarnings({ "removal", "deprecation" })
+@SuppressWarnings("deprecation")
 @MorphiaInternal
 public class MorphiaQuery<T> implements Query<T> {
     private static final Logger LOG = LoggerFactory.getLogger(MorphiaQuery.class);

@@ -30,7 +30,7 @@ import static dev.morphia.aggregation.AggregationOptions.aggregationOptions;
 /**
  * Datastore interface to get/delete/save objects
  */
-@SuppressWarnings({ "UnusedReturnValue", "unused", "removal" })
+@SuppressWarnings({ "UnusedReturnValue", "unused" })
 public interface Datastore {
     /**
      * Returns a new aggregation bound without an initial type. Calls to this method define the collection to be used via the options

@@ -34,7 +34,7 @@ import static dev.morphia.query.filters.Filters.eq;
 import static java.lang.String.format;
 import static java.util.Arrays.asList;
 
-@SuppressWarnings({ "resource", "DataFlowIssue", "unused", "removal" })
+@SuppressWarnings({ "resource", "DataFlowIssue", "unused" })
 public class TestLifecycles extends TestBase {
     @Test
     public void ensureDateConfigurationIsAppliedEverywhere() {

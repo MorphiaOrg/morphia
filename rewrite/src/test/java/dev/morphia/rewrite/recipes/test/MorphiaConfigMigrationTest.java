@@ -8,7 +8,6 @@ import org.openrewrite.Recipe;
 
 import static org.openrewrite.java.Assertions.java;
 
-@SuppressWarnings("removal")
 public class MorphiaConfigMigrationTest extends MorphiaRewriteTest {
     @Override
     protected @NotNull Recipe getRecipe() {

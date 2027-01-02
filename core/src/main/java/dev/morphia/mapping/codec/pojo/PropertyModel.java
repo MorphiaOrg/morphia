@@ -50,7 +50,6 @@ import static java.util.Arrays.asList;
  * @since 2.0
  */
 @MorphiaInternal
-@SuppressWarnings("removal")
 public class PropertyModel {
     private boolean isFinal;
 

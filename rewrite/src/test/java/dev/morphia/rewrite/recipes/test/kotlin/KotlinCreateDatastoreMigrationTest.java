@@ -9,7 +9,6 @@ import org.openrewrite.Recipe;
 
 import static org.openrewrite.kotlin.Assertions.kotlin;
 
-@SuppressWarnings("removal")
 public class KotlinCreateDatastoreMigrationTest extends KotlinRewriteTest {
     @Override
     protected @NotNull Recipe getRecipe() {

@@ -79,7 +79,7 @@ import static java.lang.String.format;
  * @hidden
  * @morphia.internal
  */
-@SuppressWarnings({ "unchecked", "removal" })
+@SuppressWarnings("unchecked")
 @MorphiaInternal
 public class ReferenceCodec extends BaseReferenceCodec<Object> implements PropertyHandler {
     private static final String FIELD_INVOCATION_HANDLER = "handler";
