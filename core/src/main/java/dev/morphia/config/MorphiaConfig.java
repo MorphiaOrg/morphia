@@ -563,13 +563,12 @@ public interface MorphiaConfig {
     }
 
     /**
-     * Determines how properties are discovered. The traditional value is by scanning for fields which involves a bit more reflective
-     * work. Alternately, scanning can check for get/set method pairs to determine which class properties should be mapped.
+     * Determines how the properties of mapped types are discovered: from their fields, the default, or from their getter/setter
+     * pairs.
      *
      * @return the discovery method to use
      * @see PropertyDiscovery
      */
-    @Deprecated
     @WithDefault("fields")
     @PossibleValues(value = { "fields", "methods" }, fqcn = false)
     PropertyDiscovery propertyDiscovery();

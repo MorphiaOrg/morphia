@@ -61,7 +61,6 @@ import static dev.morphia.query.updates.UpdateOperators.setOnInsert;
 import static java.util.Arrays.asList;
 import static java.util.List.of;
 
-@SuppressWarnings("removal")
 public class TestReferences extends ProxyTestBase {
 
     @Test

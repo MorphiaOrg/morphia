@@ -18,7 +18,6 @@ import dev.morphia.query.updates.UpdateOperator;
 /**
  * @param <T> The java type to query against
  */
-@SuppressWarnings("removal")
 public interface Query<T> extends Iterable<T> {
 
     /**

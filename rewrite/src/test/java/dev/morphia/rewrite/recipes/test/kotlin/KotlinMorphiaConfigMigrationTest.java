@@ -9,7 +9,6 @@ import org.openrewrite.Recipe;
 
 import static org.openrewrite.kotlin.Assertions.kotlin;
 
-@SuppressWarnings("removal")
 public class KotlinMorphiaConfigMigrationTest extends KotlinRewriteTest {
     @Override
     protected @NotNull Recipe getRecipe() {
