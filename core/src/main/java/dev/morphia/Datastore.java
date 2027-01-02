@@ -461,19 +461,32 @@ public interface Datastore {
     <T> T withSession(ClientSessionOptions options, Function<MorphiaSession, T> body);
 
     /**
+     * Runs the body in a transaction on a new session, commits it when the body returns, and closes the session. An exception from the
+     * body aborts the transaction and is rethrown.
+     * <p>
+     * The body can run more than once: when the server reports a transient transaction error, the whole body is retried in a new
+     * transaction, for up to two minutes. Keep it free of side effects outside the database, such as sending a message, or make them safe
+     * to repeat.
+     *
      * @param transaction the transaction wrapper
      * @param <T>         the return type
      * @return the return value
+     * @see MorphiaTransaction
+     * @see #withSession(Function)
      * @since 2.0
      */
     @Nullable
     <T> T withTransaction(MorphiaTransaction<T> transaction);
 
     /**
+     * Runs the body in a transaction on a new session created with the given options. The body can run more than once, so keep it safe
+     * to repeat.
+     *
      * @param <T>         the return type
      * @param options     the session options to apply
      * @param transaction the transaction wrapper
      * @return the return value
+     * @see #withTransaction(MorphiaTransaction)
      * @since 2.0
      */
     @Nullable
