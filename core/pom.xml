@@ -149,6 +149,9 @@
                 <configuration>
                     <javadocDirectory>${project.build.directory}/generated-javadoc</javadocDirectory>
                     <docfilessubdirs>true</docfilessubdirs>
+                    <!-- the root's sourcepath plus morphia-annotations: the annotations are public API, and this is the one
+                    javadoc the docs site publishes for each version -->
+                    <sourcepath>${project.build.sourceDirectory}:${project.build.directory}/generated-sources/sofia:${project.build.directory}/generated-sources/morphia-annotations:${project.basedir}/../annotations/src/main/java</sourcepath>
                 </configuration>
             </plugin>
             <plugin>
